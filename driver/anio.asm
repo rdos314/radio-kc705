@@ -1379,8 +1379,8 @@ open_adc_chan    Proc far
     cmp bx,CHANNEL_COUNT
     jae oacFail
 ;
-    mov ecx,SEG data
-    mov ds,ecx
+    mov edi,SEG data
+    mov ds,edi
     movzx edi,bx
     xor bx,bx
     xchg bx,ds:[2*edi].chan_sel_arr
@@ -1449,7 +1449,7 @@ oacCountLowOk:
     mov eax,es:ss_phys
     mov ds:[edi].sbe_phys,eax
     mov eax,es:ss_phys+4
-    mov ds:[edi].sbe_phys+4,ebx
+    mov ds:[edi].sbe_phys+4,eax
 ;
     mov ds:[edi].sbe_run,1
 ;
