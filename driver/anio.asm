@@ -25,17 +25,17 @@
 ;ac0
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-INCLUDE ..\os\system.def
-INCLUDE ..\os\protseg.def
-INCLUDE ..\driver.def
-INCLUDE ..\os.def
-INCLUDE ..\os.inc
-INCLUDE ..\user.def
-INCLUDE ..\user.inc
-INCLUDE ..\pcdev\pci.inc
-INCLUDE ..\os\core.inc
+INCLUDE \rdos\kernel\os\system.def
+INCLUDE \rdos\kernel\os\protseg.def
+INCLUDE \rdos\kernel\driver.def
+INCLUDE \rdos\kernel\os.def
+INCLUDE \rdos\kernel\os.inc
+INCLUDE \rdos\kernel\user.def
+INCLUDE \rdos\kernel\user.inc
+INCLUDE \rdos\kernel\pcdev\pci.inc
+INCLUDE \rdos\kernel\os\core.inc
 
-CHANNEL_COUNT   = 32
+CHANNEL_COUNT   = 11
 
 control_bar     STRUC
 
