@@ -45,20 +45,17 @@
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int ok;
+    int handle[11];
 
-    ok = RdosSetupAdcChannel(0, 92000000, 50);
-    ok = RdosSetupAdcChannel(1, 92100000, 50);
-    ok = RdosSetupAdcChannel(2, 92200000, 50);
-    ok = RdosSetupAdcChannel(3, 92300000, 50);
-    ok = RdosSetupAdcChannel(4, 92400000, 50);
-    ok = RdosSetupAdcChannel(5, 92500000, 50);
-    ok = RdosSetupAdcChannel(6, 92600000, 50);
-    ok = RdosSetupAdcChannel(7, 92700000, 50);
-    ok = RdosSetupAdcChannel(8, 92800000, 50);
-    ok = RdosSetupAdcChannel(9, 92900000, 50);
-    ok = RdosSetupAdcChannel(10, 93000000, 50);
-
-
-    RdosClearAdcChannel(0);
+    handle[0] = RdosOpenAdcChannel(0, 92000000, 50);
+    handle[1] = RdosOpenAdcChannel(1, 92100000, 50);
+    handle[2] = RdosOpenAdcChannel(2, 92200000, 50);
+    handle[3] = RdosOpenAdcChannel(3, 92300000, 50);
+    handle[4] = RdosOpenAdcChannel(4, 92400000, 50);
+    handle[5] = RdosOpenAdcChannel(5, 92500000, 50);
+    handle[6] = RdosOpenAdcChannel(6, 92600000, 50);
+    handle[7] = RdosOpenAdcChannel(7, 92700000, 50);
+    handle[8] = RdosOpenAdcChannel(8, 92800000, 50);
+    handle[9] = RdosOpenAdcChannel(9, 92900000, 50);
+    handle[10] = RdosOpenAdcChannel(10, 93000000, 50);
 }
