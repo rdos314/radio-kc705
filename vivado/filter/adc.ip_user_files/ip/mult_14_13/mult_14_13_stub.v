@@ -1,9 +1,10 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Thu Feb  2 18:41:17 2023
+// Date        : Thu Feb  2 18:41:16 2023
 // Host        : Leif-I7 running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode synth_stub C:/rdos/vivado/filter/adc.runs/mult_14_13_synth_1/mult_14_13_stub.v
+// Command     : write_verilog -force -mode synth_stub -rename_top mult_14_13 -prefix
+//               mult_14_13_ mult_14_13_stub.v
 // Design      : mult_14_13
 // Purpose     : Stub declaration of top-level module interface
 // Device      : xc7k325tffg900-2

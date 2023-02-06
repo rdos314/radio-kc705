@@ -1,9 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Tue Jan 31 21:36:19 2023
+-- Date        : Tue Jan 31 21:36:18 2023
 -- Host        : Leif-I7 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub C:/rdos/vivado/filter/adc.runs/bram_wnd_synth_1/bram_wnd_stub.vhdl
+-- Command     : write_vhdl -force -mode synth_stub -rename_top bram_wnd -prefix
+--               bram_wnd_ bram_wnd_stub.vhdl
 -- Design      : bram_wnd
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7k325tffg900-2

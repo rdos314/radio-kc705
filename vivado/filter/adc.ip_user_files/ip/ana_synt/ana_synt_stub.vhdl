@@ -1,9 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Jan 18 22:24:42 2023
+-- Date        : Wed Jan 18 22:24:40 2023
 -- Host        : Leif-I7 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub C:/rdos/vivado/filter/adc.runs/ana_synt_synth_1/ana_synt_stub.vhdl
+-- Command     : write_vhdl -force -mode synth_stub -rename_top ana_synt -prefix
+--               ana_synt_ ana_synt_stub.vhdl
 -- Design      : ana_synt
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7k325tffg900-2

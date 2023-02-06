@@ -1,10 +1,10 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Sun Feb  5 16:31:21 2023
+// Date        : Sun Feb  5 16:31:20 2023
 // Host        : Leif-I7 running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode funcsim
-//               C:/rdos/vivado/filter/adc.runs/fifo_signal_synth_1/fifo_signal_sim_netlist.v
+// Command     : write_verilog -force -mode funcsim -rename_top fifo_signal -prefix
+//               fifo_signal_ fifo_signal_sim_netlist.v
 // Design      : fifo_signal
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -603,7 +603,6 @@ module fifo_signal
         .wr_rst_busy(NLW_U0_wr_rst_busy_UNCONNECTED));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
 module fifo_signal_builtin_extdepth_v6
    (full,
     FULL,
@@ -769,7 +768,6 @@ module fifo_signal_builtin_extdepth_v6_0
         .O(dbr_as_reg));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_prim_v6" *) 
 module fifo_signal_builtin_prim_v6
    (EMPTY,
     FULL,
@@ -1045,7 +1043,6 @@ module fifo_signal_builtin_prim_v6_1
         .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_top_v6" *) 
 module fifo_signal_builtin_top_v6
    (dout,
     full,
@@ -1110,7 +1107,6 @@ module fifo_signal_builtin_top_v6
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_top" *) 
 module fifo_signal_fifo_generator_top
    (dout,
     full,
@@ -1220,7 +1216,7 @@ endmodule
 (* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "188" *) (* C_WR_PNTR_WIDTH = "9" *) 
 (* C_WR_PNTR_WIDTH_AXIS = "10" *) (* C_WR_PNTR_WIDTH_RACH = "4" *) (* C_WR_PNTR_WIDTH_RDCH = "10" *) 
 (* C_WR_PNTR_WIDTH_WACH = "4" *) (* C_WR_PNTR_WIDTH_WDCH = "10" *) (* C_WR_PNTR_WIDTH_WRCH = "4" *) 
-(* C_WR_RESPONSE_LATENCY = "1" *) (* ORIG_REF_NAME = "fifo_generator_v13_2_5" *) 
+(* C_WR_RESPONSE_LATENCY = "1" *) 
 module fifo_signal_fifo_generator_v13_2_5
    (backup,
     backup_marker,
@@ -2235,7 +2231,6 @@ module fifo_signal_fifo_generator_v13_2_5
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_v13_2_5_builtin" *) 
 module fifo_signal_fifo_generator_v13_2_5_builtin
    (dout,
     full,
@@ -2284,7 +2279,6 @@ module fifo_signal_fifo_generator_v13_2_5_builtin
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_v13_2_5_synth" *) 
 module fifo_signal_fifo_generator_v13_2_5_synth
    (dout,
     full,
@@ -2327,7 +2321,6 @@ module fifo_signal_fifo_generator_v13_2_5_synth
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "reset_builtin" *) 
 module fifo_signal_reset_builtin
    (RST,
     wr_clk,

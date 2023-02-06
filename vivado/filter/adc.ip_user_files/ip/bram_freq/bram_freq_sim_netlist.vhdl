@@ -1,10 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Jan 18 22:29:52 2023
+-- Date        : Wed Jan 18 22:29:51 2023
 -- Host        : Leif-I7 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim
---               C:/rdos/vivado/filter/adc.runs/bram_freq_synth_1/bram_freq_sim_netlist.vhdl
+-- Command     : write_vhdl -force -mode funcsim -rename_top bram_freq -prefix
+--               bram_freq_ bram_freq_sim_netlist.vhdl
 -- Design      : bram_freq
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -23,8 +23,6 @@ entity bram_freq_blk_mem_gen_prim_wrapper is
     dina : in STD_LOGIC_VECTOR ( 17 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_prim_wrapper : entity is "blk_mem_gen_prim_wrapper";
 end bram_freq_blk_mem_gen_prim_wrapper;
 
 architecture STRUCTURE of bram_freq_blk_mem_gen_prim_wrapper is
@@ -1064,8 +1062,6 @@ entity bram_freq_blk_mem_gen_prim_width is
     dina : in STD_LOGIC_VECTOR ( 17 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_prim_width : entity is "blk_mem_gen_prim_width";
 end bram_freq_blk_mem_gen_prim_width;
 
 architecture STRUCTURE of bram_freq_blk_mem_gen_prim_width is
@@ -1180,8 +1176,6 @@ entity bram_freq_blk_mem_gen_generic_cstr is
     dina : in STD_LOGIC_VECTOR ( 63 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_generic_cstr : entity is "blk_mem_gen_generic_cstr";
 end bram_freq_blk_mem_gen_generic_cstr;
 
 architecture STRUCTURE of bram_freq_blk_mem_gen_generic_cstr is
@@ -1941,8 +1935,6 @@ entity bram_freq_blk_mem_gen_top is
     dina : in STD_LOGIC_VECTOR ( 63 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_top : entity is "blk_mem_gen_top";
 end bram_freq_blk_mem_gen_top;
 
 architecture STRUCTURE of bram_freq_blk_mem_gen_top is
@@ -1970,8 +1962,6 @@ entity bram_freq_blk_mem_gen_v8_4_4_synth is
     dina : in STD_LOGIC_VECTOR ( 63 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_v8_4_4_synth : entity is "blk_mem_gen_v8_4_4_synth";
 end bram_freq_blk_mem_gen_v8_4_4_synth;
 
 architecture STRUCTURE of bram_freq_blk_mem_gen_v8_4_4_synth is
@@ -2206,8 +2196,6 @@ entity bram_freq_blk_mem_gen_v8_4_4 is
   attribute C_WRITE_WIDTH_B of bram_freq_blk_mem_gen_v8_4_4 : entity is 64;
   attribute C_XDEVICEFAMILY : string;
   attribute C_XDEVICEFAMILY of bram_freq_blk_mem_gen_v8_4_4 : entity is "kintex7";
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of bram_freq_blk_mem_gen_v8_4_4 : entity is "blk_mem_gen_v8_4_4";
   attribute downgradeipidentifiedwarnings : string;
   attribute downgradeipidentifiedwarnings of bram_freq_blk_mem_gen_v8_4_4 : entity is "yes";
 end bram_freq_blk_mem_gen_v8_4_4;
