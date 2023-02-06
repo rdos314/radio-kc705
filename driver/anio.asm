@@ -34,6 +34,8 @@ INCLUDE \rdos\kernel\user.def
 INCLUDE \rdos\kernel\user.inc
 INCLUDE \rdos\kernel\pcdev\pci.inc
 INCLUDE \rdos\kernel\os\core.inc
+include \rdos\kernel\handle.inc
+include \rdos\kernel\wait.inc
 
 CHANNEL_COUNT   = 11
 
@@ -73,6 +75,31 @@ sb_msix_arr       DB 8 * CHANNEL_COUNT DUP(?)
 
 signal_bar     ENDS
 
+chan_seg         STRUC
+
+ss_phys           DD ?,?
+ss_bar_offset     DD ?
+ss_ints           DW ?
+ss_wait_obj       DW ?
+ss_id             DB ?
+
+chan_seg         ENDS
+
+chan_wait_header      STRUC
+
+cw_obj              wait_obj_header <>
+cw_handle           DW ?
+
+chan_wait_header      ENDS
+
+chan_handle_seg           STRUC
+
+ch_handle_base      handle_header <>
+
+ch_sel              DW ?
+
+chan_handle_seg           ENDS
+
 data    SEGMENT byte public 'DATA'
 
 board_linear    DD ?
@@ -85,7 +112,7 @@ start_thread    DW ?
 
 dev_id          DW ?
 
-msi_irq_count   DD ?
+chan_sel_arr    DW CHANNEL_COUNT DUP(?)
 
 data    ENDS
 
@@ -128,20 +155,6 @@ AdcBlockInt Proc far
     inc ds:adc_index
     ret
 AdcBlockInt     Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           FreqInt
-;
-;           DESCRIPTION:    Freq interrupt
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-FreqInt Proc far
-    inc ds:msi_irq_count
-    ret
-FreqInt       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -993,123 +1006,6 @@ InitFreqAdc proc near
 InitFreqAdc Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;
-;
-;           NAME:           InitPciAdapter
-;
-;           DESCRIPTION:    Init PCI adapter if found
-;
-;           RETURNS:        NC          Adapter found
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-DevName DB 'ANIO', 0
-
-PciVendorTab:
-pci00   DW 10EEh, 0AACCh
-pci01   DW 10EEh, 0AACDh
-pci07   DW 0,     0
-
-InitPciAdapter   Proc near
-    mov ax,SEG data
-    mov ds,ax
-;
-    xor ax,ax
-    mov esi,OFFSET PciVendorTab
-
-InitPciLoop:
-    xor ax,ax
-    mov dx,cs:[esi]
-    mov cx,cs:[esi+2]
-    mov ds:dev_id,cx
-    or dx,dx
-    stc
-    jz InitPciDone
-;
-    FindPciDevice
-    jnc InitPciFound
-;
-    add esi,4
-    jmp InitPciLoop
-
-InitPciFound:
-    mov ax,cs
-    mov es,ax
-    mov edi,OFFSET DevName
-    PciPowerOn
-;
-    mov cl,PCI_command_reg
-    ReadPciWord
-    or al,PCI_command_busmstr
-    WritePciWord
-;
-    cmp ds:dev_id,0AACCh
-    je InitPciRaw
-
-InitPciFreq:
-    GetPciMsiX
-    jc InitPciDone
-;
-    EnablePciMsiX
-;
-    movzx cx,dl
-    xor dl,dl
-
-InitPciMsiXLoop:
-    push cx
-    mov cx,1
-    mov al,10h
-    AllocateInts
-    pop cx
-    jc InitPciMsiXNext
-;
-    push es
-    mov di,cs
-    mov es,di
-    mov edi,OFFSET FreqInt
-    RequestMsiHandler
-    pop es
-;
-    SetupPciMsiXEntry
-
-InitPciMsiXNext:
-    inc dl
-    loop InitPciMsiXLoop
-;
-    clc
-    jmp InitPciDone
-
-InitPciRaw:
-    GetPciMsi
-    jc InitPciDone
-;
-    push cx
-    mov cx,2
-    mov al,14h
-    AllocateInts
-    pop cx
-;    
-    mov dl,2
-    SetupPciMsi
-;    
-    mov di,cs
-    mov es,di
-    mov edi,OFFSET AdcBarInt
-    RequestMsiHandler
-;    
-    inc al
-    mov di,cs
-    mov es,di
-    mov edi,OFFSET AdcBlockInt
-    RequestMsiHandler
-    
-    clc
-
-InitPciDone:
-    ret
-InitPciAdapter   Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
 ;       NAME:           setup_adc
@@ -1386,46 +1282,126 @@ mabDone:
     ret
 map_adc_block  Endp
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;           NAME:           CloseChan
+;
+;           DESCRIPTION:    Close channel
+;
+;           PARAMETERS:     ES              Chan sel
+;                           
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+CloseChan   Proc near
+    push ds
+    push ebx
+;
+    mov ebx,SEG data
+    mov ds,ebx
+    movzx ebx,es:ss_id
+    shl ebx,1
+    mov ds:[ebx].chan_sel_arr,es
+;
+    mov ebx,anio_signal_sel
+    mov ds,ebx
+    movzx ebx,es:ss_id
+    shl ebx,5
+    mov ds:[ebx].sbe_run,0
+;
+    pop ebx
+    pop ds
+    ret
+CloseChan   Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
 ;
-;       NAME:           SetupAdcChan
 ;
-;       DESCRIPTION:    Setup ADC channel
+;           NAME:           Delete_handle
+;
+;           DESCRIPTION:    Delete handle (called from handle module)
+;
+;           PARAMETERS:     BX              ADC HANDLE
+;                           
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+delete_handle   Proc far
+    push ds
+    push es
+    push ax
+    push dx
+;
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc delete_handle_done
+;
+    push [ebx].ch_sel
+    FreeHandle
+    pop es
+;
+    call CloseChan
+
+delete_handle_done:
+    pop dx
+    pop ax
+    pop es
+    pop ds
+    ret
+delete_handle   Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           OpenAdcChannel
+;
+;       Description:    Open an ADC channel
 ;
 ;       PARAMETERS:     BX       Channel
 ;                       EAX      Frequency i Hz
 ;                       ECX      Periods
 ;
+;       RETURNS:        BX          ADC handle
+;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-setup_adc_chan_name      DB 'Setup ADC Channel', 0
+open_adc_chan_name DB 'Open Adc Channel',0
 
 c_freq DD 750000000
 
-setup_adc_chan  Proc far
+open_adc_chan    Proc far
     push ds
+    push es
     push eax
-    push ebx
     push ecx
     push edx
     push edi
 ;
     cmp bx,CHANNEL_COUNT
-    jb sacOk
+    jae oacFail
 ;
-    stc
-    jmp sacDone
+    mov ecx,SEG data
+    mov ds,ecx
+    movzx edi,bx
+    xor bx,bx
+    xchg bx,ds:[2*edi].chan_sel_arr
+    or bx,bx
+    jnz oacOk
 
-sacOk:
+oacFail:
+    xor bx,bx
+    stc
+    jmp oacDone
+
+oacOk:
+    mov es,bx
+;
     push ecx
     mov ecx,anio_signal_sel
     mov ds,ecx
 ;
-    movzx edi,bx
     shl edi,5
     add edi,OFFSET sb_signal_arr
+    mov es:ss_bar_offset,edi
 ;
     mov edx,eax
     xor eax,eax
@@ -1434,11 +1410,11 @@ sacOk:
 ;
     shr ecx,1
     cmp edx,ecx
-    jb sacIncrOk
+    jb oacIncrOk
 ;
     inc eax
 
-sacIncrOk:
+oacIncrOk:
     pop ecx
 ;
     mov ds:[edi].sbe_phase_incr,eax
@@ -1451,59 +1427,452 @@ sacIncrOk:
 ;
     shr ebx,1
     cmp edx,ebx
-    jb sacCountOk
+    jb oacCountOk
 ;
     inc eax
 
-sacCountOk:
+oacCountOk:
     cmp eax,8192
-    jb sacCountHighOk
+    jb oacCountHighOk
 ;
     mov eax,8191
 
-sacCountHighOk:
+oacCountHighOk:
     cmp eax,100
-    jae sacCountLowOk
+    jae oacCountLowOk
 ;
     mov eax,100
 
-sacCountLowOk:
+oacCountLowOk:
     mov ds:[edi].sbe_size,eax
 ;
-    Allocate2MPhysical64
+    mov eax,es:ss_phys
     mov ds:[edi].sbe_phys,eax
+    mov eax,es:ss_phys+4
     mov ds:[edi].sbe_phys+4,ebx
 ;
     mov ds:[edi].sbe_run,1
+;
+    mov ax,ADC_HANDLE
+    mov cx,SIZE chan_handle_seg
+    AllocateHandle
+    mov [ebx].ch_sel,es
+    mov [ebx].hh_sign,ADC_HANDLE
+    mov bx,[ebx].hh_handle
     clc
 
-sacDone:
+oacDone:
     pop edi
     pop edx
     pop ecx
-    pop ebx
     pop eax
+    pop es
     pop ds
     ret
-setup_adc_chan  Endp
+open_adc_chan    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;           NAME:           CloseAdcChannel
+;
+;           description:    Close ADC chan
+;
+;           PARAMETERS:     BX          ADC handle
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+close_adc_chan_name DB 'Close Adc Channel',0
+
+close_adc_chan       Proc far
+    push ds
+    push es
+    push ax
+    push dx
+;
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc cacDone
+;
+    push [ebx].ch_sel
+    FreeHandle
+    pop es
+;
+    call CloseChan
+
+cacDone:
+    pop dx
+    pop ax
+    pop es
+    pop ds
+    ret
+close_adc_chan       Endp
+    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           StartWaitForAdc
+;
+;           DESCRIPTION:    Start a wait for ADC
+;
+;           PARAMETERS      ES      Wait object
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+start_wait_for_adc      PROC far
+    push ds
+    push ax
+    push ebx
+;
+    mov bx,es:cw_handle
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc start_wait_for_done
+;
+    mov ds,[ebx].ch_sel
+    mov ds:ss_wait_obj,es
+    mov ax,ds:ss_ints
+    or ax,ax
+    je start_wait_for_done
+;
+    mov ds:ss_wait_obj,0
+    SignalWait
+
+start_wait_for_done:
+    pop ebx
+    pop ax
+    pop ds
+    ret
+start_wait_for_adc Endp
+    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           StopWaitForAdc
+;
+;           DESCRIPTION:    Stop a wait for ADC
+;
+;           PARAMETERS:     ES      Wait object
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+stop_wait_for_adc       PROC far
+    push ds
+    push ax
+    push ebx
+;
+    mov bx,es:cw_handle
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc stop_wait_done
+;
+    mov ds,[ebx].ch_sel
+    mov ds:ss_wait_obj,0
+
+stop_wait_done:
+    pop ebx
+    pop ax
+    pop ds
+    ret
+stop_wait_for_adc Endp
+    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           ClearAdc
+;
+;           DESCRIPTION:    Clear ADC
+;
+;           PARAMETERS:     ES      Wait object
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+clear_adc       PROC far
+    ret
+clear_adc Endp
+    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           IsAdcIdle
+;
+;           DESCRIPTION:    Check if ADC is idle
+;
+;           PARAMETERS:     ES      Wait object
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+is_adc_idle     PROC far
+    push ds
+    push ax
+    push ebx
+;
+    mov bx,es:cw_handle
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc is_idle_done
+;
+    mov ds,[ebx].ch_sel
+    mov ax,ds:ss_ints
+    or ax,ax
+    clc
+    je is_idle_done
+;
+    stc
+
+is_idle_done:
+    pop ebx
+    pop ax
+    pop ds
+    ret
+is_adc_idle Endp
+    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           AddWaitForAdcChan
+;
+;           DESCRIPTION:    Add a wait for ADC 
+;
+;           PARAMETERS:         AX      Channel handle
+;                               BX      Wait handle
+;                               ECX     Signalled ID
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+add_wait_for_adc_chan_name   DB 'Add Wait For ADC Channel',0
+
+add_wait_tab:
+aw0 DD OFFSET start_wait_for_adc,   SEG code
+aw1 DD OFFSET stop_wait_for_adc,    SEG code
+aw2 DD OFFSET clear_adc,            SEG code
+aw3 DD OFFSET is_adc_idle,          SEG code
+
+add_wait_for_adc_chan    PROC far
+    push ds
+    push es
+    push eax
+    push edi
+;
+    push ax
+    mov ax,cs
+    mov es,ax
+    mov ax,SIZE chan_wait_header - SIZE wait_obj_header
+    mov edi,OFFSET add_wait_tab
+    AddWait
+    pop ax
+    jc add_wait_done
+;
+    mov es:cw_handle,ax
+
+add_wait_done:
+    pop edi
+    pop eax
+    pop es
+    pop ds
+    ret
+add_wait_for_adc_chan    ENDP
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           ClearAdcChan
+;           NAME:           FreqInt
 ;
-;       DESCRIPTION:    Clear ADC channel
+;           DESCRIPTION:    Freq interrupt
 ;
-;       PARAMETERS:     BX       Channel
+;           PARAMETERS:     DS    Channel
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-clear_adc_chan_name      DB 'Clear ADC Channel', 0
+FreqInt Proc far
+    lock inc ds:ss_ints
+    mov ax,ds:ss_wait_obj
+    or ax,ax
+    jz fiDone
+;
+    mov es,ax
+    SignalWait
 
-clear_adc_chan  Proc far
-    int 3
+fiDone:
     ret
-clear_adc_chan  Endp
+FreqInt       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           AddChannel
+;
+;           DESCRIPTION:    Add channel
+;
+;           PARAMETERS:     DS    Data sel
+;                           BH    Bus
+;                           BL    Device
+;                           CH    Function
+;                           ES    Selector for message entries
+;                           DL    Channel #
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+AddChannel Proc near
+    push ds
+    push esi
+    push edi
+;
+    movzx si,dl
+    add si,si
+;
+    push es
+    push ebx
+    push ecx
+;
+    mov cx,1
+    mov al,10h
+    AllocateInts
+    jnc acOk
+;
+    mov ds:[si].chan_sel_arr,0
+;
+    pop ecx
+    pop ebx
+    pop es
+    jmp acDone
+
+acOk:
+    push eax
+;
+    mov eax,SIZE chan_seg
+    AllocateSmallGlobalMem
+    mov ds:[si].chan_sel_arr,es
+;
+    mov es:ss_id,dl
+    mov es:ss_ints,0
+    mov es:ss_wait_obj,0
+;
+    Allocate2MPhysical64
+    mov es:ss_phys,eax
+    mov es:ss_phys+4,ebx
+;
+    pop eax
+;
+    mov di,es
+    mov ds,di
+    mov di,cs
+    mov es,di
+    mov edi,OFFSET FreqInt
+    RequestMsiHandler
+;
+    pop ecx
+    pop ebx
+    pop es
+    SetupPciMsiXEntry
+
+acDone:
+    pop edi
+    pop esi
+    pop ds
+    ret
+AddChannel Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;           NAME:           InitPciAdapter
+;
+;           DESCRIPTION:    Init PCI adapter if found
+;
+;           RETURNS:        NC          Adapter found
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+DevName DB 'ANIO', 0
+
+PciVendorTab:
+pci00   DW 10EEh, 0AACCh
+pci01   DW 10EEh, 0AACDh
+pci07   DW 0,     0
+
+InitPciAdapter   Proc near
+    mov ax,SEG data
+    mov ds,ax
+;
+    xor ax,ax
+    mov esi,OFFSET PciVendorTab
+
+InitPciLoop:
+    xor ax,ax
+    mov dx,cs:[esi]
+    mov cx,cs:[esi+2]
+    mov ds:dev_id,cx
+    or dx,dx
+    stc
+    jz InitPciDone
+;
+    FindPciDevice
+    jnc InitPciFound
+;
+    add esi,4
+    jmp InitPciLoop
+
+InitPciFound:
+    mov ax,cs
+    mov es,ax
+    mov edi,OFFSET DevName
+    PciPowerOn
+;
+    mov cl,PCI_command_reg
+    ReadPciWord
+    or al,PCI_command_busmstr
+    WritePciWord
+;
+    cmp ds:dev_id,0AACCh
+    je InitPciRaw
+
+InitPciFreq:
+    GetPciMsiX
+    jc InitPciDone
+;
+    EnablePciMsiX
+;
+    movzx cx,dl
+    xor dl,dl
+
+InitPciMsiXLoop:
+    call AddChannel
+    inc dl
+    loop InitPciMsiXLoop
+;
+    clc
+    jmp InitPciDone
+
+InitPciRaw:
+    GetPciMsi
+    jc InitPciDone
+;
+    push cx
+    mov cx,2
+    mov al,14h
+    AllocateInts
+    pop cx
+;    
+    mov dl,2
+    SetupPciMsi
+;    
+    mov di,cs
+    mov es,di
+    mov edi,OFFSET AdcBarInt
+    RequestMsiHandler
+;    
+    inc al
+    mov di,cs
+    mov es,di
+    mov edi,OFFSET AdcBlockInt
+    RequestMsiHandler
+    
+    clc
+
+InitPciDone:
+    ret
+InitPciAdapter   Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -1518,18 +1887,6 @@ init_pci    PROC far
     push ds
     push es
     pushad
-;
-;  for test only!
-;
-    mov eax,cs
-    mov ds,eax
-    mov es,eax
-;
-    mov esi,OFFSET setup_adc_chan
-    mov edi,OFFSET setup_adc_chan_name
-    xor dx,dx
-    mov ax,setup_adc_chan_nr
-    RegisterBimodalUserGate
 ;
     call InitPciAdapter
     jc ipDone
@@ -1547,30 +1904,27 @@ init_pci    PROC far
     mov ds,eax
     mov es,eax
 ;
-    mov esi,OFFSET start_adc
-    mov edi,OFFSET start_adc_name
+    mov edi,OFFSET delete_handle
+    mov ax,ADC_HANDLE
+    RegisterHandle
+;
+    mov esi,OFFSET add_wait_for_adc_chan
+    mov edi,OFFSET add_wait_for_adc_chan_name
     xor dx,dx
-    mov ax,start_adc_nr
+    mov ax,add_wait_for_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET stop_adc
-    mov edi,OFFSET stop_adc_name
+    mov esi,OFFSET open_adc_chan
+    mov edi,OFFSET open_adc_chan_name
     xor dx,dx
-    mov ax,stop_adc_nr
+    mov ax,open_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET setup_adc_chan
-    mov edi,OFFSET setup_adc_chan_name
+    mov esi,OFFSET close_adc_chan
+    mov edi,OFFSET close_adc_chan_name
     xor dx,dx
-    mov ax,setup_adc_chan_nr
+    mov ax,close_adc_chan_nr
     RegisterBimodalUserGate
-;
-    mov esi,OFFSET clear_adc_chan
-    mov edi,OFFSET clear_adc_chan_name
-    xor dx,dx
-    mov ax,clear_adc_chan_nr
-    RegisterBimodalUserGate
-
     jmp ipDone
 
 ipRaw:
@@ -1631,7 +1985,6 @@ Init    Proc far
     mov ds,eax
     mov ds:start_thread,0
     mov ds:adc_buf_sel,0
-    mov ds:msi_irq_count,0
 ;
     mov eax,cs
     mov ds,eax
