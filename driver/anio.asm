@@ -83,6 +83,9 @@ ss_bar_offset     DD ?
 ss_ints           DW ?
 ss_wait_obj       DW ?
 ss_id             DB ?
+ss_resv           DB ?,?,?
+
+ss_time_arr       DD 200h DUP(?)
 
 chan_seg         ENDS
 
@@ -1394,9 +1397,16 @@ oacFail:
     jmp oacDone
 
 oacOk:
-    mov es,bx
-;
     push ecx
+;
+    push edi
+    mov es,bx
+    mov edi,OFFSET ss_time_arr
+    xor eax,eax
+    mov ecx,200h
+    rep stosd
+    pop edi
+;
     mov ecx,anio_signal_sel
     mov ds,ecx
 ;
@@ -1686,7 +1696,23 @@ add_wait_for_adc_chan    ENDP
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 FreqInt Proc far
+    mov eax,anio_signal_sel
+    mov es,eax
+    mov ebx,ds:ss_bar_offset
+    mov eax,es:[ebx].sbe_run
+    test al,1
+    jz fiSignal
+;
+    mov eax,es:[ebx].sbe_timestamp
+    mov edi,es:[ebx].sbe_rec_pos
+    shr edi,12
+    and edi,01FFh
+    shl edi,2
+    mov ds:[edi].ss_time_arr,eax
+;
     lock inc ds:ss_ints
+
+fiSignal:
     mov ax,ds:ss_wait_obj
     or ax,ax
     jz fiDone

@@ -1243,6 +1243,23 @@ begin : adc_app
                 10 : bar1_rp_data[20:0] <= chan10_adr[20:0];
               endcase
             end 
+          6 : 
+            begin
+              bar1_rp_data[31:1] <= 0;
+              case (pci_adr[6:3])
+                0 : bar1_rp_data[0] <= pci_active[0];
+                1 : bar1_rp_data[0] <= pci_active[1];
+                2 : bar1_rp_data[0] <= pci_active[2];
+                3 : bar1_rp_data[0] <= pci_active[3];
+                4 : bar1_rp_data[0] <= pci_active[4];
+                5 : bar1_rp_data[0] <= pci_active[5];
+                6 : bar1_rp_data[0] <= pci_active[6];
+                7 : bar1_rp_data[0] <= pci_active[7];
+                8 : bar1_rp_data[0] <= pci_active[8];
+                9 : bar1_rp_data[0] <= pci_active[9];
+                10 : bar1_rp_data[0] <= pci_active[10];
+              endcase
+            end 
           7 : 
             begin
               case (pci_adr[6:3])
