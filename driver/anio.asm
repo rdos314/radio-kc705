@@ -1399,6 +1399,7 @@ oacFail:
 oacOk:
     push ecx
 ;
+    push eax
     push edi
     mov es,bx
     mov edi,OFFSET ss_time_arr
@@ -1406,6 +1407,7 @@ oacOk:
     mov ecx,200h
     rep stosd
     pop edi
+    pop eax
 ;
     mov ecx,anio_signal_sel
     mov ds,ecx
