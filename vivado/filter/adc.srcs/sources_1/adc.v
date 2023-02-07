@@ -433,7 +433,7 @@ pci_app pci_app_inst (
     .bar1_wr_address(pci_bar1_wr_address),
     .bar1_wr_data(pci_bar1_wr_data),
     .bar1_wr_be(pci_bar1_wr_be),
-    .bar1_wr(pci_bar1_wr),
+    .bar1_wr(pci_bar1_wr)
 );
 
 
@@ -490,7 +490,7 @@ control_bar control_bar_inst (
         
     .rx_control_msg(rx_pci_control_msg),
     .rx_control_index(rx_pci_control_index),
-    .rx_control_data(rx_pci_control_data)
+    .rx_control_data(rx_pci_control_data),
 
     .time_counter(time_counter)
 );
