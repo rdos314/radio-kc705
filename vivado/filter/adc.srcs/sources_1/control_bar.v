@@ -51,7 +51,9 @@ module control_bar (
 
   input wire              rx_control_msg,
   input wire [7:0]        rx_control_index,
-  input wire [7:0]        rx_control_data
+  input wire [7:0]        rx_control_data,
+
+  output reg [31:0]       time_counter
 );
 
 // internal
@@ -69,6 +71,14 @@ module control_bar (
 
 generate
   begin : ctrl_bar_gen
+
+    always @ ( posedge clk ) 
+    begin
+      if (reset)
+        time_counter <= 0;
+      else
+        time_counter <= time_counter + 1;
+    end
 
     always @ ( posedge clk ) 
     begin
@@ -95,6 +105,7 @@ generate
             1: rp_data <= bar_spi_clk;
             2: rp_data <= bar_spi_adc;
             3: rp_data <= bar_spi_dac;
+            4: rp_data <= time_counter;
             default: rp_data <= 32'hffffffff;
           endcase     
 

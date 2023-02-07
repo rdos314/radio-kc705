@@ -54,10 +54,13 @@ module adc_ana (
   output reg              report,
   input wire              clear,
   output reg [47:0]       adr,  
-  output reg  [127:0]     d_0,
-  output reg  [127:0]     d_1,
-  output reg  [127:0]     d_2,
-  output reg  [127:0]     d_3,
+  output reg [127:0]      d_0,
+  output reg [127:0]      d_1,
+  output reg [127:0]      d_2,
+  output reg [127:0]      d_3,
+
+  input wire [31:0]       time_counter,
+  output reg [31:0]       time_stamp,
 
   input wire              msix_mask,
   output reg              msix_issue,
@@ -329,7 +332,6 @@ module adc_ana (
 
   reg                     update_adr;
 
-  reg                     msix_start;
   reg                     msix_sig;
 
 // clock domain crossings
@@ -1372,23 +1374,6 @@ begin : adc_ana_gen
       d_pend <= 0;
   end
 
-  always @ ( posedge clk ) 
-  begin
-    if (reset)
-      msix_start <= 0;
-    else
-    begin
-      if (msix_clear)
-        msix_start <= 0;
-      else
-      begin    
-//        if (pci_on & pend_run)
-//          if (!adc_run)
-//            msix_start <= 1;
-      end
-    end
-  end
-
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
@@ -1398,6 +1383,7 @@ begin : adc_ana_gen
       report <= 0;
       update_adr <= 0;
       msix_sig <= 0;
+      time_stamp <= 0;
     end
     else
     begin
@@ -1408,6 +1394,7 @@ begin : adc_ana_gen
         report <= 0;
         update_adr <= 0;
         msix_sig <= 0;
+        time_stamp <= 0;
       end
       else
       begin
@@ -1436,8 +1423,11 @@ begin : adc_ana_gen
             adr[20:6] <= adr[20:6] + 1;
             update_adr <= 1;
               
-            if (adr[9:0] == 0)
+            if (adr[11:6] == 0)
+            begin
               msix_sig <= 1;
+              time_stamp <= time_counter;
+            end
           end          
           else
           begin
@@ -1484,7 +1474,7 @@ begin : adc_ana_gen
         msix_issue <= 0;
       else
       begin
-        if (pci_stop | msix_start | msix_sig)
+        if (pci_stop | msix_sig)
           if (!msix_mask)
             msix_issue <= 1;
       end

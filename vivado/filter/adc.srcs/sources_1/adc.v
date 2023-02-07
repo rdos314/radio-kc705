@@ -225,6 +225,8 @@ module adc (
   wire [3:0]           pci_bar1_wr_be;
   wire                 pci_bar1_wr;
 
+  wire [31:0]          time_counter;
+
 // sys module
 
 
@@ -431,7 +433,7 @@ pci_app pci_app_inst (
     .bar1_wr_address(pci_bar1_wr_address),
     .bar1_wr_data(pci_bar1_wr_data),
     .bar1_wr_be(pci_bar1_wr_be),
-    .bar1_wr(pci_bar1_wr)
+    .bar1_wr(pci_bar1_wr),
 );
 
 
@@ -489,6 +491,8 @@ control_bar control_bar_inst (
     .rx_control_msg(rx_pci_control_msg),
     .rx_control_index(rx_pci_control_index),
     .rx_control_data(rx_pci_control_data)
+
+    .time_counter(time_counter)
 );
 
 adc_app adc_app_inst (
@@ -527,6 +531,7 @@ adc_app adc_app_inst (
     .adc_running(adc_running),
 
     .state(adc_state),
+    .time_counter(time_counter),
 
     .adc_en(adc_en),
     .adc_A0(adc_A0),

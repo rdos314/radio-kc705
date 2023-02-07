@@ -48,7 +48,7 @@ cd_resv1          DB ?
 cb_spi_clk        DD ?          ; 1
 cb_spi_adc        DD ?          ; 2
 cb_spi_dac        DD ?          ; 3
-cb_adc_index      DW ?
+cb_timestamp      DD ?          ; 4
 
 control_bar     ENDS
 
@@ -65,6 +65,7 @@ sbe_rec_pos       DD ?
 sbe_phys          DD ?,?
 
 sbe_run           DD ?
+sbe_timestamp     DD ?
 
 signal_bar_entry     ENDS
 

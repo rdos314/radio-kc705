@@ -61,6 +61,8 @@ module adc_app (
   output reg              adc_running,
 
   output wire [2:0]       state,
+
+  input wire [31:0]       time_counter,
     
   input wire              adc_en,
   input wire [13:0]       adc_A0,
@@ -249,6 +251,7 @@ module adc_app (
   wire [127:0]            chan0_d3;
   reg  [31:0]             chan0_msix_adr;
   reg  [31:0]             chan0_msix_data;
+  wire [31:0]             chan0_timestamp;
 
 // channel 1
 
@@ -261,6 +264,7 @@ module adc_app (
   wire [127:0]            chan1_d3;
   reg  [31:0]             chan1_msix_adr;
   reg  [31:0]             chan1_msix_data;
+  wire [31:0]             chan1_timestamp;
 
 // channel 2
 
@@ -273,6 +277,7 @@ module adc_app (
   wire [127:0]            chan2_d3;
   reg  [31:0]             chan2_msix_adr;
   reg  [31:0]             chan2_msix_data;
+  wire [31:0]             chan2_timestamp;
 
 // channel 3
 
@@ -285,6 +290,7 @@ module adc_app (
   wire [127:0]            chan3_d3;
   reg  [31:0]             chan3_msix_adr;
   reg  [31:0]             chan3_msix_data;
+  wire [31:0]             chan3_timestamp;
 
 // channel 4
 
@@ -297,6 +303,7 @@ module adc_app (
   wire [127:0]            chan4_d3;
   reg  [31:0]             chan4_msix_adr;
   reg  [31:0]             chan4_msix_data;
+  wire [31:0]             chan4_timestamp;
 
 // channel 5
 
@@ -309,6 +316,7 @@ module adc_app (
   wire [127:0]            chan5_d3;
   reg  [31:0]             chan5_msix_adr;
   reg  [31:0]             chan5_msix_data;
+  wire [31:0]             chan5_timestamp;
 
 // channel 6
 
@@ -321,6 +329,7 @@ module adc_app (
   wire [127:0]            chan6_d3;
   reg  [31:0]             chan6_msix_adr;
   reg  [31:0]             chan6_msix_data;
+  wire [31:0]             chan6_timestamp;
 
 // channel 7
 
@@ -333,6 +342,7 @@ module adc_app (
   wire [127:0]            chan7_d3;
   reg  [31:0]             chan7_msix_adr;
   reg  [31:0]             chan7_msix_data;
+  wire [31:0]             chan7_timestamp;
 
 // channel 8
 
@@ -345,6 +355,7 @@ module adc_app (
   wire [127:0]            chan8_d3;
   reg  [31:0]             chan8_msix_adr;
   reg  [31:0]             chan8_msix_data;
+  wire [31:0]             chan8_timestamp;
 
 // channel 9
 
@@ -357,6 +368,7 @@ module adc_app (
   wire [127:0]            chan9_d3;
   reg  [31:0]             chan9_msix_adr;
   reg  [31:0]             chan9_msix_data;
+  wire [31:0]             chan9_timestamp;
 
 // channel 10
 
@@ -369,6 +381,7 @@ module adc_app (
   wire [127:0]            chan10_d3;
   reg  [31:0]             chan10_msix_adr;
   reg  [31:0]             chan10_msix_data;
+  wire [31:0]             chan10_timestamp;
 
 // clock domain crossings
 
@@ -445,6 +458,9 @@ adc_ana ana_0 (
     .d_2(chan0_d2),
     .d_3(chan0_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan0_timestamp),
+
     .msix_mask(msix_mask[0]),
     .msix_issue(msix_req[0]),
     .msix_clear(msix_ack[0])
@@ -483,6 +499,9 @@ adc_ana ana_1 (
     .d_1(chan1_d1),
     .d_2(chan1_d2),
     .d_3(chan1_d3),
+
+    .time_counter(time_counter),
+    .time_stamp(chan1_timestamp),
 
     .msix_mask(msix_mask[1]),
     .msix_issue(msix_req[1]),
@@ -523,6 +542,9 @@ adc_ana ana_2 (
     .d_2(chan2_d2),
     .d_3(chan2_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan2_timestamp),
+
     .msix_mask(msix_mask[2]),
     .msix_issue(msix_req[2]),
     .msix_clear(msix_ack[2])
@@ -561,6 +583,9 @@ adc_ana ana_3 (
     .d_1(chan3_d1),
     .d_2(chan3_d2),
     .d_3(chan3_d3),
+
+    .time_counter(time_counter),
+    .time_stamp(chan3_timestamp),
 
     .msix_mask(msix_mask[3]),
     .msix_issue(msix_req[3]),
@@ -601,6 +626,9 @@ adc_ana ana_4 (
     .d_2(chan4_d2),
     .d_3(chan4_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan4_timestamp),
+
     .msix_mask(msix_mask[4]),
     .msix_issue(msix_req[4]),
     .msix_clear(msix_ack[4])
@@ -639,6 +667,9 @@ adc_ana ana_5 (
     .d_1(chan5_d1),
     .d_2(chan5_d2),
     .d_3(chan5_d3),
+
+    .time_counter(time_counter),
+    .time_stamp(chan5_timestamp),
 
     .msix_mask(msix_mask[5]),
     .msix_issue(msix_req[5]),
@@ -679,6 +710,9 @@ adc_ana ana_6 (
     .d_2(chan6_d2),
     .d_3(chan6_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan6_timestamp),
+
     .msix_mask(msix_mask[6]),
     .msix_issue(msix_req[6]),
     .msix_clear(msix_ack[6])
@@ -717,6 +751,9 @@ adc_ana ana_7 (
     .d_1(chan7_d1),
     .d_2(chan7_d2),
     .d_3(chan7_d3),
+
+    .time_counter(time_counter),
+    .time_stamp(chan7_timestamp),
 
     .msix_mask(msix_mask[7]),
     .msix_issue(msix_req[7]),
@@ -757,6 +794,9 @@ adc_ana ana_8 (
     .d_2(chan8_d2),
     .d_3(chan8_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan8_timestamp),
+
     .msix_mask(msix_mask[8]),
     .msix_issue(msix_req[8]),
     .msix_clear(msix_ack[8])
@@ -796,6 +836,9 @@ adc_ana ana_9 (
     .d_2(chan9_d2),
     .d_3(chan9_d3),
 
+    .time_counter(time_counter),
+    .time_stamp(chan9_timestamp),
+
     .msix_mask(msix_mask[9]),
     .msix_issue(msix_req[9]),
     .msix_clear(msix_ack[9])
@@ -834,6 +877,9 @@ adc_ana ana_10 (
     .d_1(chan10_d1),
     .d_2(chan10_d2),
     .d_3(chan10_d3),
+
+    .time_counter(time_counter),
+    .time_stamp(chan10_timestamp),
 
     .msix_mask(msix_mask[10]),
     .msix_issue(msix_req[10]),
@@ -1195,6 +1241,22 @@ begin : adc_app
                 8 : bar1_rp_data[20:0] <= chan8_adr[20:0];
                 9 : bar1_rp_data[20:0] <= chan9_adr[20:0];
                 10 : bar1_rp_data[20:0] <= chan10_adr[20:0];
+              endcase
+            end 
+          7 : 
+            begin
+              case (pci_adr[6:3])
+                0 : bar1_rp_data <= chan0_timestamp;
+                1 : bar1_rp_data <= chan1_timestamp;
+                2 : bar1_rp_data <= chan2_timestamp;
+                3 : bar1_rp_data <= chan3_timestamp;
+                4 : bar1_rp_data <= chan4_timestamp;
+                5 : bar1_rp_data <= chan5_timestamp;
+                6 : bar1_rp_data <= chan6_timestamp;
+                7 : bar1_rp_data <= chan7_timestamp;
+                8 : bar1_rp_data <= chan8_timestamp;
+                9 : bar1_rp_data <= chan9_timestamp;
+                10 : bar1_rp_data <= chan10_timestamp;
               endcase
             end 
           default : bar1_rp_data <= pci_out;
