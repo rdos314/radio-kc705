@@ -82,6 +82,7 @@ ss_phys           DD ?,?
 ss_bar_offset     DD ?
 ss_ints           DW ?
 ss_wait_obj       DW ?
+ss_curr_pos       DD ?
 ss_id             DB ?
 ss_resv           DB ?,?,?
 
@@ -1415,6 +1416,7 @@ oacOk:
     shl edi,5
     add edi,OFFSET sb_signal_arr
     mov es:ss_bar_offset,edi
+    mov es:ss_curr_pos,0
 ;
     mov edx,eax
     xor eax,eax
@@ -1500,22 +1502,22 @@ close_adc_chan_name DB 'Close Adc Channel',0
 close_adc_chan       Proc far
     push ds
     push es
-    push ax
-    push dx
+    push eax
+    push edx
 ;
     mov ax,ADC_HANDLE
     DerefHandle
     jc cacDone
 ;
-    push [ebx].ch_sel
+    mov ax,[ebx].ch_sel
     FreeHandle
-    pop es
 ;
+    mov es,eax
     call CloseChan
 
 cacDone:
-    pop dx
-    pop ax
+    pop edx
+    pop eax
     pop es
     pop ds
     ret
@@ -1534,7 +1536,8 @@ close_adc_chan       Endp
 
 start_wait_for_adc      PROC far
     push ds
-    push ax
+    push fs
+    push eax
     push ebx
 ;
     mov bx,es:cw_handle
@@ -1543,9 +1546,15 @@ start_wait_for_adc      PROC far
     jc start_wait_for_done
 ;
     mov ds,[ebx].ch_sel
+    mov eax,anio_signal_sel
+    mov fs,eax
+;
     mov ds:ss_wait_obj,es
-    mov ax,ds:ss_ints
-    or ax,ax
+    mov eax,ds:ss_curr_pos
+    mov ebx,ds:ss_bar_offset
+    mov ebx,fs:[ebx].sbe_rec_pos
+    and bx,0F000h
+    cmp eax,ebx
     je start_wait_for_done
 ;
     mov ds:ss_wait_obj,0
@@ -1553,7 +1562,8 @@ start_wait_for_adc      PROC far
 
 start_wait_for_done:
     pop ebx
-    pop ax
+    pop eax
+    pop fs
     pop ds
     ret
 start_wait_for_adc Endp
@@ -1617,7 +1627,8 @@ clear_adc Endp
 
 is_adc_idle     PROC far
     push ds
-    push ax
+    push fs
+    push eax
     push ebx
 ;
     mov bx,es:cw_handle
@@ -1625,9 +1636,15 @@ is_adc_idle     PROC far
     DerefHandle
     jc is_idle_done
 ;
+    mov eax,anio_signal_sel
+    mov fs,eax
     mov ds,[ebx].ch_sel
-    mov ax,ds:ss_ints
-    or ax,ax
+;
+    mov eax,ds:ss_curr_pos
+    mov ebx,ds:ss_bar_offset
+    mov ebx,fs:[ebx].sbe_rec_pos
+    and bx,0F000h
+    cmp eax,ebx
     clc
     je is_idle_done
 ;
@@ -1635,7 +1652,8 @@ is_adc_idle     PROC far
 
 is_idle_done:
     pop ebx
-    pop ax
+    pop eax
+    pop fs
     pop ds
     ret
 is_adc_idle Endp
