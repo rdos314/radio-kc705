@@ -1431,6 +1431,9 @@ begin : adc_ana_gen
           end          
           else
           begin
+            if (pci_stop)
+              adr <= adr - 1;
+
             update_adr <= 0;
             msix_sig <= 0;
           end
