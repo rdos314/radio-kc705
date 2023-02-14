@@ -47,10 +47,14 @@ int main(int argc, char **argv)
 {
     int handle;
     int wait = RdosCreateWait();
+    char *buf = (char *)RdosAllocateMem(0x1000);
 
     handle = RdosOpenAdcChannel(0, 92000000, 50);
     RdosAddWaitForAdcChannel(wait, handle, 123);
     RdosWaitTimeout(wait, 5000);
+
+    RdosReadAdcChannel(handle, buf);
+
     RdosCloseWait(wait);
     RdosCloseAdcChannel(handle);
 }

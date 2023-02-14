@@ -1522,6 +1522,55 @@ cacDone:
     pop ds
     ret
 close_adc_chan       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;           NAME:           ReadAdcChannel
+;
+;           description:    Read ADC chan
+;
+;           PARAMETERS:     BX          ADC handle
+;                           ES:EDI      4k sample buffer      
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+read_adc_chan_name DB 'Read Adc Channel',0
+
+read_adc_chan       Proc far
+    push ds
+    push fs
+    push eax
+    push ebx
+    push edx
+;
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc racDone
+;
+    mov ds,[ebx].ch_sel
+    mov eax,anio_signal_sel
+    mov fs,eax
+;
+    mov ebx,es
+    GetSelectorBaseSize
+    add edx,edi
+;
+    mov eax,ds:ss_curr_pos
+    or eax,ds:ss_phys
+    mov ebx,ds:ss_phys+4
+    or ax,867h
+    SetPageEntry
+    clc
+
+racDone:
+    pop edx
+    pop ebx
+    pop eax
+    pop fs
+    pop ds
+    ret
+read_adc_chan       Endp
     
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -1971,6 +2020,12 @@ init_pci    PROC far
     mov edi,OFFSET close_adc_chan_name
     xor dx,dx
     mov ax,close_adc_chan_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET read_adc_chan
+    mov edi,OFFSET read_adc_chan_name
+    xor dx,dx
+    mov ax,read_adc_chan_nr
     RegisterBimodalUserGate
     jmp ipDone
 
