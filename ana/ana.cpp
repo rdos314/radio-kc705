@@ -32,6 +32,40 @@
 #include <math.h>
 #include "rdos.h"
 
+struct TPolar
+{
+    short int SinVal;
+    short int CosVal;
+};
+
+struct TAdcData
+{
+    short int Amp[2];
+    short int Phase[2];
+    struct TPolar Polar[2];
+};
+
+/*##########################################################################
+#
+#   Name       : HandleData
+#
+#   Purpose....:
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void HandleData(struct TAdcData *data)
+{
+    short int sdiff;
+    int diff;
+
+    sdiff = data->Phase[1] - data->Phase[0];
+    diff = (int)sdiff;
+    printf("Diff: %d\r\n", diff);
+}
+
 /*##########################################################################
 #
 #   Name       : main
@@ -48,12 +82,21 @@ int main(int argc, char **argv)
     int handle;
     int wait = RdosCreateWait();
     char *buf = (char *)RdosAllocateMem(0x1000);
+    struct TAdcData *data;
+    int i;
 
-    handle = RdosOpenAdcChannel(0, 92000000, 50);
+    handle = RdosOpenAdcChannel(0, 92400000, 250);
     RdosAddWaitForAdcChannel(wait, handle, 123);
     RdosWaitTimeout(wait, 5000);
 
     RdosReadAdcChannel(handle, buf);
+    data = (struct TAdcData *)buf;
+
+    for (i = 0; i < 256; i++)
+    {
+        HandleData(data);
+        data++;
+    }
 
     RdosCloseWait(wait);
     RdosCloseAdcChannel(handle);
