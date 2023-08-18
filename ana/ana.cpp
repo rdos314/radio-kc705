@@ -58,12 +58,15 @@ struct TAdcData
 ##########################################################################*/
 void HandleData(struct TAdcData *data)
 {
-    short int sdiff;
-    int diff;
+    int amp, phase;
 
-    sdiff = data->Phase[1] - data->Phase[0];
-    diff = (int)sdiff;
-    printf("Diff: %d\r\n", diff);
+    amp = (int)data->Amp[0];
+    phase = (int)data->Phase[0];
+    printf("A: %d (%d) ", amp, phase);
+
+    amp = (int)data->Amp[1];
+    phase = (int)data->Phase[1];
+    printf("B: %d (%d)\r\n", amp, phase);
 }
 
 /*##########################################################################
@@ -71,7 +74,7 @@ void HandleData(struct TAdcData *data)
 #   Name       : main
 #
 #   Purpose....:
-#
++#
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
