@@ -56,17 +56,36 @@ struct TAdcData
 #   Returns....: *
 #
 ##########################################################################*/
-void HandleData(struct TAdcData *data)
+void HandleData(struct TAdcData *data[11], int count[11], int sum[2][11], int offset, int basef, int incr)
 {
-    int amp, phase;
+    int i;
+    struct TAdcData *entry;
+    int maxA, maxB;
+    int fA, fB;
 
-    amp = (int)data->Amp[0];
-    phase = (int)data->Phase[0];
-    printf("A: %d (%d) ", amp, phase);
+    maxA = 0;
+    maxB = 0;
 
-    amp = (int)data->Amp[1];
-    phase = (int)data->Phase[1];
-    printf("B: %d (%d)\r\n", amp, phase);
+    for (i = 0; i < 11; i++)
+    {
+        entry = data[i] + offset;
+        sum[0][i] += entry->Amp[0];
+        sum[1][i] += entry->Amp[1];
+
+        if (entry->Amp[0] > maxA)
+        {
+            maxA = entry->Amp[0];
+            fA = i;
+        }
+        if (entry->Amp[1] > maxB)
+        {
+            maxB = entry->Amp[1];
+            fB = i;
+        }
+    }
+
+    count[fA]++;
+    count[fB]++;
 }
 
 /*##########################################################################
@@ -74,7 +93,7 @@ void HandleData(struct TAdcData *data)
 #   Name       : main
 #
 #   Purpose....:
-+#
+#
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
@@ -82,25 +101,47 @@ void HandleData(struct TAdcData *data)
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int handle;
+    int handle[11];
     int wait = RdosCreateWait();
-    char *buf = (char *)RdosAllocateMem(0x1000);
-    struct TAdcData *data;
+    char *buf[11];
+    struct TAdcData *data[11];
     int i;
+    int count[11];
+    int sum[2][11];
+    int Start = 40000000;
+    int Incr =   2000000;
 
-    handle = RdosOpenAdcChannel(0, 92400000, 250);
-    RdosAddWaitForAdcChannel(wait, handle, 123);
-    RdosWaitTimeout(wait, 5000);
-
-    RdosReadAdcChannel(handle, buf);
-    data = (struct TAdcData *)buf;
-
-    for (i = 0; i < 256; i++)
+    for (i = 0; i < 11; i++)
     {
-        HandleData(data);
-        data++;
+        handle[i] = RdosOpenAdcChannel(i, Start + i * Incr, 500);
+        RdosAddWaitForAdcChannel(wait, handle[i], 123+i);
+
+        buf[i] = (char *)RdosAllocateMem(0x1000);
+        count[i] = 0;
+        sum[0][i] = 0;
+        sum[1][i] = 0;
     }
 
+    RdosWaitTimeout(wait, 5000);
+
+    RdosWaitMilli(2500);
+
+    for (i = 0; i < 11; i++)
+    {
+        RdosReadAdcChannel(handle[i], buf[i]);
+        data[i] = (struct TAdcData *)buf[i];
+    }
+
+    for (i = 0; i < 256; i++)
+        HandleData(data, count, sum, i, Start, Incr);
+
+    RdosWaitMilli(2500);
+
     RdosCloseWait(wait);
-    RdosCloseAdcChannel(handle);
+
+    for (i = 0; i < 11; i++)
+    {
+        printf("%d: A: %d B: %d\r\n", Start + i * Incr, sum[0][i] / 256, sum[1][i] / 256);
+        RdosCloseAdcChannel(handle[i]);
+    }
 }
