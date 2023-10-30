@@ -59,8 +59,8 @@ signal_bar_entry     STRUC
 sbe_size          DD ?
 sbe_phase_incr    DD ?
 
-sbe_send_pos      DD ?
-sbe_rec_pos       DD ?
+sbe_send_pos      DD ?    ; driver ACK pos
+sbe_rec_pos       DD ?    ; ADC report pos
 
 sbe_phys          DD ?,?
 
