@@ -108,12 +108,12 @@ int main(int argc, char **argv)
     int i;
     int count[11];
     int sum[2][11];
-    int Start = 40000000;
-    int Incr =   2000000;
+    int Start = 36500000;
+    int Incr =    100000;
 
     for (i = 0; i < 11; i++)
     {
-        handle[i] = RdosOpenAdcChannel(i, Start + i * Incr, 500);
+        handle[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
         RdosAddWaitForAdcChannel(wait, handle[i], 123+i);
 
         buf[i] = (char *)RdosAllocateMem(0x1000);
