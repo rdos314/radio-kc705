@@ -31,6 +31,7 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
+#include "adcthr"
 
 struct TPolar
 {
@@ -101,51 +102,14 @@ void HandleData(struct TAdcData *data[11], int count[11], int sum[2][11], int of
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int handle[11];
-    int wait = RdosCreateWait();
-    char *buf[11];
-    struct TAdcData *data[11];
     int i;
-    int count[11];
-    int sum[2][11];
+    TAdcThread *adc[11];
     int Start = 36500000;
     int Incr =    100000;
-    long long pos[11];
 
     for (i = 0; i < 11; i++)
-    {
-        handle[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
-        RdosAddWaitForAdcChannel(wait, handle[i], 123+i);
+        adc[i] = new TAdcThread(i, Start + i * Incr, 50);
 
-        buf[i] = (char *)RdosAllocateMem(0x1000);
-        count[i] = 0;
-        sum[0][i] = 0;
-        sum[1][i] = 0;
-    }
-
-    RdosWaitTimeout(wait, 5000);
-
-    RdosWaitMilli(500);
-
-    for (i = 0; i < 11; i++)
-        pos[i] = RdosGetAdcChannelPos(handle[i]);
-
-    for (i = 0; i < 11; i++)
-    {
-        pos[i] = RdosReadAdcChannel(handle[i], buf[i]) - pos[i];
-        data[i] = (struct TAdcData *)buf[i];
-    }
-
-    for (i = 0; i < 256; i++)
-        HandleData(data, count, sum, i, Start, Incr);
-
-    RdosWaitMilli(2500);
-
-    RdosCloseWait(wait);
-
-    for (i = 0; i < 11; i++)
-    {
-        printf("%d: A: %d B: %d\r\n", Start + i * Incr, sum[0][i] / 256, sum[1][i] / 256);
-        RdosCloseAdcChannel(handle[i]);
-    }
+    for(;;)
+        RdosWaitMilli(500);
 }
