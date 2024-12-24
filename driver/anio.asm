@@ -1526,12 +1526,33 @@ close_adc_chan       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
+;           NAME:           GetAdcChannelPos
+;
+;           description:    Get current ADC channel position
+;
+;           PARAMETERS:     BX          ADC handle
+;
+;           RETURNS:        EAX         Position at end of sample
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+get_adc_chan_pos_name DB 'Get Adc Channel Position',0
+
+get_adc_chan_pos       Proc far
+    ret
+get_adc_chan_pos       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
 ;           NAME:           ReadAdcChannel
 ;
 ;           description:    Read ADC chan
 ;
 ;           PARAMETERS:     BX          ADC handle
-;                           ES:EDI      4k sample buffer      
+;                           ES:EDI      8k sample buffer (must be page-aligned)
+;
+;           RETURNS:        EAX         Position at end of sample
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1540,7 +1561,6 @@ read_adc_chan_name DB 'Read Adc Channel',0
 read_adc_chan       Proc far
     push ds
     push fs
-    push eax
     push ebx
     push edx
 ;
@@ -1566,7 +1586,6 @@ read_adc_chan       Proc far
 racDone:
     pop edx
     pop ebx
-    pop eax
     pop fs
     pop ds
     ret
@@ -2020,6 +2039,12 @@ init_pci    PROC far
     mov edi,OFFSET close_adc_chan_name
     xor dx,dx
     mov ax,close_adc_chan_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET get_adc_chan_pos
+    mov edi,OFFSET get_adc_chan_pos_name
+    xor dx,dx
+    mov ax,get_adc_chan_pos_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET read_adc_chan
