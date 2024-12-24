@@ -110,6 +110,7 @@ int main(int argc, char **argv)
     int sum[2][11];
     int Start = 36500000;
     int Incr =    100000;
+    long long pos[11];
 
     for (i = 0; i < 11; i++)
     {
@@ -124,11 +125,14 @@ int main(int argc, char **argv)
 
     RdosWaitTimeout(wait, 5000);
 
-    RdosWaitMilli(2500);
+    RdosWaitMilli(500);
+
+    for (i = 0; i < 11; i++)
+        pos[i] = RdosGetAdcChannelPos(handle[i]);
 
     for (i = 0; i < 11; i++)
     {
-        RdosReadAdcChannel(handle[i], buf[i]);
+        pos[i] = RdosReadAdcChannel(handle[i], buf[i]) - pos[i];
         data[i] = (struct TAdcData *)buf[i];
     }
 

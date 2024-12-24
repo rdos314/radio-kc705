@@ -1570,7 +1570,7 @@ get_adc_chan_pos       Endp
 ;           PARAMETERS:     BX          ADC handle
 ;                           ES:EDI      4k sample buffer (must be page-aligned)
 ;
-;           RETURNS:        EAX         Position at end of sample
+;           RETURNS:        EDX:EAX     Position at end of sample
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1580,6 +1580,7 @@ read_adc_chan       Proc far
     push ds
     push fs
     push ebx
+    push ecx
 ;
     mov ax,ADC_HANDLE
     DerefHandle
@@ -1623,6 +1624,7 @@ racOvDone:
     clc
 
 racDone:
+    pop ecx
     pop ebx
     pop fs
     pop ds
