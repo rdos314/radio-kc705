@@ -83,8 +83,9 @@ ss_bar_offset     DD ?
 ss_ints           DW ?
 ss_wait_obj       DW ?
 ss_curr_pos       DD ?
+ss_curr_time      DD ?,?
 ss_id             DB ?
-ss_resv           DB ?,?,?
+ss_resv           DB ?,?
 
 ss_time_arr       DD 200h DUP(?)
 
@@ -1528,17 +1529,34 @@ close_adc_chan       Endp
 ;
 ;           NAME:           GetAdcChannelPos
 ;
-;           description:    Get current ADC channel position
+;           description:    Get ADC channel position
 ;
 ;           PARAMETERS:     BX          ADC handle
 ;
-;           RETURNS:        EAX         Position at end of sample
+;           RETURNS:        EDX:EAX     Position at start of sample
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 get_adc_chan_pos_name DB 'Get Adc Channel Position',0
 
 get_adc_chan_pos       Proc far
+    push ds
+    push ebx
+;
+    mov ax,ADC_HANDLE
+    DerefHandle
+    jc gacpDone
+;
+    mov ds,[ebx].ch_sel
+    mov eax,ds:ss_time_arr
+    xor edx,edx
+    mov ds:ss_curr_time,eax
+    mov ds:ss_curr_time+4,edx
+    clc
+
+gacpDone:
+    pop ebx
+    pop ds
     ret
 get_adc_chan_pos       Endp
 
@@ -1550,7 +1568,7 @@ get_adc_chan_pos       Endp
 ;           description:    Read ADC chan
 ;
 ;           PARAMETERS:     BX          ADC handle
-;                           ES:EDI      8k sample buffer (must be page-aligned)
+;                           ES:EDI      4k sample buffer (must be page-aligned)
 ;
 ;           RETURNS:        EAX         Position at end of sample
 ;
@@ -1562,7 +1580,6 @@ read_adc_chan       Proc far
     push ds
     push fs
     push ebx
-    push edx
 ;
     mov ax,ADC_HANDLE
     DerefHandle
@@ -1581,10 +1598,31 @@ read_adc_chan       Proc far
     mov ebx,ds:ss_phys+4
     or ax,867h
     SetPageEntry
+;
+    mov eax,ds:ss_curr_pos
+    mov ebx,ds:ss_bar_offset
+    mov fs:[ebx].sbe_send_pos,eax
+;
+    add eax,1000h
+    and eax,1FFFFFh
+    mov ds:ss_curr_pos,eax
+;
+    shr eax,12
+    shl eax,2
+    mov eax,ds:[eax].ss_time_arr
+    mov edx,ds:ss_curr_time+4
+    cmp eax,ds:ss_curr_time
+    jae racOvDone
+
+racOv:
+    inc edx
+    mov ds:ss_curr_time+4,edx
+
+racOvDone:
+    mov ds:ss_curr_time,eax   
     clc
 
 racDone:
-    pop edx
     pop ebx
     pop fs
     pop ds
