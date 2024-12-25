@@ -49,6 +49,7 @@ TAdcNotifyData::TAdcNotifyData(int size)
     FSize = size;
     Amp = new int[size];
     Phase = new int[size];
+    Diff = new int[size - 1];
 }
 
 /*##########################################################################
@@ -66,6 +67,7 @@ TAdcNotifyData::~TAdcNotifyData()
 {
     delete Amp;
     delete Phase;
+    delete Diff;
 }
 
 /*##########################################################################
@@ -81,6 +83,24 @@ TAdcNotifyData::~TAdcNotifyData()
 ##########################################################################*/
 void TAdcNotifyData::HandleAmp()
 {
+    int i;
+    int sum;
+    int val;
+
+    sum = 0;
+    for (i = 0; i < FSize; i++)
+        sum += Amp[i];
+
+    AmpMean = sum / FSize;
+
+    sum = 0;
+    for (i = 0; i < FSize; i++)
+    {
+        val = Amp[i] - AmpMean;
+        sum += val * val;
+    }
+
+    AmpVariance = sum / (FSize - 1);
 }
 
 /*##########################################################################
@@ -96,6 +116,33 @@ void TAdcNotifyData::HandleAmp()
 ##########################################################################*/
 void TAdcNotifyData::HandlePhase()
 {
+    int i;
+    int sum;
+    int count = FSize - 1;
+    int val;
+
+    for (i = 0; i < count; i++)
+    {
+       val = Phase[i+1] - Phase[i];
+       if (val < 0)
+           val += 0x10000;
+       Diff[i] = val;
+    }
+
+    sum = 0;
+    for (i = 0; i < count; i++)
+        sum += Diff[i];
+
+    DiffMean = sum / count;
+
+    sum = 0;
+    for (i = 0; i < count; i++)
+    {
+        val = Diff[i] - DiffMean;
+        sum += val * val;
+    }
+
+    DiffVariance = sum / (count - 1);
 }
 
 /*##########################################################################

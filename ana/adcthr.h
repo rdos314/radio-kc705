@@ -55,6 +55,13 @@ public:
 
     int *Amp;
     int *Phase;
+    int *Diff;
+
+    int AmpMean;
+    int AmpVariance;
+
+    int DiffMean;
+    int DiffVariance;
 
 protected:
     int FSize;
