@@ -31,13 +31,44 @@
 #include "thread.h"
 #include "sigdev.h"
 
+struct TPolar
+{
+    short int SinVal;
+    short int CosVal;
+};
+
+struct TAdcData
+{
+    short int Amp[2];
+    short int Phase[2];
+    struct TPolar Polar[2];
+};
+
+class TAdcNotify
+{
+public:
+    TAdcNotify(int chan, int size);
+    virtual ~TAdcNotify();
+
+    void Delay();
+    int GetSize();
+    void NotifyData(long long time, struct TAdcData *data);
+
+protected:
+    int FSize;
+    int FCount;
+
+    int *FAmp[2];
+    int *FPhase[2];
+};
+
 class TAdcThread : public TThread
 {
 public:
     TAdcThread(int chan);
     ~TAdcThread();
 
-    void Run(int handle);
+    void Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2);
 
 protected:
     virtual void Execute();
@@ -47,6 +78,9 @@ protected:
     int FWait;
 
     long long FTimePos;
+
+    TAdcNotify *FNotify[2];
+
     TSignalDevice FSignal;
 };
 

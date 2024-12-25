@@ -35,6 +35,95 @@
 
 /*##########################################################################
 #
+#   Name       : TAdcNotify::TAdcNotify
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotify::TAdcNotify(int chan, int size)
+{
+    FSize = size;
+    FCount = 0;
+
+    FAmp[0] = new int[size];
+    FAmp[1] = new int[size];
+
+    FPhase[0] = new int[size];
+    FPhase[1] = new int[size];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::~TAdcNotify
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotify::~TAdcNotify()
+{
+    delete FAmp[0];
+    delete FAmp[1];
+    delete FPhase[0];
+    delete FPhase[1];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::GetSize
+#
+#   Purpose....: Get size
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcNotify::GetSize()
+{
+    return FSize;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::Delay
+#
+#   Purpose....: Delay half a period
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotify::Delay()
+{
+    FCount = -FSize / 2;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::NotifyData
+#
+#   Purpose....: Notify new data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotify::NotifyData(long long time, struct TAdcData *data)
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcThread::TAdcThread
 #
 #   Purpose....: Constructor
@@ -69,7 +158,6 @@ TAdcThread::~TAdcThread()
 {
     while (IsRunning())
         RdosWaitMilli(25);
-
 }
 
 /*##########################################################################
@@ -83,8 +171,11 @@ TAdcThread::~TAdcThread()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcThread::Run(int handle)
+void TAdcThread::Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2)
 {
+    FNotify[0] = notify1;
+    FNotify[1] = notify2;
+
     FHandle = handle;
     RdosAddWaitForAdcChannel(FWait, FHandle, 123+ FChan);
     FSignal.Signal();
@@ -103,8 +194,12 @@ void TAdcThread::Run(int handle)
 ##########################################################################*/
 void TAdcThread::Execute()
 {
+    int i;
     long long pos;
+    long long cpos;
+    int incr;
     char *buf = (char *)RdosAllocateMem(0x1000);
+    struct TAdcData *data;
 
     RdosMoveToNewCore();
 
@@ -117,6 +212,18 @@ void TAdcThread::Execute()
     {
         RdosWaitTimeout(FWait, 5000);
         pos = RdosReadAdcChannel(FHandle, buf);
+        cpos = FTimePos;
+        incr = (int)((pos - cpos) / 256);
+        data = (struct TAdcData *)buf;
+
+        for (i = 0; i < 256; i++)
+        {
+            FNotify[0]->NotifyData(cpos, data);
+            FNotify[1]->NotifyData(cpos, data);
+            data++;
+            cpos += incr;
+        }
+        FTimePos = pos;
     }
 
     RdosFreeMem(buf);

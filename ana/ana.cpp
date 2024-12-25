@@ -33,19 +33,6 @@
 #include "rdos.h"
 #include "adcthr"
 
-struct TPolar
-{
-    short int SinVal;
-    short int CosVal;
-};
-
-struct TAdcData
-{
-    short int Amp[2];
-    short int Phase[2];
-    struct TPolar Polar[2];
-};
-
 /*##########################################################################
 #
 #   Name       : main
@@ -61,18 +48,25 @@ int main(int argc, char **argv)
 {
     int i;
     TAdcThread *adc[11];
+    TAdcNotify *notify1[11];
+    TAdcNotify *notify2[11];
     int Start = 36500000;
     int Incr =    100000;
     int HandleArr[11];
 
     for (i = 0; i < 11; i++)
+    {
         adc[i] = new TAdcThread(i);
+        notify1[i] = new TAdcNotify(i, 20);
+        notify2[i] = new TAdcNotify(i, 20);
+        notify2[i]->Delay();
+    }
 
     for (i = 0; i < 11; i++)
         HandleArr[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
 
     for (i = 0; i < 11; i++)
-        adc[i]->Run(HandleArr[i]);
+        adc[i]->Run(HandleArr[i], notify1[i], notify2[i]);
 
     for(;;)
         RdosWaitMilli(500);
