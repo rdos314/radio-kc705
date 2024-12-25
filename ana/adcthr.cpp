@@ -379,7 +379,7 @@ void TAdcThread::Execute()
         incr = (int)((pos - cpos) / 256);
         data = (struct TAdcData *)buf;
 
-        for (i = 0; i < 256; i++)
+        for (i = 0; i < 256 && FInstalled; i++)
         {
             ok = FNotify[0]->AddData(cpos, data);
             if (ok)
