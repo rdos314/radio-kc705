@@ -81,26 +81,28 @@ TAdcNotifyData::~TAdcNotifyData()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcNotifyData::HandleAmp()
+void TAdcNotifyData::HandleAmp(int *mean, int *var)
 {
     int i;
     int sum;
     int val;
+    int m;
 
     sum = 0;
     for (i = 0; i < FSize; i++)
         sum += Amp[i];
 
-    AmpMean = sum / FSize;
+    m = sum / FSize;
 
     sum = 0;
     for (i = 0; i < FSize; i++)
     {
-        val = Amp[i] - AmpMean;
+        val = Amp[i] - m;
         sum += val * val;
     }
 
-    AmpVariance = sum / (FSize - 1);
+    *mean = m;
+    *var = sum / (FSize - 1);
 }
 
 /*##########################################################################
@@ -114,12 +116,13 @@ void TAdcNotifyData::HandleAmp()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcNotifyData::HandlePhase()
+void TAdcNotifyData::HandlePhase(int *mean, int *var)
 {
     int i;
     int sum;
     int count = FSize - 1;
     int val;
+    int m;
 
     for (i = 0; i < count; i++)
     {
@@ -133,16 +136,17 @@ void TAdcNotifyData::HandlePhase()
     for (i = 0; i < count; i++)
         sum += Diff[i];
 
-    DiffMean = sum / count;
+    m = sum / count;
 
     sum = 0;
     for (i = 0; i < count; i++)
     {
-        val = Diff[i] - DiffMean;
+        val = Diff[i] - m;
         sum += val * val;
     }
 
-    DiffVariance = sum / (count - 1);
+    *mean = m;
+    *var = sum / (count - 1);
 }
 
 /*##########################################################################
@@ -213,16 +217,42 @@ void TAdcNotify::Delay()
 
 /*##########################################################################
 #
-#   Name       : TAdcNotify::NotifyData
+#   Name       : TAdcNotify::HandleMean
 #
-#   Purpose....: Notify new data
+#   Purpose....: Handle mean calculation & notification
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcNotify::NotifyData(long long time, struct TAdcData *data)
+void TAdcNotify::HandleMean()
+{
+    struct TAdcMeanData md;
+
+    FData1.HandleAmp(md.AmpMean, md.AmpVar);
+    FData2.HandleAmp(md.AmpMean+1, md.AmpVar+1);
+    FData1.HandlePhase(md.DiffMean, md.DiffVar);
+    FData2.HandlePhase(md.DiffMean+1, md.DiffVar+1);
+    md.time = FTime;
+
+    FCount = 0;
+
+    Notify(&md);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::AddData
+#
+#   Purpose....: Add new data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotify::AddData(long long time, struct TAdcData *data)
 {
     if (FCount >= 0)
     {
@@ -236,17 +266,25 @@ void TAdcNotify::NotifyData(long long time, struct TAdcData *data)
             FTime = time;
 
         if (FCount == FSize)
-        {
-            FData1.HandleAmp();
-            FData2.HandleAmp();
-            FData1.HandlePhase();
-            FData2.HandlePhase();
-
-            FCount = 0;
-        }
+            HandleMean();
     }
     else
         FCount++;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::Notify
+#
+#   Purpose....: Notify mean data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotify::Notify(struct TAdcMeanData *data)
+{
 }
 
 /*##########################################################################
@@ -345,8 +383,8 @@ void TAdcThread::Execute()
 
         for (i = 0; i < 256; i++)
         {
-            FNotify[0]->NotifyData(cpos, data);
-            FNotify[1]->NotifyData(cpos, data);
+            FNotify[0]->AddData(cpos, data);
+            FNotify[1]->AddData(cpos, data);
             data++;
             cpos += incr;
         }
