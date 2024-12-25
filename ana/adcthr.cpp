@@ -44,14 +44,11 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcThread::TAdcThread(int chan, int freq, int periods)
+TAdcThread::TAdcThread(int chan)
 {
     char str[40];
 
-    FHandle = RdosOpenAdcChannel(chan, freq, periods);
-
-    FWait = RdosCreateWait();
-    RdosAddWaitForAdcChannel(FWait, FHandle, 123+chan);
+    FChan = chan;
 
     sprintf(str, "Ana %d", chan);
     Start(str, 0x4000);
@@ -77,6 +74,24 @@ TAdcThread::~TAdcThread()
 
 /*##########################################################################
 #
+#   Name       : TAdcThread::Run
+#
+#   Purpose....: Run
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcThread::Run(int handle)
+{
+    FHandle = handle;
+    RdosAddWaitForAdcChannel(FWait, FHandle, 123+ FChan);
+    FSignal.Signal();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcThread::Execute
 #
 #   Purpose....: Execute
@@ -93,13 +108,15 @@ void TAdcThread::Execute()
 
     RdosMoveToNewCore();
 
-    RdosWaitTimeout(FWait, 5000);
+    FWait = RdosCreateWait();
+    FSignal.WaitForever();
+
     FTimePos = RdosGetAdcChannelPos(FHandle);
 
     while (FInstalled)
     {
-        pos = RdosReadAdcChannel(FHandle, buf);
         RdosWaitTimeout(FWait, 5000);
+        pos = RdosReadAdcChannel(FHandle, buf);
     }
 
     RdosFreeMem(buf);

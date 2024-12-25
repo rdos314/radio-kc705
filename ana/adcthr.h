@@ -34,17 +34,20 @@
 class TAdcThread : public TThread
 {
 public:
-    TAdcThread(int chan, int freq, int periods);
+    TAdcThread(int chan);
     ~TAdcThread();
+
+    void Run(int handle);
 
 protected:
     virtual void Execute();
 
+    int FChan;
     int FHandle;
     int FWait;
 
     long long FTimePos;
-
+    TSignalDevice FSignal;
 };
 
 #endif

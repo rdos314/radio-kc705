@@ -1548,6 +1548,12 @@ get_adc_chan_pos       Proc far
     jc gacpDone
 ;
     mov ds,[ebx].ch_sel
+
+gacLoop:
+    mov eax,ds:ss_time_arr+4
+    or eax,eax
+    jz gacLoop
+;
     mov eax,ds:ss_time_arr
     xor edx,edx
     mov ds:ss_curr_time,eax

@@ -48,49 +48,6 @@ struct TAdcData
 
 /*##########################################################################
 #
-#   Name       : HandleData
-#
-#   Purpose....:
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void HandleData(struct TAdcData *data[11], int count[11], int sum[2][11], int offset, int basef, int incr)
-{
-    int i;
-    struct TAdcData *entry;
-    int maxA, maxB;
-    int fA, fB;
-
-    maxA = 0;
-    maxB = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        entry = data[i] + offset;
-        sum[0][i] += entry->Amp[0];
-        sum[1][i] += entry->Amp[1];
-
-        if (entry->Amp[0] > maxA)
-        {
-            maxA = entry->Amp[0];
-            fA = i;
-        }
-        if (entry->Amp[1] > maxB)
-        {
-            maxB = entry->Amp[1];
-            fB = i;
-        }
-    }
-
-    count[fA]++;
-    count[fB]++;
-}
-
-/*##########################################################################
-#
 #   Name       : main
 #
 #   Purpose....:
@@ -106,9 +63,16 @@ int main(int argc, char **argv)
     TAdcThread *adc[11];
     int Start = 36500000;
     int Incr =    100000;
+    int HandleArr[11];
 
     for (i = 0; i < 11; i++)
-        adc[i] = new TAdcThread(i, Start + i * Incr, 50);
+        adc[i] = new TAdcThread(i);
+
+    for (i = 0; i < 11; i++)
+        HandleArr[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
+
+    for (i = 0; i < 11; i++)
+        adc[i]->Run(HandleArr[i]);
 
     for(;;)
         RdosWaitMilli(500);
