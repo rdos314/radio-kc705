@@ -48,23 +48,15 @@
 int main(int argc, char **argv)
 {
     int i;
-    TAdcThread *adc[11];
-    TAdcAnaChan *ana[11];
+    TAdcAna ana(20);
     int Start = 36500000;
     int Incr =    100000;
-    int HandleArr[11];
 
     for (i = 0; i < 11; i++)
-    {
-        adc[i] = new TAdcThread(i);
-        ana[i] = new TAdcAnaChan(adc[i], i, 20);
-    }
+        ana.Add(i, Start + i * Incr, 50);
 
     for (i = 0; i < 11; i++)
-        HandleArr[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
-
-    for (i = 0; i < 11; i++)
-        ana[i]->Run(HandleArr[i]);
+        ana.Run(i);
 
     for(;;)
         RdosWaitMilli(500);

@@ -108,13 +108,15 @@ void TAdcAnaNotify::Notify()
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAnaChan::TAdcAnaChan(TAdcThread *adc, int chan, int size)
+TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
  : Notify1(this, chan, size),
    Notify2(this, chan, size)
 {
-    FAdc = adc;
     Notify2.Delay();
     Pos = 0;
+    Freq = freq;
+    FAdc = new TAdcThread(chan);
+    FHandle = RdosOpenAdcChannel(chan, freq, periods);
 }
 
 /*##########################################################################
@@ -130,6 +132,7 @@ TAdcAnaChan::TAdcAnaChan(TAdcThread *adc, int chan, int size)
 ##########################################################################*/
 TAdcAnaChan::~TAdcAnaChan()
 {
+    RdosCloseAdcChannel(FHandle);
 }
 
 /*##########################################################################
@@ -143,9 +146,9 @@ TAdcAnaChan::~TAdcAnaChan()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAnaChan::Run(int handle)
+void TAdcAnaChan::Run()
 {
-    FAdc->Run(handle, &Notify1, &Notify2);
+    FAdc->Run(FHandle, &Notify1, &Notify2);
 }
 
 /*##########################################################################
@@ -181,4 +184,80 @@ struct TAdcMeanData *TAdcAnaChan::Get()
 void TAdcAnaChan::Notify()
 {
     Pos++;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::TAdcAna
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcAna::TAdcAna(int size)
+{
+    int i;
+
+    FSize = size;
+
+    for (i = 0; i < 10; i++)
+        FChanArr[i] = 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::~TAdcAna
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcAna::~TAdcAna()
+{
+    int i;
+
+    for (i = 0; i < 10; i++)
+        if (FChanArr[i])
+            delete FChanArr[i];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Add
+#
+#   Purpose....: Add channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Add(int chan, int freq, int periods)
+{
+    FChanArr[chan] = new TAdcAnaChan(chan, freq, periods, FSize);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Run
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Run(int chan)
+{
+    TAdcAnaChan *AnaChan = FChanArr[chan];
+
+    if (AnaChan)
+        AnaChan->Run();
 }

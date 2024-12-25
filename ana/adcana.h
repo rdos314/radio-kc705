@@ -50,13 +50,15 @@ protected:
 class TAdcAnaChan
 {
 friend class TAdcAnaNotify;
+friend class TAdcAna;
 public:
-    TAdcAnaChan(TAdcThread *adc, int chan, int size);
+    TAdcAnaChan(int chan, int freq, int periods, int size);
     virtual ~TAdcAnaChan();
 
-    void Run(int handle);
+    int Freq;
 
 protected:
+    void Run();
     struct TAdcMeanData *Get();
     void Notify();
 
@@ -64,9 +66,24 @@ protected:
     TAdcAnaNotify Notify2;
 
     TAdcThread *FAdc;
+    int FHandle;
 
     int Pos;
     struct TAdcMeanData Data[0x1000];
+};
+
+class TAdcAna
+{
+public:
+    TAdcAna(int size);
+    virtual ~TAdcAna();
+
+    void Add(int chan, int freq, int periods);
+    void Run(int chan);
+
+protected:
+    int FSize;
+    TAdcAnaChan *FChanArr[11];
 };
 
 #endif
