@@ -55,8 +55,7 @@ int main(int argc, char **argv)
     for (i = 0; i < 11; i++)
         ana.Add(i, Start + i * Incr, 50);
 
-    for (i = 0; i < 11; i++)
-        ana.Run(i);
+    ana.Run();
 
     for(;;)
         RdosWaitMilli(500);

@@ -203,7 +203,7 @@ TAdcAna::TAdcAna(int size)
 
     FSize = size;
 
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < 11; i++)
         FChanArr[i] = 0;
 }
 
@@ -222,7 +222,7 @@ TAdcAna::~TAdcAna()
 {
     int i;
 
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < 11; i++)
         if (FChanArr[i])
             delete FChanArr[i];
 }
@@ -254,10 +254,39 @@ void TAdcAna::Add(int chan, int freq, int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::Run(int chan)
+void TAdcAna::Run()
 {
-    TAdcAnaChan *AnaChan = FChanArr[chan];
+    int i;
+    TAdcAnaChan *chan;
 
-    if (AnaChan)
-        AnaChan->Run();
+    for (i = 0; i < 11; i++)
+    {
+        chan = FChanArr[i];
+        if (chan)
+            chan->Run();
+    }
+
+    Start("Ana", 0x4000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Execute
+#
+#   Purpose....: Execute
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Execute()
+{
+
+    RdosMoveToNewCore();
+
+    while (FInstalled)
+    {
+        RdosWaitMilli(50);
+    }
 }

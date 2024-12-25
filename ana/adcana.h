@@ -72,16 +72,18 @@ protected:
     struct TAdcMeanData Data[0x1000];
 };
 
-class TAdcAna
+class TAdcAna : public TThread
 {
 public:
     TAdcAna(int size);
     virtual ~TAdcAna();
 
     void Add(int chan, int freq, int periods);
-    void Run(int chan);
+    void Run();
 
 protected:
+    virtual void Execute();
+
     int FSize;
     TAdcAnaChan *FChanArr[11];
 };
