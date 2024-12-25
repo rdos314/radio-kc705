@@ -421,8 +421,8 @@ void TAdcAna::AnaTime(long long time)
 
         if (ok)
         {
-            Amp1[i] = (double)data.AmpMean[0] / 8192.0;
-            Amp2[i] = (double)data.AmpMean[1] / 8192.0;
+            Amp1[i] = (double)data.AmpMean[0] / 7300.0;  // should be 8192!
+            Amp2[i] = (double)data.AmpMean[1] / 7300.0;  // should be 8192!
             Diff1[i] = (double)data.DiffMean[0] / 65536.0;
             Diff2[i] = (double)data.DiffMean[1] / 65536.0;
         }
