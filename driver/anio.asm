@@ -1467,8 +1467,6 @@ oacCountLowOk:
     mov eax,es:ss_phys+4
     mov ds:[edi].sbe_phys+4,eax
 ;
-    mov ds:[edi].sbe_run,1
-;
     mov ax,ADC_HANDLE
     mov cx,SIZE chan_handle_seg
     AllocateHandle
@@ -1541,6 +1539,7 @@ get_adc_chan_pos_name DB 'Get Adc Channel Position',0
 
 get_adc_chan_pos       Proc far
     push ds
+    push fs
     push ebx
 ;
     mov ax,ADC_HANDLE
@@ -1548,13 +1547,18 @@ get_adc_chan_pos       Proc far
     jc gacpDone
 ;
     mov ds,[ebx].ch_sel
+    mov eax,anio_signal_sel
+    mov fs,eax
+;
+    mov ebx,ds:ss_bar_offset
+    mov fs:[ebx].sbe_run,1
 
 gacLoop:
-    mov eax,ds:ss_time_arr+4
+    pause
+    mov eax,ds:ss_time_arr
     or eax,eax
     jz gacLoop
 ;
-    mov eax,ds:ss_time_arr
     xor edx,edx
     mov ds:ss_curr_time,eax
     mov ds:ss_curr_time+4,edx
@@ -1562,6 +1566,7 @@ gacLoop:
 
 gacpDone:
     pop ebx
+    pop fs
     pop ds
     ret
 get_adc_chan_pos       Endp
