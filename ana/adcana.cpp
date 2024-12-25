@@ -363,15 +363,29 @@ long long TAdcAna::GetStart()
 void TAdcAna::AnaTime(long long time)
 {
     int i;
-    bool ok;
+    bool ok = true;
     TAdcAnaChan *chan;
     struct TAdcMeanData data;
+    double Amp1[11];
+    double Amp2[11];
+    double Diff1[11];
+    double Diff2[11];
 
-    for (i = 0; i < 11; i++)
+    for (i = 0; i < 11 && ok; i++)
     {
         chan = FChanArr[i];
         if (chan)
             ok = chan->GetTime(time, &data);
+        else
+            ok = false;
+
+        if (ok)
+        {
+            Amp1[i] = (double)data.AmpMean[0] / 8192.0;
+            Amp2[i] = (double)data.AmpMean[1] / 8192.0;
+            Diff1[i] = (double)data.DiffMean[0] / 65536.0;
+            Diff2[i] = (double)data.DiffMean[1] / 65536.0;
+        }
     }
 }
 
