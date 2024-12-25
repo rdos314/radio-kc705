@@ -115,6 +115,7 @@ TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
     Notify2.Delay();
     Pos = 0;
     Freq = freq;
+    Periods = periods;
     FAdc = new TAdcThread(chan);
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
 }
@@ -351,6 +352,44 @@ long long TAdcAna::GetStart()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::CalcFreq
+#
+#   Purpose....: Calculate frequency
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::CalcFreq(double Diff[11])
+{
+    double val;
+    int f[11];
+    int i;
+    TAdcAnaChan *chan;
+    int sum;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FChanArr[i];
+        if (chan)
+        {
+            val = (double)chan->Periods / 2.0;
+            val = Diff[i] / val;
+            val *= (double)chan->Freq;
+            f[i] = chan->Freq + (int)val;
+        }
+    }
+
+    sum = 0;
+    for (i = 0; i < 11; i++)
+        sum += f[i];
+
+    return sum / 11;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::AnaTime
 #
 #   Purpose....: Ana time
@@ -370,6 +409,7 @@ void TAdcAna::AnaTime(long long time)
     double Amp2[11];
     double Diff1[11];
     double Diff2[11];
+    int f[2];
 
     for (i = 0; i < 11 && ok; i++)
     {
@@ -386,6 +426,12 @@ void TAdcAna::AnaTime(long long time)
             Diff1[i] = (double)data.DiffMean[0] / 65536.0;
             Diff2[i] = (double)data.DiffMean[1] / 65536.0;
         }
+    }
+
+    if (ok)
+    {
+        f[0] = CalcFreq(Diff1);
+        f[1] = CalcFreq(Diff2);
     }
 }
 

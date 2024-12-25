@@ -56,6 +56,7 @@ public:
     virtual ~TAdcAnaChan();
 
     int Freq;
+    int Periods;
 
 protected:
     bool GetTime(long long time, struct TAdcMeanData *data);
@@ -85,6 +86,7 @@ public:
 
 protected:
     long long GetStart();
+    int CalcFreq(double Diff[11]);
     void AnaTime(long long time);
 
     virtual void Execute();
