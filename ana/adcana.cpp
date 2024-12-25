@@ -266,12 +266,14 @@ void TAdcAna::Run()
             chan->Run();
     }
 
-    Start("Ana", 0x4000);
+    Execute();
+
+//    Start("Ana", 0x4000);
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::Execute
+#   Name       : TAdcAna::Run
 #
 #   Purpose....: Execute
 #
@@ -282,10 +284,7 @@ void TAdcAna::Run()
 ##########################################################################*/
 void TAdcAna::Execute()
 {
-
-    RdosMoveToNewCore();
-
-    while (FInstalled)
+    for (;;)
     {
         RdosWaitMilli(50);
     }

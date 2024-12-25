@@ -72,7 +72,7 @@ protected:
     struct TAdcMeanData Data[0x1000];
 };
 
-class TAdcAna : public TThread
+class TAdcAna
 {
 public:
     TAdcAna(int size);
