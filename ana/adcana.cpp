@@ -188,6 +188,56 @@ void TAdcAnaChan::Notify()
 
 /*##########################################################################
 #
+#   Name       : TAdcAnaChan::GetTime
+#
+#   Purpose....: Get time data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAnaChan::GetTime(long long time, struct TAdcMeanData *data)
+{
+    int i = 0;
+    int pos;
+    int tdiff;
+    int rdiff;
+    int p0, p1;
+
+    for (i = 0; i < Pos; i++)
+    {
+        if (Data[i].time > time)
+        {
+            pos = i;
+            break;
+        }
+    }
+
+    if (pos)
+    {
+        tdiff = (int)(Data[pos].time - Data[pos-1].time);
+        rdiff = (int)(time - Data[pos-1].time);
+        p0 = 100 * rdiff / tdiff;
+        p1 = 100 - p0;
+
+        data->time = time;
+        data->AmpMean[0] = (p0 * Data[pos].AmpMean[0] + p1 * Data[pos-1].AmpMean[0]) / 100;
+        data->AmpMean[1] = (p0 * Data[pos].AmpMean[1] + p1 * Data[pos-1].AmpMean[1]) / 100;
+        data->AmpVar[0] = (p0 * Data[pos].AmpVar[0] + p1 * Data[pos-1].AmpVar[0]) / 100;
+        data->AmpVar[1] = (p0 * Data[pos].AmpVar[1] + p1 * Data[pos-1].AmpVar[1]) / 100;
+        data->DiffMean[0] = (p0 * Data[pos].DiffMean[0] + p1 * Data[pos-1].DiffMean[0]) / 100;
+        data->DiffMean[1] = (p0 * Data[pos].DiffMean[1] + p1 * Data[pos-1].DiffMean[1]) / 100;
+        data->DiffVar[0] = (p0 * Data[pos].DiffVar[0] + p1 * Data[pos-1].DiffVar[0]) / 100;
+        data->DiffVar[1] = (p0 * Data[pos].DiffVar[1] + p1 * Data[pos-1].DiffVar[1]) / 100;
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -273,6 +323,60 @@ void TAdcAna::Run()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::GetStart
+#
+#   Purpose....: Get start point
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+long long TAdcAna::GetStart()
+{
+    int i;
+    TAdcAnaChan *chan;
+    long long time = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FChanArr[i];
+        if (chan)
+            if (chan->Data[0].time > time)
+                time = chan->Data[0].time;
+    }
+
+    return time;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::AnaTime
+#
+#   Purpose....: Ana time
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::AnaTime(long long time)
+{
+    int i;
+    bool ok;
+    TAdcAnaChan *chan;
+    struct TAdcMeanData data;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FChanArr[i];
+        if (chan)
+            ok = chan->GetTime(time, &data);
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::Run
 #
 #   Purpose....: Execute
@@ -284,6 +388,11 @@ void TAdcAna::Run()
 ##########################################################################*/
 void TAdcAna::Execute()
 {
+    long long time;
+
+    time = GetStart();
+    AnaTime(time);
+
     for (;;)
     {
         RdosWaitMilli(50);

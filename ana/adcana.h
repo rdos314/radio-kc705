@@ -58,6 +58,8 @@ public:
     int Freq;
 
 protected:
+    bool GetTime(long long time, struct TAdcMeanData *data);
+
     void Run();
     struct TAdcMeanData *Get();
     void Notify();
@@ -82,6 +84,9 @@ public:
     void Run();
 
 protected:
+    long long GetStart();
+    void AnaTime(long long time);
+
     virtual void Execute();
 
     int FSize;
