@@ -44,6 +44,22 @@ struct TAdcData
     struct TPolar Polar[2];
 };
 
+class TAdcNotifyData
+{
+public:
+    TAdcNotifyData(int size);
+    virtual ~TAdcNotifyData();
+
+    void HandleAmp();
+    void HandlePhase();
+
+    int *Amp;
+    int *Phase;
+
+protected:
+    int FSize;
+};
+
 class TAdcNotify
 {
 public:
@@ -58,8 +74,9 @@ protected:
     int FSize;
     int FCount;
 
-    int *FAmp[2];
-    int *FPhase[2];
+    long long FTime;
+    TAdcNotifyData FData1;
+    TAdcNotifyData FData2;
 };
 
 class TAdcThread : public TThread

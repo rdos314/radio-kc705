@@ -35,6 +35,71 @@
 
 /*##########################################################################
 #
+#   Name       : TAdcNotifyData::TAdcNotifyData
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotifyData::TAdcNotifyData(int size)
+{
+    FSize = size;
+    Amp = new int[size];
+    Phase = new int[size];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotifyData::~TAdcNotifyData
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotifyData::~TAdcNotifyData()
+{
+    delete Amp;
+    delete Phase;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotifyData::HandleAmp
+#
+#   Purpose....: Handle amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotifyData::HandleAmp()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotifyData::HandlePhase
+#
+#   Purpose....: Handle phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcNotifyData::HandlePhase()
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcNotify::TAdcNotify
 #
 #   Purpose....: Constructor
@@ -45,15 +110,11 @@
 #
 ##########################################################################*/
 TAdcNotify::TAdcNotify(int chan, int size)
+ : FData1(size),
+   FData2(size)
 {
     FSize = size;
     FCount = 0;
-
-    FAmp[0] = new int[size];
-    FAmp[1] = new int[size];
-
-    FPhase[0] = new int[size];
-    FPhase[1] = new int[size];
 }
 
 /*##########################################################################
@@ -69,10 +130,6 @@ TAdcNotify::TAdcNotify(int chan, int size)
 ##########################################################################*/
 TAdcNotify::~TAdcNotify()
 {
-    delete FAmp[0];
-    delete FAmp[1];
-    delete FPhase[0];
-    delete FPhase[1];
 }
 
 /*##########################################################################
@@ -120,6 +177,29 @@ void TAdcNotify::Delay()
 ##########################################################################*/
 void TAdcNotify::NotifyData(long long time, struct TAdcData *data)
 {
+    if (FCount >= 0)
+    {
+        FData1.Amp[FCount] = data->Amp[0];
+        FData2.Amp[FCount] = data->Amp[1];
+        FData1.Phase[FCount] = data->Phase[0];
+        FData2.Phase[FCount] = data->Phase[1];
+        FCount++;
+
+        if (2 * FCount == FSize)
+            FTime = time;
+
+        if (FCount == FSize)
+        {
+            FData1.HandleAmp();
+            FData2.HandleAmp();
+            FData1.HandlePhase();
+            FData2.HandlePhase();
+
+            FCount = 0;
+        }
+    }
+    else
+        FCount++;
 }
 
 /*##########################################################################
