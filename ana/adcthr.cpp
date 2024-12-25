@@ -230,19 +230,23 @@ void TAdcNotify::Delay()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcNotify::HandleMean()
+bool TAdcNotify::HandleMean()
 {
-    struct TAdcMeanData md;
+    struct TAdcMeanData *md = Get();
 
-    FData1.HandleAmp(md.AmpMean, md.AmpVar);
-    FData2.HandleAmp(md.AmpMean+1, md.AmpVar+1);
-    FData1.HandlePhase(md.DiffMean, md.DiffVar);
-    FData2.HandlePhase(md.DiffMean+1, md.DiffVar+1);
-    md.time = FTime;
-
-    FCount = 0;
-
-    Notify(&md);
+    if (md)
+    {
+        FData1.HandleAmp(md->AmpMean, md->AmpVar);
+        FData2.HandleAmp(md->AmpMean+1, md->AmpVar+1);
+        FData1.HandlePhase(md->DiffMean, md->DiffVar);
+        FData2.HandlePhase(md->DiffMean+1, md->DiffVar+1);
+        md->time = FTime;
+        Notify();
+        FCount = 0;
+        return true;
+    }
+    else
+        return false;
 }
 
 /*##########################################################################
@@ -256,8 +260,10 @@ void TAdcNotify::HandleMean()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcNotify::AddData(long long time, struct TAdcData *data)
+bool TAdcNotify::AddData(long long time, struct TAdcData *data)
 {
+    bool ok = true;
+
     if (FCount >= 0)
     {
         FData1.Amp[FCount] = data->Amp[0];
@@ -270,25 +276,12 @@ void TAdcNotify::AddData(long long time, struct TAdcData *data)
             FTime = time;
 
         if (FCount == FSize)
-            HandleMean();
+            ok = HandleMean();
     }
     else
         FCount++;
-}
 
-/*##########################################################################
-#
-#   Name       : TAdcNotify::Notify
-#
-#   Purpose....: Notify mean data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcNotify::Notify(struct TAdcMeanData *data)
-{
+    return ok;
 }
 
 /*##########################################################################
@@ -363,6 +356,7 @@ void TAdcThread::Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2)
 ##########################################################################*/
 void TAdcThread::Execute()
 {
+    bool ok;
     int i;
     long long pos;
     long long cpos;
@@ -387,8 +381,13 @@ void TAdcThread::Execute()
 
         for (i = 0; i < 256; i++)
         {
-            FNotify[0]->AddData(cpos, data);
-            FNotify[1]->AddData(cpos, data);
+            ok = FNotify[0]->AddData(cpos, data);
+            if (ok)
+                ok = FNotify[1]->AddData(cpos, data);
+
+            if (!ok)
+                FInstalled = false;
+
             data++;
             cpos += incr;
         }

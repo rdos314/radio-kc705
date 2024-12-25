@@ -31,7 +31,8 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
-#include "adcthr"
+#include "adcthr.h"
+#include "adcana.h"
 
 /*##########################################################################
 #
@@ -48,8 +49,7 @@ int main(int argc, char **argv)
 {
     int i;
     TAdcThread *adc[11];
-    TAdcNotify *notify1[11];
-    TAdcNotify *notify2[11];
+    TAdcAnaChan *ana[11];
     int Start = 36500000;
     int Incr =    100000;
     int HandleArr[11];
@@ -57,16 +57,14 @@ int main(int argc, char **argv)
     for (i = 0; i < 11; i++)
     {
         adc[i] = new TAdcThread(i);
-        notify1[i] = new TAdcNotify(i, 20);
-        notify2[i] = new TAdcNotify(i, 20);
-        notify2[i]->Delay();
+        ana[i] = new TAdcAnaChan(adc[i], i, 20);
     }
 
     for (i = 0; i < 11; i++)
         HandleArr[i] = RdosOpenAdcChannel(i, Start + i * Incr, 50);
 
     for (i = 0; i < 11; i++)
-        adc[i]->Run(HandleArr[i], notify1[i], notify2[i]);
+        ana[i]->Run(HandleArr[i]);
 
     for(;;)
         RdosWaitMilli(500);

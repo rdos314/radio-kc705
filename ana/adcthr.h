@@ -78,12 +78,13 @@ public:
 
     void Delay();
     int GetSize();
-    void AddData(long long time, struct TAdcData *data);
+    bool AddData(long long time, struct TAdcData *data);
 
-    virtual void Notify(struct TAdcMeanData *data);
+    virtual struct TAdcMeanData *Get() = 0;
+    virtual void Notify() = 0;
 
 protected:
-    void HandleMean();
+    bool HandleMean();
 
     int FSize;
     int FCount;
