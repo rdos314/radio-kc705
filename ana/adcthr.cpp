@@ -127,8 +127,12 @@ void TAdcNotifyData::HandlePhase(int *mean, int *var)
     for (i = 0; i < count; i++)
     {
        val = Phase[i+1] - Phase[i];
-       if (val < 0)
+
+       if (val < -32767)
            val += 0x10000;
+       else if (val > 32767)
+           val -= 0x10000;
+
        Diff[i] = val;
     }
 
