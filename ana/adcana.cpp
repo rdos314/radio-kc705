@@ -45,9 +45,12 @@
 #
 ##########################################################################*/
 TAdcAnaNotify::TAdcAnaNotify(TAdcAnaChan *ana, int chan, int size)
- : TAdcNotify(chan, size)
+ : FData1(size),
+   FData2(size)
 {
     FAna = ana;
+    FSize = size;
+    FCount = 0;
 }
 
 /*##########################################################################
@@ -63,6 +66,103 @@ TAdcAnaNotify::TAdcAnaNotify(TAdcAnaChan *ana, int chan, int size)
 ##########################################################################*/
 TAdcAnaNotify::~TAdcAnaNotify()
 {
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaNotify::GetSize
+#
+#   Purpose....: Get size
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAnaNotify::GetSize()
+{
+    return FSize;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaNotify::Delay
+#
+#   Purpose....: Delay half a period
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAnaNotify::Delay()
+{
+    FCount = -FSize / 2;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaNotify::HandleMean
+#
+#   Purpose....: Handle mean calculation & notification
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAnaNotify::HandleMean()
+{
+    struct TAdcMeanData *md = Get();
+
+    if (md)
+    {
+        FData1.HandleAmp(md->AmpMean, md->AmpVar);
+        FData2.HandleAmp(md->AmpMean+1, md->AmpVar+1);
+        FData1.HandlePhase(md->DiffMean, md->DiffVar);
+        FData2.HandlePhase(md->DiffMean+1, md->DiffVar+1);
+        md->time = FTime;
+        Notify();
+        FCount = 0;
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaNotify::AddData
+#
+#   Purpose....: Add new data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAnaNotify::AddData(long long time, struct TAdcData *data)
+{
+    bool ok = true;
+
+    if (FCount >= 0)
+    {
+        FData1.Amp[FCount] = data->Amp[0];
+        FData2.Amp[FCount] = data->Amp[1];
+        FData1.Phase[FCount] = data->Phase[0];
+        FData2.Phase[FCount] = data->Phase[1];
+        FCount++;
+
+        if (2 * FCount == FSize)
+            FTime = time;
+
+        if (FCount == FSize)
+            ok = HandleMean();
+    }
+    else
+        FCount++;
+
+    return ok;
 }
 
 /*##########################################################################
@@ -183,7 +283,29 @@ void TAdcAnaChan::SetupRaw(int size)
 ##########################################################################*/
 void TAdcAnaChan::Run()
 {
-    FAdc->Run(FHandle, &Notify1, &Notify2);
+    FAdc->Run(FHandle, this);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaChan::AddData
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAnaChan::AddData(long long pos, struct TAdcData *data)
+{
+    bool ok;
+
+    ok = Notify1.AddData(pos, data);
+    if (ok)
+        ok = Notify2.AddData(pos, data);
+
+    return ok;
 }
 
 /*##########################################################################

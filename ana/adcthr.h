@@ -53,6 +53,8 @@ struct TAdcMeanData
     int DiffVar[2];
 };
 
+class TAdcAnaChan;
+
 class TAdcNotifyData
 {
 public:
@@ -70,37 +72,13 @@ protected:
     int FSize;
 };
 
-class TAdcNotify
-{
-public:
-    TAdcNotify(int chan, int size);
-    virtual ~TAdcNotify();
-
-    void Delay();
-    int GetSize();
-    bool AddData(long long time, struct TAdcData *data);
-
-    virtual struct TAdcMeanData *Get() = 0;
-    virtual void Notify() = 0;
-
-protected:
-    bool HandleMean();
-
-    int FSize;
-    int FCount;
-
-    long long FTime;
-    TAdcNotifyData FData1;
-    TAdcNotifyData FData2;
-};
-
 class TAdcThread : public TThread
 {
 public:
     TAdcThread(int chan);
     ~TAdcThread();
 
-    void Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2);
+    void Run(int handle, TAdcAnaChan *ana);
 
 protected:
     virtual void Execute();
@@ -110,7 +88,7 @@ protected:
 
     long long FTimePos;
 
-    TAdcNotify *FNotify[2];
+    TAdcAnaChan *FAna;
 
     TSignalDevice FSignal;
 };

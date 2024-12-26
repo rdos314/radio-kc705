@@ -32,6 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "adcthr.h"
+#include "adcana.h"
 
 /*##########################################################################
 #
@@ -155,137 +156,6 @@ void TAdcNotifyData::HandlePhase(int *mean, int *var)
 
 /*##########################################################################
 #
-#   Name       : TAdcNotify::TAdcNotify
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcNotify::TAdcNotify(int chan, int size)
- : FData1(size),
-   FData2(size)
-{
-    FSize = size;
-    FCount = 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::~TAdcNotify
-#
-#   Purpose....: Destructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcNotify::~TAdcNotify()
-{
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::GetSize
-#
-#   Purpose....: Get size
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcNotify::GetSize()
-{
-    return FSize;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::Delay
-#
-#   Purpose....: Delay half a period
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcNotify::Delay()
-{
-    FCount = -FSize / 2;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::HandleMean
-#
-#   Purpose....: Handle mean calculation & notification
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcNotify::HandleMean()
-{
-    struct TAdcMeanData *md = Get();
-
-    if (md)
-    {
-        FData1.HandleAmp(md->AmpMean, md->AmpVar);
-        FData2.HandleAmp(md->AmpMean+1, md->AmpVar+1);
-        FData1.HandlePhase(md->DiffMean, md->DiffVar);
-        FData2.HandlePhase(md->DiffMean+1, md->DiffVar+1);
-        md->time = FTime;
-        Notify();
-        FCount = 0;
-        return true;
-    }
-    else
-        return false;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::AddData
-#
-#   Purpose....: Add new data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcNotify::AddData(long long time, struct TAdcData *data)
-{
-    bool ok = true;
-
-    if (FCount >= 0)
-    {
-        FData1.Amp[FCount] = data->Amp[0];
-        FData2.Amp[FCount] = data->Amp[1];
-        FData1.Phase[FCount] = data->Phase[0];
-        FData2.Phase[FCount] = data->Phase[1];
-        FCount++;
-
-        if (2 * FCount == FSize)
-            FTime = time;
-
-        if (FCount == FSize)
-            ok = HandleMean();
-    }
-    else
-        FCount++;
-
-    return ok;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcThread::TAdcThread
 #
 #   Purpose....: Constructor
@@ -333,11 +203,9 @@ TAdcThread::~TAdcThread()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcThread::Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2)
+void TAdcThread::Run(int handle, TAdcAnaChan *ana)
 {
-    FNotify[0] = notify1;
-    FNotify[1] = notify2;
-
+    FAna = ana;
     FHandle = handle;
     FSignal.Signal();
 }
@@ -378,9 +246,7 @@ void TAdcThread::Execute()
 
         for (i = 0; i < 256 && FInstalled; i++)
         {
-            ok = FNotify[0]->AddData(cpos, data);
-            if (ok)
-                ok = FNotify[1]->AddData(cpos, data);
+            ok = FAna->AddData(cpos, data);
 
             if (!ok)
                 FInstalled = false;

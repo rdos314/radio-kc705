@@ -47,26 +47,41 @@ struct TAdcRawData
 
 class TAdcAnaChan;
 
-class TAdcAnaNotify : public TAdcNotify
+class TAdcAnaNotify
 {
 public:
     TAdcAnaNotify(TAdcAnaChan *ana, int chan, int size);
     virtual ~TAdcAnaNotify();
+
+    void Delay();
+    int GetSize();
+    bool AddData(long long time, struct TAdcData *data);
 
 protected:
     virtual struct TAdcMeanData *Get();
     virtual void Notify();
 
     TAdcAnaChan *FAna;
+    bool HandleMean();
+
+    int FSize;
+    int FCount;
+
+    long long FTime;
+    TAdcNotifyData FData1;
+    TAdcNotifyData FData2;
 };
 
 class TAdcAnaChan
 {
+friend class TAdcThread;
 friend class TAdcAnaNotify;
 friend class TAdcAna;
 public:
     TAdcAnaChan(int chan, int freq, int periods, int size);
     virtual ~TAdcAnaChan();
+
+    bool AddData(long long pos, struct TAdcData *data);
 
     int Freq;
     int Periods;
