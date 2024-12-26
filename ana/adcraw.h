@@ -31,6 +31,8 @@
 #include "thread.h"
 #include "sigdev.h"
 
+#define ANA_BUF_SIZE 0x1000
+
 struct TPolar
 {
     short int SinVal;
@@ -44,7 +46,81 @@ struct TAdcData
     struct TPolar Polar[2];
 };
 
-class TAdcAnaChan;
+struct TAdcRawData
+{
+    long long time;
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
+};
+
+struct TAdcRawChanData
+{
+    int StartPos;
+    int Amp;
+};
+
+class TAdcRawChan;
+
+class TAdcRawNotify
+{
+public:
+    TAdcRawNotify(TAdcRawChan *ana, int size);
+    ~TAdcRawNotify();
+
+    void Delay();
+    int GetSize();
+    bool AddData(int pos, int level);
+
+protected:
+    bool Add();
+
+    TAdcRawChan *FAna;
+
+    int FSize;
+    int FCount;
+    int FStartPos;
+    int FAmpSum;
+};
+
+class TAdcRawChan
+{
+friend class TAdcRawThread;
+friend class TAdcRawNotify;
+public:
+    TAdcRawChan(int chan, int freq, int periods, int size);
+    virtual ~TAdcRawChan();
+
+    bool AddData(long long pos, struct TAdcData *data);
+    void Run();
+
+    int Freq;
+    int Periods;
+
+protected:
+    void SetupRaw(int size);
+
+    struct TAdcRawChanData *Get();
+    void Notify();
+
+    short int FPrevPhase[2];
+
+    TAdcRawNotify Notify1;
+    TAdcRawNotify Notify2;
+
+    TAdcRawThread *FAdc;
+    int FHandle;
+
+    int Pos;
+    struct TAdcRawChanData Data[ANA_BUF_SIZE];
+
+    int FRawSize;
+    int FRawMask;
+    int FRawReadPos;
+    int FRawWritePos;
+    struct TAdcRawData *FRawData;
+};
 
 class TAdcRawThread : public TThread
 {
@@ -52,7 +128,7 @@ public:
     TAdcRawThread(int chan);
     ~TAdcRawThread();
 
-    void Run(int handle, TAdcAnaChan *ana);
+    void Run(int handle, TAdcRawChan *ana);
 
 protected:
     virtual void Execute();
@@ -62,7 +138,7 @@ protected:
 
     long long FTimePos;
 
-    TAdcAnaChan *FAna;
+    TAdcRawChan *FAna;
 
     TSignalDevice FSignal;
 };

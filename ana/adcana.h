@@ -32,87 +32,6 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
-#define ANA_BUF_SIZE 0x1000
-
-// should be 16 bytes!
-
-struct TAdcRawData
-{
-    long long time;
-    short int Amp[2];
-    short int Phase[2];
-    short int Level;
-    short int Diff;
-};
-
-struct TAdcChanData
-{
-    int StartPos;
-    int Amp;
-};
-
-class TAdcAnaChan;
-
-class TAdcAnaNotify
-{
-public:
-    TAdcAnaNotify(TAdcAnaChan *ana, int size);
-    virtual ~TAdcAnaNotify();
-
-    void Delay();
-    int GetSize();
-    bool AddData(int pos, int level);
-
-protected:
-    bool Add();
-
-    TAdcAnaChan *FAna;
-
-    int FSize;
-    int FCount;
-    int FStartPos;
-    int FAmpSum;
-};
-
-class TAdcAnaChan
-{
-friend class TAdcRawThread;
-friend class TAdcAnaNotify;
-friend class TAdcAna;
-public:
-    TAdcAnaChan(int chan, int freq, int periods, int size);
-    virtual ~TAdcAnaChan();
-
-    bool AddData(long long pos, struct TAdcData *data);
-
-    int Freq;
-    int Periods;
-
-protected:
-    void SetupRaw(int size);
-
-    void Run();
-    struct TAdcChanData *Get();
-    void Notify();
-
-    short int FPrevPhase[2];
-
-    TAdcAnaNotify Notify1;
-    TAdcAnaNotify Notify2;
-
-    TAdcRawThread *FAdc;
-    int FHandle;
-
-    int Pos;
-    struct TAdcChanData Data[ANA_BUF_SIZE];
-
-    int FRawSize;
-    int FRawMask;
-    int FRawReadPos;
-    int FRawWritePos;
-    struct TAdcRawData *FRawData;
-};
-
 class TAdcAna
 {
 public:
@@ -126,7 +45,7 @@ protected:
     virtual void Execute();
 
     int FSize;
-    TAdcAnaChan *FChanArr[11];
+    TAdcRawChan *FChanArr[11];
 };
 
 #endif
