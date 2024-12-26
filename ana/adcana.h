@@ -30,7 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "adcthr.h"
+#include "adcraw.h"
 
 #define ANA_BUF_SIZE 0x1000
 

@@ -31,7 +31,7 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
-#include "adcthr.h"
+#include "adcraw.h"
 #include "adcana.h"
 
 /*##########################################################################
