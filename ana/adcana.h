@@ -95,6 +95,8 @@ protected:
     struct TAdcMeanData *Get();
     void Notify();
 
+    short int FPrevPhase[2];
+
     TAdcAnaNotify Notify1;
     TAdcAnaNotify Notify2;
 

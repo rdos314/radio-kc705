@@ -268,6 +268,9 @@ void TAdcAnaChan::SetupRaw(int size)
 
     alloc = sizeof(struct TAdcRawData) * mask;
     FRawData = (struct TAdcRawData *)RdosAllocateMem(alloc);
+
+    FPrevPhase[0] = 0;
+    FPrevPhase[0] = 0;
 }
 
 /*##########################################################################
@@ -297,13 +300,37 @@ void TAdcAnaChan::Run()
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAnaChan::AddData(long long pos, struct TAdcData *data)
+bool TAdcAnaChan::AddData(long long time, struct TAdcData *data)
 {
     bool ok;
+    short int val1, val2;
+    int pos = FRawWritePos;
+    int npos = (pos + 1) & FRawMask;
+    struct TAdcRawData *raw = FRawData + pos;
 
-    ok = Notify1.AddData(pos, data);
+    if (npos == FRawReadPos)
+        return false;
+
+    raw->time = time;
+    val1 = data->Amp[0];
+    val2 = data->Amp[1];
+    raw->Amp[0] = val1;
+    raw->Amp[1] = val2;
+    raw->Level = (val1 + val2) / 2;
+
+    val1 = data->Phase[0];
+    val2 = data->Phase[1];
+    raw->Phase[0] = val1 - FPrevPhase[0];
+    raw->Phase[1] = val2 - FPrevPhase[1];
+    raw->Diff = val2 - val1;
+    FPrevPhase[0] = val1;
+    FPrevPhase[1] = val2;
+
+    ok = Notify1.AddData(time, data);
     if (ok)
-        ok = Notify2.AddData(pos, data);
+        ok = Notify2.AddData(time, data);
+
+    FRawWritePos = npos;
 
     return ok;
 }
