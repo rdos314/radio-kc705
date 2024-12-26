@@ -177,8 +177,12 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
  : Notify1(this, size),
    Notify2(this, size)
 {
-    SetupRaw(size);
     Notify2.Delay();
+    Notify1.FCount--;
+    Notify2.FCount--;
+
+    SetupRaw(size);
+
     Pos = 0;
     Freq = freq;
     Periods = periods;

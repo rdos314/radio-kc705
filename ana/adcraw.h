@@ -65,6 +65,7 @@ class TAdcRawChan;
 
 class TAdcRawNotify
 {
+friend class TAdcRawChan;
 public:
     TAdcRawNotify(TAdcRawChan *ana, int size);
     ~TAdcRawNotify();
