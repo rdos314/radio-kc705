@@ -107,7 +107,6 @@ protected:
 
     int FChan;
     int FHandle;
-    int FWait;
 
     long long FTimePos;
 

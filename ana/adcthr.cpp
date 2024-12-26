@@ -339,7 +339,6 @@ void TAdcThread::Run(int handle, TAdcNotify *notify1, TAdcNotify *notify2)
     FNotify[1] = notify2;
 
     FHandle = handle;
-    RdosAddWaitForAdcChannel(FWait, FHandle, 123+ FChan);
     FSignal.Signal();
 }
 
@@ -366,14 +365,12 @@ void TAdcThread::Execute()
 
     RdosMoveToNewCore();
 
-    FWait = RdosCreateWait();
     FSignal.WaitForever();
 
     FTimePos = RdosGetAdcChannelPos(FHandle);
 
     while (FInstalled)
     {
-        RdosWaitTimeout(FWait, 5000);
         pos = RdosReadAdcChannel(FHandle, buf);
         cpos = FTimePos;
         incr = (int)((pos - cpos) / 256);

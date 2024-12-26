@@ -81,8 +81,9 @@ chan_seg         STRUC
 ss_phys           DD ?,?
 ss_bar_offset     DD ?
 ss_ints           DW ?
-ss_wait_obj       DW ?
+ss_thread         DW ?
 ss_curr_pos       DD ?
+ss_int_pos        DD ?
 ss_curr_time      DD ?,?
 ss_id             DB ?
 ss_resv           DB ?,?
@@ -90,13 +91,6 @@ ss_resv           DB ?,?
 ss_time_arr       DD 200h DUP(?)
 
 chan_seg         ENDS
-
-chan_wait_header      STRUC
-
-cw_obj              wait_obj_header <>
-cw_handle           DW ?
-
-chan_wait_header      ENDS
 
 chan_handle_seg           STRUC
 
@@ -1418,6 +1412,7 @@ oacOk:
     add edi,OFFSET sb_signal_arr
     mov es:ss_bar_offset,edi
     mov es:ss_curr_pos,0
+    mov es:ss_int_pos,0
 ;
     mov edx,eax
     xor eax,eax
@@ -1550,6 +1545,9 @@ get_adc_chan_pos       Proc far
     mov eax,anio_signal_sel
     mov fs,eax
 ;
+    GetThread
+    mov ds:ss_thread,ax
+;
     mov ebx,ds:ss_bar_offset
     mov fs:[ebx].sbe_run,1
 
@@ -1600,7 +1598,16 @@ read_adc_chan       Proc far
     mov ds,[ebx].ch_sel
     mov eax,anio_signal_sel
     mov fs,eax
+
+racRetry:
+    mov eax,ds:ss_curr_pos
+    cmp eax,ds:ss_int_pos
+    jne racAvail
 ;
+    WaitForSignal
+    jmp racRetry
+
+racAvail:
     mov ebx,es
     GetSelectorBaseSize
     add edx,edi
@@ -1645,187 +1652,6 @@ read_adc_chan       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;           NAME:           StartWaitForAdc
-;
-;           DESCRIPTION:    Start a wait for ADC
-;
-;           PARAMETERS      ES      Wait object
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-start_wait_for_adc      PROC far
-    push ds
-    push fs
-    push eax
-    push ebx
-;
-    mov bx,es:cw_handle
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc start_wait_for_done
-;
-    mov ds,[ebx].ch_sel
-    mov eax,anio_signal_sel
-    mov fs,eax
-;
-    mov ds:ss_wait_obj,es
-    mov eax,ds:ss_curr_pos
-    mov ebx,ds:ss_bar_offset
-    mov ebx,fs:[ebx].sbe_rec_pos
-    and bx,0F000h
-    cmp eax,ebx
-    je start_wait_for_done
-;
-    mov ds:ss_wait_obj,0
-    SignalWait
-
-start_wait_for_done:
-    pop ebx
-    pop eax
-    pop fs
-    pop ds
-    ret
-start_wait_for_adc Endp
-    
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           StopWaitForAdc
-;
-;           DESCRIPTION:    Stop a wait for ADC
-;
-;           PARAMETERS:     ES      Wait object
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-stop_wait_for_adc       PROC far
-    push ds
-    push ax
-    push ebx
-;
-    mov bx,es:cw_handle
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc stop_wait_done
-;
-    mov ds,[ebx].ch_sel
-    mov ds:ss_wait_obj,0
-
-stop_wait_done:
-    pop ebx
-    pop ax
-    pop ds
-    ret
-stop_wait_for_adc Endp
-    
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           ClearAdc
-;
-;           DESCRIPTION:    Clear ADC
-;
-;           PARAMETERS:     ES      Wait object
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-clear_adc       PROC far
-    ret
-clear_adc Endp
-    
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           IsAdcIdle
-;
-;           DESCRIPTION:    Check if ADC is idle
-;
-;           PARAMETERS:     ES      Wait object
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-is_adc_idle     PROC far
-    push ds
-    push fs
-    push eax
-    push ebx
-;
-    mov bx,es:cw_handle
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc is_idle_done
-;
-    mov eax,anio_signal_sel
-    mov fs,eax
-    mov ds,[ebx].ch_sel
-;
-    mov eax,ds:ss_curr_pos
-    mov ebx,ds:ss_bar_offset
-    mov ebx,fs:[ebx].sbe_rec_pos
-    and bx,0F000h
-    cmp eax,ebx
-    clc
-    je is_idle_done
-;
-    stc
-
-is_idle_done:
-    pop ebx
-    pop eax
-    pop fs
-    pop ds
-    ret
-is_adc_idle Endp
-    
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           AddWaitForAdcChan
-;
-;           DESCRIPTION:    Add a wait for ADC 
-;
-;           PARAMETERS:         AX      Channel handle
-;                               BX      Wait handle
-;                               ECX     Signalled ID
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-add_wait_for_adc_chan_name   DB 'Add Wait For ADC Channel',0
-
-add_wait_tab:
-aw0 DD OFFSET start_wait_for_adc,   SEG code
-aw1 DD OFFSET stop_wait_for_adc,    SEG code
-aw2 DD OFFSET clear_adc,            SEG code
-aw3 DD OFFSET is_adc_idle,          SEG code
-
-add_wait_for_adc_chan    PROC far
-    push ds
-    push es
-    push eax
-    push edi
-;
-    push ax
-    mov ax,cs
-    mov es,ax
-    mov ax,SIZE chan_wait_header - SIZE wait_obj_header
-    mov edi,OFFSET add_wait_tab
-    AddWait
-    pop ax
-    jc add_wait_done
-;
-    mov es:cw_handle,ax
-
-add_wait_done:
-    pop edi
-    pop eax
-    pop es
-    pop ds
-    ret
-add_wait_for_adc_chan    ENDP
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
 ;           NAME:           FreqInt
 ;
 ;           DESCRIPTION:    Freq interrupt
@@ -1848,16 +1674,17 @@ FreqInt Proc far
     and edi,01FFh
     shl edi,2
     mov ds:[edi].ss_time_arr,eax
+    shl edi,10
+    mov ds:ss_int_pos,edi
 ;
     lock inc ds:ss_ints
 
 fiSignal:
-    mov ax,ds:ss_wait_obj
-    or ax,ax
+    mov bx,ds:ss_thread
+    or bx,bx
     jz fiDone
 ;
-    mov es,ax
-    SignalWait
+    Signal
 
 fiDone:
     ret
@@ -1912,7 +1739,7 @@ acOk:
 ;
     mov es:ss_id,dl
     mov es:ss_ints,0
-    mov es:ss_wait_obj,0
+    mov es:ss_thread,0
 ;
     Allocate2MPhysical64
     mov es:ss_phys,eax
@@ -2073,12 +1900,6 @@ init_pci    PROC far
     mov edi,OFFSET delete_handle
     mov ax,ADC_HANDLE
     RegisterHandle
-;
-    mov esi,OFFSET add_wait_for_adc_chan
-    mov edi,OFFSET add_wait_for_adc_chan_name
-    xor dx,dx
-    mov ax,add_wait_for_adc_chan_nr
-    RegisterBimodalUserGate
 ;
     mov esi,OFFSET open_adc_chan
     mov edi,OFFSET open_adc_chan_name
