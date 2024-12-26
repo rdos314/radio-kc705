@@ -32,6 +32,19 @@
 #include "sigdev.h"
 #include "adcthr.h"
 
+#define ANA_BUF_SIZE 0x1000
+
+// should be 16 bytes!
+
+struct TAdcRawData
+{
+    long long time;
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
+};
+
 class TAdcAnaChan;
 
 class TAdcAnaNotify : public TAdcNotify
@@ -61,6 +74,8 @@ public:
 protected:
     bool GetTime(long long time, struct TAdcMeanData *data);
 
+    void SetupRaw(int size);
+
     void Run();
     struct TAdcMeanData *Get();
     void Notify();
@@ -72,7 +87,13 @@ protected:
     int FHandle;
 
     int Pos;
-    struct TAdcMeanData Data[0x1000];
+    struct TAdcMeanData Data[ANA_BUF_SIZE];
+
+    int FRawSize;
+    int FRawMask;
+    int FRawReadPos;
+    int FRawWritePos;
+    struct TAdcRawData *FRawData;
 };
 
 class TAdcAna

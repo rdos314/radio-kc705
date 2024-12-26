@@ -112,6 +112,7 @@ TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
  : Notify1(this, chan, size),
    Notify2(this, chan, size)
 {
+    SetupRaw(size);
     Notify2.Delay();
     Pos = 0;
     Freq = freq;
@@ -133,7 +134,40 @@ TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
 ##########################################################################*/
 TAdcAnaChan::~TAdcAnaChan()
 {
+    RdosFreeMem(FRawData);
     RdosCloseAdcChannel(FHandle);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaChan::SetupRaw
+#
+#   Purpose....: Setup raw buffer
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAnaChan::SetupRaw(int size)
+{
+    int entries = ANA_BUF_SIZE * size;
+    int mask = 1;
+    int alloc;
+
+    while (entries)
+    {
+        mask = mask << 1;
+        entries = entries >> 1;
+    }
+
+    FRawSize = mask;
+    FRawMask = FRawSize - 1;
+    FRawReadPos = 0;
+    FRawWritePos = 0;
+
+    alloc = sizeof(struct TAdcRawData) * mask;
+    FRawData = (struct TAdcRawData *)RdosAllocateMem(alloc);
 }
 
 /*##########################################################################
@@ -165,7 +199,7 @@ void TAdcAnaChan::Run()
 ##########################################################################*/
 struct TAdcMeanData *TAdcAnaChan::Get()
 {
-    if (Pos < 0x1000)
+    if (Pos < ANA_BUF_SIZE)
         return Data + Pos;
     else
         return 0;
