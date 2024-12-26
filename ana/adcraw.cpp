@@ -34,7 +34,6 @@
 #include "adcraw.h"
 #include "adcana.h"
 
-
 /*##########################################################################
 #
 #   Name       : TAdcRawNotify::TAdcRawNotify
@@ -46,7 +45,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawNotify::TAdcRawNotify(TAdcRawChan *ana, int size)
+TAdcRawNotify::TAdcRawNotify(TAdcAnaChan *ana, int size)
 {
     FAna = ana;
     FSize = size;
@@ -102,33 +101,6 @@ void TAdcRawNotify::Delay()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawNotify::Add
-#
-#   Purpose....: Add chan data entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcRawNotify::Add()
-{
-    struct TAdcRawChanData *data = FAna->Get();
-
-    if (data)
-    {
-        data->StartPos = FStartPos;
-        data->Amp = FAmpSum / FCount;
-        FAna->Notify();
-        FCount = 0;
-        return true;
-    }
-    else
-        return false;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawNotify::AddData
 #
 #   Purpose....: Add new data
@@ -154,7 +126,10 @@ bool TAdcRawNotify::AddData(int pos, int level)
         FCount++;
 
         if (FCount == FSize)
-            ok = Add();
+        {
+            FCount = 0;
+            ok = FAna->Add(FStartPos, FAmpSum / FSize);
+        }
     }
     else
         FCount++;
@@ -173,9 +148,9 @@ bool TAdcRawNotify::AddData(int pos, int level)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
- : Notify1(this, size),
-   Notify2(this, size)
+TAdcRawChan::TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int size)
+ : Notify1(ana, size),
+   Notify2(ana, size)
 {
     Notify2.Delay();
     Notify1.FCount--;
@@ -183,7 +158,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
 
     SetupRaw(size);
 
-    Pos = 0;
     Freq = freq;
     Periods = periods;
     FAdc = new TAdcRawThread(chan);
@@ -304,41 +278,6 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
     FRawWritePos = npos;
 
     return ok;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::Get
-#
-#   Purpose....: Get entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-struct TAdcRawChanData *TAdcRawChan::Get()
-{
-    if (Pos < ANA_BUF_SIZE)
-        return Data + Pos;
-    else
-        return 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::Notify
-#
-#   Purpose....: Notify entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::Notify()
-{
-    Pos++;
 }
 
 /*##########################################################################

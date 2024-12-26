@@ -35,6 +35,66 @@
 
 /*##########################################################################
 #
+#   Name       : TAdcAnaChan::TAdcAnaChan
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcAnaChan::TAdcAnaChan()
+{
+    Pos = 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaChan::~TAdcAnaChan
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcAnaChan::~TAdcAnaChan()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAnaChan::Add
+#
+#   Purpose....: Add chan data entry
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAnaChan::Add(int pos, int level)
+{
+    struct TAdcChanData *data = 0;
+
+    if (Pos < ANA_BUF_SIZE)
+        data = Data + Pos;
+
+    if (data)
+    {
+        data->StartPos = pos;
+        data->Amp = level;
+        Pos++;
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -51,7 +111,10 @@ TAdcAna::TAdcAna(int size)
     FSize = size;
 
     for (i = 0; i < 11; i++)
-        FChanArr[i] = 0;
+    {
+        FAnaChanArr[i] = 0;
+        FRawChanArr[i] = 0;
+    }
 }
 
 /*##########################################################################
@@ -70,8 +133,12 @@ TAdcAna::~TAdcAna()
     int i;
 
     for (i = 0; i < 11; i++)
-        if (FChanArr[i])
-            delete FChanArr[i];
+    {
+        if (FAnaChanArr[i])
+            delete FAnaChanArr[i];
+        if (FRawChanArr[i])
+            delete FRawChanArr[i];
+    }
 }
 
 /*##########################################################################
@@ -87,7 +154,11 @@ TAdcAna::~TAdcAna()
 ##########################################################################*/
 void TAdcAna::Add(int chan, int freq, int periods)
 {
-    FChanArr[chan] = new TAdcRawChan(chan, freq, periods, FSize);
+    TAdcAnaChan *ana = new TAdcAnaChan;
+    TAdcRawChan *raw = new TAdcRawChan(ana, chan, freq, periods, FSize);
+
+    FAnaChanArr[chan] = ana;
+    FRawChanArr[chan] = raw;
 }
 
 /*##########################################################################
@@ -108,7 +179,7 @@ void TAdcAna::Run()
 
     for (i = 0; i < 11; i++)
     {
-        chan = FChanArr[i];
+        chan = FRawChanArr[i];
         if (chan)
             chan->Run();
     }
