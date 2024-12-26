@@ -76,7 +76,7 @@ protected:
 
 class TAdcAnaChan
 {
-friend class TAdcThread;
+friend class TAdcRawThread;
 friend class TAdcAnaNotify;
 friend class TAdcAna;
 public:
@@ -100,7 +100,7 @@ protected:
     TAdcAnaNotify Notify1;
     TAdcAnaNotify Notify2;
 
-    TAdcThread *FAdc;
+    TAdcRawThread *FAdc;
     int FHandle;
 
     int Pos;

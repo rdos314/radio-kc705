@@ -20,13 +20,13 @@
 #
 # The author of this program may be contacted at leif@rdos.net
 #
-# adcthr.h
-# ADC thread class
+# adcraw.h
+# ADC raw class
 #
 ########################################################################*/
 
-#ifndef _ADCTHR_H
-#define _ADCTHR_H
+#ifndef _ADCRAW_H
+#define _ADCRAW_H
 
 #include "thread.h"
 #include "sigdev.h"
@@ -46,11 +46,11 @@ struct TAdcData
 
 class TAdcAnaChan;
 
-class TAdcThread : public TThread
+class TAdcRawThread : public TThread
 {
 public:
-    TAdcThread(int chan);
-    ~TAdcThread();
+    TAdcRawThread(int chan);
+    ~TAdcRawThread();
 
     void Run(int handle, TAdcAnaChan *ana);
 

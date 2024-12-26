@@ -20,8 +20,8 @@
 #
 # The author of this program may be contacted at leif@rdos.net
 #
-# adcthr.cpp
-# ADC thread class
+# adcraw.cpp
+# ADC raw thread class
 #
 ########################################################################*/
 
@@ -36,7 +36,7 @@
 
 /*##########################################################################
 #
-#   Name       : TAdcThread::TAdcThread
+#   Name       : TAdcRawThread::TAdcRawThread
 #
 #   Purpose....: Constructor
 #
@@ -45,7 +45,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcThread::TAdcThread(int chan)
+TAdcRawThread::TAdcRawThread(int chan)
 {
     char str[40];
 
@@ -57,7 +57,7 @@ TAdcThread::TAdcThread(int chan)
 
 /*##########################################################################
 #
-#   Name       : TAdcThread::~TAdcThread
+#   Name       : TAdcRawThread::~TAdcRawThread
 #
 #   Purpose....: Destructor
 #
@@ -66,7 +66,7 @@ TAdcThread::TAdcThread(int chan)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcThread::~TAdcThread()
+TAdcRawThread::~TAdcRawThread()
 {
     while (IsRunning())
         RdosWaitMilli(25);
@@ -74,7 +74,7 @@ TAdcThread::~TAdcThread()
 
 /*##########################################################################
 #
-#   Name       : TAdcThread::Run
+#   Name       : TAdcRawThread::Run
 #
 #   Purpose....: Run
 #
@@ -83,7 +83,7 @@ TAdcThread::~TAdcThread()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcThread::Run(int handle, TAdcAnaChan *ana)
+void TAdcRawThread::Run(int handle, TAdcAnaChan *ana)
 {
     FAna = ana;
     FHandle = handle;
@@ -92,7 +92,7 @@ void TAdcThread::Run(int handle, TAdcAnaChan *ana)
 
 /*##########################################################################
 #
-#   Name       : TAdcThread::Execute
+#   Name       : TAdcRawThread::Execute
 #
 #   Purpose....: Execute
 #
@@ -101,7 +101,7 @@ void TAdcThread::Run(int handle, TAdcAnaChan *ana)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcThread::Execute()
+void TAdcRawThread::Execute()
 {
     bool ok;
     int i;

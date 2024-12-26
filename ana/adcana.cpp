@@ -180,7 +180,7 @@ TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
     Pos = 0;
     Freq = freq;
     Periods = periods;
-    FAdc = new TAdcThread(chan);
+    FAdc = new TAdcRawThread(chan);
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
 }
 
