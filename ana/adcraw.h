@@ -80,29 +80,31 @@ protected:
     int FAmpSum;
 };
 
-class TAdcRawChan
+class TAdcRawChan : public TThread
 {
-friend class TAdcRawThread;
-friend class TAdcRawNotify;
 public:
     TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int size);
     virtual ~TAdcRawChan();
 
-    bool AddData(long long pos, struct TAdcData *data);
     void Run();
 
     int Freq;
     int Periods;
 
 protected:
+    virtual void Execute();
+
     void SetupRaw(int size);
+    bool AddData(long long pos, struct TAdcData *data);
 
     short int FPrevPhase[2];
 
     TAdcRawNotify Notify1;
     TAdcRawNotify Notify2;
 
-    TAdcRawThread *FAdc;
+    TSignalDevice FSignal;
+
+    int FChan;
     int FHandle;
 
     int FRawSize;
@@ -110,27 +112,6 @@ protected:
     int FRawReadPos;
     int FRawWritePos;
     struct TAdcRawData *FRawData;
-};
-
-class TAdcRawThread : public TThread
-{
-public:
-    TAdcRawThread(int chan);
-    ~TAdcRawThread();
-
-    void Run(int handle, TAdcRawChan *ana);
-
-protected:
-    virtual void Execute();
-
-    int FChan;
-    int FHandle;
-
-    long long FTimePos;
-
-    TAdcRawChan *FAna;
-
-    TSignalDevice FSignal;
 };
 
 #endif

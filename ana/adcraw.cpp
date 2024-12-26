@@ -152,6 +152,8 @@ TAdcRawChan::TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int 
  : Notify1(ana, size),
    Notify2(ana, size)
 {
+    char str[40];
+
     Notify2.Delay();
     Notify1.FCount--;
     Notify2.FCount--;
@@ -160,8 +162,10 @@ TAdcRawChan::TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int 
 
     Freq = freq;
     Periods = periods;
-    FAdc = new TAdcRawThread(chan);
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
+
+    sprintf(str, "Ana %d", chan);
+    Start(str, 0x4000);
 }
 
 /*##########################################################################
@@ -177,6 +181,9 @@ TAdcRawChan::TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int 
 ##########################################################################*/
 TAdcRawChan::~TAdcRawChan()
 {
+    while (IsRunning())
+        RdosWaitMilli(25);
+
     RdosFreeMem(FRawData);
     RdosCloseAdcChannel(FHandle);
 }
@@ -220,7 +227,7 @@ void TAdcRawChan::SetupRaw(int size)
 #
 #   Name       : TAdcRawChan::Run
 #
-#   Purpose....: Start channel
+#   Purpose....: Run
 #
 #   In params..: *
 #   Out params.: *
@@ -229,7 +236,7 @@ void TAdcRawChan::SetupRaw(int size)
 ##########################################################################*/
 void TAdcRawChan::Run()
 {
-    FAdc->Run(FHandle, this);
+    FSignal.Signal();
 }
 
 /*##########################################################################
@@ -282,63 +289,7 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
 
 /*##########################################################################
 #
-#   Name       : TAdcRawThread::TAdcRawThread
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcRawThread::TAdcRawThread(int chan)
-{
-    char str[40];
-
-    FChan = chan;
-
-    sprintf(str, "Ana %d", chan);
-    Start(str, 0x4000);
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawThread::~TAdcRawThread
-#
-#   Purpose....: Destructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcRawThread::~TAdcRawThread()
-{
-    while (IsRunning())
-        RdosWaitMilli(25);
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawThread::Run
-#
-#   Purpose....: Run
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawThread::Run(int handle, TAdcRawChan *ana)
-{
-    FAna = ana;
-    FHandle = handle;
-    FSignal.Signal();
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawThread::Execute
+#   Name       : TAdcRawChan::Execute
 #
 #   Purpose....: Execute
 #
@@ -347,12 +298,13 @@ void TAdcRawThread::Run(int handle, TAdcRawChan *ana)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawThread::Execute()
+void TAdcRawChan::Execute()
 {
     bool ok;
     int i;
     long long pos;
     long long cpos;
+    long long bpos;
     int incr;
     char *buf = (char *)RdosAllocateMem(0x1000);
     struct TAdcData *data;
@@ -361,18 +313,18 @@ void TAdcRawThread::Execute()
 
     FSignal.WaitForever();
 
-    FTimePos = RdosGetAdcChannelPos(FHandle);
+    bpos = RdosGetAdcChannelPos(FHandle);
 
     while (FInstalled)
     {
         pos = RdosReadAdcChannel(FHandle, buf);
-        cpos = FTimePos;
+        cpos = bpos;
         incr = (int)((pos - cpos) / 256);
         data = (struct TAdcData *)buf;
 
         for (i = 0; i < 256 && FInstalled; i++)
         {
-            ok = FAna->AddData(cpos, data);
+            ok = AddData(cpos, data);
 
             if (!ok)
                 FInstalled = false;
@@ -380,7 +332,7 @@ void TAdcRawThread::Execute()
             data++;
             cpos += incr;
         }
-        FTimePos = pos;
+        bpos = pos;
     }
 
     RdosFreeMem(buf);
