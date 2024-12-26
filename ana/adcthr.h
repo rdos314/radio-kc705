@@ -44,33 +44,7 @@ struct TAdcData
     struct TPolar Polar[2];
 };
 
-struct TAdcMeanData
-{
-    long long time;
-    int AmpMean[2];
-    int AmpVar[2];
-    int DiffMean[2];
-    int DiffVar[2];
-};
-
 class TAdcAnaChan;
-
-class TAdcNotifyData
-{
-public:
-    TAdcNotifyData(int size);
-    virtual ~TAdcNotifyData();
-
-    void HandleAmp(int *mean, int *var);
-    void HandlePhase(int *mean, int *var);
-
-    int *Amp;
-    int *Phase;
-    int *Diff;
-
-protected:
-    int FSize;
-};
 
 class TAdcThread : public TThread
 {

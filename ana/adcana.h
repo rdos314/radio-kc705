@@ -45,31 +45,33 @@ struct TAdcRawData
     short int Diff;
 };
 
+struct TAdcChanData
+{
+    int StartPos;
+    int Amp;
+};
+
 class TAdcAnaChan;
 
 class TAdcAnaNotify
 {
 public:
-    TAdcAnaNotify(TAdcAnaChan *ana, int chan, int size);
+    TAdcAnaNotify(TAdcAnaChan *ana, int size);
     virtual ~TAdcAnaNotify();
 
     void Delay();
     int GetSize();
-    bool AddData(long long time, struct TAdcData *data);
+    bool AddData(int pos, int level);
 
 protected:
-    virtual struct TAdcMeanData *Get();
-    virtual void Notify();
+    bool Add();
 
     TAdcAnaChan *FAna;
-    bool HandleMean();
 
     int FSize;
     int FCount;
-
-    long long FTime;
-    TAdcNotifyData FData1;
-    TAdcNotifyData FData2;
+    int FStartPos;
+    int FAmpSum;
 };
 
 class TAdcAnaChan
@@ -87,12 +89,10 @@ public:
     int Periods;
 
 protected:
-    bool GetTime(long long time, struct TAdcMeanData *data);
-
     void SetupRaw(int size);
 
     void Run();
-    struct TAdcMeanData *Get();
+    struct TAdcChanData *Get();
     void Notify();
 
     short int FPrevPhase[2];
@@ -104,7 +104,7 @@ protected:
     int FHandle;
 
     int Pos;
-    struct TAdcMeanData Data[ANA_BUF_SIZE];
+    struct TAdcChanData Data[ANA_BUF_SIZE];
 
     int FRawSize;
     int FRawMask;
@@ -123,10 +123,6 @@ public:
     void Run();
 
 protected:
-    long long GetStart();
-    int CalcFreq(double Diff[11]);
-    void AnaTime(long long time);
-
     virtual void Execute();
 
     int FSize;

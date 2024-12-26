@@ -44,9 +44,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAnaNotify::TAdcAnaNotify(TAdcAnaChan *ana, int chan, int size)
- : FData1(size),
-   FData2(size)
+TAdcAnaNotify::TAdcAnaNotify(TAdcAnaChan *ana, int size)
 {
     FAna = ana;
     FSize = size;
@@ -102,27 +100,24 @@ void TAdcAnaNotify::Delay()
 
 /*##########################################################################
 #
-#   Name       : TAdcAnaNotify::HandleMean
+#   Name       : TAdcAnaNotify::Add
 #
-#   Purpose....: Handle mean calculation & notification
+#   Purpose....: Add chan data entry
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAnaNotify::HandleMean()
+bool TAdcAnaNotify::Add()
 {
-    struct TAdcMeanData *md = Get();
+    struct TAdcChanData *data = FAna->Get();
 
-    if (md)
+    if (data)
     {
-        FData1.HandleAmp(md->AmpMean, md->AmpVar);
-        FData2.HandleAmp(md->AmpMean+1, md->AmpVar+1);
-        FData1.HandlePhase(md->DiffMean, md->DiffVar);
-        FData2.HandlePhase(md->DiffMean+1, md->DiffVar+1);
-        md->time = FTime;
-        Notify();
+        data->StartPos = FStartPos;
+        data->Amp = FAmpSum / FCount;
+        FAna->Notify();
         FCount = 0;
         return true;
     }
@@ -141,60 +136,28 @@ bool TAdcAnaNotify::HandleMean()
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAnaNotify::AddData(long long time, struct TAdcData *data)
+bool TAdcAnaNotify::AddData(int pos, int level)
 {
     bool ok = true;
 
+    if (FCount == 0)
+    {
+        FStartPos = pos;
+        FAmpSum = 0;
+    }
+
     if (FCount >= 0)
     {
-        FData1.Amp[FCount] = data->Amp[0];
-        FData2.Amp[FCount] = data->Amp[1];
-        FData1.Phase[FCount] = data->Phase[0];
-        FData2.Phase[FCount] = data->Phase[1];
+        FAmpSum += level;
         FCount++;
 
-        if (2 * FCount == FSize)
-            FTime = time;
-
         if (FCount == FSize)
-            ok = HandleMean();
+            ok = Add();
     }
     else
         FCount++;
 
     return ok;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAnaNotify::Get
-#
-#   Purpose....: Get entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-struct TAdcMeanData *TAdcAnaNotify::Get()
-{
-    return FAna->Get();
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAnaNotify::Notify
-#
-#   Purpose....: Notify entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAnaNotify::Notify()
-{
-    FAna->Notify();
 }
 
 /*##########################################################################
@@ -209,8 +172,8 @@ void TAdcAnaNotify::Notify()
 #
 ##########################################################################*/
 TAdcAnaChan::TAdcAnaChan(int chan, int freq, int periods, int size)
- : Notify1(this, chan, size),
-   Notify2(this, chan, size)
+ : Notify1(this, size),
+   Notify2(this, size)
 {
     SetupRaw(size);
     Notify2.Delay();
@@ -270,7 +233,7 @@ void TAdcAnaChan::SetupRaw(int size)
     FRawData = (struct TAdcRawData *)RdosAllocateMem(alloc);
 
     FPrevPhase[0] = 0;
-    FPrevPhase[0] = 0;
+    FPrevPhase[1] = 0;
 }
 
 /*##########################################################################
@@ -304,6 +267,7 @@ bool TAdcAnaChan::AddData(long long time, struct TAdcData *data)
 {
     bool ok;
     short int val1, val2;
+    short int level;
     int pos = FRawWritePos;
     int npos = (pos + 1) & FRawMask;
     struct TAdcRawData *raw = FRawData + pos;
@@ -316,7 +280,8 @@ bool TAdcAnaChan::AddData(long long time, struct TAdcData *data)
     val2 = data->Amp[1];
     raw->Amp[0] = val1;
     raw->Amp[1] = val2;
-    raw->Level = (val1 + val2) / 2;
+    level = (val1 + val2) / 2;
+    raw->Level = level;
 
     val1 = data->Phase[0];
     val2 = data->Phase[1];
@@ -326,9 +291,9 @@ bool TAdcAnaChan::AddData(long long time, struct TAdcData *data)
     FPrevPhase[0] = val1;
     FPrevPhase[1] = val2;
 
-    ok = Notify1.AddData(time, data);
+    ok = Notify1.AddData(pos, level);
     if (ok)
-        ok = Notify2.AddData(time, data);
+        ok = Notify2.AddData(pos, level);
 
     FRawWritePos = npos;
 
@@ -346,7 +311,7 @@ bool TAdcAnaChan::AddData(long long time, struct TAdcData *data)
 #   Returns....: *
 #
 ##########################################################################*/
-struct TAdcMeanData *TAdcAnaChan::Get()
+struct TAdcChanData *TAdcAnaChan::Get()
 {
     if (Pos < ANA_BUF_SIZE)
         return Data + Pos;
@@ -368,56 +333,6 @@ struct TAdcMeanData *TAdcAnaChan::Get()
 void TAdcAnaChan::Notify()
 {
     Pos++;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAnaChan::GetTime
-#
-#   Purpose....: Get time data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcAnaChan::GetTime(long long time, struct TAdcMeanData *data)
-{
-    int i = 0;
-    int pos;
-    int tdiff;
-    int rdiff;
-    int p0, p1;
-
-    for (i = 0; i < Pos; i++)
-    {
-        if (Data[i].time > time)
-        {
-            pos = i;
-            break;
-        }
-    }
-
-    if (pos)
-    {
-        tdiff = (int)(Data[pos].time - Data[pos-1].time);
-        rdiff = (int)(time - Data[pos-1].time);
-        p0 = 100 * rdiff / tdiff;
-        p1 = 100 - p0;
-
-        data->time = time;
-        data->AmpMean[0] = (p0 * Data[pos].AmpMean[0] + p1 * Data[pos-1].AmpMean[0]) / 100;
-        data->AmpMean[1] = (p0 * Data[pos].AmpMean[1] + p1 * Data[pos-1].AmpMean[1]) / 100;
-        data->AmpVar[0] = (p0 * Data[pos].AmpVar[0] + p1 * Data[pos-1].AmpVar[0]) / 100;
-        data->AmpVar[1] = (p0 * Data[pos].AmpVar[1] + p1 * Data[pos-1].AmpVar[1]) / 100;
-        data->DiffMean[0] = (p0 * Data[pos].DiffMean[0] + p1 * Data[pos-1].DiffMean[0]) / 100;
-        data->DiffMean[1] = (p0 * Data[pos].DiffMean[1] + p1 * Data[pos-1].DiffMean[1]) / 100;
-        data->DiffVar[0] = (p0 * Data[pos].DiffVar[0] + p1 * Data[pos-1].DiffVar[0]) / 100;
-        data->DiffVar[1] = (p0 * Data[pos].DiffVar[1] + p1 * Data[pos-1].DiffVar[1]) / 100;
-        return true;
-    }
-    else
-        return false;
 }
 
 /*##########################################################################
@@ -507,34 +422,6 @@ void TAdcAna::Run()
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::GetStart
-#
-#   Purpose....: Get start point
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-long long TAdcAna::GetStart()
-{
-    int i;
-    TAdcAnaChan *chan;
-    long long time = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FChanArr[i];
-        if (chan)
-            if (chan->Data[0].time > time)
-                time = chan->Data[0].time;
-    }
-
-    return time;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcAna::CalcFreq
 #
 #   Purpose....: Calculate frequency
@@ -544,6 +431,8 @@ long long TAdcAna::GetStart()
 #   Returns....: *
 #
 ##########################################################################*/
+
+/*
 int TAdcAna::CalcFreq(double Diff[11])
 {
     double val;
@@ -570,6 +459,7 @@ int TAdcAna::CalcFreq(double Diff[11])
 
     return sum / 11;
 }
+*/
 
 /*##########################################################################
 #
@@ -582,6 +472,8 @@ int TAdcAna::CalcFreq(double Diff[11])
 #   Returns....: *
 #
 ##########################################################################*/
+
+/*
 void TAdcAna::AnaTime(long long time)
 {
     int i;
@@ -617,6 +509,7 @@ void TAdcAna::AnaTime(long long time)
         f[1] = CalcFreq(Diff2);
     }
 }
+*/
 
 /*##########################################################################
 #
@@ -631,11 +524,6 @@ void TAdcAna::AnaTime(long long time)
 ##########################################################################*/
 void TAdcAna::Execute()
 {
-    long long time;
-
-    time = GetStart();
-    AnaTime(time);
-
     for (;;)
     {
         RdosWaitMilli(50);
