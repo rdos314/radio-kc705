@@ -148,7 +148,7 @@ void TAdcRawChan::Run()
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
+bool TAdcRawChan::AddData(struct TAdcData *data)
 {
     short int val1, val2;
     short int level;
@@ -159,7 +159,7 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
     if (npos == FRawReadPos)
         return false;
 
-    raw->time = time;
+    raw->time = FCurrTime;
     val1 = data->Amp[0];
     val2 = data->Amp[1];
     raw->Amp[0] = val1;
@@ -223,7 +223,7 @@ void TAdcRawChan::GetTimebase()
         curr = RdosReadAdcChannel(FHandle, FBuffer);
 
         FCurrTime += 256 * FTimeIncr;
-        FCurrRest += 256 * FCurrRest;
+        FCurrRest += 256 * FTimeRest;
         while (FCurrRest >= 256)
         {
             FCurrTime++;
@@ -251,36 +251,51 @@ void TAdcRawChan::GetTimebase()
 void TAdcRawChan::Execute()
 {
     bool ok;
-    int i;
-    long long pos;
-    long long cpos;
-    long long bpos;
-    int incr;
+    int i, j;
+    long long curr;
+    int diff;
+    int sum;
     struct TAdcData *data;
 
     RdosMoveToNewCore();
 
     FSignal.WaitForever();
 
-    bpos = RdosGetAdcChannelPos(FHandle);
+    GetTimebase();
 
     while (FInstalled)
     {
-        pos = RdosReadAdcChannel(FHandle, FBuffer);
-        cpos = bpos;
-        incr = (int)((pos - cpos) / 256);
-        data = (struct TAdcData *)FBuffer;
+        sum = 0;
 
         for (i = 0; i < 256 && FInstalled; i++)
         {
-            ok = AddData(cpos, data);
+            curr = RdosReadAdcChannel(FHandle, FBuffer);
+            data = (struct TAdcData *)FBuffer;
 
-            if (!ok)
-                FInstalled = false;
+            for (j = 0; j < 256 && FInstalled; j++)
+            {
+                ok = AddData(data);
 
-            data++;
-            cpos += incr;
+                if (ok)
+                {
+                    FCurrTime += FTimeIncr;
+                    FCurrRest += FTimeRest;
+                    if (FCurrRest >= 256)
+                    {
+                        FCurrTime++;
+                        FCurrRest -= 256;
+                    }
+                }
+                else
+                    FInstalled = false;
+
+                data++;
+            }
+  
+            diff = (int)(curr - FCurrTime);
+            sum += diff;
         }
-        bpos = pos;
+
+        FCurrTime += sum / 256;    
     }
 }

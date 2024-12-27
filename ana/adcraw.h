@@ -68,7 +68,7 @@ protected:
     virtual void Execute();
 
     void GetTimebase();
-    bool AddData(long long pos, struct TAdcData *data);
+    bool AddData(struct TAdcData *data);
 
     short int FPrevPhase[2];
 
