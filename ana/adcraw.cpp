@@ -182,6 +182,22 @@ void TAdcRawChan::Move(int count)
 
 /*##########################################################################
 #
+#   Name       : TAdcRawChan::Skip
+#
+#   Purpose....: Skip entries without checking for completion
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::Skip(int count)
+{
+    FRawReadPos = (FRawReadPos + count) & BUF_MASK;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawChan::MoveToTime
 #
 #   Purpose....: Move to time
@@ -245,7 +261,7 @@ long long TAdcRawChan::PeekTime(int count)
 ##########################################################################*/
 int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 {
-    long long pos = FRawReadPos;
+    int pos = FRawReadPos;
     int count = 0;
     struct TAdcRawData *raw;
 
@@ -259,12 +275,12 @@ int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
         if (raw->time >= time)
             break;
 
-        data->Amp[0] = raw->Amp[0];
-        data->Amp[1] = raw->Amp[1];
-        data->Phase[0] = raw->Phase[0];
-        data->Phase[1] = raw->Phase[1];
-        data->Level = raw->Level;
-        data->Diff = raw->Diff;
+        data[count].Amp[0] = raw->Amp[0];
+        data[count].Amp[1] = raw->Amp[1];
+        data[count].Phase[0] = raw->Phase[0];
+        data[count].Phase[1] = raw->Phase[1];
+        data[count].Level = raw->Level;
+        data[count].Diff = raw->Diff;
 
         count++;
         pos = (pos + 1) & BUF_MASK;

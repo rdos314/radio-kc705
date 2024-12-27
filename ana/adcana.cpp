@@ -197,8 +197,10 @@ void TAdcAna::ProcessData()
         size = chan->GetData(time, entry.Chan[i].Data, 2 * AVG_COUNT);
         entry.Chan[i].Count = size;
         FSizeArr[i] = size;
-        chan->Move(size / 2);
+        chan->Skip(size / 2);
     }
+
+    FCurrTime = time;
 }
 
 /*##########################################################################

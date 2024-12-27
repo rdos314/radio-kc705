@@ -71,6 +71,7 @@ public:
 
     long long GetCurrTime();
     void Move(int count);
+    void Skip(int count);
     void MoveToTime(long long time);
     long long PeekTime(int count);
     int GetData(long long time, struct TAdcAnaData *data, int maxcount);
