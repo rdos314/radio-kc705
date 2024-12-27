@@ -1612,6 +1612,8 @@ racRetry:
     mov eax,fs:[ebx].sbe_rec_pos
     mov edx,fs:[ebx].sbe_send_pos
     int 3
+    stc
+    jmp racDone
 
 racWait:
     WaitForSignal
