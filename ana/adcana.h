@@ -32,25 +32,6 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
-struct TAdcChanData
-{
-    int StartPos;
-    int Amp;
-};
-
-class TAdcAnaChan
-{
-public:
-    TAdcAnaChan();
-    virtual ~TAdcAnaChan();
-
-    bool Add(int pos, int level);
-
-protected:
-    int Pos;
-    struct TAdcChanData Data[ANA_BUF_SIZE];
-};
-
 class TAdcAna
 {
 public:
@@ -64,7 +45,6 @@ protected:
     virtual void Execute();
 
     int FSize;
-    TAdcAnaChan *FAnaChanArr[11];
     TAdcRawChan *FRawChanArr[11];
 };
 

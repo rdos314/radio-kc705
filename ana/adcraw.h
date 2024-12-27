@@ -55,35 +55,10 @@ struct TAdcRawData
     short int Diff;
 };
 
-class TAdcRawChan;
-class TAdcAnaChan;
-
-class TAdcRawNotify
-{
-friend class TAdcRawChan;
-public:
-    TAdcRawNotify(TAdcAnaChan *ana, int size);
-    ~TAdcRawNotify();
-
-    void Delay();
-    int GetSize();
-    bool AddData(int pos, int level);
-
-protected:
-    bool Add();
-
-    TAdcAnaChan *FAna;
-
-    int FSize;
-    int FCount;
-    int FStartPos;
-    int FAmpSum;
-};
-
 class TAdcRawChan : public TThread
 {
 public:
-    TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int size);
+    TAdcRawChan(int chan, int freq, int periods, int size);
     virtual ~TAdcRawChan();
 
     void Run();
@@ -98,9 +73,6 @@ protected:
     bool AddData(long long pos, struct TAdcData *data);
 
     short int FPrevPhase[2];
-
-    TAdcRawNotify Notify1;
-    TAdcRawNotify Notify2;
 
     TSignalDevice FSignal;
 

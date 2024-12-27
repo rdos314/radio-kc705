@@ -34,82 +34,7 @@
 #include "adcraw.h"
 #include "adcana.h"
 
-/*##########################################################################
-#
-#   Name       : TAdcRawNotify::TAdcRawNotify
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcRawNotify::TAdcRawNotify(TAdcAnaChan *ana, int size)
-{
-    FAna = ana;
-    FSize = size;
-    FCount = 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawNotify::~TAdcRawNotify
-#
-#   Purpose....: Destructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcRawNotify::~TAdcRawNotify()
-{
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawNotify::GetSize
-#
-#   Purpose....: Get size
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcRawNotify::GetSize()
-{
-    return FSize;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawNotify::Delay
-#
-#   Purpose....: Delay half a period
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawNotify::Delay()
-{
-    FCount = -FSize / 2;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawNotify::AddData
-#
-#   Purpose....: Add new data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
+/*
 bool TAdcRawNotify::AddData(int pos, int level)
 {
     bool ok = true;
@@ -137,6 +62,8 @@ bool TAdcRawNotify::AddData(int pos, int level)
     return ok;
 }
 
+*/
+
 /*##########################################################################
 #
 #   Name       : TAdcRawChan::TAdcRawChan
@@ -148,15 +75,9 @@ bool TAdcRawNotify::AddData(int pos, int level)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(TAdcAnaChan *ana, int chan, int freq, int periods, int size)
- : Notify1(ana, size),
-   Notify2(ana, size)
+TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
 {
     char str[40];
-
-    Notify2.Delay();
-    Notify1.FCount--;
-    Notify2.FCount--;
 
     SetupRaw(size);
 
@@ -252,7 +173,6 @@ void TAdcRawChan::Run()
 ##########################################################################*/
 bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
 {
-    bool ok;
     short int val1, val2;
     short int level;
     int pos = FRawWritePos;
@@ -278,13 +198,9 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
     FPrevPhase[0] = val1;
     FPrevPhase[1] = val2;
 
-    ok = Notify1.AddData(pos, level);
-    if (ok)
-        ok = Notify2.AddData(pos, level);
-
     FRawWritePos = npos;
 
-    return ok;
+    return true;
 }
 
 /*##########################################################################
