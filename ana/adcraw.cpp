@@ -198,11 +198,69 @@ void TAdcRawChan::MoveToTime(long long time)
         while (FRawReadPos == FRawWritePos)
             FWaitSignal.WaitForever();
 
-        if (FRawData[FRawReadPos].time > time)
+        if (FRawData[FRawReadPos].time >= time)
             break;
         else
             FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
     }
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::PeekTime
+#
+#   Purpose....: Peek time ahead in stream
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+long long TAdcRawChan::PeekTime(int count)
+{
+    int i;
+    int pos = FRawReadPos;
+
+    for (i = 0; i < count; i++)
+    {
+        while (pos == FRawWritePos)
+            FWaitSignal.WaitForever();
+
+        pos = (pos + 1) & BUF_MASK;
+    }
+
+    return FRawData[pos].time;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::PeekSize
+#
+#   Purpose....: Peek size up until time
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcRawChan::PeekSize(long long time)
+{
+    int pos = FRawReadPos;
+    int count = 0;
+
+    for (;;)
+    {
+        while (pos == FRawWritePos)
+            FWaitSignal.WaitForever();
+
+        if (FRawData[pos].time >= time)
+            break;
+
+        count++;
+        pos = (pos + 1) & BUF_MASK;
+    }
+
+    return count;
 }
 
 /*##########################################################################

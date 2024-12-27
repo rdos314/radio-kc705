@@ -43,10 +43,12 @@ public:
 protected:
     void Add(int chan, int freq, int periods);
     void WaitForStart();
+    void CalcChanAreas();
 
     virtual void Execute();
 
     long long FCurrTime;
+    int FSizeArr[11];
 
     int FSize;
     TAdcRawChan *FRawChanArr[11];

@@ -33,6 +33,8 @@
 #include <math.h>
 #include "adcana.h"
 
+#define AVG_COUNT	16
+
 /*##########################################################################
 #
 #   Name       : TAdcAna::TAdcAna
@@ -169,6 +171,36 @@ void TAdcAna::WaitForStart()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::CalcChanAreas
+#
+#   Purpose....: Calculate chan area sizes
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::CalcChanAreas()
+{
+    int i;
+    long long time;
+    TAdcRawChan *chan = FRawChanArr[5];
+
+    time = chan->PeekTime(AVG_COUNT);
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+
+        if (i == 5)
+            FSizeArr[i] = AVG_COUNT;
+        else
+            FSizeArr[i] = chan->PeekSize(time);
+    }
+} 
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::CalcFreq
 #
 #   Purpose....: Calculate frequency
@@ -277,6 +309,7 @@ void TAdcAna::Execute()
 
     for (;;)
     {
-        RdosWaitMilli(50);
+        CalcChanAreas();
+        RdosWaitMilli(500);
     }
 }
