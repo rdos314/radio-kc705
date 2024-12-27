@@ -103,10 +103,14 @@ void TAdcAna::Add(int chan, int freq, int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::Run()
+void TAdcAna::Run(int StartFreq, int Incr)
 {
     int i;
     TAdcRawChan *chan;
+
+
+    for (i = 0; i < 11; i++)
+        Add(i, StartFreq + i * Incr, 50);
 
     for (i = 0; i < 11; i++)
     {
@@ -115,9 +119,7 @@ void TAdcAna::Run()
             chan->Run();
     }
 
-    Execute();
-
-//    Start("Ana", 0x4000);
+    Start("Ana", 0x4000);
 }
 
 /*##########################################################################
@@ -224,6 +226,8 @@ void TAdcAna::AnaTime(long long time)
 ##########################################################################*/
 void TAdcAna::Execute()
 {
+    RdosMoveToNewCore();
+
     for (;;)
     {
         RdosWaitMilli(50);

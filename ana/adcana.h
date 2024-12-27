@@ -32,16 +32,17 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
-class TAdcAna
+class TAdcAna : public TThread
 {
 public:
     TAdcAna(int size);
     virtual ~TAdcAna();
 
-    void Add(int chan, int freq, int periods);
-    void Run();
+    void Run(int Start, int Incr);
 
 protected:
+    void Add(int chan, int freq, int periods);
+
     virtual void Execute();
 
     int FSize;
