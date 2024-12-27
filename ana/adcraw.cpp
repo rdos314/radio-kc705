@@ -35,8 +35,8 @@
 #include "adcana.h"
 
 
-#define BUF_SIZE 0x200000
-#define BUF_MASK 0x1FFFFF
+#define BUF_SIZE 0x20000
+#define BUF_MASK 0x1FFFF
 
 
 /*
@@ -91,7 +91,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     FRawReadPos = 0;
     FRawWritePos = 0;
-    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE);
+    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
 
     FPrevPhase[0] = 0;
     FPrevPhase[1] = 0;
