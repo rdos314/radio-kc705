@@ -32,7 +32,7 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
-#define AVG_COUNT	16
+#define AVG_COUNT       16
 
 struct TAdcAnaEntry
 {
@@ -61,7 +61,7 @@ public:
     TAdcAna(int size);
     virtual ~TAdcAna();
 
-    void Run(int Start, int Incr);
+    void StartUp(int Start, int Incr);
 
 protected:
     void Add(int chan, int freq, int periods);

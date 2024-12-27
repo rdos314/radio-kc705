@@ -93,7 +93,7 @@ void TAdcAna::Add(int chan, int freq, int periods)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::Run
+#   Name       : TAdcAna::StartUp
 #
 #   Purpose....: Start channel
 #
@@ -102,7 +102,7 @@ void TAdcAna::Add(int chan, int freq, int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::Run(int StartFreq, int Incr)
+void TAdcAna::StartUp(int StartFreq, int Incr)
 {
     int i;
     TAdcRawChan *chan;
@@ -113,7 +113,7 @@ void TAdcAna::Run(int StartFreq, int Incr)
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        chan->Run();
+        chan->StartUp();
     }
 
     Start("Ana", 0x4000);
@@ -144,16 +144,16 @@ void TAdcAna::WaitForStart()
     {
         chan = FRawChanArr[i];
         chan->Move(1);
-        curr = chan->GetCurrTime(); 
+        curr = chan->GetCurrTime();
         if (curr > pos)
             pos = curr;
-    }       
+    }
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        chan->MoveToTime(pos); 
-    }           
+        chan->MoveToTime(pos);
+    }
 
     sum = 0;
 
@@ -164,7 +164,7 @@ void TAdcAna::WaitForStart()
         sum += curr;
     }
 
-    FCurrTime = sum / 11; 
+    FCurrTime = sum / 11;
 }
 
 /*##########################################################################
@@ -201,7 +201,7 @@ void TAdcAna::CalcChanAreas()
             FSizeArr[i] = size;
         }
     }
-} 
+}
 
 /*##########################################################################
 #
@@ -224,7 +224,7 @@ void TAdcAna::AdvanceChanAreas()
         chan = FRawChanArr[i];
         chan->Move(FSizeArr[i] / 2);
     }
-} 
+}
 
 /*##########################################################################
 #
@@ -319,7 +319,7 @@ void TAdcAna::AnaTime(long long time)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::Run
+#   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
 #

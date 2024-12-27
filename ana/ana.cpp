@@ -51,7 +51,7 @@ int main(int argc, char **argv)
     int Start = 36500000;
     int Incr =    100000;
 
-    ana.Run(Start, Incr);
+    ana.StartUp(Start, Incr);
 
     for(;;)
         RdosWaitMilli(500);

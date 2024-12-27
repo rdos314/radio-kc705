@@ -59,7 +59,7 @@ public:
     TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
-    void Run();
+    void StartUp();
 
     long long GetCurrTime();
     void Move(int count);

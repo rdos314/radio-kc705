@@ -123,16 +123,16 @@ TAdcRawChan::~TAdcRawChan()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::Run
+#   Name       : TAdcRawChan::StartUp
 #
-#   Purpose....: Run
+#   Purpose....: Startup thread
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::Run()
+void TAdcRawChan::StartUp()
 {
     FStartSignal.Signal();
 }
@@ -360,7 +360,7 @@ void TAdcRawChan::GetTimebase()
         sum += diff;
     }
 
-    FCurrTime += sum / 256;    
+    FCurrTime += sum / 256;
 }
 
 /*##########################################################################
@@ -419,11 +419,11 @@ void TAdcRawChan::Execute()
             }
 
             FWaitSignal.Signal();
-  
+
             diff = (int)(curr - FCurrTime);
             sum += diff;
         }
 
-        FCurrTime += sum / 256;    
+        FCurrTime += sum / 256;
     }
 }
