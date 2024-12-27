@@ -134,6 +134,7 @@ void TAdcAna::WaitForStart()
 {
     long long pos;
     long long curr;
+    long long sum;
     int i;
     TAdcRawChan *chan = FRawChanArr[0];
 
@@ -142,16 +143,28 @@ void TAdcAna::WaitForStart()
     for (i = 1; i < 11; i++)
     {
         chan = FRawChanArr[i];
+        chan->Move(1);
         curr = chan->GetCurrTime(); 
         if (curr > pos)
             pos = curr;
     }       
 
-    for (i = 1; i < 11; i++)
+    for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
         chan->MoveToTime(pos); 
     }           
+
+    sum = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        curr = chan->GetCurrTime();
+        sum += curr;
+    }
+
+    FCurrTime = sum / 11; 
 }
 
 /*##########################################################################

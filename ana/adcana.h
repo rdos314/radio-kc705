@@ -46,6 +46,8 @@ protected:
 
     virtual void Execute();
 
+    long long FCurrTime;
+
     int FSize;
     TAdcRawChan *FRawChanArr[11];
 };

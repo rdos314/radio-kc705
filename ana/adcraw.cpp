@@ -89,7 +89,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
     FBuffer = (char *)RdosAllocateMem(0x1000);
 
-    FRawReadPos = 1;
+    FRawReadPos = 0;
     FRawWritePos = 0;
     FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE);
 
@@ -154,6 +154,30 @@ long long TAdcRawChan::GetCurrTime()
         FWaitSignal.WaitForever();
 
     return FRawData[FRawReadPos].time;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::Move
+#
+#   Purpose....: Move forward
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::Move(int count)
+{
+    int i;
+
+    for (i = 0; i < count; i++)
+    {
+        while (FRawReadPos == FRawWritePos)
+            FWaitSignal.WaitForever();
+
+        FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
+    }
 }
 
 /*##########################################################################
