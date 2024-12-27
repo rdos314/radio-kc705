@@ -32,6 +32,29 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
+#define AVG_COUNT	16
+
+struct TAdcAnaEntry
+{
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
+};
+
+struct TAdcChanAnaEntry
+{
+    int Count;
+    struct TAdcAnaEntry Data[2 * AVG_COUNT];
+};
+
+struct TAdcAnaData
+{
+    long long time;
+    struct TAdcChanAnaEntry Chan[11];
+};
+
+
 class TAdcAna : public TThread
 {
 public:

@@ -33,8 +33,6 @@
 #include <math.h>
 #include "adcana.h"
 
-#define AVG_COUNT	16
-
 /*##########################################################################
 #
 #   Name       : TAdcAna::TAdcAna
@@ -183,6 +181,7 @@ void TAdcAna::WaitForStart()
 void TAdcAna::CalcChanAreas()
 {
     int i;
+    int size;
     long long time;
     TAdcRawChan *chan = FRawChanArr[5];
 
@@ -195,7 +194,12 @@ void TAdcAna::CalcChanAreas()
         if (i == 5)
             FSizeArr[i] = AVG_COUNT;
         else
-            FSizeArr[i] = chan->PeekSize(time);
+        {
+            size = chan->PeekSize(time);
+            if (size > 2 * AVG_COUNT)
+                size = 2 * AVG_COUNT;
+            FSizeArr[i] = size;
+        }
     }
 } 
 
