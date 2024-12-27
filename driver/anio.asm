@@ -1605,6 +1605,11 @@ racRetry:
     jne racAvail
 ;
     WaitForSignal
+;
+    mov ebx,ds:ss_bar_offset
+    mov eax,fs:[ebx].sbe_send_pos
+    mov eax,fs:[ebx].sbe_rec_pos
+    mov eax,fs:[ebx].sbe_run
     jmp racRetry
 
 racAvail:
