@@ -415,6 +415,8 @@ void TAdcRawChan::Execute()
 
     GetTimebase();
 
+    FWaitSignal.Signal();
+
     while (FInstalled)
     {
         sum = 0;
@@ -443,8 +445,6 @@ void TAdcRawChan::Execute()
 
                 data++;
             }
-
-            FWaitSignal.Signal();
 
             diff = (int)(curr - FCurrTime);
             sum += diff;
