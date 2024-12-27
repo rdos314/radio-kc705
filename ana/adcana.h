@@ -44,6 +44,7 @@ protected:
     void Add(int chan, int freq, int periods);
     void WaitForStart();
     void CalcChanAreas();
+    void AdvanceChanAreas();
 
     virtual void Execute();
 

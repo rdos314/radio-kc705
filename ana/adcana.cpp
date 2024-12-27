@@ -201,6 +201,29 @@ void TAdcAna::CalcChanAreas()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::AdvanceAreas
+#
+#   Purpose....: Advance chans to next entry
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::AdvanceChanAreas()
+{
+    int i;
+    TAdcRawChan *chan;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        chan->Move(FSizeArr[i] / 2);
+    }
+} 
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::CalcFreq
 #
 #   Purpose....: Calculate frequency
@@ -310,6 +333,6 @@ void TAdcAna::Execute()
     for (;;)
     {
         CalcChanAreas();
-        RdosWaitMilli(500);
+        AdvanceChanAreas();
     }
 }
