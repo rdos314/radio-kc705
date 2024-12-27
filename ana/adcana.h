@@ -57,9 +57,8 @@ public:
 
 protected:
     void Add(int chan, int freq, int periods);
-    void WaitForStart();
-    void CalcChanAreas();
-    void AdvanceChanAreas();
+    void GetStart();
+    void ProcessData();
 
     virtual void Execute();
 

@@ -121,16 +121,16 @@ void TAdcAna::StartUp(int StartFreq, int Incr)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::WaitForStart
+#   Name       : TAdcAna::GetStart
 #
-#   Purpose....: Wait for start of all channels
+#   Purpose....: Get start of all channels
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::WaitForStart()
+void TAdcAna::GetStart()
 {
     long long pos;
     long long curr;
@@ -138,6 +138,7 @@ void TAdcAna::WaitForStart()
     int i;
     TAdcRawChan *chan = FRawChanArr[0];
 
+    chan->Move(1);
     pos = chan->GetCurrTime();
 
     for (i = 1; i < 11; i++)
@@ -169,60 +170,34 @@ void TAdcAna::WaitForStart()
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::CalcChanAreas
+#   Name       : TAdcAna::ProcessData
 #
-#   Purpose....: Calculate chan area sizes
+#   Purpose....: Process data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::CalcChanAreas()
+void TAdcAna::ProcessData()
 {
     int i;
     int size;
     long long time;
+    struct TAdcAnaEntry entry;
     TAdcRawChan *chan = FRawChanArr[5];
 
     time = chan->PeekTime(AVG_COUNT);
 
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-
-        if (i == 5)
-            FSizeArr[i] = AVG_COUNT;
-        else
-        {
-            size = chan->PeekSize(time);
-            if (size > 2 * AVG_COUNT)
-                size = 2 * AVG_COUNT;
-            FSizeArr[i] = size;
-        }
-    }
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::AdvanceAreas
-#
-#   Purpose....: Advance chans to next entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::AdvanceChanAreas()
-{
-    int i;
-    TAdcRawChan *chan;
+    entry.time = FCurrTime;
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        chan->Move(FSizeArr[i] / 2);
+        size = chan->GetData(time, entry.Chan[i].Data, 2 * AVG_COUNT);
+        entry.Chan[i].Count = size;
+        FSizeArr[i] = size;
+        chan->Move(size / 2);
     }
 }
 
@@ -332,11 +307,10 @@ void TAdcAna::Execute()
 {
     RdosMoveToNewCore();
 
-    WaitForStart();
+    GetStart();
 
     for (;;)
     {
-        CalcChanAreas();
-        AdvanceChanAreas();
+        ProcessData();
     }
 }

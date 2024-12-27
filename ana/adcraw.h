@@ -72,9 +72,8 @@ public:
     long long GetCurrTime();
     void Move(int count);
     void MoveToTime(long long time);
-
     long long PeekTime(int count);
-    int PeekSize(long long time);
+    int GetData(long long time, struct TAdcAnaData *data, int maxcount);
 
     int Freq;
     int Periods;

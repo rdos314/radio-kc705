@@ -234,27 +234,37 @@ long long TAdcRawChan::PeekTime(int count)
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::PeekSize
+#   Name       : TAdcRawChan::GetData
 #
-#   Purpose....: Peek size up until time
+#   Purpose....: Get data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TAdcRawChan::PeekSize(long long time)
+int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 {
-    int pos = FRawReadPos;
+    long long pos = FRawReadPos;
     int count = 0;
+    struct TAdcRawData *raw;
 
-    for (;;)
+    while (count < maxcount)
     {
         while (pos == FRawWritePos)
             FWaitSignal.WaitForever();
 
-        if (FRawData[pos].time >= time)
+        raw = FRawData + pos;
+
+        if (raw->time >= time)
             break;
+
+        data->Amp[0] = raw->Amp[0];
+        data->Amp[1] = raw->Amp[1];
+        data->Phase[0] = raw->Phase[0];
+        data->Phase[1] = raw->Phase[1];
+        data->Level = raw->Level;
+        data->Diff = raw->Diff;
 
         count++;
         pos = (pos + 1) & BUF_MASK;
