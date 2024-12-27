@@ -84,6 +84,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
     Freq = freq;
     Periods = periods;
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
+    FBuffer = (char *)RdosAllocateMem(0x1000);
 
     sprintf(str, "Ana %d", chan);
     Start(str, 0x4000);
@@ -105,6 +106,7 @@ TAdcRawChan::~TAdcRawChan()
     while (IsRunning())
         RdosWaitMilli(25);
 
+    RdosFreeMem(FBuffer);
     RdosFreeMem(FRawData);
     RdosCloseAdcChannel(FHandle);
 }
@@ -205,6 +207,63 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
 
 /*##########################################################################
 #
+#   Name       : TAdcRawChan::GetTimebase
+#
+#   Purpose....: Get time-base
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::GetTimebase()
+{
+    int i;
+    long long prev;
+    long long curr;
+    int diff;
+    int sum;
+
+    prev = RdosGetAdcChannelPos(FHandle);
+    sum = 0;
+
+    for (i = 0; i < 256; i++)
+    {
+        curr = RdosReadAdcChannel(FHandle, FBuffer);
+        diff = (int)(curr - prev);
+        sum += diff;
+        prev = curr;
+    }
+
+    FTimeIncr = sum / 65536;
+    FTimeRest = sum % 65536;
+
+    sum = 0;
+    FCurrTime = curr;
+    FCurrRest = 0;
+
+    for (i = 0; i < 256; i++)
+    {
+
+        curr = RdosReadAdcChannel(FHandle, FBuffer);
+
+        FCurrTime += 256 * FTimeIncr;
+        FCurrRest += 256 * FCurrRest;
+        while (FCurrRest >= 256)
+        {
+            FCurrTime++;
+            FCurrRest -= 256;
+        }
+
+        diff = (int)(curr - FCurrTime);
+        sum += diff;
+    }
+
+    FCurrTime += sum / 256;    
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawChan::Execute
 #
 #   Purpose....: Execute
@@ -222,7 +281,6 @@ void TAdcRawChan::Execute()
     long long cpos;
     long long bpos;
     int incr;
-    char *buf = (char *)RdosAllocateMem(0x1000);
     struct TAdcData *data;
 
     RdosMoveToNewCore();
@@ -233,10 +291,10 @@ void TAdcRawChan::Execute()
 
     while (FInstalled)
     {
-        pos = RdosReadAdcChannel(FHandle, buf);
+        pos = RdosReadAdcChannel(FHandle, FBuffer);
         cpos = bpos;
         incr = (int)((pos - cpos) / 256);
-        data = (struct TAdcData *)buf;
+        data = (struct TAdcData *)FBuffer;
 
         for (i = 0; i < 256 && FInstalled; i++)
         {
@@ -250,6 +308,4 @@ void TAdcRawChan::Execute()
         }
         bpos = pos;
     }
-
-    RdosFreeMem(buf);
 }

@@ -70,6 +70,7 @@ protected:
     virtual void Execute();
 
     void SetupRaw(int size);
+    void GetTimebase();
     bool AddData(long long pos, struct TAdcData *data);
 
     short int FPrevPhase[2];
@@ -78,6 +79,12 @@ protected:
 
     int FChan;
     int FHandle;
+    char *FBuffer;
+
+    long long FCurrTime;
+    int FCurrRest;
+    int FTimeIncr;
+    int FTimeRest;
 
     int FRawSize;
     int FRawMask;
