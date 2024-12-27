@@ -1604,12 +1604,17 @@ racRetry:
     cmp eax,ds:ss_int_pos
     jne racAvail
 ;
-    WaitForSignal
-;
     mov ebx,ds:ss_bar_offset
-    mov eax,fs:[ebx].sbe_send_pos
-    mov eax,fs:[ebx].sbe_rec_pos
     mov eax,fs:[ebx].sbe_run
+    or eax,eax
+    jnz racWait
+;
+    mov eax,fs:[ebx].sbe_rec_pos
+    mov edx,fs:[ebx].sbe_send_pos
+    int 3
+
+racWait:
+    WaitForSignal
     jmp racRetry
 
 racAvail:
