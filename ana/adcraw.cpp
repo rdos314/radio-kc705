@@ -169,6 +169,16 @@ long long TAdcRawChan::GetCurrTime()
 ##########################################################################*/
 void TAdcRawChan::MoveToTime(long long time)
 {
+    for (;;)
+    {
+        while (FRawReadPos == FRawWritePos)
+            FWaitSignal.WaitForever();
+
+        if (FRawData[FRawReadPos].time > time)
+            break;
+        else
+            FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
+    }
 }
 
 /*##########################################################################

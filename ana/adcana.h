@@ -42,6 +42,7 @@ public:
 
 protected:
     void Add(int chan, int freq, int periods);
+    void WaitForStart();
 
     virtual void Execute();
 

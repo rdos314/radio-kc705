@@ -88,7 +88,6 @@ TAdcAna::~TAdcAna()
 void TAdcAna::Add(int chan, int freq, int periods)
 {
     TAdcRawChan *raw = new TAdcRawChan(chan, freq, periods);
-
     FRawChanArr[chan] = raw;
 }
 
@@ -108,18 +107,51 @@ void TAdcAna::Run(int StartFreq, int Incr)
     int i;
     TAdcRawChan *chan;
 
-
     for (i = 0; i < 11; i++)
         Add(i, StartFreq + i * Incr, 50);
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        if (chan)
-            chan->Run();
+        chan->Run();
     }
 
     Start("Ana", 0x4000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::WaitForStart
+#
+#   Purpose....: Wait for start of all channels
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::WaitForStart()
+{
+    long long pos;
+    long long curr;
+    int i;
+    TAdcRawChan *chan = FRawChanArr[0];
+
+    pos = chan->GetCurrTime();
+
+    for (i = 1; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        curr = chan->GetCurrTime(); 
+        if (curr > pos)
+            pos = curr;
+    }       
+
+    for (i = 1; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        chan->MoveToTime(pos); 
+    }           
 }
 
 /*##########################################################################
@@ -227,6 +259,8 @@ void TAdcAna::AnaTime(long long time)
 void TAdcAna::Execute()
 {
     RdosMoveToNewCore();
+
+    WaitForStart();
 
     for (;;)
     {
