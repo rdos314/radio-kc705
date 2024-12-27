@@ -195,6 +195,10 @@ void TAdcAna::ProcessData()
     {
         chan = FRawChanArr[i];
         size = chan->GetData(time, entry.Chan[i].Data, 2 * AVG_COUNT);
+
+        if (size < AVG_COUNT / 2 || size > 3 * AVG_COUNT / 2)
+            printf("Wrong size: %d\r\n", size);
+
         entry.Chan[i].Count = size;
         FSizeArr[i] = size;
         chan->Skip(size / 2);
