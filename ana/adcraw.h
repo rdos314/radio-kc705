@@ -31,8 +31,6 @@
 #include "thread.h"
 #include "sigdev.h"
 
-#define ANA_BUF_SIZE 0x1000
-
 struct TPolar
 {
     short int SinVal;
@@ -58,7 +56,7 @@ struct TAdcRawData
 class TAdcRawChan : public TThread
 {
 public:
-    TAdcRawChan(int chan, int freq, int periods, int size);
+    TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
     void Run();
@@ -69,7 +67,6 @@ public:
 protected:
     virtual void Execute();
 
-    void SetupRaw(int size);
     void GetTimebase();
     bool AddData(long long pos, struct TAdcData *data);
 
@@ -86,8 +83,6 @@ protected:
     int FTimeIncr;
     int FTimeRest;
 
-    int FRawSize;
-    int FRawMask;
     int FRawReadPos;
     int FRawWritePos;
     struct TAdcRawData *FRawData;

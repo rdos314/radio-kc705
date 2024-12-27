@@ -87,7 +87,7 @@ TAdcAna::~TAdcAna()
 ##########################################################################*/
 void TAdcAna::Add(int chan, int freq, int periods)
 {
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, periods, FSize);
+    TAdcRawChan *raw = new TAdcRawChan(chan, freq, periods);
 
     FRawChanArr[chan] = raw;
 }

@@ -34,6 +34,11 @@
 #include "adcraw.h"
 #include "adcana.h"
 
+
+#define BUF_SIZE 0x200000
+#define BUF_MASK 0x1FFFFF
+
+
 /*
 bool TAdcRawNotify::AddData(int pos, int level)
 {
@@ -75,16 +80,21 @@ bool TAdcRawNotify::AddData(int pos, int level)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, int size)
+TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 {
     char str[40];
-
-    SetupRaw(size);
 
     Freq = freq;
     Periods = periods;
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
     FBuffer = (char *)RdosAllocateMem(0x1000);
+
+    FRawReadPos = 1;
+    FRawWritePos = 0;
+    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE);
+
+    FPrevPhase[0] = 0;
+    FPrevPhase[1] = 0;
 
     sprintf(str, "Ana %d", chan);
     Start(str, 0x4000);
@@ -109,41 +119,6 @@ TAdcRawChan::~TAdcRawChan()
     RdosFreeMem(FBuffer);
     RdosFreeMem(FRawData);
     RdosCloseAdcChannel(FHandle);
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::SetupRaw
-#
-#   Purpose....: Setup raw buffer
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::SetupRaw(int size)
-{
-    int entries = ANA_BUF_SIZE * size;
-    int mask = 1;
-    int alloc;
-
-    while (entries)
-    {
-        mask = mask << 1;
-        entries = entries >> 1;
-    }
-
-    FRawSize = mask;
-    FRawMask = FRawSize - 1;
-    FRawReadPos = 0;
-    FRawWritePos = 0;
-
-    alloc = sizeof(struct TAdcRawData) * mask;
-    FRawData = (struct TAdcRawData *)RdosAllocateMem(alloc);
-
-    FPrevPhase[0] = 0;
-    FPrevPhase[1] = 0;
 }
 
 /*##########################################################################
@@ -178,7 +153,7 @@ bool TAdcRawChan::AddData(long long time, struct TAdcData *data)
     short int val1, val2;
     short int level;
     int pos = FRawWritePos;
-    int npos = (pos + 1) & FRawMask;
+    int npos = (pos + 1) & BUF_MASK;
     struct TAdcRawData *raw = FRawData + pos;
 
     if (npos == FRawReadPos)
