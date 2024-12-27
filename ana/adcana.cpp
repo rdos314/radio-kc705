@@ -199,8 +199,36 @@ void TAdcAna::ProcessData()
         FSizeArr[i] = size;
         chan->Skip(size / 2);
     }
+}
 
-    FCurrTime = time;
+/*##########################################################################
+#
+#   Name       : TAdcAna::Advance
+#
+#   Purpose....: Advance channels
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Advance()
+{
+    long long curr;
+    long long sum;
+    int i;
+    TAdcRawChan *chan;
+
+    sum = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        curr = chan->GetCurrTime();
+        sum += curr;
+    }
+
+    FCurrTime = sum / 11;
 }
 
 /*##########################################################################
@@ -314,5 +342,6 @@ void TAdcAna::Execute()
     for (;;)
     {
         ProcessData();
+        Advance();
     }
 }

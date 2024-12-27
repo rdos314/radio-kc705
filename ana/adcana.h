@@ -59,6 +59,7 @@ protected:
     void Add(int chan, int freq, int periods);
     void GetStart();
     void ProcessData();
+    void Advance();
 
     virtual void Execute();
 
