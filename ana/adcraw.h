@@ -61,6 +61,9 @@ public:
 
     void Run();
 
+    long long GetCurrTime();
+    void MoveToTime(long long time);
+
     int Freq;
     int Periods;
 
@@ -72,7 +75,8 @@ protected:
 
     short int FPrevPhase[2];
 
-    TSignalDevice FSignal;
+    TSignalDevice FStartSignal;
+    TSignalDevice FWaitSignal;
 
     int FChan;
     int FHandle;

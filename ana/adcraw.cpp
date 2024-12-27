@@ -134,7 +134,41 @@ TAdcRawChan::~TAdcRawChan()
 ##########################################################################*/
 void TAdcRawChan::Run()
 {
-    FSignal.Signal();
+    FStartSignal.Signal();
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::GetCurrTime
+#
+#   Purpose....: Get time of current entry
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+long long TAdcRawChan::GetCurrTime()
+{
+    while (FRawReadPos == FRawWritePos)
+        FWaitSignal.WaitForever();
+
+    return FRawData[FRawReadPos].time;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::MoveToTime
+#
+#   Purpose....: Move to time
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::MoveToTime(long long time)
+{
 }
 
 /*##########################################################################
@@ -259,7 +293,7 @@ void TAdcRawChan::Execute()
 
     RdosMoveToNewCore();
 
-    FSignal.WaitForever();
+    FStartSignal.WaitForever();
 
     GetTimebase();
 
@@ -291,6 +325,8 @@ void TAdcRawChan::Execute()
 
                 data++;
             }
+
+            FWaitSignal.Signal();
   
             diff = (int)(curr - FCurrTime);
             sum += diff;
