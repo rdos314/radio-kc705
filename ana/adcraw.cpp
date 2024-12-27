@@ -97,7 +97,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FPrevPhase[1] = 0;
 
     sprintf(str, "Ana %d", chan);
-    Start(str, 0x4000);
+    Start(str, 5, 0x4000);
 }
 
 /*##########################################################################
@@ -402,12 +402,13 @@ void TAdcRawChan::GetTimebase()
 ##########################################################################*/
 void TAdcRawChan::Execute()
 {
-    bool ok;
+    bool ok = true;
     int i, j;
     long long curr;
     int diff;
     int sum;
     struct TAdcData *data;
+    long long count = 0;
 
     RdosMoveToNewCore();
 
@@ -428,7 +429,7 @@ void TAdcRawChan::Execute()
 
             for (j = 0; j < 256 && FInstalled; j++)
             {
-                ok = AddData(data);
+//                ok = AddData(data);
 
                 if (ok)
                 {
@@ -444,6 +445,7 @@ void TAdcRawChan::Execute()
                     FInstalled = false;
 
                 data++;
+                count++;
             }
 
             diff = (int)(curr - FCurrTime);
