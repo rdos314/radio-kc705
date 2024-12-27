@@ -350,10 +350,10 @@ void TAdcRawChan::GetTimebase()
 
         FCurrTime += 256 * FTimeIncr;
         FCurrRest += 256 * FTimeRest;
-        while (FCurrRest >= 256)
+        while (FCurrRest >= 65536)
         {
             FCurrTime++;
-            FCurrRest -= 256;
+            FCurrRest -= 65536;
         }
 
         diff = (int)(curr - FCurrTime);
@@ -406,10 +406,10 @@ void TAdcRawChan::Execute()
                 {
                     FCurrTime += FTimeIncr;
                     FCurrRest += FTimeRest;
-                    if (FCurrRest >= 256)
+                    if (FCurrRest >= 65536)
                     {
                         FCurrTime++;
-                        FCurrRest -= 256;
+                        FCurrRest -= 65536;
                     }
                 }
                 else
