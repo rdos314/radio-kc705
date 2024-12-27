@@ -53,6 +53,14 @@ struct TAdcRawData
     short int Diff;
 };
 
+struct TAdcAnaData
+{
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
+};
+
 class TAdcRawChan : public TThread
 {
 public:

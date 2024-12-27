@@ -34,24 +34,16 @@
 
 #define AVG_COUNT       16
 
-struct TAdcAnaEntry
-{
-    short int Amp[2];
-    short int Phase[2];
-    short int Level;
-    short int Diff;
-};
-
-struct TAdcChanAnaEntry
+struct TAdcChanAnaData
 {
     int Count;
-    struct TAdcAnaEntry Data[2 * AVG_COUNT];
+    struct TAdcAnaData Data[2 * AVG_COUNT];
 };
 
-struct TAdcAnaData
+struct TAdcAnaEntry
 {
     long long time;
-    struct TAdcChanAnaEntry Chan[11];
+    struct TAdcChanAnaData Chan[11];
 };
 
 
