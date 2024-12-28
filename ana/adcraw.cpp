@@ -446,7 +446,7 @@ void TAdcRawChan::Execute()
     struct TAdcData *data;
     long long count = 0;
 
-    RdosMoveToNewCore();
+//    RdosMoveToNewCore();
 
     while (!FPreparing)
         FStartSignal.WaitForever();
