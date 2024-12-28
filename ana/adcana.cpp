@@ -106,7 +106,6 @@ void TAdcAna::StartUp(int StartFreq, int Incr)
 {
     int i;
     TAdcRawChan *chan;
-    bool up;
 
     for (i = 0; i < 11; i++)
         Add(i, StartFreq + i * Incr, 50);

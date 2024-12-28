@@ -79,6 +79,7 @@ signal_bar     ENDS
 chan_seg         STRUC
 
 ss_phys           DD ?,?
+ss_linear         DD ?
 ss_bar_offset     DD ?
 ss_ints           DW ?
 ss_thread         DW ?
@@ -1462,6 +1463,22 @@ oacCountLowOk:
     mov eax,es:ss_phys+4
     mov ds:[edi].sbe_phys+4,eax
 ;
+    mov eax,200000h
+    AllocateLocalLinear
+    mov es:ss_linear,edx
+;
+    mov ecx,200h
+    mov eax,es:ss_phys
+    mov ebx,es:ss_phys+4
+    or ax,867h
+
+oacMapLoop:
+    SetPageEntry
+    add edx,1000h
+    add eax,1000h
+    adc ebx,0
+    loop oacMapLoop
+;
     mov ax,ADC_HANDLE
     mov cx,SIZE chan_handle_seg
     AllocateHandle
@@ -1577,9 +1594,9 @@ get_adc_chan_pos       Endp
 ;           description:    Read ADC chan
 ;
 ;           PARAMETERS:     BX          ADC handle
-;                           ES:EDI      4k sample buffer (must be page-aligned)
 ;
 ;           RETURNS:        EDX:EAX     Position at end of sample
+;                           EDI         4k sample buffer
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1632,15 +1649,8 @@ racWait:
     jmp racRetry
 
 racAvail:
-    mov ebx,es
-    GetSelectorBaseSize
-    add edx,edi
-;
-    mov eax,ds:ss_curr_pos
-    or eax,ds:ss_phys
-    mov ebx,ds:ss_phys+4
-    or ax,867h
-    SetPageEntry
+    mov edi,ds:ss_linear
+    add edi,ds:ss_curr_pos
 ;
     mov eax,ds:ss_curr_pos
     mov ebx,ds:ss_bar_offset
@@ -1701,7 +1711,6 @@ FreqInt Proc far
     shl edi,10
     mov ds:ss_int_pos,edi
 ;
-    NotifyIrqActivity
     lock inc ds:ss_ints
 
 fiSignal:

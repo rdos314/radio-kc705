@@ -94,7 +94,6 @@ protected:
 
     int FChan;
     int FHandle;
-    char *FBuffer;
     bool FPreparing;
     bool FUp;
     bool FStarted;
