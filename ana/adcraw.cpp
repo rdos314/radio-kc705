@@ -412,6 +412,9 @@ void TAdcRawChan::Execute()
 
     RdosMoveToNewCore();
 
+    for (i = 0; i < 50; i++)
+        RdosWaitMilli(1);
+
     FStartSignal.WaitForever();
 
     GetTimebase();

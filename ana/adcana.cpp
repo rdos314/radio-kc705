@@ -110,6 +110,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr)
     for (i = 0; i < 11; i++)
         Add(i, StartFreq + i * Incr, 50);
 
+    RdosWaitMilli(250);
+
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
