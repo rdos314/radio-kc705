@@ -67,7 +67,9 @@ public:
     TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
+    void Prepare();
     void StartUp();
+    bool IsUp();
 
     long long GetCurrTime();
     void Move(int count);
@@ -82,7 +84,7 @@ public:
 protected:
     virtual void Execute();
 
-    void GetTimebase();
+    void GetTimebase(long long pos);
     bool AddData(struct TAdcData *data);
 
     short int FPrevPhase[2];
@@ -93,6 +95,9 @@ protected:
     int FChan;
     int FHandle;
     char *FBuffer;
+    bool FPreparing;
+    bool FUp;
+    bool FStarted;
 
     long long FCurrTime;
     int FCurrRest;

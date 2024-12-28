@@ -88,6 +88,9 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     Periods = periods;
     FHandle = RdosOpenAdcChannel(chan, freq, periods);
     FBuffer = (char *)RdosAllocateMem(0x1000);
+    FPreparing = false;
+    FUp = false;
+    FStarted = false;
 
     FRawReadPos = 0;
     FRawWritePos = 0;
@@ -97,7 +100,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FPrevPhase[1] = 0;
 
     sprintf(str, "Ana %d", chan);
-    Start(str, 5, 0x4000);
+    Start(str, 0x4000);
 }
 
 /*##########################################################################
@@ -123,9 +126,26 @@ TAdcRawChan::~TAdcRawChan()
 
 /*##########################################################################
 #
+#   Name       : TAdcRawChan::Prepare
+#
+#   Purpose....: Prepare to start
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::Prepare()
+{
+    FPreparing = true;
+    FStartSignal.Signal();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawChan::StartUp
 #
-#   Purpose....: Startup thread
+#   Purpose....: Startup data collection
 #
 #   In params..: *
 #   Out params.: *
@@ -134,7 +154,24 @@ TAdcRawChan::~TAdcRawChan()
 ##########################################################################*/
 void TAdcRawChan::StartUp()
 {
-    FStartSignal.Signal();
+    FStarted = true;
+    FPreparing = false;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawChan::IsUp
+#
+#   Purpose....: Is connection up?
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcRawChan::IsUp()
+{
+    return FUp;
 }
 
 /*##########################################################################
@@ -343,15 +380,14 @@ bool TAdcRawChan::AddData(struct TAdcData *data)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::GetTimebase()
+void TAdcRawChan::GetTimebase(long long pos)
 {
     int i;
-    long long prev;
+    long long prev = pos;
     long long curr;
     int diff;
     int sum;
 
-    prev = RdosGetAdcChannelPos(FHandle);
     sum = 0;
 
     for (i = 0; i < 256; i++)
@@ -412,16 +448,19 @@ void TAdcRawChan::Execute()
 
     RdosMoveToNewCore();
 
-    for (i = 0; i < 50; i++)
-        RdosWaitMilli(1);
+    while (!FPreparing)
+        FStartSignal.WaitForever();
 
-    FStartSignal.WaitForever();
+    curr = RdosGetAdcChannelPos(FHandle);
 
-    GetTimebase();
+    FUp = true;
 
-    FWaitSignal.Signal();
+    while (!FStarted)
+        curr = RdosReadAdcChannel(FHandle, FBuffer);
 
-    while (FInstalled)
+    GetTimebase(curr);
+
+    while (FStarted)
     {
         sum = 0;
 
@@ -445,7 +484,7 @@ void TAdcRawChan::Execute()
                     }
                 }
                 else
-                    FInstalled = false;
+                    FStarted = false;
 
                 data++;
                 count++;
@@ -453,8 +492,13 @@ void TAdcRawChan::Execute()
 
             diff = (int)(curr - FCurrTime);
             sum += diff;
+
+//            FWaitSignal.Signal();
         }
 
         FCurrTime += sum / 256;
     }
+
+    FUp = false;
+
 }
