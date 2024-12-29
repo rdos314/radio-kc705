@@ -1569,30 +1569,6 @@ racRetry:
     jne racAvail
 ;
     WaitForSignal
-;
-    mov eax,ds:ss_curr_pos
-    cmp eax,ds:ss_int_pos
-    jne racAvail
-;
-    WaitForSignal
-;
-    mov eax,ds:ss_curr_pos
-    cmp eax,ds:ss_int_pos
-    jne racAvail
-;
-    mov ebx,ds:ss_bar_offset
-    mov eax,fs:[ebx].sbe_rec_pos
-    mov edx,fs:[ebx].sbe_send_pos
-    int 3
-    mov eax,fs:[ebx].sbe_rec_pos
-    mov eax,fs:[ebx].sbe_send_pos
-    mov eax,ds:ss_curr_pos
-    mov eax,ds:ss_int_pos
-    stc
-    jmp racDone
-
-racWait:
-    WaitForSignal
     jmp racRetry
 
 racAvail:
