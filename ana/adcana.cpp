@@ -32,6 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "adcana.h"
+#include "adcfilt.h"
 
 /*##########################################################################
 #
@@ -197,16 +198,16 @@ void TAdcAna::ProcessData()
     struct TAdcAnaEntry entry;
     TAdcRawChan *chan = FRawChanArr[5];
 
-    time = chan->PeekTime(AVG_COUNT);
+    time = chan->PeekTime(FILT_AVG_COUNT);
 
     entry.time = FCurrTime;
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        size = chan->GetData(time, entry.Chan[i].Data, 2 * AVG_COUNT);
+        size = chan->GetData(time, entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
-        if (size < AVG_COUNT / 2 || size > 3 * AVG_COUNT / 2)
+        if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
         {
             if (size == 0)
             {
@@ -260,97 +261,6 @@ void TAdcAna::Advance()
 
     FCurrTime = sum / 11;
 }
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::CalcFreq
-#
-#   Purpose....: Calculate frequency
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-
-/*
-int TAdcAna::CalcFreq(double Diff[11])
-{
-    double val;
-    int f[11];
-    int i;
-    TAdcAnaChan *chan;
-    int sum;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FChanArr[i];
-        if (chan)
-        {
-            val = (double)chan->Periods / 2.0;
-            val = Diff[i] / val;
-            val *= (double)chan->Freq;
-            f[i] = chan->Freq + (int)val;
-        }
-    }
-
-    sum = 0;
-    for (i = 0; i < 11; i++)
-        sum += f[i];
-
-    return sum / 11;
-}
-*/
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::AnaTime
-#
-#   Purpose....: Ana time
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-
-/*
-void TAdcAna::AnaTime(long long time)
-{
-    int i;
-    bool ok = true;
-    TAdcAnaChan *chan;
-    struct TAdcMeanData data;
-    double Amp1[11];
-    double Amp2[11];
-    double Diff1[11];
-    double Diff2[11];
-    int f[2];
-
-    for (i = 0; i < 11 && ok; i++)
-    {
-        chan = FChanArr[i];
-        if (chan)
-            ok = chan->GetTime(time, &data);
-        else
-            ok = false;
-
-        if (ok)
-        {
-            Amp1[i] = (double)data.AmpMean[0] / 7300.0;  // should be 8192!
-            Amp2[i] = (double)data.AmpMean[1] / 7300.0;  // should be 8192!
-            Diff1[i] = (double)data.DiffMean[0] / 65536.0;
-            Diff2[i] = (double)data.DiffMean[1] / 65536.0;
-        }
-    }
-
-    if (ok)
-    {
-        f[0] = CalcFreq(Diff1);
-        f[1] = CalcFreq(Diff2);
-    }
-}
-*/
 
 /*##########################################################################
 #
