@@ -475,7 +475,7 @@ void TAdcRawChan::Execute()
 
             for (j = 0; j < 256 && FInstalled; j++)
             {
-//                ok = AddData(data);
+                ok = AddData(data);
 
                 if (ok)
                 {
@@ -497,7 +497,7 @@ void TAdcRawChan::Execute()
             diff = (int)(curr - FCurrTime);
             sum += diff;
 
-//            FWaitSignal.Signal();
+            FWaitSignal.Signal();
         }
 
         diff = sum / 256;
