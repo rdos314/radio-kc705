@@ -223,6 +223,7 @@ void TAdcAna::ProcessData()
     int filter;
     int size;
     long long time;
+    static struct TAdcAnaEntry def_entry;
     struct TAdcAnaEntry *entry = 0;
     TAdcRawChan *chan = FRawChanArr[5];
 
@@ -244,36 +245,36 @@ void TAdcAna::ProcessData()
         if (entry)
         {
             size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
-
-            if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
-            {
-                if (size == 0)
-                {
-                    if (i)
-                    {
-                        if (!skip)
-                            RdosWriteChar('0' + (char)i);
-                    }
-                    else
-                        skip = true;
-                }
-                else
-                    printf("Wrong size: %d\r\n", size);
-            }
-
             entry->Chan[i].Count = size;
         }
+        else
+            size = chan->GetData(time, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+
+        if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
+        {
+            if (size == 0)
+            {
+                if (i)
+                {
+                    if (!skip)
+                        RdosWriteChar('0' + (char)i);
+                }
+                else
+                    skip = true;
+            }
+            else
+                printf("Wrong size: %d\r\n", size);
+        }
+
         FSizeArr[i] = size;
         chan->Skip(size / 2);
     }
 
-    if (entry)
-    {
-        if (skip)
-            RdosWriteChar('.');
-        else
-            FFilterArr[filter]->Post();
-    }
+    if (skip)
+        RdosWriteChar('.');
+
+    if (entry && !skip)
+        FFilterArr[filter]->Post();
 }
 
 /*##########################################################################
