@@ -1402,7 +1402,7 @@ oacCountLowOk:
     mov ecx,200h
     mov eax,es:ss_phys
     mov ebx,es:ss_phys+4
-    or ax,867h
+    or ax,865h
 
 oacMapLoop:
     SetPageEntry
