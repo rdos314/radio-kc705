@@ -37,7 +37,7 @@
 struct TAdcAnaData
 {
     short int Amp[2];
-    short int Phase[2];
+    int Phase[2];
     short int Level;
     short int Diff;
 };
@@ -45,6 +45,10 @@ struct TAdcAnaData
 struct TAdcChanAnaData
 {
     int Count;
+    int AmpMean;
+    int AmpSd;
+    int PhaseMean[2];
+    int PhaseSd[2];
     struct TAdcAnaData Data[2 * FILT_AVG_COUNT];
 };
 
@@ -64,6 +68,9 @@ public:
     void Post();
 
 protected:
+    void FixupPhases(struct TAdcChanAnaData *cdata);
+    void CalcAmp(struct TAdcChanAnaData *cdata);
+    void CalcPhase(struct TAdcChanAnaData *cdata);
     void HandleData(struct TAdcAnaEntry *entry);
 
     virtual void Execute();

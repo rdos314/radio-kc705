@@ -112,6 +112,165 @@ void TAdcFilter::Post()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::FixupPhases
+#
+#   Purpose....: Fixup phase data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFilter::FixupPhases(struct TAdcChanAnaData *cdata)
+{
+    int i;
+    int count = cdata->Count;
+    struct TAdcAnaData *data = cdata->Data;
+    int ref0, ref1;
+    int diff;
+
+    ref0 = data->Phase[0];
+    ref1 = data->Phase[1];
+
+    for (i = 0; i < count; i++)
+    {
+        diff = data->Phase[0] - ref0;
+        if (diff > 0x8000)
+            data->Phase[0] -= 0x10000;
+
+        if (diff < -0x8000)
+            data->Phase[0] += 0x10000;
+
+        diff = data->Phase[1] - ref1;
+        if (diff > 0x8000)
+            data->Phase[1] -= 0x10000;
+
+        if (diff < -0x8000)
+            data->Phase[1] += 0x10000;
+
+        data++;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CalcAmp
+#
+#   Purpose....: Calc levels
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFilter::CalcAmp(struct TAdcChanAnaData *cdata)
+{
+    int i;
+    int count = cdata->Count;
+    struct TAdcAnaData *data;
+    int sum;
+    int val;
+    int avg;
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        sum += data->Level;
+        data++;
+    }
+
+    avg = sum / count;
+    cdata->AmpMean = avg;
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        val = data->Level - avg;
+        sum += val * val;
+        data++;
+    }
+
+    val = sum / (count - 1);
+    cdata->AmpSd = (int)sqrt(val);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CalcPhase
+#
+#   Purpose....: Calc level param
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
+{
+    int i;
+    int count = cdata->Count;
+    struct TAdcAnaData *data;
+    int sum;
+    int val;
+    int avg;
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        sum += data->Phase[0];
+        data++;
+    }
+
+    avg = sum / count;
+    cdata->PhaseMean[0] = avg;
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        val = data->Phase[0] - avg;
+        sum += val * val;
+        data++;
+    }
+
+    val = sum / (count - 1);
+    cdata->PhaseSd[0] = (int)sqrt(val);
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        sum += data->Phase[1];
+        data++;
+    }
+
+    avg = sum / count;
+    cdata->PhaseMean[1] = avg;
+
+    sum = 0;
+    data = cdata->Data;
+
+    for (i = 0; i < count; i++)
+    {
+        val = data->Phase[1] - avg;
+        sum += val * val;
+        data++;
+    }
+
+    val = sum / (count - 1);
+    cdata->PhaseSd[1] = (int)sqrt(val);
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::HandleData
 #
 #   Purpose....: Handle data
@@ -124,57 +283,14 @@ void TAdcFilter::Post()
 void TAdcFilter::HandleData(struct TAdcAnaEntry *entry)
 {
     int chan;
-    int i;
-    int count;
     struct TAdcChanAnaData *cdata;
-    struct TAdcAnaData *data;
-    int lsum;
-    int psum;
-    int val;
-    short int ref;
-    short int diff;
-    int level[11];
-    int phase[11];
 
     for (chan = 0; chan < 11; chan++)
     {
         cdata = entry->Chan + chan;
-        count = cdata->Count;
-        data = cdata->Data;
-        lsum = 0;
-        psum = 0;
-
-        ref = data->Phase[0];
-
-        for (i = 0; i < count; i++)
-        {
-            lsum += data->Level;
-
-            diff = data->Phase[0];
-            val = diff;
-            diff = diff - ref;
-            if (diff > 0x4000)
-                val -= 0x10000;
-
-            if (diff < -0x4000)
-                val -= 0x10000;
-
-            psum += val;
-
-            diff = data->Phase[1];
-            val = diff;
-            diff = diff - ref;
-            if (diff > 0x4000)
-                val -= 0x10000;
-
-            if (diff < -0x4000)
-                val -= 0x10000;
-
-            psum += val;
-        }
-
-        level[chan] = lsum / count;
-        phase[chan] = psum / count / 2;
+        FixupPhases(cdata);
+        CalcAmp(cdata);
+        CalcPhase(cdata);
     }
 }
 
