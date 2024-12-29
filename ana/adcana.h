@@ -30,7 +30,9 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "adcraw.h"
+
+class TAdcRawChan;
+class TAdcFilter;
 
 class TAdcAna : public TThread
 {

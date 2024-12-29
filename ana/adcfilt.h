@@ -34,6 +34,14 @@
 
 #define FILT_AVG_COUNT       16
 
+struct TAdcAnaData
+{
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
+};
+
 struct TAdcChanAnaData
 {
     int Count;
