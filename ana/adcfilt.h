@@ -64,6 +64,8 @@ public:
     void Post();
 
 protected:
+    void Process(struct TAdcAnaEntry *entry);
+
     virtual void Execute();
 
     int FFreqArr[11];

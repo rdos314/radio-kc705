@@ -112,15 +112,34 @@ void TAdcFilter::Post()
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::CalcFreq
+#   Name       : TAdcAna::Process
 #
-#   Purpose....: Calculate frequency
+#   Purpose....: Process entry
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
+void TAdcFilter::Process(struct TAdcAnaEntry *entry)
+{
+    int chan;
+    int i;
+    struct TAdcChanAnaData *data;
+    int sum;
+    int level[11];
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        data = entry->Chan + chan;
+        sum = 0;
+
+        for (i = 0; i < data->Count; i++)
+            sum += data->Data[i].Level;
+
+        level[chan] = sum / data->Count;
+    }
+}
 
 /*
 int TAdcAna::CalcFreq(double Diff[11])
@@ -218,6 +237,12 @@ void TAdcFilter::Execute()
 
     while (FInstalled)
     {
-        RdosWaitMilli(500);
+        if (FBusy)
+        {
+            Process(&FCurr);
+            FBusy = false;
+        }
+        else
+            RdosWaitMilli(5);
     }
 }
