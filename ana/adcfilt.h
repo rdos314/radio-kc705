@@ -64,7 +64,7 @@ public:
     void Post();
 
 protected:
-    void Process(struct TAdcAnaEntry *entry);
+    void HandleData(struct TAdcAnaEntry *entry);
 
     virtual void Execute();
 

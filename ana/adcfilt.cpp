@@ -112,32 +112,69 @@ void TAdcFilter::Post()
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::Process
+#   Name       : TAdcAna::HandleData
 #
-#   Purpose....: Process entry
+#   Purpose....: Handle data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::Process(struct TAdcAnaEntry *entry)
+void TAdcFilter::HandleData(struct TAdcAnaEntry *entry)
 {
     int chan;
     int i;
-    struct TAdcChanAnaData *data;
-    int sum;
+    int count;
+    struct TAdcChanAnaData *cdata;
+    struct TAdcAnaData *data;
+    int lsum;
+    int psum;
+    int val;
+    short int ref;
+    short int diff;
     int level[11];
+    int phase[11];
 
     for (chan = 0; chan < 11; chan++)
     {
-        data = entry->Chan + chan;
-        sum = 0;
+        cdata = entry->Chan + chan;
+        count = cdata->Count;
+        data = cdata->Data;
+        lsum = 0;
+        psum = 0;
 
-        for (i = 0; i < data->Count; i++)
-            sum += data->Data[i].Level;
+        ref = data->Phase[0];
 
-        level[chan] = sum / data->Count;
+        for (i = 0; i < count; i++)
+        {
+            lsum += data->Level;
+
+            diff = data->Phase[0];
+            val = diff;
+            diff = diff - ref;
+            if (diff > 0x4000)
+                val -= 0x10000;
+
+            if (diff < -0x4000)
+                val -= 0x10000;
+
+            psum += val;
+
+            diff = data->Phase[1];
+            val = diff;
+            diff = diff - ref;
+            if (diff > 0x4000)
+                val -= 0x10000;
+
+            if (diff < -0x4000)
+                val -= 0x10000;
+
+            psum += val;
+        }
+
+        level[chan] = lsum / count;
+        phase[chan] = psum / count / 2;
     }
 }
 
@@ -239,7 +276,7 @@ void TAdcFilter::Execute()
     {
         if (FBusy)
         {
-            Process(&FCurr);
+            HandleData(&FCurr);
             FBusy = false;
         }
         else

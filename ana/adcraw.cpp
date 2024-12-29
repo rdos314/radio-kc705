@@ -39,37 +39,6 @@
 #define BUF_SIZE 0x20000
 #define BUF_MASK 0x1FFFF
 
-
-/*
-bool TAdcRawNotify::AddData(int pos, int level)
-{
-    bool ok = true;
-
-    if (FCount == 0)
-    {
-        FStartPos = pos;
-        FAmpSum = 0;
-    }
-
-    if (FCount >= 0)
-    {
-        FAmpSum += level;
-        FCount++;
-
-        if (FCount == FSize)
-        {
-            FCount = 0;
-            ok = FAna->Add(FStartPos, FAmpSum / FSize);
-        }
-    }
-    else
-        FCount++;
-
-    return ok;
-}
-
-*/
-
 /*##########################################################################
 #
 #   Name       : TAdcRawChan::TAdcRawChan
