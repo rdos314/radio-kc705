@@ -44,6 +44,7 @@ public:
 
 protected:
     void Add(int chan, int freq, int periods);
+    void AddFilter();
     void GetStart();
     void ProcessData();
     void Advance();
@@ -55,6 +56,10 @@ protected:
 
     int FSize;
     TAdcRawChan *FRawChanArr[11];
+
+    int FFilterCount;
+    int FCurrFilter;
+    TAdcFilter *FFilterArr[16];
 };
 
 #endif
