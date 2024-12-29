@@ -60,8 +60,16 @@ public:
     TAdcFilter(int index);
     virtual ~TAdcFilter();
 
+    struct TAdcAnaEntry *Get();
+    void Post();
+
 protected:
     virtual void Execute();
+
+    bool FBusy;
+    struct TAdcAnaEntry FCurr;
+
+    TSignalDevice FWaitSignal;
 };
 
 #endif

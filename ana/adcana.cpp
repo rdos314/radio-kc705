@@ -220,43 +220,60 @@ void TAdcAna::ProcessData()
 {
     bool skip = false;
     int i;
+    int filter;
     int size;
     long long time;
-    struct TAdcAnaEntry entry;
+    struct TAdcAnaEntry *entry = 0;
     TAdcRawChan *chan = FRawChanArr[5];
 
     time = chan->PeekTime(FILT_AVG_COUNT);
 
-    entry.time = FCurrTime;
+    for (filter = 0; filter < FFilterCount; filter++)
+    {
+        entry = FFilterArr[filter]->Get();
+        if (entry)
+        {
+            entry->time = FCurrTime;
+            break;
+        }
+    }
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        size = chan->GetData(time, entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
-
-        if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
+        if (entry)
         {
-            if (size == 0)
+            size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+
+            if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
             {
-                if (i)
+                if (size == 0)
                 {
-                    if (!skip)
-                        RdosWriteChar('0' + (char)i);
+                    if (i)
+                    {
+                        if (!skip)
+                            RdosWriteChar('0' + (char)i);
+                    }
+                    else
+                        skip = true;
                 }
                 else
-                    skip = true;
+                    printf("Wrong size: %d\r\n", size);
             }
-            else
-                printf("Wrong size: %d\r\n", size);
-        }
 
-        entry.Chan[i].Count = size;
+            entry->Chan[i].Count = size;
+        }
         FSizeArr[i] = size;
         chan->Skip(size / 2);
     }
 
-    if (skip)
-        RdosWriteChar('.');
+    if (entry)
+    {
+        if (skip)
+            RdosWriteChar('.');
+        else
+            FFilterArr[filter]->Post();
+    }
 }
 
 /*##########################################################################

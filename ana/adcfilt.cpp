@@ -48,6 +48,8 @@ TAdcFilter::TAdcFilter(int index)
 {
     char str[40];
 
+    FBusy = false;
+
     sprintf(str, "Adc Filter %d", index);
     Start(str, 0x4000);
 }
@@ -65,6 +67,41 @@ TAdcFilter::TAdcFilter(int index)
 ##########################################################################*/
 TAdcFilter::~TAdcFilter()
 {
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcFilter::Get
+#
+#   Purpose....: Get entry buff
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+struct TAdcAnaEntry *TAdcFilter::Get()
+{
+    if (FBusy)
+        return 0;
+    else
+        return &FCurr;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcFilter::Post
+#
+#   Purpose....: Post data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFilter::Post()
+{
+    FBusy = true;
 }
 
 /*##########################################################################
