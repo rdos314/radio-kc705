@@ -102,7 +102,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
         FPrevPhase[0] = 0;
         FPrevPhase[1] = 0;
 
-        sprintf(str, "Ana %d", chan);
+        sprintf(str, "Adc Raw %d", chan);
         Start(str, 0x4000);
     }
     else

@@ -125,7 +125,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr)
         chan->StartUp();
     }
 
-    Start("Ana", 0x4000);
+    Start("Adc Merge", 0x4000);
 }
 
 /*##########################################################################
@@ -226,6 +226,9 @@ void TAdcAna::ProcessData()
         FSizeArr[i] = size;
         chan->Skip(size / 2);
     }
+
+    if (skip)
+        RdosWriteChar('.');
 }
 
 /*##########################################################################
