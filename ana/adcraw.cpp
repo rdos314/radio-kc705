@@ -86,20 +86,27 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     Freq = freq;
     Periods = periods;
-    FHandle = RdosOpenAdcChannel(chan, freq, periods);
+
     FPreparing = false;
     FUp = false;
     FStarted = false;
 
-    FRawReadPos = 0;
-    FRawWritePos = 0;
-    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    if (RdosOpenAdcChannel(chan, freq, periods))
+    {
+        FChan = chan;
 
-    FPrevPhase[0] = 0;
-    FPrevPhase[1] = 0;
+        FRawReadPos = 0;
+        FRawWritePos = 0;
+        FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
 
-    sprintf(str, "Ana %d", chan);
-    Start(str, 0x4000);
+        FPrevPhase[0] = 0;
+        FPrevPhase[1] = 0;
+
+        sprintf(str, "Ana %d", chan);
+        Start(str, 0x4000);
+    }
+    else
+        FChan = -1;
 }
 
 /*##########################################################################
@@ -119,7 +126,7 @@ TAdcRawChan::~TAdcRawChan()
         RdosWaitMilli(25);
 
     RdosFreeMem(FRawData);
-    RdosCloseAdcChannel(FHandle);
+    RdosCloseAdcChannel(FChan);
 }
 
 /*##########################################################################
@@ -390,7 +397,7 @@ void TAdcRawChan::GetTimebase(long long pos)
 
     for (i = 0; i < 256; i++)
     {
-        RdosReadAdcChannel(FHandle, &curr);
+        RdosReadAdcChannel(FChan, &curr);
         diff = (int)(curr - prev);
         sum += diff;
         prev = curr;
@@ -405,7 +412,7 @@ void TAdcRawChan::GetTimebase(long long pos)
 
     for (i = 0; i < 256; i++)
     {
-        RdosReadAdcChannel(FHandle, &curr);
+        RdosReadAdcChannel(FChan, &curr);
 
         FCurrTime += 256 * FTimeIncr;
         FCurrRest += 256 * FTimeRest;
@@ -448,12 +455,12 @@ void TAdcRawChan::Execute()
     while (!FPreparing)
         FStartSignal.WaitForever();
 
-    curr = RdosGetAdcChannelPos(FHandle);
+    curr = RdosGetAdcChannelPos(FChan);
 
     FUp = true;
 
     while (!FStarted)
-        RdosReadAdcChannel(FHandle, &curr);
+        RdosReadAdcChannel(FChan, &curr);
 
     GetTimebase(curr);
 
@@ -463,7 +470,7 @@ void TAdcRawChan::Execute()
 
         for (i = 0; i < 256 && FInstalled; i++)
         {
-            data = (struct TAdcData *)RdosReadAdcChannel(FHandle, &curr);
+            data = (struct TAdcData *)RdosReadAdcChannel(FChan, &curr);
 
             for (j = 0; j < 256 && FInstalled; j++)
             {

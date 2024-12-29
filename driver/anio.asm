@@ -1286,73 +1286,6 @@ map_adc_block  Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           CloseChan
-;
-;           DESCRIPTION:    Close channel
-;
-;           PARAMETERS:     ES              Chan sel
-;                           
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-CloseChan   Proc near
-    push ds
-    push ebx
-;
-    mov ebx,SEG data
-    mov ds,ebx
-    movzx ebx,es:ss_id
-    shl ebx,1
-    mov ds:[ebx].chan_sel_arr,es
-;
-    mov ebx,anio_signal_sel
-    mov ds,ebx
-    movzx ebx,es:ss_id
-    shl ebx,5
-    mov ds:[ebx].sbe_run,0
-;
-    pop ebx
-    pop ds
-    ret
-CloseChan   Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;
-;
-;           NAME:           Delete_handle
-;
-;           DESCRIPTION:    Delete handle (called from handle module)
-;
-;           PARAMETERS:     BX              ADC HANDLE
-;                           
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-delete_handle   Proc far
-    push ds
-    push es
-    push ax
-    push dx
-;
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc delete_handle_done
-;
-    push [ebx].ch_sel
-    FreeHandle
-    pop es
-;
-    call CloseChan
-
-delete_handle_done:
-    pop dx
-    pop ax
-    pop es
-    pop ds
-    ret
-delete_handle   Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;
-;
 ;       NAME:           OpenAdcChannel
 ;
 ;       Description:    Open an ADC channel
@@ -1383,8 +1316,7 @@ open_adc_chan    Proc far
     mov edi,SEG data
     mov ds,edi
     movzx edi,bx
-    xor bx,bx
-    xchg bx,ds:[2*edi].chan_sel_arr
+    mov bx,ds:[2*edi].chan_sel_arr
     or bx,bx
     jnz oacOk
 
@@ -1479,12 +1411,6 @@ oacMapLoop:
     adc ebx,0
     loop oacMapLoop
 ;
-    mov ax,ADC_HANDLE
-    mov cx,SIZE chan_handle_seg
-    AllocateHandle
-    mov [ebx].ch_sel,es
-    mov [ebx].hh_sign,ADC_HANDLE
-    mov bx,[ebx].hh_handle
     clc
 
 oacDone:
@@ -1514,20 +1440,25 @@ close_adc_chan       Proc far
     push ds
     push es
     push eax
-    push edx
 ;
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc cacDone
+    cmp bx,CHANNEL_COUNT
+    jae cacDone
 ;
-    mov ax,[ebx].ch_sel
-    FreeHandle
+    mov eax,SEG data
+    mov ds,eax
+    movzx eax,bx
+    mov ax,ds:[2*eax].chan_sel_arr
+    or ax,ax
+    jz cacDone
 ;
     mov es,eax
-    call CloseChan
+    mov eax,anio_signal_sel
+    mov ds,eax
+    movzx eax,es:ss_id
+    shl eax,5
+    mov ds:[eax].sbe_run,0
 
 cacDone:
-    pop edx
     pop eax
     pop es
     pop ds
@@ -1554,11 +1485,17 @@ get_adc_chan_pos       Proc far
     push fs
     push ebx
 ;
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc gacpDone
+    cmp bx,CHANNEL_COUNT
+    jae gacpDone
 ;
-    mov ds,[ebx].ch_sel
+    mov eax,SEG data
+    mov ds,eax
+    movzx eax,bx
+    mov ax,ds:[2*eax].chan_sel_arr
+    or ax,ax
+    jz gacpDone
+;
+    mov ds,eax
     mov eax,anio_signal_sel
     mov fs,eax
 ;
@@ -1608,11 +1545,21 @@ read_adc_chan       Proc far
     push ebx
     push ecx
 ;
-    mov ax,ADC_HANDLE
-    DerefHandle
-    jc racDone
+    xor edi,edi
+    xor eax,eax
+    xor edx,edx
 ;
-    mov ds,[ebx].ch_sel
+    cmp bx,CHANNEL_COUNT
+    jae racDone
+;
+    mov eax,SEG data
+    mov ds,eax
+    movzx eax,bx
+    mov ax,ds:[2*eax].chan_sel_arr
+    or ax,ax
+    jz racDone
+;
+    mov ds,eax
     mov eax,anio_signal_sel
     mov fs,eax
 
@@ -1930,10 +1877,6 @@ init_pci    PROC far
     mov eax,cs
     mov ds,eax
     mov es,eax
-;
-    mov edi,OFFSET delete_handle
-    mov ax,ADC_HANDLE
-    RegisterHandle
 ;
     mov esi,OFFSET open_adc_chan
     mov edi,OFFSET open_adc_chan_name

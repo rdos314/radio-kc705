@@ -93,7 +93,6 @@ protected:
     TSignalDevice FWaitSignal;
 
     int FChan;
-    int FHandle;
     bool FPreparing;
     bool FUp;
     bool FStarted;
