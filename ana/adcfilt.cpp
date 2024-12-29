@@ -44,9 +44,15 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcFilter::TAdcFilter(int index)
+TAdcFilter::TAdcFilter(int index, int freq[11], int periods)
 {
+    int i;
     char str[40];
+
+    FPeriods = periods;
+
+    for (i = 0; i < 11; i++)
+        FFreqArr[i] = freq[i];
 
     FBusy = false;
 

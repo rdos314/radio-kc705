@@ -46,11 +46,10 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAna::TAdcAna(int size)
+TAdcAna::TAdcAna()
 {
     int i;
 
-    FSize = size;
     FFilterCount = 0;
     FCurrFilter = 0;
 
@@ -111,7 +110,7 @@ void TAdcAna::Add(int chan, int freq, int periods)
 ##########################################################################*/
 void TAdcAna::AddFilter()
 {
-    TAdcFilter *filter = new TAdcFilter(FFilterCount);
+    TAdcFilter *filter = new TAdcFilter(FFilterCount, FFreqArr, FPeriods);
     FFilterArr[FFilterCount] = filter;
     FFilterCount++;
 }
@@ -127,13 +126,18 @@ void TAdcAna::AddFilter()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::StartUp(int StartFreq, int Incr)
+void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
     TAdcRawChan *chan;
 
+    FPeriods = Periods;
+
     for (i = 0; i < 11; i++)
-        Add(i, StartFreq + i * Incr, 50);
+    {
+        FFreqArr[i] = StartFreq + i * Incr;
+        Add(i, FFreqArr[i], FPeriods);
+    }
 
     for (i = 0; i < 4; i++)
         AddFilter();

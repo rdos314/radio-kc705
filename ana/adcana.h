@@ -37,10 +37,10 @@ class TAdcFilter;
 class TAdcAna : public TThread
 {
 public:
-    TAdcAna(int size);
+    TAdcAna();
     virtual ~TAdcAna();
 
-    void StartUp(int Start, int Incr);
+    void StartUp(int Start, int Incr, int Periods);
 
 protected:
     void Add(int chan, int freq, int periods);
@@ -54,7 +54,9 @@ protected:
     long long FCurrTime;
     int FSizeArr[11];
 
-    int FSize;
+    int FFreqArr[11];
+    int FPeriods;
+
     TAdcRawChan *FRawChanArr[11];
 
     int FFilterCount;

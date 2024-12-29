@@ -57,7 +57,7 @@ struct TAdcAnaEntry
 class TAdcFilter : public TThread
 {
 public:
-    TAdcFilter(int index);
+    TAdcFilter(int index, int freq[11], int periods);
     virtual ~TAdcFilter();
 
     struct TAdcAnaEntry *Get();
@@ -66,6 +66,8 @@ public:
 protected:
     virtual void Execute();
 
+    int FFreqArr[11];
+    int FPeriods;
     bool FBusy;
     struct TAdcAnaEntry FCurr;
 

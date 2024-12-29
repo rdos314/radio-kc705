@@ -47,11 +47,11 @@
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    TAdcAna ana(10);
+    TAdcAna ana;
     int Start = 40000000;
     int Incr =   1000000;
 
-    ana.StartUp(Start, Incr);
+    ana.StartUp(Start, Incr, 50);
 
     for(;;)
         RdosWaitMilli(500);
