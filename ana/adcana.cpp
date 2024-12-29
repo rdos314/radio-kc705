@@ -190,6 +190,7 @@ void TAdcAna::GetStart()
 ##########################################################################*/
 void TAdcAna::ProcessData()
 {
+    bool skip = false;
     int i;
     int size;
     long long time;
@@ -206,7 +207,20 @@ void TAdcAna::ProcessData()
         size = chan->GetData(time, entry.Chan[i].Data, 2 * AVG_COUNT);
 
         if (size < AVG_COUNT / 2 || size > 3 * AVG_COUNT / 2)
-            printf("Wrong size: %d\r\n", size);
+        {
+            if (size == 0)
+            {
+                if (i)
+                {
+                    if (!skip)
+                        RdosWriteChar('0' + (char)i);
+                }
+                else
+                    skip = true;
+            }
+            else
+                printf("Wrong size: %d\r\n", size);
+        }
 
         entry.Chan[i].Count = size;
         FSizeArr[i] = size;

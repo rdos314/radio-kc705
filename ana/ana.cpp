@@ -48,7 +48,7 @@
 int main(int argc, char **argv)
 {
     TAdcAna ana(10);
-    int Start = 35000000;
+    int Start = 40000000;
     int Incr =   1000000;
 
     ana.StartUp(Start, Incr);
