@@ -56,27 +56,22 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     Freq = freq;
     Periods = periods;
+    FChan = chan;
+
 
     FPreparing = false;
     FUp = false;
     FStarted = false;
 
-    if (RdosOpenAdcChannel(chan, freq, periods))
-    {
-        FChan = chan;
+    FRawReadPos = 0;
+    FRawWritePos = 0;
+    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
 
-        FRawReadPos = 0;
-        FRawWritePos = 0;
-        FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    FPrevPhase[0] = 0;
+    FPrevPhase[1] = 0;
 
-        FPrevPhase[0] = 0;
-        FPrevPhase[1] = 0;
-
-        sprintf(str, "Adc Raw %d", chan);
-        Start(str, 0x4000);
-    }
-    else
-        FChan = -1;
+    sprintf(str, "Adc Raw %d", chan);
+    Start(str, 0x4000);
 }
 
 /*##########################################################################
@@ -420,7 +415,11 @@ void TAdcRawChan::Execute()
     struct TAdcData *data;
     long long count = 0;
 
-    RdosMoveToNewCore();
+    if (!RdosOpenAdcChannel(FChan, Freq, Periods))
+    {
+        FChan = -1;
+        return;
+    }
 
     while (!FPreparing)
         FStartSignal.WaitForever();
