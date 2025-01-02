@@ -1412,6 +1412,12 @@ oacMapLoop:
     adc ebx,0
     loop oacMapLoop
 ;
+    mov dl,es:ss_irq
+    GetThread
+    mov es,eax
+    mov al,dl
+    SetThreadIrq
+;
     MoveToNewCore
     clc
 
@@ -1717,7 +1723,7 @@ acOk:
     pop ecx
     pop ebx
     pop es
-    SetupPciMsiXEntry
+    InitPciMsiXEntry
 
 acDone:
     pop edi
