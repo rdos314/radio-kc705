@@ -1412,6 +1412,7 @@ oacMapLoop:
     adc ebx,0
     loop oacMapLoop
 ;
+    MoveToNewCore
     clc
 
 oacDone:
