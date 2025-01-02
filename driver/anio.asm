@@ -87,7 +87,8 @@ ss_curr_pos       DD ?
 ss_int_pos        DD ?
 ss_curr_time      DD ?,?
 ss_id             DB ?
-ss_resv           DB ?,?
+ss_irq            DB ?
+ss_resv           DB ?
 
 ss_time_arr       DD 200h DUP(?)
 
@@ -1703,6 +1704,7 @@ acOk:
     mov es:ss_phys+4,ebx
 ;
     pop eax
+    mov es:ss_irq,al
 ;
     mov di,es
     mov ds,di
