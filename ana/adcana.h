@@ -42,6 +42,8 @@ public:
 
     void StartUp(int Start, int Incr, int Periods);
 
+    void MergeThread();
+
 protected:
     void Add(int chan, int freq, int periods);
     void AddFilter();
@@ -55,7 +57,9 @@ protected:
     int FSizeArr[11];
 
     int FFreqArr[11];
+    int FStart;
     int FPeriods;
+    int FIncr;
 
     TAdcRawChan *FRawChanArr[11];
 

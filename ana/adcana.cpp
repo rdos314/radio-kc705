@@ -37,6 +37,22 @@
 
 /*##########################################################################
 #
+#   Name       : MergeThread
+#
+#   Purpose....: Merge thread startup
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void MergeThread(void *ptr)
+{
+    ((TAdcAna *)ptr)->MergeThread();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -129,35 +145,15 @@ void TAdcAna::AddFilter()
 void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
-    TAdcRawChan *chan;
 
+    FStart = StartFreq;
     FPeriods = Periods;
-
-    for (i = 0; i < 11; i++)
-    {
-        FFreqArr[i] = StartFreq + i * Incr;
-        Add(i, FFreqArr[i], FPeriods);
-    }
+    FIncr = Incr;
 
     for (i = 0; i < 4; i++)
         AddFilter();
 
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->Prepare();
-
-        while (!chan->IsUp())
-            RdosWaitMilli(10);
-    }
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->StartUp();
-    }
-
-    Start("Adc Merge", 0x4000);
+    Start("Adc IRQ", 0x4000);
 }
 
 /*##########################################################################
@@ -313,6 +309,30 @@ void TAdcAna::Advance()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::MergeThread
+#
+#   Purpose....: Merge thread
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::MergeThread()
+{
+    RdosMoveToNewCore();
+
+    GetStart();
+
+    for (;;)
+    {
+        ProcessData();
+        Advance();
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
@@ -324,13 +344,34 @@ void TAdcAna::Advance()
 ##########################################################################*/
 void TAdcAna::Execute()
 {
+    int i;
+    TAdcRawChan *chan;
+
     RdosMoveToNewCore();
 
-    GetStart();
+    for (i = 0; i < 11; i++)
+    {
+        FFreqArr[i] = FStart + i * FIncr;
+        Add(i, FFreqArr[i], FPeriods);
+    }
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        chan->Prepare();
+
+        while (!chan->IsUp())
+            RdosWaitMilli(10);
+    }
+
+    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
+
+    for (i = 0; i < 11; i++)
+    {
+        chan = FRawChanArr[i];
+        chan->StartUp();
+    }
 
     for (;;)
-    {
-        ProcessData();
-        Advance();
-    }
+        RdosWaitMilli(100);
 }
