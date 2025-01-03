@@ -124,8 +124,8 @@ void TAdcRawChan::Prepare()
 ##########################################################################*/
 void TAdcRawChan::StartUp(long long pos)
 {
+    FStartTime = pos;
     FStarted = true;
-    FPreparing = false;
 }
 
 /*##########################################################################
@@ -445,20 +445,26 @@ void TAdcRawChan::Execute()
 
             for (j = 0; j < 256 && FInstalled; j++)
             {
-//                ok = AddData(data);
-
-                if (ok)
+                if (FPreparing)
                 {
-                    FCurrTime += FTimeIncr;
-                    FCurrRest += FTimeRest;
-                    if (FCurrRest >= 65536)
-                    {
-                        FCurrTime++;
-                        FCurrRest -= 65536;
-                    }
+                    if (FCurrTime > FStartTime)
+                        FPreparing = false;
                 }
                 else
-                    FStarted = false;
+                {
+//                    ok = AddData(data);
+
+                    if (!ok)
+                        FStarted = false;
+                }
+
+                FCurrTime += FTimeIncr;
+                FCurrRest += FTimeRest;
+                if (FCurrRest >= 65536)
+                {
+                    FCurrTime++;
+                    FCurrRest -= 65536;
+                }
 
                 data++;
                 count++;

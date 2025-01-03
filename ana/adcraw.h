@@ -89,6 +89,7 @@ protected:
     bool FUp;
     bool FStarted;
 
+    long long FStartTime;
     long long FCurrTime;
     int FCurrRest;
     int FTimeIncr;
