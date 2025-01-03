@@ -465,6 +465,8 @@ void TAdcRawChan::Execute()
         return;
     }
 
+    RdosMoveToNewCore();
+
     RdosWaitMilli(10);
 
     while (!FPreparing)
@@ -483,11 +485,11 @@ void TAdcRawChan::Execute()
     {
         sum = 0;
 
-        for (i = 0; i < 256 && FInstalled; i++)
+        for (i = 0; i < 256 && FStarted; i++)
         {
             data = (struct TAdcData *)RdosReadAdcChannel(FChan, &curr);
 
-            for (j = 0; j < 256 && FInstalled; j++)
+            for (j = 0; j < 256 && FStarted; j++)
             {
                 if (FPreparing)
                 {
@@ -496,10 +498,7 @@ void TAdcRawChan::Execute()
                 }
                 else
                 {
-//                    ok = AddData(data);
-
-                    if (!ok)
-                        FStarted = false;
+//                    FStarted = AddData(data);
                 }
 
                 FCurrTime += FTimeIncr;
