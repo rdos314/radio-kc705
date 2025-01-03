@@ -426,7 +426,7 @@ void TAdcRawChan::Execute()
     while (!FPreparing)
         FStartSignal.WaitForever();
 
-    curr = RdosGetAdcChannelPos(FChan);
+    curr = RdosGetAdcChannelStartPos(FChan);
 
     FUp = true;
 

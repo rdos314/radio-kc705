@@ -1479,9 +1479,9 @@ close_adc_chan       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           GetAdcChannelPos
+;           NAME:           GetAdcChannelStartPos
 ;
-;           description:    Get ADC channel position
+;           description:    Get ADC channel start position
 ;
 ;           PARAMETERS:     BX          ADC handle
 ;
@@ -1489,22 +1489,22 @@ close_adc_chan       Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-get_adc_chan_pos_name DB 'Get Adc Channel Position',0
+get_adc_chan_start_pos_name DB 'Get Adc Channel Start Position',0
 
-get_adc_chan_pos       Proc far
+get_adc_chan_start_pos       Proc far
     push ds
     push fs
     push ebx
 ;
     cmp bx,CHANNEL_COUNT
-    jae gacpDone
+    jae gacsDone
 ;
     mov eax,SEG data
     mov ds,eax
     movzx eax,bx
     mov ax,ds:[2*eax].chan_sel_arr
     or ax,ax
-    jz gacpDone
+    jz gacsDone
 ;
     mov ds,eax
     mov eax,anio_signal_sel
@@ -1513,23 +1513,81 @@ get_adc_chan_pos       Proc far
     mov ebx,ds:ss_bar_offset
     mov fs:[ebx].sbe_run,1
 
-gacLoop:
+gacsLoop:
     pause
     mov eax,ds:ss_time_arr
     or eax,eax
-    jz gacLoop
+    jz gacsLoop
 ;
     xor edx,edx
     mov ds:ss_curr_time,eax
     mov ds:ss_curr_time+4,edx
     clc
 
-gacpDone:
+gacsDone:
     pop ebx
     pop fs
     pop ds
     ret
-get_adc_chan_pos       Endp
+get_adc_chan_start_pos       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;           NAME:           GetAdcChanCurrPos
+;
+;           description:    Get current ADC channel pos
+;
+;           PARAMETERS:     BX          ADC handle
+;
+;           RETURNS:        EDX:EAX     Position
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+get_adc_chan_curr_pos_name DB 'Get Adc Channel Current Position',0
+
+get_adc_chan_curr_pos       Proc far
+    push ds
+    push fs
+    push ebx
+    push ecx
+;
+    xor eax,eax
+    xor edx,edx
+;
+    cmp bx,CHANNEL_COUNT
+    jae gactDone
+;
+    mov eax,SEG data
+    mov ds,eax
+    movzx eax,bx
+    mov ax,ds:[2*eax].chan_sel_arr
+    or ax,ax
+    jz gactDone
+;
+    mov ds,eax
+    mov eax,anio_signal_sel
+    mov fs,eax
+;
+    mov ebx,ds:ss_bar_offset
+    mov eax,fs:[ebx].sbe_timestamp
+    mov edx,ds:ss_curr_time+4
+    cmp eax,ds:ss_curr_time
+    jae gactOvDone
+
+gactOv:
+    inc edx
+
+gactOvDone:
+    clc
+
+gactDone:
+    pop ecx
+    pop ebx
+    pop fs
+    pop ds
+    ret
+get_adc_chan_curr_pos       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1887,10 +1945,16 @@ init_pci    PROC far
     mov ax,close_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET get_adc_chan_pos
-    mov edi,OFFSET get_adc_chan_pos_name
+    mov esi,OFFSET get_adc_chan_start_pos
+    mov edi,OFFSET get_adc_chan_start_pos_name
     xor dx,dx
-    mov ax,get_adc_chan_pos_nr
+    mov ax,get_adc_chan_start_pos_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET get_adc_chan_curr_pos
+    mov edi,OFFSET get_adc_chan_curr_pos_name
+    xor dx,dx
+    mov ax,get_adc_chan_curr_pos_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET read_adc_chan
