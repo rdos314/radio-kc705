@@ -78,9 +78,11 @@ protected:
 
     void GetTimebase(long long pos);
     bool AddData(struct TAdcData *data);
+    void WaitForData();
 
     short int FPrevPhase[2];
 
+    bool FSignalData;
     TSignalDevice FStartSignal;
     TSignalDevice FWaitSignal;
 

@@ -62,6 +62,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FPreparing = false;
     FUp = false;
     FStarted = false;
+    FSignalData = false;
 
     FRawReadPos = 0;
     FRawWritePos = 0;
@@ -148,6 +149,28 @@ bool TAdcRawChan::IsUp()
 
 /*##########################################################################
 #
+#   Name       : TAdcRawChan::WaitForData
+#
+#   Purpose....: Wait for data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawChan::WaitForData()
+{
+    while (FRawReadPos == FRawWritePos)
+    {
+        FSignalData = true;
+        FWaitSignal.WaitForever();
+    }
+
+    FSignalData = false;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawChan::GetCurrTime
 #
 #   Purpose....: Get time of current entry
@@ -159,9 +182,7 @@ bool TAdcRawChan::IsUp()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    while (FRawReadPos == FRawWritePos)
-        FWaitSignal.WaitForever();
-
+    WaitForData();
     return FRawReadPtr->time;
 }
 
@@ -182,8 +203,7 @@ void TAdcRawChan::Move(int count)
 
     for (i = 0; i < count; i++)
     {
-        while (FRawReadPos == FRawWritePos)
-            FWaitSignal.WaitForever();
+        WaitForData();
 
         FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
         if (FRawReadPos)
@@ -225,8 +245,7 @@ void TAdcRawChan::MoveToTime(long long time)
 {
     for (;;)
     {
-        while (FRawReadPos == FRawWritePos)
-            FWaitSignal.WaitForever();
+        WaitForData();
 
         if (FRawReadPtr->time >= time)
             break;
@@ -260,8 +279,7 @@ long long TAdcRawChan::PeekTime(int count)
 
     for (i = 0; i < count; i++)
     {
-        while (pos == FRawWritePos)
-            FWaitSignal.WaitForever();
+        WaitForData();
 
         pos = (pos + 1) & BUF_MASK;
         if (pos)
@@ -293,8 +311,7 @@ int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 
     while (count < maxcount)
     {
-        while (pos == FRawWritePos)
-            FWaitSignal.WaitForever();
+        WaitForData();
 
         if (src->time >= time)
             break;
@@ -500,7 +517,8 @@ void TAdcRawChan::Execute()
             diff = (int)(curr - FCurrTime);
             sum += diff;
 
-//            FWaitSignal.Signal();
+            if (FSignalData)
+                FWaitSignal.Signal();
         }
 
         diff = sum / 256;
