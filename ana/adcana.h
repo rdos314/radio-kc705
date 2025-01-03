@@ -57,9 +57,7 @@ protected:
     int FSizeArr[11];
 
     int FFreqArr[11];
-    int FStart;
     int FPeriods;
-    int FIncr;
 
     TAdcRawChan *FRawChanArr[11];
 

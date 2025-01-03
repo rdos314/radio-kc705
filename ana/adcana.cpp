@@ -146,12 +146,10 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
 
-    FStart = StartFreq;
     FPeriods = Periods;
-    FIncr = Incr;
 
-    for (i = 0; i < 4; i++)
-        AddFilter();
+    for (i = 0; i < 11; i++)
+        FFreqArr[i] = StartFreq + i * Incr;
 
     Start("Adc IRQ", 0x4000);
 }
@@ -352,10 +350,7 @@ void TAdcAna::Execute()
     RdosMoveToNewCore();
 
     for (i = 0; i < 11; i++)
-    {
-        FFreqArr[i] = FStart + i * FIncr;
         Add(i, FFreqArr[i], FPeriods);
-    }
 
     for (i = 0; i < 11; i++)
     {
@@ -377,7 +372,10 @@ void TAdcAna::Execute()
         chan->StartUp(pos);
     }
 
-//    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
+    for (i = 0; i < 4; i++)
+        AddFilter();
+
+    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
 
     for (;;)
         RdosWaitMilli(100);
