@@ -56,25 +56,31 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     Freq = freq;
     Periods = periods;
-    FChan = chan;
-
 
     FPreparing = false;
     FUp = false;
     FStarted = false;
     FSignalData = false;
+    FRawData = 0;
 
-    FRawReadPos = 0;
-    FRawWritePos = 0;
-    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
-    FRawReadPtr = FRawData;
-    FRawWritePtr = FRawData;
+    if (RdosOpenAdcChannel(chan, freq, periods))
+    {
+        FChan = chan;
 
-    FPrevPhase[0] = 0;
-    FPrevPhase[1] = 0;
+        FRawReadPos = 0;
+        FRawWritePos = 0;
+        FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+        FRawReadPtr = FRawData;
+        FRawWritePtr = FRawData;
 
-    sprintf(str, "Adc Raw %d", chan);
-    Start(str, 0x4000);
+        FPrevPhase[0] = 0;
+        FPrevPhase[1] = 0;
+
+        sprintf(str, "Adc Raw %d", chan);
+        Start(str, 0x4000);
+    }
+    else
+        FChan = -1;
 }
 
 /*##########################################################################
@@ -93,8 +99,11 @@ TAdcRawChan::~TAdcRawChan()
     while (IsRunning())
         RdosWaitMilli(25);
 
-    RdosFreeMem(FRawData);
-    RdosCloseAdcChannel(FChan);
+    if (FRawData)
+        RdosFreeMem(FRawData);
+
+    if (FChan >= 0)
+        RdosCloseAdcChannel(FChan);
 }
 
 /*##########################################################################
@@ -458,12 +467,6 @@ void TAdcRawChan::Execute()
     int sum;
     struct TAdcData *data;
     long long count = 0;
-
-    if (!RdosOpenAdcChannel(FChan, Freq, Periods))
-    {
-        FChan = -1;
-        return;
-    }
 
     RdosMoveToNewCore();
 
