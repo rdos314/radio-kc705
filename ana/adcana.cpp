@@ -346,6 +346,8 @@ void TAdcAna::Execute()
 {
     int i;
     TAdcRawChan *chan;
+    long long pos;
+    long long diff;
 
     RdosMoveToNewCore();
 
@@ -364,13 +366,18 @@ void TAdcAna::Execute()
             RdosWaitMilli(10);
     }
 
-    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
+    pos =  RdosGetAdcChannelCurrPos(0);
+    RdosWaitMilli(100);
+    diff = RdosGetAdcChannelCurrPos(0) - pos;
+    pos += diff;
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        chan->StartUp();
+        chan->StartUp(pos);
     }
+
+    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
 
     for (;;)
         RdosWaitMilli(100);

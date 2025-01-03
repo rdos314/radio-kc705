@@ -60,7 +60,7 @@ public:
     virtual ~TAdcRawChan();
 
     void Prepare();
-    void StartUp();
+    void StartUp(long long pos);
     bool IsUp();
 
     long long GetCurrTime();

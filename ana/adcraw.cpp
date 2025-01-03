@@ -122,7 +122,7 @@ void TAdcRawChan::Prepare()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::StartUp()
+void TAdcRawChan::StartUp(long long pos)
 {
     FStarted = true;
     FPreparing = false;
