@@ -162,7 +162,7 @@ long long TAdcRawChan::GetCurrTime()
     while (FRawReadPos == FRawWritePos)
         FWaitSignal.WaitForever();
 
-    return FRawData[FRawReadPos].time;
+    return FRawReadPtr->time;
 }
 
 /*##########################################################################
@@ -186,6 +186,10 @@ void TAdcRawChan::Move(int count)
             FWaitSignal.WaitForever();
 
         FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
+        if (FRawReadPos)
+            FRawReadPtr++;
+        else
+            FRawReadPtr = FRawData;
     }
 }
 
@@ -203,6 +207,7 @@ void TAdcRawChan::Move(int count)
 void TAdcRawChan::Skip(int count)
 {
     FRawReadPos = (FRawReadPos + count) & BUF_MASK;
+    FRawReadPtr = FRawData + FRawReadPos;
 }
 
 /*##########################################################################
@@ -223,10 +228,16 @@ void TAdcRawChan::MoveToTime(long long time)
         while (FRawReadPos == FRawWritePos)
             FWaitSignal.WaitForever();
 
-        if (FRawData[FRawReadPos].time >= time)
+        if (FRawReadPtr->time >= time)
             break;
         else
+        {
             FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
+            if (FRawReadPos)
+                FRawReadPtr++;
+            else
+                FRawReadPtr = FRawData;
+        }
     }
 }
 
@@ -245,6 +256,7 @@ long long TAdcRawChan::PeekTime(int count)
 {
     int i;
     int pos = FRawReadPos;
+    struct TAdcRawData *ptr = FRawReadPtr;
 
     for (i = 0; i < count; i++)
     {
@@ -252,9 +264,13 @@ long long TAdcRawChan::PeekTime(int count)
             FWaitSignal.WaitForever();
 
         pos = (pos + 1) & BUF_MASK;
+        if (pos)
+            ptr++;
+        else
+            ptr = FRawData;
     }
 
-    return FRawData[pos].time;
+    return ptr->time;
 }
 
 /*##########################################################################
@@ -271,28 +287,33 @@ long long TAdcRawChan::PeekTime(int count)
 int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 {
     int pos = FRawReadPos;
+    struct TAdcRawData *src = FRawReadPtr;
+    struct TAdcAnaData *dst = data;
     int count = 0;
-    struct TAdcRawData *raw;
 
     while (count < maxcount)
     {
         while (pos == FRawWritePos)
             FWaitSignal.WaitForever();
 
-        raw = FRawData + pos;
-
-        if (raw->time >= time)
+        if (src->time >= time)
             break;
 
-        data[count].Amp[0] = raw->Amp[0];
-        data[count].Amp[1] = raw->Amp[1];
-        data[count].Phase[0] = raw->Phase[0];
-        data[count].Phase[1] = raw->Phase[1];
-        data[count].Level = raw->Level;
-        data[count].Diff = raw->Diff;
+        dst->Amp[0] = src->Amp[0];
+        dst->Amp[1] = src->Amp[1];
+        dst->Phase[0] = src->Phase[0];
+        dst->Phase[1] = src->Phase[1];
+        dst->Level = src->Level;
+        dst->Diff = src->Diff;
 
+        dst++;
         count++;
+
         pos = (pos + 1) & BUF_MASK;
+        if (pos)
+            src++;
+        else
+            src = FRawData;
     }
 
     return count;
