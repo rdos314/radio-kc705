@@ -96,6 +96,8 @@ protected:
     int FTimeRest;
 
     int FRawReadPos;
+    struct TAdcRawData *FRawReadPtr;
+    struct TAdcRawData *FRawWritePtr;
     int FRawWritePos;
     struct TAdcRawData *FRawData;
 };

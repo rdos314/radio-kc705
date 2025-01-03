@@ -66,6 +66,8 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FRawReadPos = 0;
     FRawWritePos = 0;
     FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    FRawReadPtr = FRawData;
+    FRawWritePtr = FRawData;
 
     FPrevPhase[0] = 0;
     FPrevPhase[1] = 0;
@@ -313,24 +315,28 @@ bool TAdcRawChan::AddData(struct TAdcData *data)
     short int level;
     int pos = FRawWritePos;
     int npos = (pos + 1) & BUF_MASK;
-    struct TAdcRawData *raw = FRawData + pos;
+
+    if (npos)
+        FRawWritePtr++;
+    else
+        FRawWritePtr = FRawData;
 
     if (npos == FRawReadPos)
         return false;
 
-    raw->time = FCurrTime;
+    FRawWritePtr->time = FCurrTime;
     val1 = data->Amp[0];
     val2 = data->Amp[1];
-    raw->Amp[0] = val1;
-    raw->Amp[1] = val2;
+    FRawWritePtr->Amp[0] = val1;
+    FRawWritePtr->Amp[1] = val2;
     level = (val1 + val2) / 2;
-    raw->Level = level;
+    FRawWritePtr->Level = level;
 
     val1 = data->Phase[0];
     val2 = data->Phase[1];
-    raw->Phase[0] = val1 - FPrevPhase[0];
-    raw->Phase[1] = val2 - FPrevPhase[1];
-    raw->Diff = val2 - val1;
+    FRawWritePtr->Phase[0] = val1 - FPrevPhase[0];
+    FRawWritePtr->Phase[1] = val2 - FPrevPhase[1];
+    FRawWritePtr->Diff = val2 - val1;
     FPrevPhase[0] = val1;
     FPrevPhase[1] = val2;
 
