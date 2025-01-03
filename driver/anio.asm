@@ -1510,9 +1510,6 @@ get_adc_chan_pos       Proc far
     mov eax,anio_signal_sel
     mov fs,eax
 ;
-    GetThread
-    mov ds:ss_thread,ax
-;
     mov ebx,ds:ss_bar_offset
     mov fs:[ebx].sbe_run,1
 
@@ -1573,12 +1570,16 @@ read_adc_chan       Proc far
     mov ds,eax
     mov eax,anio_signal_sel
     mov fs,eax
+    ClearSignal
 
 racRetry:
     mov eax,ds:ss_curr_pos
     cmp eax,ds:ss_int_pos
     jne racAvail
 ;
+    mov ds:ss_delay,80h
+    GetThread
+    mov ds:ss_thread,ax
     WaitForSignal
     jmp racRetry
 
@@ -1652,6 +1653,10 @@ fiSignal:
     or bx,bx
     jz fiDone
 ;
+    sub ds:ss_delay,1
+    jnz fiDone
+;
+    mov ds:ss_thread,0
     Signal
 
 fiDone:
