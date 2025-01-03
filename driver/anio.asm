@@ -88,6 +88,10 @@ ss_int_pos        DD ?
 ss_curr_time      DD ?,?
 ss_id             DB ?
 ss_irq            DB ?
+ss_delay          DB ?
+ss_bus            DB ?
+ss_device         DB ?
+ss_function       DB ?
 ss_resv           DB ?
 
 ss_time_arr       DD 200h DUP(?)
@@ -1412,13 +1416,12 @@ oacMapLoop:
     adc ebx,0
     loop oacMapLoop
 ;
-    mov dl,es:ss_irq
-    GetThread
-    mov es,eax
-    mov al,dl
-    SetThreadIrq
-;
-    MoveToNewCore
+    mov bh,es:ss_bus
+    mov bl,es:ss_device
+    mov ch,es:ss_function
+    mov dl,es:ss_id
+    mov al,es:ss_irq
+    SetupPciMsiXEntry
     clc
 
 oacDone:
@@ -1702,6 +1705,10 @@ acOk:
     AllocateSmallGlobalMem
     mov ds:[si].chan_sel_arr,es
 ;
+    mov es:ss_delay,0
+    mov es:ss_bus,bh
+    mov es:ss_device,bl
+    mov es:ss_function,ch
     mov es:ss_id,dl
     mov es:ss_ints,0
     mov es:ss_thread,0
