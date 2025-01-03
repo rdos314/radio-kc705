@@ -377,7 +377,7 @@ void TAdcAna::Execute()
         chan->StartUp(pos);
     }
 
-    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
+//    RdosCreateThread(::MergeThread, "Adc Merge", this, 0x40000);
 
     for (;;)
         RdosWaitMilli(100);
