@@ -42,8 +42,6 @@ public:
 
     void StartUp(int Start, int Incr, int Periods);
 
-    void MergeThread();
-
 protected:
     void Add(int chan, int freq, int periods);
     void AddFilter();
