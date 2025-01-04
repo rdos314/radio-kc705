@@ -1532,60 +1532,42 @@ start_adc_chan       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           GetAdcChanCurrPos
+;           NAME:           AdjustAdcChanTime
 ;
-;           description:    Get current ADC channel pos
+;           description:    Adjust ADC channel time
 ;
 ;           PARAMETERS:     BX          ADC handle
-;
-;           RETURNS:        EDX:EAX     Position
+;                           EAX         Relative adjustment in high dword
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-get_adc_chan_curr_pos_name DB 'Get Adc Channel Current Position',0
+adjust_adc_chan_time_name DB 'Adjust Adc Channel Time',0
 
-get_adc_chan_curr_pos       Proc far
+adjust_adc_chan_time       Proc far
     push ds
-    push fs
     push ebx
     push ecx
 ;
-    xor eax,eax
-    xor edx,edx
-;
     cmp bx,CHANNEL_COUNT
-    jae gactDone
+    jae aactDone
 ;
-    mov eax,SEG data
-    mov ds,eax
-    movzx eax,bx
-    mov ax,ds:[2*eax].chan_sel_arr
-    or ax,ax
-    jz gactDone
+    mov ecx,SEG data
+    mov ds,ecx
+    movzx ecx,bx
+    mov cx,ds:[2*ecx].chan_sel_arr
+    or cx,cx
+    jz aactDone
 ;
-    mov ds,eax
-    mov eax,anio_signal_sel
-    mov fs,eax
-;
-    mov ebx,ds:ss_bar_offset
-    mov eax,fs:[ebx].sbe_timestamp
-    mov edx,ds:ss_curr_time+4
-    cmp eax,ds:ss_curr_time
-    jae gactOvDone
-
-gactOv:
-    inc edx
-
-gactOvDone:
+    mov ds,ecx
+    add ds:ss_curr_time+4,eax
     clc
 
-gactDone:
+aactDone:
     pop ecx
     pop ebx
-    pop fs
     pop ds
     ret
-get_adc_chan_curr_pos       Endp
+adjust_adc_chan_time       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1656,14 +1638,15 @@ racAvail:
     shl eax,2
     mov eax,ds:[eax].ss_time_arr
     mov edx,ds:ss_curr_time+4
-    cmp eax,ds:ss_curr_time
-    jae racOvDone
-
-racOv:
+    mov ebx,ds:ss_curr_time
+    xor ebx,eax
+    test ebx,80000000h
+    jz racSave
+;
     inc edx
     mov ds:ss_curr_time+4,edx
 
-racOvDone:
+racSave:
     mov ds:ss_curr_time,eax   
     clc
 
@@ -1947,10 +1930,10 @@ init_pci    PROC far
     mov ax,start_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET get_adc_chan_curr_pos
-    mov edi,OFFSET get_adc_chan_curr_pos_name
+    mov esi,OFFSET adjust_adc_chan_time
+    mov edi,OFFSET adjust_adc_chan_time_name
     xor dx,dx
-    mov ax,get_adc_chan_curr_pos_nr
+    mov ax,adjust_adc_chan_time_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET read_adc_chan
