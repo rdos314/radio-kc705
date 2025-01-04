@@ -1351,6 +1351,8 @@ oacOk:
     mov es:ss_bar_offset,edi
     mov es:ss_curr_pos,0
     mov es:ss_int_pos,0
+    mov es:ss_curr_time,0
+    mov es:ss_curr_time+4,0
 ;
     mov edx,eax
     xor eax,eax
