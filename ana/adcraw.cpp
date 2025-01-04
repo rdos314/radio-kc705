@@ -473,15 +473,10 @@ void TAdcRawChan::Execute()
         return;
     }
 
-    RdosWaitMilli(10);
-
     while (!FPreparing)
         FStartSignal.WaitForever();
 
-    curr = RdosGetAdcChannelStartPos(FChan);
-
     FUp = true;
-    FUpSignal.Signal();
 
     while (!FStarted)
         RdosReadAdcChannel(FChan, &curr);

@@ -352,15 +352,13 @@ void TAdcAna::Execute()
     for (i = 0; i < 11; i++)
         Add(i, FFreqArr[i], FPeriods);
 
+    RdosWaitMilli(250);
+    RdosStartAdc();
+
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
         chan->Prepare();
-
-        RdosWaitMilli(50);
-
-        if (!chan->WaitForUp())
-            break;
     }
 
     for (;;)

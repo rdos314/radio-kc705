@@ -1488,6 +1488,42 @@ close_adc_chan       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
+;           NAME:           StartAdc
+;
+;           description:    Start all ADC channels
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+start_chan_adc_name DB 'Start Adc',0
+
+start_chan_adc       Proc far
+    push ds
+    push eax
+    push ebx
+    push ecx
+;
+    mov eax,anio_signal_sel
+    mov ds,eax
+;
+    xor ebx,ebx
+    mov ecx,11
+
+scaLoop:
+    mov ds:[ebx].sbe_run,1
+    add ebx,20h
+    loop scaLoop
+;
+    clc
+    pop ecx
+    pop ebx
+    pop eax
+    pop ds
+    ret
+start_chan_adc       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
 ;           NAME:           GetAdcChannelStartPos
 ;
 ;           description:    Get ADC channel start position
@@ -1522,7 +1558,6 @@ get_adc_chan_start_pos       Proc far
     mov ebx,ds:ss_bar_offset
 
 gacsRetry:
-    mov fs:[ebx].sbe_run,1
     xor ecx,ecx
 
 gacsLoop:
@@ -1534,7 +1569,6 @@ gacsLoop:
     loop gacsLoop
 ;
     int 3
-    mov fs:[ebx].sbe_run,0
     jmp gacsRetry
 
 gacsOk:
@@ -1650,11 +1684,12 @@ read_adc_chan       Proc far
     ClearSignal
 
 racRetry:
-    mov eax,ds:ss_curr_pos
-    cmp eax,ds:ss_int_pos
+    mov edi,ds:ss_curr_pos
+    mov ecx,ds:ss_int_pos
+    cmp edi,ecx
     jne racAvail
 ;
-    mov ds:ss_delay,80h
+    mov ds:ss_delay,20h
     GetThread
     mov ds:ss_thread,ax
     WaitForSignal
@@ -1710,9 +1745,6 @@ FreqInt Proc far
     mov eax,anio_signal_sel
     mov es,eax
     mov ebx,ds:ss_bar_offset
-    mov eax,es:[ebx].sbe_run
-    test al,1
-    jz fiSignal
 ;
     mov eax,es:[ebx].sbe_timestamp
     mov edi,es:[ebx].sbe_rec_pos
@@ -1962,6 +1994,12 @@ init_pci    PROC far
     mov edi,OFFSET close_adc_chan_name
     xor dx,dx
     mov ax,close_adc_chan_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET start_chan_adc
+    mov edi,OFFSET start_chan_adc_name
+    xor dx,dx
+    mov ax,start_adc_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET get_adc_chan_start_pos
