@@ -59,7 +59,6 @@ public:
     TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
-    void Prepare();
     void StartUp(long long pos);
     bool WaitForUp();
 
@@ -83,14 +82,11 @@ protected:
     short int FPrevPhase[2];
 
     bool FSignalData;
-    TSignalDevice FStartSignal;
     TSignalDevice FWaitSignal;
-    TSignalDevice FUpSignal;
 
     int FChan;
-    bool FPreparing;
-    bool FUp;
     bool FStarted;
+    bool FSynced;
 
     long long FStartTime;
     long long FCurrTime;

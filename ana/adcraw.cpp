@@ -57,9 +57,8 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     Freq = freq;
     Periods = periods;
 
-    FPreparing = false;
-    FUp = false;
     FStarted = false;
+    FSynced = false;
     FSignalData = false;
     FRawData = 0;
 
@@ -103,23 +102,6 @@ TAdcRawChan::~TAdcRawChan()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::Prepare
-#
-#   Purpose....: Prepare to start
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::Prepare()
-{
-    FPreparing = true;
-    FStartSignal.Signal();
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawChan::StartUp
 #
 #   Purpose....: Startup data collection
@@ -133,24 +115,6 @@ void TAdcRawChan::StartUp(long long pos)
 {
     FStartTime = pos;
     FStarted = true;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::IsUp
-#
-#   Purpose....: Wait for connection up
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcRawChan::WaitForUp()
-{
-    FUpSignal.WaitForever();
-
-    return FUp;
 }
 
 /*##########################################################################
@@ -188,8 +152,13 @@ void TAdcRawChan::WaitForData()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    WaitForData();
-    return FRawReadPtr->time;
+    if (FStarted)
+    {
+        WaitForData();
+        return FRawReadPtr->time;
+    }
+    else
+        return FCurrTime;
 }
 
 /*##########################################################################
@@ -476,7 +445,7 @@ void TAdcRawChan::Execute()
     RdosStartAdcChannel(FChan);
 
     while (!FStarted)
-        RdosReadAdcChannel(FChan, &curr);
+        RdosReadAdcChannel(FChan, &FCurrTime);
 
     GetTimebase(curr);
 
@@ -490,14 +459,14 @@ void TAdcRawChan::Execute()
 
             for (j = 0; j < 256 && FStarted; j++)
             {
-                if (FPreparing)
+                if (FSynced)
                 {
-                    if (FCurrTime > FStartTime)
-                        FPreparing = false;
+//                    FStarted = AddData(data);
                 }
                 else
                 {
-//                    FStarted = AddData(data);
+                    if (FCurrTime > FStartTime)
+                        FSynced = true;
                 }
 
                 FCurrTime += FTimeIncr;
@@ -526,7 +495,4 @@ void TAdcRawChan::Execute()
         if (diff > 0)
             FCurrTime++;
     }
-
-    FUp = false;
-
 }

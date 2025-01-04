@@ -315,20 +315,7 @@ void TAdcAna::Execute()
         Add(i, FFreqArr[i], FPeriods);
     }
 
-/*
-    RdosWaitMilli(250);
-    RdosStartAdc();
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->Prepare();
-    }
-*/
-
-    for (;;)
-        RdosWaitMilli(100);
-
+    RdosWaitMilli(100);
     pos =  RdosGetAdcChannelCurrPos(0);
     RdosWaitMilli(100);
     diff = RdosGetAdcChannelCurrPos(0) - pos;
