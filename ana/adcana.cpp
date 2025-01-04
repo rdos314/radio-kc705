@@ -351,7 +351,7 @@ void TAdcAna::Execute()
 
     for (i = 0; i < 11; i++)
     {
-        RdosWaitMilli(100);
+        RdosWaitMilli(50);
         Add(i, FFreqArr[i], FPeriods);
     }
 
