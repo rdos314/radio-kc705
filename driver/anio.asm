@@ -1639,6 +1639,9 @@ racAvail:
     mov eax,ds:[eax].ss_time_arr
     mov edx,ds:ss_curr_time+4
     mov ebx,ds:ss_curr_time
+    cmp eax,ebx
+    jae racSave
+;
     xor ebx,eax
     test ebx,80000000h
     jz racSave
