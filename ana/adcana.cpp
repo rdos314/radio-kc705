@@ -350,8 +350,12 @@ void TAdcAna::Execute()
     RdosMoveToNewCore();
 
     for (i = 0; i < 11; i++)
+    {
+        RdosWaitMilli(100);
         Add(i, FFreqArr[i], FPeriods);
+    }
 
+/*
     RdosWaitMilli(250);
     RdosStartAdc();
 
@@ -360,6 +364,7 @@ void TAdcAna::Execute()
         chan = FRawChanArr[i];
         chan->Prepare();
     }
+*/
 
     for (;;)
         RdosWaitMilli(100);
