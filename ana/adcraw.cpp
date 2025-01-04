@@ -63,24 +63,19 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FSignalData = false;
     FRawData = 0;
 
-    if (RdosOpenAdcChannel(chan, freq, periods))
-    {
-        FChan = chan;
+    FChan = chan;
 
-        FRawReadPos = 0;
-        FRawWritePos = 0;
-        FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
-        FRawReadPtr = FRawData;
-        FRawWritePtr = FRawData;
+    FRawReadPos = 0;
+    FRawWritePos = 0;
+    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    FRawReadPtr = FRawData;
+    FRawWritePtr = FRawData;
 
-        FPrevPhase[0] = 0;
-        FPrevPhase[1] = 0;
+    FPrevPhase[0] = 0;
+    FPrevPhase[1] = 0;
 
-        sprintf(str, "Adc Raw %d", chan);
-        Start(str, 0x4000);
-    }
-    else
-        FChan = -1;
+    sprintf(str, "Adc Raw %d", chan);
+    Start(str, 0x4000);
 }
 
 /*##########################################################################
@@ -144,15 +139,17 @@ void TAdcRawChan::StartUp(long long pos)
 #
 #   Name       : TAdcRawChan::IsUp
 #
-#   Purpose....: Is connection up?
+#   Purpose....: Wait for connection up
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcRawChan::IsUp()
+bool TAdcRawChan::WaitForUp()
 {
+    FUpSignal.WaitForever();
+
     return FUp;
 }
 
@@ -470,6 +467,12 @@ void TAdcRawChan::Execute()
 
     RdosMoveToNewCore();
 
+    if (!RdosOpenAdcChannel(FChan, Freq, Periods))
+    {
+        FChan = -1;
+        return;
+    }
+
     RdosWaitMilli(10);
 
     while (!FPreparing)
@@ -478,6 +481,7 @@ void TAdcRawChan::Execute()
     curr = RdosGetAdcChannelStartPos(FChan);
 
     FUp = true;
+    FUpSignal.Signal();
 
     while (!FStarted)
         RdosReadAdcChannel(FChan, &curr);

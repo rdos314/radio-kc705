@@ -61,7 +61,7 @@ public:
 
     void Prepare();
     void StartUp(long long pos);
-    bool IsUp();
+    bool WaitForUp();
 
     long long GetCurrTime();
     void Move(int count);
@@ -85,6 +85,7 @@ protected:
     bool FSignalData;
     TSignalDevice FStartSignal;
     TSignalDevice FWaitSignal;
+    TSignalDevice FUpSignal;
 
     int FChan;
     bool FPreparing;

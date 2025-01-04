@@ -357,9 +357,14 @@ void TAdcAna::Execute()
         chan = FRawChanArr[i];
         chan->Prepare();
 
-        while (!chan->IsUp())
-            RdosWaitMilli(10);
+        RdosWaitMilli(50);
+
+        if (!chan->WaitForUp())
+            break;
     }
+
+    for (;;)
+        RdosWaitMilli(100);
 
     pos =  RdosGetAdcChannelCurrPos(0);
     RdosWaitMilli(100);

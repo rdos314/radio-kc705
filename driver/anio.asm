@@ -1400,6 +1400,9 @@ oacCountLowOk:
     mov eax,es:ss_phys+4
     mov ds:[edi].sbe_phys+4,eax
 ;
+    xor eax,eax
+    mov ds:[edi].sbe_send_pos,eax
+;
     mov eax,200000h
     AllocateLocalLinear
     mov es:ss_linear,edx
@@ -1422,6 +1425,12 @@ oacMapLoop:
     mov dl,es:ss_id
     mov al,es:ss_irq
     SetupPciMsiXEntry
+;
+    mov dl,es:ss_irq
+    GetThread
+    mov es,eax
+    mov al,dl
+    SetThreadIrq
     clc
 
 oacDone:
@@ -1511,14 +1520,24 @@ get_adc_chan_start_pos       Proc far
     mov fs,eax
 ;
     mov ebx,ds:ss_bar_offset
+
+gacsRetry:
     mov fs:[ebx].sbe_run,1
+    xor ecx,ecx
 
 gacsLoop:
     pause
     mov eax,ds:ss_time_arr
     or eax,eax
-    jz gacsLoop
+    jnz gacsOk
 ;
+    loop gacsLoop
+;
+    int 3
+    mov fs:[ebx].sbe_run,0
+    jmp gacsRetry
+
+gacsOk:
     xor edx,edx
     mov ds:ss_curr_time,eax
     mov ds:ss_curr_time+4,edx
