@@ -76,7 +76,6 @@ public:
 
     void WaitData(int count);
     long long GetCurrTime();
-    void Move(int count);
     void MoveToTime(long long time);
 
     int Freq;

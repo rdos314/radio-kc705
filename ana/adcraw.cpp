@@ -183,33 +183,6 @@ long long TAdcRawChan::GetCurrTime()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::Move
-#
-#   Purpose....: Move forward
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::Move(int count)
-{
-    int i;
-
-    WaitData(count);
-
-    for (i = 0; i < count; i++)
-    {
-        FRaw->ReadPos = (FRaw->ReadPos + 1) & BUF_MASK;
-        if (FRaw->ReadPos)
-            FRaw->ReadPtr++;
-        else
-            FRaw->ReadPtr = FRaw->Data;
-    }
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawChan::MoveToTime
 #
 #   Purpose....: Move to time

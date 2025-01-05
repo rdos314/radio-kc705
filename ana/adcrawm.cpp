@@ -35,6 +35,24 @@
 #include "adcfilt.h"
 #include "adcrawm.h"
 
+
+/*##########################################################################
+#
+#   Name       : Move
+#
+#   Purpose....: Move forward
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void Move(struct TAdcRaw *raw, int count)
+{
+    raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
+    raw->ReadPtr = raw->Data + raw->ReadPos;
+}
+
 /*##########################################################################
 #
 #   Name       : PeekTime
@@ -105,23 +123,6 @@ static int GetData(struct TAdcRaw *raw, long long time, struct TAdcAnaData *data
     }
 
     return count;
-}
-
-/*##########################################################################
-#
-#   Name       : Skip
-#
-#   Purpose....: Skip entries
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-static void Skip(struct TAdcRaw *raw, int count)
-{
-    raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
-    raw->ReadPtr = raw->Data + raw->ReadPos;
 }
 
 /*##########################################################################
@@ -258,14 +259,14 @@ void TAdcRawMerge::GetStart()
     TAdcRawChan *chan = FRawChanArr[0];
 
     chan->WaitData(2);
-    chan->Move(1);
+    Move(FRaw, 1);
     pos = chan->GetCurrTime();
 
     for (i = 1; i < 11; i++)
     {
         chan = FRawChanArr[i];
         chan->WaitData(2);
-        chan->Move(1);
+        Move(FRaw + i, 1);
         curr = chan->GetCurrTime();
         if (curr > pos)
             pos = curr;
@@ -355,7 +356,7 @@ void TAdcRawMerge::ProcessData()
         }
 
         FSizeArr[i] = size;
-        Skip(raw, size / 2);
+        Move(raw, size / 2);
 
         raw++;
     }
