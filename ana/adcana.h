@@ -30,9 +30,9 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "adcrawm.h"
 
 class TAdcRawChan;
-class TAdcFilter;
 
 class TAdcAna : public TThread
 {
@@ -43,25 +43,15 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    void Add(int chan, int freq, int periods);
-    void AddFilter();
-    void GetStart();
-    void ProcessData();
-    void Advance();
-
+    void Add(int chan, int freq);
     virtual void Execute();
 
-    long long FCurrTime;
-    int FSizeArr[11];
+    TAdcRawMerge FRawMerge;
 
     int FFreqArr[11];
     int FPeriods;
 
     TAdcRawChan *FRawChanArr[11];
-
-    int FFilterCount;
-    int FCurrFilter;
-    TAdcFilter *FFilterArr[16];
 };
 
 #endif

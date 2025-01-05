@@ -33,7 +33,7 @@
 #include <math.h>
 #include "adcana.h"
 #include "adcraw.h"
-#include "adcfilt.h"
+#include "adcrawm.h"
 
 /*##########################################################################
 #
@@ -49,9 +49,6 @@
 TAdcAna::TAdcAna()
 {
     int i;
-
-    FFilterCount = 0;
-    FCurrFilter = 0;
 
     for (i = 0; i < 11; i++)
         FRawChanArr[i] = 0;
@@ -76,43 +73,6 @@ TAdcAna::~TAdcAna()
         if (FRawChanArr[i])
             delete FRawChanArr[i];
 
-    for (i = 0; i < FFilterCount; i++)
-        delete FFilterArr[i];
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::Add
-#
-#   Purpose....: Add channel
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::Add(int chan, int freq, int periods)
-{
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, periods);
-    FRawChanArr[chan] = raw;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::AddFilter
-#
-#   Purpose....: Add filter
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::AddFilter()
-{
-    TAdcFilter *filter = new TAdcFilter(FFilterCount, FFreqArr, FPeriods);
-    FFilterArr[FFilterCount] = filter;
-    FFilterCount++;
 }
 
 /*##########################################################################
@@ -131,162 +91,30 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int i;
 
     FPeriods = Periods;
+    FRawMerge.SetPeriods(Periods);
 
     for (i = 0; i < 11; i++)
         FFreqArr[i] = StartFreq + i * Incr;
 
-    Start("Adc Raw Merge", 0x4000);
+    Start("Adc IRQ", 0x4000);
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::GetStart
+#   Name       : TAdcAna::Add
 #
-#   Purpose....: Get start of all channels
+#   Purpose....: Add channel
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::GetStart()
+void TAdcAna::Add(int chan, int freq)
 {
-    long long pos;
-    long long curr;
-    long long sum;
-    int i;
-    TAdcRawChan *chan = FRawChanArr[0];
-
-    chan->Move(1);
-    pos = chan->GetCurrTime();
-
-    for (i = 1; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->Move(1);
-        curr = chan->GetCurrTime();
-        if (curr > pos)
-            pos = curr;
-    }
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->MoveToTime(pos);
-    }
-
-    sum = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        curr = chan->GetCurrTime();
-        sum += curr;
-    }
-
-    FCurrTime = sum / 11;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::ProcessData
-#
-#   Purpose....: Process data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::ProcessData()
-{
-    bool skip = false;
-    int i;
-    int filter;
-    int size;
-    long long time;
-    static struct TAdcAnaEntry def_entry;
-    struct TAdcAnaEntry *entry = 0;
-    TAdcRawChan *chan = FRawChanArr[5];
-
-    time = chan->PeekTime(FILT_AVG_COUNT);
-
-    for (filter = 0; filter < FFilterCount; filter++)
-    {
-        entry = FFilterArr[filter]->Get();
-        if (entry)
-        {
-            entry->time = FCurrTime;
-            break;
-        }
-    }
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        if (entry)
-        {
-            size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
-            entry->Chan[i].Count = size;
-        }
-        else
-            size = chan->GetData(time, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
-
-        if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
-        {
-            if (size == 0)
-            {
-                if (i)
-                {
-                    if (!skip)
-                        RdosWriteChar('0' + (char)i);
-                }
-                else
-                    skip = true;
-            }
-            else
-                printf("Wrong size: %d\r\n", size);
-        }
-
-        FSizeArr[i] = size;
-        chan->Skip(size / 2);
-    }
-
-    if (skip)
-        RdosWriteChar('.');
-
-    if (entry && !skip)
-        FFilterArr[filter]->Post();
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::Advance
-#
-#   Purpose....: Advance channels
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::Advance()
-{
-    long long curr;
-    long long sum;
-    int i;
-    TAdcRawChan *chan;
-
-    sum = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        curr = chan->GetCurrTime();
-        sum += curr;
-    }
-
-    FCurrTime = sum / 11;
+    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
+    FRawChanArr[chan] = raw;
+    FRawMerge.Add(chan, freq, raw);
 }
 
 /*##########################################################################
@@ -310,17 +138,13 @@ void TAdcAna::Execute()
 
     RdosMoveToNewCore();
 
-    RdosWaitMilli(100);
-
     for (i = 0; i < 11; i++)
     {
         RdosWaitMilli(50);
-        Add(i, FFreqArr[i], FPeriods);
+        Add(i, FFreqArr[i]);
     }
 
     RdosWaitMilli(100);
-
-    RdosAdjustAdcChannelTime(5, 1);
 
     done = false;
 
@@ -369,17 +193,5 @@ void TAdcAna::Execute()
             chan = FRawChanArr[i];
             pos[i] =  chan->PeekTime();
         }
-    }
-
-
-    for (i = 0; i < 4; i++)
-        AddFilter();
-
-    GetStart();
-
-    for (;;)
-    {
-        ProcessData();
-        Advance();
     }
 }
