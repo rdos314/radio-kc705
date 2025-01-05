@@ -220,9 +220,6 @@ void TAdcRawMerge::ProcessData()
     struct TAdcAnaEntry *entry = 0;
     TAdcRawChan *chan = FRawChanArr[5];
 
-    for (i = 0; i < 11; i++)
-        FRawChanArr[i]->WaitData(2 * FILT_AVG_COUNT);
-
     time = chan->PeekTime(FILT_AVG_COUNT);
 
 /*
@@ -319,6 +316,7 @@ void TAdcRawMerge::Advance()
 void TAdcRawMerge::Execute()
 {
     int i;
+    int counter = 0;
 
     RdosMoveToNewCore();
 
@@ -332,6 +330,16 @@ void TAdcRawMerge::Execute()
 
     for (;;)
     {
+        if (counter == 0)
+        {
+            for (i = 0; i < 11; i++)
+                FRawChanArr[i]->WaitData(2 * 100 * FILT_AVG_COUNT);
+
+            counter = 1;
+        }
+        else
+            counter = (counter + 1) % 100;
+
         ProcessData();
         Advance();
     }
