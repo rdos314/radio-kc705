@@ -210,23 +210,6 @@ void TAdcRawChan::Move(int count)
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::Skip
-#
-#   Purpose....: Skip entries without checking for completion
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::Skip(int count)
-{
-    FRaw->ReadPos = (FRaw->ReadPos + count) & BUF_MASK;
-    FRaw->ReadPtr = FRaw->Data + FRaw->ReadPos;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawChan::MoveToTime
 #
 #   Purpose....: Move to time
@@ -253,78 +236,6 @@ void TAdcRawChan::MoveToTime(long long time)
                 FRaw->ReadPtr = FRaw->Data;
         }
     }
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::PeekTime
-#
-#   Purpose....: Peek time ahead in stream
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-long long TAdcRawChan::PeekTime(int count)
-{
-    int i;
-    int pos = FRaw->ReadPos;
-    struct TAdcRawData *ptr = FRaw->ReadPtr;
-
-    for (i = 0; i < count; i++)
-    {
-        pos = (pos + 1) & BUF_MASK;
-        if (pos)
-            ptr++;
-        else
-            ptr = FRaw->Data;
-    }
-
-    return ptr->time;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::GetData
-#
-#   Purpose....: Get data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
-{
-    int pos = FRaw->ReadPos;
-    struct TAdcRawData *src = FRaw->ReadPtr;
-    struct TAdcAnaData *dst = data;
-    int count = 0;
-
-    while (count < maxcount)
-    {
-        if (src->time >= time)
-            break;
-
-        dst->Amp[0] = src->Amp[0];
-        dst->Amp[1] = src->Amp[1];
-        dst->Phase[0] = src->Phase[0];
-        dst->Phase[1] = src->Phase[1];
-        dst->Level = src->Level;
-        dst->Diff = src->Diff;
-
-        dst++;
-        count++;
-
-        pos = (pos + 1) & BUF_MASK;
-        if (pos)
-            src++;
-        else
-            src = FRaw->Data;
-    }
-
-    return count;
 }
 
 /*##########################################################################
