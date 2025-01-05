@@ -304,9 +304,9 @@ void TAdcAna::Execute()
 {
     int i;
     TAdcRawChan *chan;
-    long long pos1[11];
-    long long pos2[11];
-    long long diff[11];
+    long long pos[11];
+    long long lpos;
+    bool done;
 
     RdosMoveToNewCore();
 
@@ -318,49 +318,46 @@ void TAdcAna::Execute()
         Add(i, FFreqArr[i], FPeriods);
     }
 
-    for (;;)
-    {
-        RdosWaitMilli(100);
-
-        for (i = 0; i < 11; i++)
-        {
-            chan = FRawChanArr[i];
-            pos1[i] =  chan->GetCurrTime();
-        }
-
-        RdosWaitMilli(100);
-
-        for (i = 0; i < 11; i++)
-        {
-            chan = FRawChanArr[i];
-            pos2[i] =  chan->GetCurrTime();
-        }
-
-        for (i = 0; i < 11; i++)
-            diff[i] = pos2[i] - pos1[i];
-    }
-
-    RdosAdjustAdcChannelTime(0, 1);
-
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        pos1[i] =  chan->GetCurrTime();
-    }
-
     RdosWaitMilli(100);
 
-    for (i = 0; i < 11; i++)
+    RdosAdjustAdcChannelTime(5, 1);
+
+    done = false;
+
+    while (!done)
     {
-        chan = FRawChanArr[i];
-        pos2[i] =  chan->GetCurrTime();
+        RdosWaitMilli(20);
+
+        lpos = 0;
+
+        for (i = 0; i < 11; i++)
+        {
+            chan = FRawChanArr[i];
+            pos[i] =  chan->PeekTime();
+            if (pos[i] > lpos)
+                 lpos = pos[i];
+        }
+
+        lpos -= 0x80000000;
+
+        done = true;
+
+        for (i = 0; i < 11; i++)
+        {
+            if (pos[i] < lpos)
+            {
+                RdosAdjustAdcChannelTime(i, 1);
+                done = false;
+            }
+        }
     }
+
+    lpos += 0x80000000 + 250000000;
 
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
-        chan->StartUp(pos2[0]);
+        chan->StartUp(lpos);
     }
 
     for (i = 0; i < 4; i++)

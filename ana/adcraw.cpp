@@ -141,6 +141,22 @@ void TAdcRawChan::WaitForData()
 
 /*##########################################################################
 #
+#   Name       : TAdcRawChan::PeekTime
+#
+#   Purpose....: Peek current time
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+long long TAdcRawChan::PeekTime()
+{
+     return FCurrTime;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawChan::GetCurrTime
 #
 #   Purpose....: Get time of current entry
@@ -152,13 +168,8 @@ void TAdcRawChan::WaitForData()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    if (FStarted)
-    {
-        WaitForData();
-        return FRawReadPtr->time;
-    }
-    else
-        return FCurrTime;
+    WaitForData();
+    return FRawReadPtr->time;
 }
 
 /*##########################################################################

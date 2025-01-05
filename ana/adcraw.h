@@ -59,8 +59,8 @@ public:
     TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
+    long long PeekTime();
     void StartUp(long long pos);
-    bool WaitForUp();
 
     long long GetCurrTime();
     void Move(int count);
