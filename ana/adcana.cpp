@@ -360,6 +360,18 @@ void TAdcAna::Execute()
         chan->StartUp(lpos);
     }
 
+    for (;;)
+    {
+        RdosWaitMilli(100);
+
+        for (i = 0; i < 11; i++)
+        {
+            chan = FRawChanArr[i];
+            pos[i] =  chan->PeekTime();
+        }
+    }
+
+
     for (i = 0; i < 4; i++)
         AddFilter();
 
