@@ -242,6 +242,8 @@ void TAdcRawMerge::ProcessData()
 
         if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
         {
+            size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+
             if (size == 0)
             {
                 if (i)

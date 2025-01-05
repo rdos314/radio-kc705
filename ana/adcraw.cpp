@@ -128,12 +128,13 @@ void TAdcRawChan::StartUp(long long pos)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::WaitForData()
+void TAdcRawChan::WaitForData(long long pos)
 {
-    while (FRawReadPos == FRawWritePos)
+    while (pos == FRawWritePos)
     {
-        FSignalData = true;
-        FWaitSignal.WaitForever();
+        RdosWaitMilli(1);
+//        FSignalData = true;
+//        FWaitSignal.WaitForever();
     }
 
     FSignalData = false;
@@ -168,7 +169,7 @@ long long TAdcRawChan::PeekTime()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    WaitForData();
+    WaitForData(FRawReadPos);
     return FRawReadPtr->time;
 }
 
@@ -189,7 +190,7 @@ void TAdcRawChan::Move(int count)
 
     for (i = 0; i < count; i++)
     {
-        WaitForData();
+        WaitForData(FRawReadPos);
 
         FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
         if (FRawReadPos)
@@ -231,7 +232,7 @@ void TAdcRawChan::MoveToTime(long long time)
 {
     for (;;)
     {
-        WaitForData();
+        WaitForData(FRawReadPos);
 
         if (FRawReadPtr->time >= time)
             break;
@@ -265,7 +266,7 @@ long long TAdcRawChan::PeekTime(int count)
 
     for (i = 0; i < count; i++)
     {
-        WaitForData();
+        WaitForData(pos);
 
         pos = (pos + 1) & BUF_MASK;
         if (pos)
@@ -297,7 +298,7 @@ int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 
     while (count < maxcount)
     {
-        WaitForData();
+        WaitForData(pos);
 
         if (src->time >= time)
             break;
@@ -471,7 +472,7 @@ void TAdcRawChan::Execute()
             {
                 if (FSynced)
                 {
-//                    FStarted = AddData(data);
+                    FStarted = AddData(data);
                 }
                 else
                 {
@@ -494,8 +495,8 @@ void TAdcRawChan::Execute()
             diff = (int)(curr - FCurrTime);
             sum += diff;
 
-            if (FSignalData)
-                FWaitSignal.Signal();
+//            if (FSignalData)
+//                FWaitSignal.Signal();
         }
 
         diff = sum / 256;

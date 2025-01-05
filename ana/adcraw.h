@@ -77,7 +77,7 @@ protected:
 
     void GetTimebase();
     bool AddData(struct TAdcData *data);
-    void WaitForData();
+    void WaitForData(long long pos);
 
     short int FPrevPhase[2];
 
