@@ -114,9 +114,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 ##########################################################################*/
 void TAdcAna::Add(int chan, int freq)
 {
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
+    TAdcRawChan *raw = FRawMerge.Add(chan, freq);
     FRawChanArr[chan] = raw;
-    FRawMerge.Add(chan, freq, raw);
 }
 
 /*##########################################################################

@@ -106,10 +106,13 @@ void TAdcRawMerge::SetPeriods(int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawMerge::Add(int chan, int freq, TAdcRawChan *raw)
+TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 {
+    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
+
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
+    return raw;
 }
 
 /*##########################################################################
