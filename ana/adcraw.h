@@ -53,6 +53,15 @@ struct TAdcRawData
     short int Diff;
 };
 
+struct TAdcRaw
+{
+    int ReadPos;
+    struct TAdcRawData *ReadPtr;
+    struct TAdcRawData *WritePtr;
+    int WritePos;
+    struct TAdcRawData *Data;
+};
+
 class TAdcRawChan : public TThread
 {
 public:
@@ -94,11 +103,7 @@ protected:
     int FTimeIncr;
     int FTimeRest;
 
-    int FRawReadPos;
-    struct TAdcRawData *FRawReadPtr;
-    struct TAdcRawData *FRawWritePtr;
-    int FRawWritePos;
-    struct TAdcRawData *FRawData;
+    struct TAdcRaw *FRaw;
 };
 
 #endif

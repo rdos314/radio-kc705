@@ -60,16 +60,17 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FStarted = false;
     FSynced = false;
     FSignalData = false;
-    FRawData = 0;
 
     FChan = chan;
 
-    FRawReadPos = 0;
-    FRawWritePos = 0;
-    FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
-    memset(FRawData, 0, BUF_SIZE * sizeof(struct TAdcRawData));
-    FRawReadPtr = FRawData;
-    FRawWritePtr = FRawData;
+    FRaw = (struct TAdcRaw *)malloc(sizeof(struct TAdcRaw));
+
+    FRaw->ReadPos = 0;
+    FRaw->WritePos = 0;
+    FRaw->Data = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    memset(FRaw->Data, 0, BUF_SIZE * sizeof(struct TAdcRawData));
+    FRaw->ReadPtr = FRaw->Data;
+    FRaw->WritePtr = FRaw->Data;
 
     FPrevPhase[0] = 0;
     FPrevPhase[1] = 0;
@@ -94,8 +95,10 @@ TAdcRawChan::~TAdcRawChan()
     while (IsRunning())
         RdosWaitMilli(25);
 
-    if (FRawData)
-        RdosFreeMem(FRawData);
+    if (FRaw->Data)
+        RdosFreeMem(FRaw->Data);
+
+    free(FRaw);
 
     if (FChan >= 0)
         RdosCloseAdcChannel(FChan);
@@ -135,7 +138,7 @@ void TAdcRawChan::WaitData(int count)
 
     for (;;)
     {
-        size = FRawWritePos - FRawReadPos;
+        size = FRaw->WritePos - FRaw->ReadPos;
         if (size < 0)
             size += BUF_SIZE;
 
@@ -179,7 +182,7 @@ long long TAdcRawChan::PeekTime()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    return FRawReadPtr->time;
+    return FRaw->ReadPtr->time;
 }
 
 /*##########################################################################
@@ -201,11 +204,11 @@ void TAdcRawChan::Move(int count)
 
     for (i = 0; i < count; i++)
     {
-        FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
-        if (FRawReadPos)
-            FRawReadPtr++;
+        FRaw->ReadPos = (FRaw->ReadPos + 1) & BUF_MASK;
+        if (FRaw->ReadPos)
+            FRaw->ReadPtr++;
         else
-            FRawReadPtr = FRawData;
+            FRaw->ReadPtr = FRaw->Data;
     }
 }
 
@@ -222,8 +225,8 @@ void TAdcRawChan::Move(int count)
 ##########################################################################*/
 void TAdcRawChan::Skip(int count)
 {
-    FRawReadPos = (FRawReadPos + count) & BUF_MASK;
-    FRawReadPtr = FRawData + FRawReadPos;
+    FRaw->ReadPos = (FRaw->ReadPos + count) & BUF_MASK;
+    FRaw->ReadPtr = FRaw->Data + FRaw->ReadPos;
 }
 
 /*##########################################################################
@@ -243,15 +246,15 @@ void TAdcRawChan::MoveToTime(long long time)
     {
         WaitData(1);
 
-        if (FRawReadPtr->time >= time)
+        if (FRaw->ReadPtr->time >= time)
             break;
         else
         {
-            FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
-            if (FRawReadPos)
-                FRawReadPtr++;
+            FRaw->ReadPos = (FRaw->ReadPos + 1) & BUF_MASK;
+            if (FRaw->ReadPos)
+                FRaw->ReadPtr++;
             else
-                FRawReadPtr = FRawData;
+                FRaw->ReadPtr = FRaw->Data;
         }
     }
 }
@@ -270,8 +273,8 @@ void TAdcRawChan::MoveToTime(long long time)
 long long TAdcRawChan::PeekTime(int count)
 {
     int i;
-    int pos = FRawReadPos;
-    struct TAdcRawData *ptr = FRawReadPtr;
+    int pos = FRaw->ReadPos;
+    struct TAdcRawData *ptr = FRaw->ReadPtr;
 
     for (i = 0; i < count; i++)
     {
@@ -279,7 +282,7 @@ long long TAdcRawChan::PeekTime(int count)
         if (pos)
             ptr++;
         else
-            ptr = FRawData;
+            ptr = FRaw->Data;
     }
 
     return ptr->time;
@@ -298,8 +301,8 @@ long long TAdcRawChan::PeekTime(int count)
 ##########################################################################*/
 int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 {
-    int pos = FRawReadPos;
-    struct TAdcRawData *src = FRawReadPtr;
+    int pos = FRaw->ReadPos;
+    struct TAdcRawData *src = FRaw->ReadPtr;
     struct TAdcAnaData *dst = data;
     int count = 0;
 
@@ -322,7 +325,7 @@ int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
         if (pos)
             src++;
         else
-            src = FRawData;
+            src = FRaw->Data;
     }
 
     return count;
@@ -343,34 +346,34 @@ bool TAdcRawChan::AddData(struct TAdcData *data)
 {
     short int val1, val2;
     short int level;
-    int pos = FRawWritePos;
+    int pos = FRaw->WritePos;
     int npos = (pos + 1) & BUF_MASK;
 
     if (npos)
-        FRawWritePtr++;
+        FRaw->WritePtr++;
     else
-        FRawWritePtr = FRawData;
+        FRaw->WritePtr = FRaw->Data;
 
-    if (npos == FRawReadPos)
+    if (npos == FRaw->ReadPos)
         return false;
 
-    FRawWritePtr->time = FCurrTime;
+    FRaw->WritePtr->time = FCurrTime;
     val1 = data->Amp[0];
     val2 = data->Amp[1];
-    FRawWritePtr->Amp[0] = val1;
-    FRawWritePtr->Amp[1] = val2;
+    FRaw->WritePtr->Amp[0] = val1;
+    FRaw->WritePtr->Amp[1] = val2;
     level = (val1 + val2) / 2;
-    FRawWritePtr->Level = level;
+    FRaw->WritePtr->Level = level;
 
     val1 = data->Phase[0];
     val2 = data->Phase[1];
-    FRawWritePtr->Phase[0] = val1 - FPrevPhase[0];
-    FRawWritePtr->Phase[1] = val2 - FPrevPhase[1];
-    FRawWritePtr->Diff = val2 - val1;
+    FRaw->WritePtr->Phase[0] = val1 - FPrevPhase[0];
+    FRaw->WritePtr->Phase[1] = val2 - FPrevPhase[1];
+    FRaw->WritePtr->Diff = val2 - val1;
     FPrevPhase[0] = val1;
     FPrevPhase[1] = val2;
 
-    FRawWritePos = npos;
+    FRaw->WritePos = npos;
 
     return true;
 }
