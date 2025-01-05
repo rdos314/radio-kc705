@@ -75,7 +75,7 @@ public:
 protected:
     virtual void Execute();
 
-    void GetTimebase(long long pos);
+    void GetTimebase();
     bool AddData(struct TAdcData *data);
     void WaitForData();
 

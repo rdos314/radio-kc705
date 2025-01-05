@@ -92,7 +92,7 @@ ss_delay          DB ?
 ss_bus            DB ?
 ss_device         DB ?
 ss_function       DB ?
-ss_resv           DB ?
+ss_init           DB ?
 
 ss_time_arr       DD 200h DUP(?)
 
@@ -1697,6 +1697,13 @@ FreqInt Proc far
     mov ds:ss_int_pos,edi
 ;
     lock inc ds:ss_ints
+;
+    mov bl,ds:ss_init
+    or bl,bl
+    jnz fiSignal
+;
+    mov ds:ss_curr_time,eax
+    inc ds:ss_init
 
 fiSignal:
     mov bx,ds:ss_thread
@@ -1760,6 +1767,7 @@ acOk:
     AllocateSmallGlobalMem
     mov ds:[si].chan_sel_arr,es
 ;
+    mov es:ss_init,0
     mov es:ss_delay,0
     mov es:ss_bus,bh
     mov es:ss_device,bl

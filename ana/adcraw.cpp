@@ -380,10 +380,10 @@ bool TAdcRawChan::AddData(struct TAdcData *data)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::GetTimebase(long long pos)
+void TAdcRawChan::GetTimebase()
 {
     int i;
-    long long prev = pos;
+    long long prev = FCurrTime;
     long long curr;
     int diff;
     int sum;
@@ -392,17 +392,16 @@ void TAdcRawChan::GetTimebase(long long pos)
 
     for (i = 0; i < 256; i++)
     {
-        RdosReadAdcChannel(FChan, &curr);
-        diff = (int)(curr - prev);
+        RdosReadAdcChannel(FChan, &FCurrTime);
+        diff = (int)(FCurrTime - prev);
         sum += diff;
-        prev = curr;
+        prev = FCurrTime;
     }
 
     FTimeIncr = sum / 65536;
     FTimeRest = sum % 65536;
 
     sum = 0;
-    FCurrTime = curr;
     FCurrRest = 0;
 
     for (i = 0; i < 256; i++)
@@ -458,7 +457,7 @@ void TAdcRawChan::Execute()
     while (!FStarted)
         RdosReadAdcChannel(FChan, &FCurrTime);
 
-    GetTimebase(curr);
+    GetTimebase();
 
     while (FStarted)
     {
