@@ -31,6 +31,9 @@
 #include "thread.h"
 #include "sigdev.h"
 
+#define BUF_SIZE 0x20000
+#define BUF_MASK 0x1FFFF
+
 struct TPolar
 {
     short int SinVal;

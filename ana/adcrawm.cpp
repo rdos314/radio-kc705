@@ -37,6 +37,95 @@
 
 /*##########################################################################
 #
+#   Name       : PeekTime
+#
+#   Purpose....: Peek time ahead in stream
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static long long PeekTime(struct TAdcRaw *raw, int count)
+{
+    int i;
+    int pos = raw->ReadPos;
+    struct TAdcRawData *ptr = raw->ReadPtr;
+
+    for (i = 0; i < count; i++)
+    {
+        pos = (pos + 1) & BUF_MASK;
+        if (pos)
+            ptr++;
+        else
+            ptr = raw->Data;
+    }
+
+    return ptr->time;
+}
+
+/*##########################################################################
+#
+#   Name       : GetData
+#
+#   Purpose....: Get data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static int GetData(struct TAdcRaw *raw, long long time, struct TAdcAnaData *data, int maxcount)
+{
+    int pos = raw->ReadPos;
+    struct TAdcRawData *src = raw->ReadPtr;
+    struct TAdcAnaData *dst = data;
+    int count = 0;
+
+    while (count < maxcount)
+    {
+        if (src->time >= time)
+            break;
+
+        dst->Amp[0] = src->Amp[0];
+        dst->Amp[1] = src->Amp[1];
+        dst->Phase[0] = src->Phase[0];
+        dst->Phase[1] = src->Phase[1];
+        dst->Level = src->Level;
+        dst->Diff = src->Diff;
+
+        dst++;
+        count++;
+
+        pos = (pos + 1) & BUF_MASK;
+        if (pos)
+            src++;
+        else
+            src = raw->Data;
+    }
+
+    return count;
+}
+
+/*##########################################################################
+#
+#   Name       : Skip
+#
+#   Purpose....: Skip entries
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void Skip(struct TAdcRaw *raw, int count)
+{
+    raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
+    raw->ReadPtr = raw->Data + raw->ReadPos;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawMerge::TAdcRawMerge
 #
 #   Purpose....: Constructor
@@ -221,9 +310,9 @@ void TAdcRawMerge::ProcessData()
     long long time;
     static struct TAdcAnaEntry def_entry;
     struct TAdcAnaEntry *entry = 0;
-    TAdcRawChan *chan = FRawChanArr[5];
+    struct TAdcRaw *raw;
 
-    time = chan->PeekTime(FILT_AVG_COUNT);
+    time = PeekTime(FRaw + 5, FILT_AVG_COUNT);
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)
@@ -237,16 +326,17 @@ void TAdcRawMerge::ProcessData()
     }
 */
 
+    raw = FRaw;
+
     for (i = 0; i < 11; i++)
     {
-        chan = FRawChanArr[i];
         if (entry)
         {
-            size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(raw, time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
             entry->Chan[i].Count = size;
         }
         else
-            size = chan->GetData(time, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(FRaw + i, time, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
         if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
         {
@@ -265,7 +355,9 @@ void TAdcRawMerge::ProcessData()
         }
 
         FSizeArr[i] = size;
-        chan->Skip(size / 2);
+        Skip(raw, size / 2);
+
+        raw++;
     }
 
     if (skip)
