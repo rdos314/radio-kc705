@@ -50,7 +50,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
+TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
 {
     char str[40];
 
@@ -63,7 +63,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     FChan = chan;
 
-    FRaw = (struct TAdcRaw *)malloc(sizeof(struct TAdcRaw));
+    FRaw = data;
 
     FRaw->ReadPos = 0;
     FRaw->WritePos = 0;

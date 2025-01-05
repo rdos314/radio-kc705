@@ -65,7 +65,7 @@ struct TAdcRaw
 class TAdcRawChan : public TThread
 {
 public:
-    TAdcRawChan(int chan, int freq, int periods);
+    TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw* data);
     virtual ~TAdcRawChan();
 
     long long PeekTime();

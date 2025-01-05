@@ -30,8 +30,8 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "adcraw.h"
 
-class TAdcRawChan;
 class TAdcFilter;
 
 class TAdcRawMerge : public TThread
@@ -58,6 +58,7 @@ protected:
 
     long long FCurrTime;
     int FSizeArr[11];
+    struct TAdcRaw FRaw[11];
 
     TAdcRawChan *FRawChanArr[11];
 
