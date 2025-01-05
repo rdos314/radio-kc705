@@ -36,8 +36,8 @@
 #include "adcana.h"
 
 
-#define BUF_SIZE 0x20000
-#define BUF_MASK 0x1FFFF
+#define BUF_SIZE 0x200000
+#define BUF_MASK 0x1FFFFF
 
 /*##########################################################################
 #
@@ -67,6 +67,7 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
     FRawReadPos = 0;
     FRawWritePos = 0;
     FRawData = (struct TAdcRawData *)RdosAllocateMem(BUF_SIZE * sizeof(struct TAdcRawData));
+    memset(FRawData, 0, BUF_SIZE * sizeof(struct TAdcRawData));
     FRawReadPtr = FRawData;
     FRawWritePtr = FRawData;
 
@@ -119,7 +120,7 @@ void TAdcRawChan::StartUp(long long pos)
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::WaitForData
+#   Name       : TAdcRawChan::WaitData
 #
 #   Purpose....: Wait for data
 #
@@ -128,16 +129,25 @@ void TAdcRawChan::StartUp(long long pos)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::WaitForData(long long pos)
+void TAdcRawChan::WaitData(int count)
 {
-    while (pos == FRawWritePos)
-    {
-        RdosWaitMilli(1);
-//        FSignalData = true;
-//        FWaitSignal.WaitForever();
-    }
+    int size;
 
-    FSignalData = false;
+    for (;;)
+    {
+        size = FRawWritePos - FRawReadPos;
+        if (size < 0)
+            size += BUF_SIZE;
+
+        if (size > count)
+            break;
+        else
+        {
+            FSignalData = true;
+            FWaitSignal.WaitForever();
+            FSignalData = false;
+        }
+    }
 }
 
 /*##########################################################################
@@ -153,7 +163,7 @@ void TAdcRawChan::WaitForData(long long pos)
 ##########################################################################*/
 long long TAdcRawChan::PeekTime()
 {
-     return FCurrTime;
+    return FCurrTime;
 }
 
 /*##########################################################################
@@ -169,7 +179,6 @@ long long TAdcRawChan::PeekTime()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    WaitForData(FRawReadPos);
     return FRawReadPtr->time;
 }
 
@@ -188,10 +197,10 @@ void TAdcRawChan::Move(int count)
 {
     int i;
 
+    WaitData(count);
+
     for (i = 0; i < count; i++)
     {
-        WaitForData(FRawReadPos);
-
         FRawReadPos = (FRawReadPos + 1) & BUF_MASK;
         if (FRawReadPos)
             FRawReadPtr++;
@@ -232,7 +241,7 @@ void TAdcRawChan::MoveToTime(long long time)
 {
     for (;;)
     {
-        WaitForData(FRawReadPos);
+        WaitData(1);
 
         if (FRawReadPtr->time >= time)
             break;
@@ -266,8 +275,6 @@ long long TAdcRawChan::PeekTime(int count)
 
     for (i = 0; i < count; i++)
     {
-        WaitForData(pos);
-
         pos = (pos + 1) & BUF_MASK;
         if (pos)
             ptr++;
@@ -298,8 +305,6 @@ int TAdcRawChan::GetData(long long time, struct TAdcAnaData *data, int maxcount)
 
     while (count < maxcount)
     {
-        WaitForData(pos);
-
         if (src->time >= time)
             break;
 
@@ -495,8 +500,8 @@ void TAdcRawChan::Execute()
             diff = (int)(curr - FCurrTime);
             sum += diff;
 
-//            if (FSignalData)
-//                FWaitSignal.Signal();
+            if (FSignalData)
+                FWaitSignal.Signal();
         }
 
         diff = sum / 256;

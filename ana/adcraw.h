@@ -62,6 +62,7 @@ public:
     long long PeekTime();
     void StartUp(long long pos);
 
+    void WaitData(int count);
     long long GetCurrTime();
     void Move(int count);
     void Skip(int count);
@@ -77,7 +78,6 @@ protected:
 
     void GetTimebase();
     bool AddData(struct TAdcData *data);
-    void WaitForData(long long pos);
 
     short int FPrevPhase[2];
 

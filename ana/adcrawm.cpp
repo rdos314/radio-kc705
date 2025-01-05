@@ -165,12 +165,14 @@ void TAdcRawMerge::GetStart()
     int i;
     TAdcRawChan *chan = FRawChanArr[0];
 
+    chan->WaitData(2);
     chan->Move(1);
     pos = chan->GetCurrTime();
 
     for (i = 1; i < 11; i++)
     {
         chan = FRawChanArr[i];
+        chan->WaitData(2);
         chan->Move(1);
         curr = chan->GetCurrTime();
         if (curr > pos)
@@ -188,6 +190,7 @@ void TAdcRawMerge::GetStart()
     for (i = 0; i < 11; i++)
     {
         chan = FRawChanArr[i];
+        chan->WaitData(1);
         curr = chan->GetCurrTime();
         sum += curr;
     }
@@ -217,8 +220,12 @@ void TAdcRawMerge::ProcessData()
     struct TAdcAnaEntry *entry = 0;
     TAdcRawChan *chan = FRawChanArr[5];
 
+    for (i = 0; i < 11; i++)
+        FRawChanArr[i]->WaitData(2 * FILT_AVG_COUNT);
+
     time = chan->PeekTime(FILT_AVG_COUNT);
 
+/*
     for (filter = 0; filter < FFilterCount; filter++)
     {
         entry = FFilterArr[filter]->Get();
@@ -228,6 +235,7 @@ void TAdcRawMerge::ProcessData()
             break;
         }
     }
+*/
 
     for (i = 0; i < 11; i++)
     {
@@ -242,8 +250,6 @@ void TAdcRawMerge::ProcessData()
 
         if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
         {
-            size = chan->GetData(time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
-
             if (size == 0)
             {
                 if (i)
