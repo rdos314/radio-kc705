@@ -52,9 +52,12 @@ TAdcRawMerge::TAdcRawMerge()
 
     FFilterCount = 0;
     FCurrFilter = 0;
+    FStarted = false;
 
     for (i = 0; i < 11; i++)
         FRawChanArr[i] = 0;
+
+    Start("Adc Raw Merge", 0x4000);
 }
 
 /*##########################################################################
@@ -107,6 +110,22 @@ void TAdcRawMerge::Add(int chan, int freq, TAdcRawChan *raw)
 {
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawMerge::StartUp
+#
+#   Purpose....: Startup
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawMerge::StartUp()
+{
+    FStarted = true;
 }
 
 /*##########################################################################
@@ -295,10 +314,11 @@ void TAdcRawMerge::Execute()
 
     RdosMoveToNewCore();
 
-    RdosWaitMilli(100);
-
     for (i = 0; i < 4; i++)
         AddFilter();
+
+    while (!FStarted)
+        RdosWaitMilli(25);
 
     GetStart();
 

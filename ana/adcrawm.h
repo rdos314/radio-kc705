@@ -42,6 +42,7 @@ public:
 
     void SetPeriods(int periods);
     void Add(int chan, int freq, TAdcRawChan *raw);
+    void StartUp();
 
 protected:
     void AddFilter();
@@ -53,6 +54,7 @@ protected:
 
     int FFreqArr[11];
     int FPeriods;
+    bool FStarted;
 
     long long FCurrTime;
     int FSizeArr[11];
