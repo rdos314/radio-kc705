@@ -1638,6 +1638,16 @@ racAvail:
     shl eax,2
     mov eax,ds:[eax].ss_time_arr
     mov edx,ds:ss_curr_time+4
+;
+    mov ebx,eax
+    sub ebx,ds:ss_curr_time
+    test ebx,80000000h
+    jz racCheck
+;
+    mov eax,ds:ss_curr_time
+    jmp racDone
+
+racCheck:
     mov ebx,ds:ss_curr_time
     cmp eax,ebx
     jae racSave

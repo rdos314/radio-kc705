@@ -310,30 +310,35 @@ void TAdcAna::Execute()
 
     RdosMoveToNewCore();
 
+    RdosWaitMilli(100);
+
     for (i = 0; i < 11; i++)
     {
         RdosWaitMilli(50);
         Add(i, FFreqArr[i], FPeriods);
     }
 
-    RdosWaitMilli(100);
-
-    for (i = 0; i < 11; i++)
+    for (;;)
     {
-        chan = FRawChanArr[i];
-        pos1[i] =  chan->GetCurrTime();
+        RdosWaitMilli(100);
+
+        for (i = 0; i < 11; i++)
+        {
+            chan = FRawChanArr[i];
+            pos1[i] =  chan->GetCurrTime();
+        }
+
+        RdosWaitMilli(100);
+
+        for (i = 0; i < 11; i++)
+        {
+            chan = FRawChanArr[i];
+            pos2[i] =  chan->GetCurrTime();
+        }
+
+        for (i = 0; i < 11; i++)
+            diff[i] = pos2[i] - pos1[i];
     }
-
-    RdosWaitMilli(100);
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        pos2[i] =  chan->GetCurrTime();
-    }
-
-    for (i = 0; i < 11; i++)
-        diff[i] = pos2[i] - pos1[i];
 
     RdosAdjustAdcChannelTime(0, 1);
 
