@@ -31,8 +31,8 @@
 #include "thread.h"
 #include "sigdev.h"
 
-#define BUF_SIZE 0x20000
-#define BUF_MASK 0x1FFFF
+#define BUF_SIZE 0x100000
+#define BUF_MASK 0x0FFFFF
 
 struct TPolar
 {
