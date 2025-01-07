@@ -33,6 +33,14 @@
 #include <math.h>
 #include "rawbase.h"
 
+struct TAdcRaw
+{
+    int ReadPos;
+    int WritePos;
+    struct TAdcRawData *Data;
+    short int PrevPhase[2];
+};
+
 static struct TAdcRaw Raw[11];
 
 /*##########################################################################

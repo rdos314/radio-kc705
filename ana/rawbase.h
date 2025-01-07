@@ -54,14 +54,6 @@ struct TAdcRawData
     short int Diff;
 };
 
-struct TAdcRaw
-{
-    int ReadPos;
-    int WritePos;
-    struct TAdcRawData *Data;
-    short int PrevPhase[2];
-};
-
 struct TAdcAnaData
 {
     short int Amp[2];
