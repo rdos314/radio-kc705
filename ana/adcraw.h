@@ -31,9 +31,6 @@
 #include "thread.h"
 #include "sigdev.h"
 
-#define BUF_SIZE 0x100000
-#define BUF_MASK 0x0FFFFF
-
 struct TPolar
 {
     short int SinVal;
@@ -45,22 +42,6 @@ struct TAdcData
     short int Amp[2];
     short int Phase[2];
     struct TPolar Polar[2];
-};
-
-struct TAdcRawData
-{
-    long long time;
-    short int Amp[2];
-    short int Phase[2];
-    short int Level;
-    short int Diff;
-};
-
-struct TAdcRaw
-{
-    int ReadPos;
-    int WritePos;
-    struct TAdcRawData *Data;
 };
 
 class TAdcRawChan : public TThread

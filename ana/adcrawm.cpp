@@ -31,110 +31,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "rawbase.h"
 #include "adcraw.h"
 #include "adcfilt.h"
 #include "adcrawm.h"
-
-static struct TAdcRaw Raw[11];
-static struct TAdcRaw *FRaw = Raw;
-
-/*##########################################################################
-#
-#   Name       : InitBuf
-#
-#   Purpose....: InitBuf
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-static void InitBuf()
-{
-    int i;
-    struct TAdcRaw *raw = Raw;
-
-    for (i = 0; i < 11; i++)
-    {
-       raw->ReadPos = 0;
-       raw->WritePos = 0;
-       raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
-       raw++;
-   }
-}
-
-/*##########################################################################
-#
-#   Name       : Move
-#
-#   Purpose....: Move forward
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-static void Move(int index, int count)
-{
-    struct TAdcRaw *raw = Raw + index;
-    raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
-}
-
-/*##########################################################################
-#
-#   Name       : PeekTime
-#
-#   Purpose....: Peek time ahead in stream
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-static long long PeekTime(int index, int count)
-{
-    struct TAdcRaw *raw = Raw + index;
-    int pos = raw->ReadPos + count;
-    return (raw->Data + pos)->time;
-}
-
-/*##########################################################################
-#
-#   Name       : GetData
-#
-#   Purpose....: Get data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-static int GetData(int index, long long time, struct TAdcAnaData *data, int maxcount)
-{
-    struct TAdcRaw *raw = Raw + index;
-    struct TAdcRawData *src = raw->Data + raw->ReadPos;
-    struct TAdcAnaData *dst = data;
-    int count = 0;
-
-    while (count < maxcount)
-    {
-        if (src->time >= time)
-            break;
-
-        dst->Amp[0] = src->Amp[0];
-        dst->Amp[1] = src->Amp[1];
-        dst->Phase[0] = src->Phase[0];
-        dst->Phase[1] = src->Phase[1];
-        dst->Level = src->Level;
-        dst->Diff = src->Diff;
-
-        src++;
-        dst++;
-        count++;
-    }
-
-    return count;
-}
 
 /*##########################################################################
 #
@@ -154,10 +54,12 @@ TAdcRawMerge::TAdcRawMerge()
     FFilterCount = 0;
     FCurrFilter = 0;
     FStarted = false;
-    InitBuf();
 
     for (i = 0; i < 11; i++)
+    {
         FRawChanArr[i] = 0;
+        InitBuf(i);
+    }
 
     Start("Adc Raw Merge", 0x4000);
 }
@@ -210,7 +112,8 @@ void TAdcRawMerge::SetPeriods(int periods)
 ##########################################################################*/
 TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 {
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods, FRaw + chan);
+    struct TAdcRaw *buf = GetBuf(chan);
+    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods, buf);
 
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
@@ -273,7 +176,7 @@ void TAdcRawMerge::ProcessData()
     struct TAdcAnaEntry *entry = 0;
     struct TAdcRaw *raw;
 
-    FCurrTime = PeekTime(5, FILT_AVG_COUNT);
+    FCurrTime = PeekBuf(5, FILT_AVG_COUNT);
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)
@@ -287,19 +190,19 @@ void TAdcRawMerge::ProcessData()
     }
 */
 
-    raw = FRaw;
-
     for (i = 0; i < 11; i++)
     {
+        raw = GetBuf(i);
+
         if (entry)
         {
-            size = GetData(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = DataBuf(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
             entry->Chan[i].Count = size;
         }
         else
-            size = GetData(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = DataBuf(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
-        Move(i, size / 2);
+        MoveBuf(i, size / 2);
 
         raw++;
     }

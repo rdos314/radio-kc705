@@ -30,33 +30,8 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "rawbase.h"
 #include "adcana.h"
-
-#define FILT_AVG_COUNT       16
-
-struct TAdcAnaData
-{
-    short int Amp[2];
-    int Phase[2];
-    short int Level;
-    short int Diff;
-};
-
-struct TAdcChanAnaData
-{
-    int Count;
-    int AmpMean;
-    int AmpSd;
-    int PhaseMean[2];
-    int PhaseSd[2];
-    struct TAdcAnaData Data[2 * FILT_AVG_COUNT];
-};
-
-struct TAdcAnaEntry
-{
-    long long time;
-    struct TAdcChanAnaData Chan[11];
-};
 
 class TAdcFilter : public TThread
 {
