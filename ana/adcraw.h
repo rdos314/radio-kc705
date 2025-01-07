@@ -41,7 +41,6 @@ public:
     void StartUp(long long pos);
 
     void WaitData(int count);
-    long long GetCurrTime();
 
     int Freq;
     int Periods;

@@ -81,8 +81,6 @@ TAdcRawChan::~TAdcRawChan()
     while (IsRunning())
         RdosWaitMilli(25);
 
-    free(FRaw);
-
     if (FChan >= 0)
         RdosCloseAdcChannel(FChan);
 }
@@ -150,24 +148,6 @@ void TAdcRawChan::WaitData(int count)
 long long TAdcRawChan::PeekTime()
 {
     return FCurrTime;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::GetCurrTime
-#
-#   Purpose....: Get time of current entry
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-long long TAdcRawChan::GetCurrTime()
-{
-    struct TAdcRawData *ptr = FRaw->Data + FRaw->ReadPos;
-
-    return ptr->time;
 }
 
 /*##########################################################################
