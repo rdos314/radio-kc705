@@ -34,7 +34,7 @@
 class TAdcRawChan : public TThread
 {
 public:
-    TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw* data);
+    TAdcRawChan(int chan, int freq, int periods);
     virtual ~TAdcRawChan();
 
     long long PeekTime();
@@ -63,8 +63,6 @@ protected:
     int FCurrRest;
     int FTimeIncr;
     int FTimeRest;
-
-    struct TAdcRaw *FRaw;
 };
 
 #endif

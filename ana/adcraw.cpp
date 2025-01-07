@@ -46,7 +46,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
+TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 {
     char str[40];
 
@@ -58,8 +58,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
     FSignalData = false;
 
     FChan = chan;
-
-    FRaw = data;
 
     sprintf(str, "Adc Raw %d", chan);
     Start(str, 0x4000);

@@ -112,8 +112,7 @@ void TAdcRawMerge::SetPeriods(int periods)
 ##########################################################################*/
 TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 {
-    struct TAdcRaw *buf = GetBuf(chan);
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods, buf);
+    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
 
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
