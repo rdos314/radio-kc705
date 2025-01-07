@@ -96,12 +96,6 @@ void InitBuf(int index);
 struct TAdcRaw *GetBuf(int index);
 #pragma aux GetBuf parm routine [ebx] value [edx]
 
-void MoveBuf(int index, int count);
-#pragma aux MoveBuf parm routine [ebx] [ecx]
-
-long long PeekBuf(int index, int count);
-#pragma aux PeekBuf parm routine [ebx] [ecx] value [edx eax]
-
 void ReadBuf(struct TAdcAnaEntry *entry);
 #pragma aux ReadBuf parm routine [edi]
 

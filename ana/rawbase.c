@@ -117,44 +117,6 @@ long long PeekBuf(int index, int count)
 #
 #   Name       : ReadBuf
 #
-#   Purpose....: Read data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int ReadBufChan(int index, long long time, struct TAdcAnaData *data, int maxcount)
-{
-    struct TAdcRaw *raw = Raw + index;
-    struct TAdcRawData *src = raw->Data + raw->ReadPos;
-    struct TAdcAnaData *dst = data;
-    int count = 0;
-
-    while (count < maxcount)
-    {
-        if (src->time >= time)
-            break;
-
-        dst->Amp[0] = src->Amp[0];
-        dst->Amp[1] = src->Amp[1];
-        dst->Phase[0] = src->Phase[0];
-        dst->Phase[1] = src->Phase[1];
-        dst->Level = src->Level;
-        dst->Diff = src->Diff;
-
-        src++;
-        dst++;
-        count++;
-    }
-
-    return count;
-}
-
-/*##########################################################################
-#
-#   Name       : ReadBuf
-#
 #   Purpose....: ReadBuf
 #
 #   In params..: *
@@ -168,17 +130,40 @@ void ReadBuf(struct TAdcAnaEntry *entry)
     int size;
     struct TAdcRaw *raw;
     long long time;
+    struct TAdcRawData *src;
+    struct TAdcAnaData *dst;
 
-    time = PeekBuf(5, FILT_AVG_COUNT);
+    raw = Raw + 5;
+    time = (raw->Data + raw->ReadPos + FILT_AVG_COUNT)->time;
+
+    raw = Raw;
 
     for (i = 0; i < 11; i++)
     {
-        raw = GetBuf(i);
+        src = raw->Data + raw->ReadPos;
+        dst = entry->Chan[i].Data;
+        size = 0;
 
-        size = ReadBufChan(i, time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+        while (size < 2 * FILT_AVG_COUNT)
+        {
+            if (src->time >= time)
+                break;
+
+            dst->Amp[0] = src->Amp[0];
+            dst->Amp[1] = src->Amp[1];
+            dst->Phase[0] = src->Phase[0];
+            dst->Phase[1] = src->Phase[1];
+            dst->Level = src->Level;
+            dst->Diff = src->Diff;
+
+            src++;
+            dst++;
+            size++;
+        }
+
         entry->Chan[i].Count = size;
 
-        MoveBuf(i, size / 2);
+        raw->ReadPos = (raw->ReadPos + size / 2) & BUF_MASK;
 
         raw++;
     }
