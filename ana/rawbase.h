@@ -76,20 +76,20 @@ struct TAdcAnaEntry
 extern "C" {
 #endif
 
-// #pragma aux InitBuf "*" parm routine [ebx]
 void InitBuf(int index);
+#pragma aux InitBuf parm routine [ebx]
 
-// #pragma aux GetBuf "*" parm routine [ebx] value [edx]
 struct TAdcRaw *GetBuf(int index);
+#pragma aux GetBuf parm routine [ebx] value [edx]
 
-// #pragma aux MoveBuf "*" parm routine [ebx] [ecx]
 void MoveBuf(int index, int count);
+#pragma aux MoveBuf parm routine [ebx] [ecx]
 
-// #pragma aux PeekBuf "*" parm routine [ebx] [ecx] value [edx eax]
 long long PeekBuf(int index, int count);
+#pragma aux PeekBuf parm routine [ebx] [ecx] value [edx eax]
 
-// #pragma aux DataBuf "*" parm routine [ebx] [edx eax] [edi] [ecx] value [ecx]
 int DataBuf(int index, long long time, struct TAdcAnaData *data, int maxcount);
+#pragma aux DataBuf parm routine [ebx] [edx eax] [edi] [ecx] value [ecx]
 
 #ifdef __cplusplus
 }
