@@ -49,12 +49,19 @@ static struct TAdcRaw *FRaw = Raw;
 #   Returns....: *
 #
 ##########################################################################*/
-static void InitBuf(struct TAdcRaw *raw)
+static void InitBuf()
 {
-    raw->ReadPos = 0;
-    raw->WritePos = 0;
-    raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
-    raw->WritePtr = FRaw->Data;
+    int i;
+    struct TAdcRaw *raw = Raw;
+
+    for (i = 0; i < 11; i++)
+    {
+       raw->ReadPos = 0;
+       raw->WritePos = 0;
+       raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
+       raw->WritePtr = raw->Data;
+       raw++;
+   }
 }
 
 /*##########################################################################
@@ -145,12 +152,10 @@ TAdcRawMerge::TAdcRawMerge()
     FFilterCount = 0;
     FCurrFilter = 0;
     FStarted = false;
+    InitBuf();
 
     for (i = 0; i < 11; i++)
-    {
         FRawChanArr[i] = 0;
-        InitBuf(FRaw + i);
-    }
 
     Start("Adc Raw Merge", 0x4000);
 }
