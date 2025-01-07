@@ -31,19 +31,6 @@
 #include "thread.h"
 #include "sigdev.h"
 
-struct TPolar
-{
-    short int SinVal;
-    short int CosVal;
-};
-
-struct TAdcData
-{
-    short int Amp[2];
-    short int Phase[2];
-    struct TPolar Polar[2];
-};
-
 class TAdcRawChan : public TThread
 {
 public:
@@ -63,9 +50,6 @@ protected:
     virtual void Execute();
 
     void GetTimebase();
-    bool AddData(struct TAdcData *data);
-
-    short int FPrevPhase[2];
 
     bool FSignalData;
     int FDelay;

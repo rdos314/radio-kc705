@@ -61,9 +61,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
 
     FRaw = data;
 
-    FPrevPhase[0] = 0;
-    FPrevPhase[1] = 0;
-
     sprintf(str, "Adc Raw %d", chan);
     Start(str, 0x4000);
 }
@@ -175,49 +172,6 @@ long long TAdcRawChan::GetCurrTime()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::AddData
-#
-#   Purpose....: Add data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcRawChan::AddData(struct TAdcData *data)
-{
-    short int val1, val2;
-    short int level;
-    int pos = FRaw->WritePos;
-    int npos = (pos + 1) & BUF_MASK;
-    struct TAdcRawData *ptr = FRaw->Data + pos;
-
-    if (npos == FRaw->ReadPos)
-        return false;
-
-    ptr->time = FCurrTime;
-    val1 = data->Amp[0];
-    val2 = data->Amp[1];
-    ptr->Amp[0] = val1;
-    ptr->Amp[1] = val2;
-    level = (val1 + val2) / 2;
-    ptr->Level = level;
-
-    val1 = data->Phase[0];
-    val2 = data->Phase[1];
-    ptr->Phase[0] = val1 - FPrevPhase[0];
-    ptr->Phase[1] = val2 - FPrevPhase[1];
-    ptr->Diff = val2 - val1;
-    FPrevPhase[0] = val1;
-    FPrevPhase[1] = val2;
-
-    FRaw->WritePos = npos;
-
-    return true;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawChan::GetTimebase
 #
 #   Purpose....: Get time-base
@@ -318,7 +272,7 @@ void TAdcRawChan::Execute()
             {
                 if (FSynced)
                 {
-                    FStarted = AddData(data);
+                    FStarted = WriteBuf(FChan, FCurrTime, data);
                 }
                 else
                 {

@@ -32,6 +32,19 @@
 #define BUF_MASK 0x0FFFFF
 #define FILT_AVG_COUNT       16
 
+struct TPolar
+{
+    short int SinVal;
+    short int CosVal;
+};
+
+struct TAdcData
+{
+    short int Amp[2];
+    short int Phase[2];
+    struct TPolar Polar[2];
+};
+
 struct TAdcRawData
 {
     long long time;
@@ -46,6 +59,7 @@ struct TAdcRaw
     int ReadPos;
     int WritePos;
     struct TAdcRawData *Data;
+    short int PrevPhase[2];
 };
 
 struct TAdcAnaData
@@ -88,8 +102,11 @@ void MoveBuf(int index, int count);
 long long PeekBuf(int index, int count);
 #pragma aux PeekBuf parm routine [ebx] [ecx] value [edx eax]
 
-int DataBuf(int index, long long time, struct TAdcAnaData *data, int maxcount);
-#pragma aux DataBuf parm routine [ebx] [edx eax] [edi] [ecx] value [ecx]
+int ReadBuf(int index, long long time, struct TAdcAnaData *data, int maxcount);
+#pragma aux ReadBuf parm routine [ebx] [edx eax] [edi] [ecx] value [ecx]
+
+int WriteBuf(int index, long long time, struct TAdcData *data);
+#pragma aux WriteBuf parm routine [ebx] [edx eax] [edi] value [eax]
 
 #ifdef __cplusplus
 }

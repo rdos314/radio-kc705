@@ -56,6 +56,8 @@ void InitBuf()
        raw->ReadPos = 0;
        raw->WritePos = 0;
        raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
+       raw->PrevPhase[0] = 0;
+       raw->PrevPhase[1] = 0;
        raw++;
    }
 }
@@ -113,16 +115,16 @@ long long PeekBuf(int index, int count)
 
 /*##########################################################################
 #
-#   Name       : DataBuf
+#   Name       : ReadBuf
 #
-#   Purpose....: Get data
+#   Purpose....: Read data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int DataBuf(int index, long long time, struct TAdcAnaData *data, int maxcount)
+int ReadBuf(int index, long long time, struct TAdcAnaData *data, int maxcount)
 {
     struct TAdcRaw *raw = Raw + index;
     struct TAdcRawData *src = raw->Data + raw->ReadPos;
@@ -147,4 +149,48 @@ int DataBuf(int index, long long time, struct TAdcAnaData *data, int maxcount)
     }
 
     return count;
+}
+
+/*##########################################################################
+#
+#   Name       : WriteBuf
+#
+#   Purpose....: Write data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int WriteBuf(int index, long long time, struct TAdcData *data)
+{
+    struct TAdcRaw *raw = Raw + index;
+    short int val1, val2;
+    short int level;
+    int pos = raw->WritePos;
+    int npos = (pos + 1) & BUF_MASK;
+    struct TAdcRawData *ptr = raw->Data + pos;
+
+    if (npos == raw->ReadPos)
+        return 0;
+
+    ptr->time = time;
+    val1 = data->Amp[0];
+    val2 = data->Amp[1];
+    ptr->Amp[0] = val1;
+    ptr->Amp[1] = val2;
+    level = (val1 + val2) / 2;
+    ptr->Level = level;
+
+    val1 = data->Phase[0];
+    val2 = data->Phase[1];
+    ptr->Phase[0] = val1 - raw->PrevPhase[0];
+    ptr->Phase[1] = val2 - raw->PrevPhase[1];
+    ptr->Diff = val2 - val1;
+    raw->PrevPhase[0] = val1;
+    raw->PrevPhase[1] = val2;
+
+    raw->WritePos = npos;
+
+    return 1;
 }

@@ -196,11 +196,11 @@ void TAdcRawMerge::ProcessData()
 
         if (entry)
         {
-            size = DataBuf(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = ReadBuf(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
             entry->Chan[i].Count = size;
         }
         else
-            size = DataBuf(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = ReadBuf(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
         MoveBuf(i, size / 2);
 
