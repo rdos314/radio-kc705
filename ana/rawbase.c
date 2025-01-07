@@ -33,12 +33,25 @@
 #include <math.h>
 #include "rawbase.h"
 
+
+#define BUF_SIZE 0x100000
+#define BUF_MASK 0x0FFFFF
+
 struct TAdcRaw
 {
     int ReadPos;
     int WritePos;
     struct TAdcRawData *Data;
     short int PrevPhase[2];
+};
+
+struct TAdcRawData
+{
+    long long time;
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int Diff;
 };
 
 static struct TAdcRaw Raw[11];

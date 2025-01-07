@@ -28,8 +28,6 @@
 #ifndef _RAWBASE_H
 #define _RAWBASE_H
 
-#define BUF_SIZE 0x100000
-#define BUF_MASK 0x0FFFFF
 #define FILT_AVG_COUNT       16
 
 struct TPolar
@@ -43,15 +41,6 @@ struct TAdcData
     short int Amp[2];
     short int Phase[2];
     struct TPolar Polar[2];
-};
-
-struct TAdcRawData
-{
-    long long time;
-    short int Amp[2];
-    short int Phase[2];
-    short int Level;
-    short int Diff;
 };
 
 struct TAdcAnaData
