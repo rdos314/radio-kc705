@@ -190,28 +190,24 @@ bool TAdcRawChan::AddData(struct TAdcData *data)
     short int level;
     int pos = FRaw->WritePos;
     int npos = (pos + 1) & BUF_MASK;
-
-    if (npos)
-        FRaw->WritePtr++;
-    else
-        FRaw->WritePtr = FRaw->Data;
+    struct TAdcRawData *ptr = FRaw->Data + pos;
 
     if (npos == FRaw->ReadPos)
         return false;
 
-    FRaw->WritePtr->time = FCurrTime;
+    ptr->time = FCurrTime;
     val1 = data->Amp[0];
     val2 = data->Amp[1];
-    FRaw->WritePtr->Amp[0] = val1;
-    FRaw->WritePtr->Amp[1] = val2;
+    ptr->Amp[0] = val1;
+    ptr->Amp[1] = val2;
     level = (val1 + val2) / 2;
-    FRaw->WritePtr->Level = level;
+    ptr->Level = level;
 
     val1 = data->Phase[0];
     val2 = data->Phase[1];
-    FRaw->WritePtr->Phase[0] = val1 - FPrevPhase[0];
-    FRaw->WritePtr->Phase[1] = val2 - FPrevPhase[1];
-    FRaw->WritePtr->Diff = val2 - val1;
+    ptr->Phase[0] = val1 - FPrevPhase[0];
+    ptr->Phase[1] = val2 - FPrevPhase[1];
+    ptr->Diff = val2 - val1;
     FPrevPhase[0] = val1;
     FPrevPhase[1] = val2;
 

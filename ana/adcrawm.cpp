@@ -59,7 +59,6 @@ static void InitBuf()
        raw->ReadPos = 0;
        raw->WritePos = 0;
        raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
-       raw->WritePtr = raw->Data;
        raw++;
    }
 }

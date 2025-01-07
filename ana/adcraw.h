@@ -59,7 +59,6 @@ struct TAdcRawData
 struct TAdcRaw
 {
     int ReadPos;
-    struct TAdcRawData *WritePtr;
     int WritePos;
     struct TAdcRawData *Data;
 };
