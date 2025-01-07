@@ -34,7 +34,7 @@ IN_SHIFT   = 4
 OUT_SHIFT  = 4
 
 BUF_SIZE   = 40000h
-BUF_MASK   = 3FFFFF
+BUF_MASK   = 3FFFFh
 
 adc_in_data  STRUC
 
@@ -210,7 +210,24 @@ InitBuf_    Endp
     public CheckBuf_
 
 CheckBuf_    Proc near
-    int 3
+    push ebx
+;
+    mov ebx,ds:[4*ebx].adc_chan_ptr
+    mov eax,[ebx].ac_write
+    sub eax,[ebx].ac_read
+    and eax,BUF_MASK
+    cmp eax,ecx
+    jc cbLower
+
+cbHigher:
+    mov eax,1
+    jmp cbDone
+
+cbLower:
+    xor eax,eax
+
+cbDone:
+    pop ebx
     ret
 CheckBuf_    Endp
 
