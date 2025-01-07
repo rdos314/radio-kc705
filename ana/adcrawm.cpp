@@ -74,8 +74,9 @@ static void InitBuf()
 #   Returns....: *
 #
 ##########################################################################*/
-static void Move(struct TAdcRaw *raw, int count)
+static void Move(int index, int count)
 {
+    struct TAdcRaw *raw = Raw + index;
     raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
 }
 
@@ -90,8 +91,9 @@ static void Move(struct TAdcRaw *raw, int count)
 #   Returns....: *
 #
 ##########################################################################*/
-static long long PeekTime(struct TAdcRaw *raw, int count)
+static long long PeekTime(int index, int count)
 {
+    struct TAdcRaw *raw = Raw + index;
     int pos = raw->ReadPos + count;
     return (raw->Data + pos)->time;
 }
@@ -107,8 +109,9 @@ static long long PeekTime(struct TAdcRaw *raw, int count)
 #   Returns....: *
 #
 ##########################################################################*/
-static int GetData(struct TAdcRaw *raw, long long time, struct TAdcAnaData *data, int maxcount)
+static int GetData(int index, long long time, struct TAdcAnaData *data, int maxcount)
 {
+    struct TAdcRaw *raw = Raw + index;
     struct TAdcRawData *src = raw->Data + raw->ReadPos;
     struct TAdcAnaData *dst = data;
     int count = 0;
@@ -270,7 +273,7 @@ void TAdcRawMerge::ProcessData()
     struct TAdcAnaEntry *entry = 0;
     struct TAdcRaw *raw;
 
-    FCurrTime = PeekTime(FRaw + 5, FILT_AVG_COUNT);
+    FCurrTime = PeekTime(5, FILT_AVG_COUNT);
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)
@@ -290,13 +293,13 @@ void TAdcRawMerge::ProcessData()
     {
         if (entry)
         {
-            size = GetData(raw, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
             entry->Chan[i].Count = size;
         }
         else
-            size = GetData(FRaw + i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
-        Move(raw, size / 2);
+        Move(i, size / 2);
 
         raw++;
     }
