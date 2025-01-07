@@ -61,11 +61,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
 
     FRaw = data;
 
-    FRaw->ReadPos = 0;
-    FRaw->WritePos = 0;
-    FRaw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
-    FRaw->WritePtr = FRaw->Data;
-
     FPrevPhase[0] = 0;
     FPrevPhase[1] = 0;
 
@@ -88,9 +83,6 @@ TAdcRawChan::~TAdcRawChan()
 {
     while (IsRunning())
         RdosWaitMilli(25);
-
-    if (FRaw->Data)
-        RdosFreeCircularBuffer(FRaw->Data, BUF_SIZE * sizeof(struct TAdcRawData));
 
     free(FRaw);
 

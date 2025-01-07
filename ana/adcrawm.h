@@ -56,7 +56,6 @@ protected:
     bool FStarted;
 
     long long FCurrTime;
-    struct TAdcRaw FRaw[11];
 
     TAdcRawChan *FRawChanArr[11];
 

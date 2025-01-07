@@ -35,6 +35,27 @@
 #include "adcfilt.h"
 #include "adcrawm.h"
 
+static struct TAdcRaw Raw[11];
+static struct TAdcRaw *FRaw = Raw;
+
+/*##########################################################################
+#
+#   Name       : InitBuf
+#
+#   Purpose....: InitBuf
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void InitBuf(struct TAdcRaw *raw)
+{
+    raw->ReadPos = 0;
+    raw->WritePos = 0;
+    raw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
+    raw->WritePtr = FRaw->Data;
+}
 
 /*##########################################################################
 #
@@ -126,7 +147,10 @@ TAdcRawMerge::TAdcRawMerge()
     FStarted = false;
 
     for (i = 0; i < 11; i++)
+    {
         FRawChanArr[i] = 0;
+        InitBuf(FRaw + i);
+    }
 
     Start("Adc Raw Merge", 0x4000);
 }
