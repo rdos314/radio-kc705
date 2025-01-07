@@ -308,12 +308,11 @@ void TAdcRawMerge::ProcessData()
     int i;
     int filter;
     int size;
-    long long time;
     static struct TAdcAnaEntry def_entry;
     struct TAdcAnaEntry *entry = 0;
     struct TAdcRaw *raw;
 
-    time = PeekTime(FRaw + 5, FILT_AVG_COUNT);
+    FCurrTime = PeekTime(FRaw + 5, FILT_AVG_COUNT);
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)
@@ -333,29 +332,12 @@ void TAdcRawMerge::ProcessData()
     {
         if (entry)
         {
-            size = GetData(raw, time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(raw, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
             entry->Chan[i].Count = size;
         }
         else
-            size = GetData(FRaw + i, time, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
+            size = GetData(FRaw + i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
 
-        if (size < FILT_AVG_COUNT / 2 || size > 3 * FILT_AVG_COUNT / 2)
-        {
-            if (size == 0)
-            {
-                if (i)
-                {
-                    if (!skip)
-                        RdosWriteChar('0' + (char)i);
-                }
-                else
-                    skip = true;
-            }
-            else
-                printf("Wrong size: %d\r\n", size);
-        }
-
-        FSizeArr[i] = size;
         Move(raw, size / 2);
 
         raw++;
@@ -366,36 +348,6 @@ void TAdcRawMerge::ProcessData()
 
     if (entry && !skip)
         FFilterArr[filter]->Post();
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawMerge::Advance
-#
-#   Purpose....: Advance channels
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawMerge::Advance()
-{
-    long long curr;
-    long long sum;
-    int i;
-    TAdcRawChan *chan;
-
-    sum = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        curr = chan->GetCurrTime();
-        sum += curr;
-    }
-
-    FCurrTime = sum / 11;
 }
 
 /*##########################################################################
@@ -437,6 +389,5 @@ void TAdcRawMerge::Execute()
             counter = (counter + 1) % 100;
 
         ProcessData();
-        Advance();
     }
 }

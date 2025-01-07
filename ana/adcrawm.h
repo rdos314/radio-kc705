@@ -48,7 +48,6 @@ protected:
     void AddFilter();
     void GetStart();
     void ProcessData();
-    void Advance();
 
     virtual void Execute();
 
@@ -57,7 +56,6 @@ protected:
     bool FStarted;
 
     long long FCurrTime;
-    int FSizeArr[11];
     struct TAdcRaw FRaw[11];
 
     TAdcRawChan *FRawChanArr[11];
