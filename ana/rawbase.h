@@ -102,8 +102,8 @@ void MoveBuf(int index, int count);
 long long PeekBuf(int index, int count);
 #pragma aux PeekBuf parm routine [ebx] [ecx] value [edx eax]
 
-int ReadBuf(int index, long long time, struct TAdcAnaData *data, int maxcount);
-#pragma aux ReadBuf parm routine [ebx] [edx eax] [edi] [ecx] value [ecx]
+void ReadBuf(struct TAdcAnaEntry *entry);
+#pragma aux ReadBuf parm routine [edi]
 
 int WriteBuf(int index, long long time, struct TAdcData *data);
 #pragma aux WriteBuf parm routine [ebx] [edx eax] [edi] value [eax]

@@ -167,15 +167,9 @@ void TAdcRawMerge::AddFilter()
 ##########################################################################*/
 void TAdcRawMerge::ProcessData()
 {
-    bool skip = false;
-    int i;
     int filter;
-    int size;
     static struct TAdcAnaEntry def_entry;
     struct TAdcAnaEntry *entry = 0;
-    struct TAdcRaw *raw;
-
-    FCurrTime = PeekBuf(5, FILT_AVG_COUNT);
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)
@@ -189,27 +183,12 @@ void TAdcRawMerge::ProcessData()
     }
 */
 
-    for (i = 0; i < 11; i++)
-    {
-        raw = GetBuf(i);
+    if (entry)
+        ReadBuf(entry);
+    else
+        ReadBuf(&def_entry);
 
-        if (entry)
-        {
-            size = ReadBuf(i, FCurrTime, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
-            entry->Chan[i].Count = size;
-        }
-        else
-            size = ReadBuf(i, FCurrTime, def_entry.Chan[i].Data, 2 * FILT_AVG_COUNT);
-
-        MoveBuf(i, size / 2);
-
-        raw++;
-    }
-
-    if (skip)
-        RdosWriteChar('.');
-
-    if (entry && !skip)
+    if (entry)
         FFilterArr[filter]->Post();
 }
 

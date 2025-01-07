@@ -124,7 +124,7 @@ long long PeekBuf(int index, int count)
 #   Returns....: *
 #
 ##########################################################################*/
-int ReadBuf(int index, long long time, struct TAdcAnaData *data, int maxcount)
+int ReadBufChan(int index, long long time, struct TAdcAnaData *data, int maxcount)
 {
     struct TAdcRaw *raw = Raw + index;
     struct TAdcRawData *src = raw->Data + raw->ReadPos;
@@ -149,6 +149,39 @@ int ReadBuf(int index, long long time, struct TAdcAnaData *data, int maxcount)
     }
 
     return count;
+}
+
+/*##########################################################################
+#
+#   Name       : ReadBuf
+#
+#   Purpose....: ReadBuf
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void ReadBuf(struct TAdcAnaEntry *entry)
+{
+    int i;
+    int size;
+    struct TAdcRaw *raw;
+    long long time;
+
+    time = PeekBuf(5, FILT_AVG_COUNT);
+
+    for (i = 0; i < 11; i++)
+    {
+        raw = GetBuf(i);
+
+        size = ReadBufChan(i, time, entry->Chan[i].Data, 2 * FILT_AVG_COUNT);
+        entry->Chan[i].Count = size;
+
+        MoveBuf(i, size / 2);
+
+        raw++;
+    }
 }
 
 /*##########################################################################
