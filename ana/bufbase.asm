@@ -147,6 +147,8 @@ adc_chan10       adc_chan <>
 
 adc_chan_ptr     DD 11 DUP(?)
 
+read_size        DD 11 DUP(?)
+
 _DATA   ends
 
 ;;;;;;;;; INTERNAL PROCEDURES ;;;;;;;;;;;
@@ -234,6 +236,108 @@ CheckBuf_    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           GetReadSize
+;
+;       DESCRIPTION:    Get read size
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+GetReadSize    Proc near
+    push edi
+;
+    mov ebx,OFFSET adc_chan5
+    mov ebp,[ebx].ac_read
+    add ebp,16
+    shl ebp,OUT_SHIFT
+    add ebp,[ebx].ac_data
+    mov edx,[ebp].asd_time
+    mov read_size+5*4,16
+;
+    mov ecx,5
+    mov ebx,OFFSET adc_chan0
+    mov esi,OFFSET read_size
+
+grsLowLoop:
+    mov ebp,[ebx].ac_read
+    add ebp,16
+    shl ebp,OUT_SHIFT
+    add ebp,[ebx].ac_data
+
+grsLowTimeLoop:
+    mov eax,[ebp].asd_time
+    cmp edx,eax
+    jnc grsLowFound
+;
+    sub ebp,SIZE adc_save_data
+    jmp grsLowTimeLoop
+
+grsLowFound:
+    sub eax,edx
+    neg eax
+    add ebp,SIZE adc_save_data
+    mov edi,[ebp].asd_time
+    sub edi,edx
+    cmp eax,edi
+    jnc grsLowSave
+;
+    sub ebp,SIZE adc_save_data
+    
+grsLowSave:
+    sub ebp,[ebx].ac_data
+    shr ebp,OUT_SHIFT
+    sub ebp,[ebx].ac_read
+    mov [esi],ebp
+    add esi,4
+    add ebx,SIZE adc_chan    
+;
+    loop grsLowLoop
+;
+    mov ecx,5
+    mov ebx,OFFSET adc_chan6
+    mov esi,OFFSET read_size + 4 * 6
+
+grsHighLoop:
+    mov ebp,[ebx].ac_read
+    add ebp,16
+    shl ebp,OUT_SHIFT
+    add ebp,[ebx].ac_data
+
+grsHighTimeLoop:
+    mov eax,[ebp].asd_time
+    cmp edx,eax
+    jc grsHighFound
+;
+    add ebp,SIZE adc_save_data
+    jmp grsHighTimeLoop
+
+grsHighFound:
+    sub eax,edx
+    sub ebp,SIZE adc_save_data
+    mov edi,[ebp].asd_time
+    sub edi,edx
+    neg edi
+    cmp eax,edi
+    jnc grsHighSave
+;
+    add ebp,SIZE adc_save_data
+    
+grsHighSave:
+    sub ebp,[ebx].ac_data
+    shr ebp,OUT_SHIFT
+    sub ebp,[ebx].ac_read
+    mov [esi],ebp
+    add esi,4
+    add ebx,SIZE adc_chan    
+;
+    loop grsHighLoop
+;
+    pop edi    
+    ret
+GetReadSize    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           ReadBuf
 ;
 ;       DESCRIPTION:    Read buffer
@@ -245,7 +349,27 @@ CheckBuf_    Endp
     public ReadBuf_
 
 ReadBuf_    Proc near
-    int 3
+    pushad
+;
+    call GetReadSize
+;
+    mov ecx,11
+    mov ebx,OFFSET adc_chan0
+    mov esi,OFFSET read_size
+
+rbLoop:
+    mov eax,[esi]
+    shr eax,1
+    add eax,[ebx].ac_read
+    and eax,BUF_MASK
+    mov [ebx].ac_read,eax
+;
+    add esi,4
+    add ebx,SIZE adc_chan    
+;
+    loop rbLoop
+;
+    popad    
     ret
 ReadBuf_    Endp
 
