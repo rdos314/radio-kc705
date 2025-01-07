@@ -145,7 +145,7 @@ adc_chan8        adc_chan <>
 adc_chan9        adc_chan <>
 adc_chan10       adc_chan <>
 
-adc_chan         DD 11 DUP(?)
+adc_chan_ptr     DD 11 DUP(?)
 
 _DATA   ends
 
@@ -162,12 +162,34 @@ _TEXT   segment use32 word public 'CODE'
 ;
 ;       DESCRIPTION:    Init buffers
 ;
+;       PARAMETERS:     EBX                          Channel
+;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     public InitBuf_
 
 InitBuf_    Proc near
-    int 3
+    push ebx
+    push ecx
+    push edi
+;
+    mov eax,SIZE adc_chan
+    mul ebx
+    lea edi,ds:[eax].adc_chan0
+    lea ebx,ds:[4*ebx].adc_chan_ptr
+    mov [ebx],edi
+;
+    mov [edi].ac_read,0
+    mov [edi].ac_write,0
+    mov dword ptr [edi].ac_prev_phase,0
+;
+    mov eax,BUF_SIZE SHL OUT_SHIFT
+    UserGateApp allocate_circ_buf_nr
+    mov [edi].ac_data,edx
+;
+    pop edi
+    pop ecx
+    pop ebx    
     ret
 InitBuf_    Endp
 
