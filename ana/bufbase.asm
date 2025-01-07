@@ -265,14 +265,16 @@ grsLowLoop:
 
 grsLowTimeLoop:
     mov eax,[ebp].asd_time
-    cmp edx,eax
-    jnc grsLowFound
+    sub eax,edx
+    clc
+    rcl eax,1
+    jc grsLowFound
 ;
     sub ebp,SIZE adc_save_data
     jmp grsLowTimeLoop
 
 grsLowFound:
-    sub eax,edx
+    rcr eax,1
     neg eax
     add ebp,SIZE adc_save_data
     mov edi,[ebp].asd_time
@@ -304,14 +306,16 @@ grsHighLoop:
 
 grsHighTimeLoop:
     mov eax,[ebp].asd_time
-    cmp edx,eax
-    jc grsHighFound
+    sub eax,edx
+    clc
+    rcl eax,1
+    jnc grsHighFound
 ;
     add ebp,SIZE adc_save_data
     jmp grsHighTimeLoop
 
 grsHighFound:
-    sub eax,edx
+    shr eax,1
     sub ebp,SIZE adc_save_data
     mov edi,[ebp].asd_time
     sub edi,edx
@@ -359,6 +363,18 @@ ReadBuf_    Proc near
 
 rbLoop:
     mov eax,[esi]
+    cmp eax,8
+    ja rbLowOk
+;
+    int 3
+
+rbLowOk:
+    cmp ax,24
+    jb rbHighOk
+;
+    int 3
+
+rbHighOk:
     shr eax,1
     add eax,[ebx].ac_read
     and eax,BUF_MASK
