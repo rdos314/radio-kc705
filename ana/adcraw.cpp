@@ -142,9 +142,9 @@ void TAdcRawChan::WaitData(int count)
             break;
         else
         {
+            FDelay = 100;
             FSignalData = true;
             FWaitSignal.WaitForever();
-            FSignalData = false;
         }
     }
 }
@@ -384,7 +384,15 @@ void TAdcRawChan::Execute()
             sum += diff;
 
             if (FSignalData)
-                FWaitSignal.Signal();
+            {
+                if (FDelay)
+                    FDelay--;
+                else
+                {
+                    FSignalData = false;
+                    FWaitSignal.Signal();
+                }
+            }
         }
 
         diff = sum / 256;

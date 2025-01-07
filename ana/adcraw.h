@@ -90,6 +90,7 @@ protected:
     short int FPrevPhase[2];
 
     bool FSignalData;
+    int FDelay;
     TSignalDevice FWaitSignal;
 
     int FChan;
