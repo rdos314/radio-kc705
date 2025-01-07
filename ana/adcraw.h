@@ -40,7 +40,7 @@ public:
     long long PeekTime();
     void StartUp(long long pos);
 
-    void WaitData(int count);
+    void WaitData();
 
     int Freq;
     int Periods;

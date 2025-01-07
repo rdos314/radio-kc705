@@ -216,6 +216,35 @@ void TAdcRawMerge::ProcessData()
 
 /*##########################################################################
 #
+#   Name       : TAdcRawMerge::WaitData
+#
+#   Purpose....: Wait for data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawMerge::WaitData(int index, int count)
+{
+    int size;
+    struct TAdcRaw *raw = GetBuf(index);
+
+    for (;;)
+    {
+        size = raw->WritePos - raw->ReadPos;
+        if (size < 0)
+            size += BUF_SIZE;
+
+        if (size > count)
+            break;
+        else
+            FRawChanArr[index]->WaitData();
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRawMerge::Execute
 #
 #   Purpose....: Execute
@@ -243,7 +272,7 @@ void TAdcRawMerge::Execute()
         if (counter == 0)
         {
             for (i = 0; i < 11; i++)
-                FRawChanArr[i]->WaitData(2 * 100 * FILT_AVG_COUNT);
+                WaitData(i, 2 * 100 * FILT_AVG_COUNT);
 
             counter = 1;
         }

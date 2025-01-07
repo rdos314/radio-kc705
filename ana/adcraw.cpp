@@ -113,25 +113,11 @@ void TAdcRawChan::StartUp(long long pos)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::WaitData(int count)
+void TAdcRawChan::WaitData()
 {
-    int size;
-
-    for (;;)
-    {
-        size = FRaw->WritePos - FRaw->ReadPos;
-        if (size < 0)
-            size += BUF_SIZE;
-
-        if (size > count)
-            break;
-        else
-        {
-            FDelay = 100;
-            FSignalData = true;
-            FWaitSignal.WaitForever();
-        }
-    }
+    FDelay = 100;
+    FSignalData = true;
+    FWaitSignal.WaitForever();
 }
 
 /*##########################################################################
