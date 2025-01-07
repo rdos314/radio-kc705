@@ -86,7 +86,7 @@ TAdcFilter::~TAdcFilter()
 #   Returns....: *
 #
 ##########################################################################*/
-struct TAdcAnaEntry *TAdcFilter::Get()
+struct TAdcAnaData *TAdcFilter::Get()
 {
     if (FBusy)
         return 0;
@@ -110,17 +110,7 @@ void TAdcFilter::Post()
     FBusy = true;
 }
 
-/*##########################################################################
-#
-#   Name       : TAdcAna::FixupPhases
-#
-#   Purpose....: Fixup phase data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
+/*
 void TAdcFilter::FixupPhases(struct TAdcChanAnaData *cdata)
 {
     int i;
@@ -152,17 +142,6 @@ void TAdcFilter::FixupPhases(struct TAdcChanAnaData *cdata)
     }
 }
 
-/*##########################################################################
-#
-#   Name       : TAdcAna::CalcAmp
-#
-#   Purpose....: Calc levels
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
 void TAdcFilter::CalcAmp(struct TAdcChanAnaData *cdata)
 {
     int i;
@@ -198,17 +177,6 @@ void TAdcFilter::CalcAmp(struct TAdcChanAnaData *cdata)
     cdata->AmpSd = (int)sqrt(val);
 }
 
-/*##########################################################################
-#
-#   Name       : TAdcAna::CalcPhase
-#
-#   Purpose....: Calc level param
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
 void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
 {
     int i;
@@ -269,6 +237,8 @@ void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
     cdata->PhaseSd[1] = (int)sqrt(val);
 }
 
+*/
+
 /*##########################################################################
 #
 #   Name       : TAdcAna::HandleData
@@ -280,18 +250,8 @@ void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::HandleData(struct TAdcAnaEntry *entry)
+void TAdcFilter::HandleData(struct TAdcAnaData *entry)
 {
-    int chan;
-    struct TAdcChanAnaData *cdata;
-
-    for (chan = 0; chan < 11; chan++)
-    {
-        cdata = entry->Chan + chan;
-        FixupPhases(cdata);
-        CalcAmp(cdata);
-        CalcPhase(cdata);
-    }
 }
 
 /*

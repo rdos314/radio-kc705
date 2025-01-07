@@ -43,28 +43,22 @@ struct TAdcData
     struct TPolar Polar[2];
 };
 
-struct TAdcAnaData
+struct TAdcAnaRaw
 {
     short int Amp[2];
-    int Phase[2];
+    short int Phase[2];
+    short int PhaseDiff;
     short int Level;
-    short int Diff;
 };
 
-struct TAdcChanAnaData
+struct TAdcAnaData
 {
-    int Count;
-    int AmpMean;
-    int AmpSd;
-    int PhaseMean[2];
-    int PhaseSd[2];
-    struct TAdcAnaData Data[2 * FILT_AVG_COUNT];
-};
-
-struct TAdcAnaEntry
-{
-    long long time;
-    struct TAdcChanAnaData Chan[11];
+    long long Time;
+    short int Level[11];
+    short int PrimaryCount;
+    short int SecondaryCount;
+    struct TAdcAnaRaw PrimaryData[25];
+    struct TAdcAnaRaw SecondaryData[25];
 };
 
 #ifdef __cplusplus
@@ -77,7 +71,7 @@ void InitBuf(int index);
 int CheckBuf(int index, int count);
 #pragma aux CheckBuf parm routine [ebx] [ecx] value [eax]
 
-void ReadBuf(struct TAdcAnaEntry *entry);
+void ReadBuf(struct TAdcAnaData *entry);
 #pragma aux ReadBuf parm routine [edi]
 
 int WriteBuf(int index, long long time, struct TAdcData *data);

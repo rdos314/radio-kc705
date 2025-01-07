@@ -168,8 +168,8 @@ void TAdcRawMerge::AddFilter()
 void TAdcRawMerge::ProcessData()
 {
     int filter;
-    static struct TAdcAnaEntry def_entry;
-    struct TAdcAnaEntry *entry = 0;
+    static struct TAdcAnaData def_entry;
+    struct TAdcAnaData *entry = 0;
 
 /*
     for (filter = 0; filter < FFilterCount; filter++)

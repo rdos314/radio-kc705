@@ -1,0 +1,237 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+; RDOS operating system
+; Copyright (C) 1988-2011, Leif Ekblad
+;
+; This program is free software; you can redistribute it and/or modify
+; it under the terms of the GNU General Public License as published by
+; the Free Software Foundation; either version 2 of the License, or
+; (at your option) any later version. The only exception to this rule
+; is for commercial usage in embedded systems. For information on
+; usage in commercial embedded systems, contact embedded@rdos.net
+;
+; This program is distributed in the hope that it will be useful,
+; but WITHOUT ANY WARRANTY; without even the implied warranty of
+; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+; GNU General Public License for more details.
+;
+; You should have received a copy of the GNU General Public License
+; along with this program; if not, write to the Free Software
+; Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+;
+; The author of this program may be contacted at leif@rdos.net
+;
+; rawbase.ASM
+; 
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+include \rdos\kernel\user.def
+include \rdos\kernel\user.inc
+
+.386p
+
+IN_SHIFT   = 4
+OUT_SHIFT  = 4
+
+BUF_SIZE   = 40000h
+BUF_MASK   = 3FFFFF
+
+adc_in_data  STRUC
+
+aid_amp     DW ?,?
+aid_phase   DW ?,?
+aid_polar   DD ?,?
+
+adc_in_data  ENDS
+
+adc_save_data   STRUC
+
+asd_time    DD ?
+asd_amp     DW ?,?
+asd_phase   DW ?,?
+asd_diff    DW ?
+asd_level   DW ?
+
+adc_save_data   ENDS
+
+adc_ana_entry   STRUC
+
+aae_amp     DW ?,?
+aae_phase   DW ?,?
+aae_diff    DW ?
+aae_level   DW ?
+
+adc_ana_entry   ENDS
+
+adc_ana_data    STRUC
+
+aad_time    DD ?,?
+aad_level   DW 11 DUP(?)
+aad_count1  DW ?
+aad_count2  DW ?
+aad_data100 adc_ana_entry <>
+aad_data101 adc_ana_entry <>
+aad_data102 adc_ana_entry <>
+aad_data103 adc_ana_entry <>
+aad_data104 adc_ana_entry <>
+aad_data105 adc_ana_entry <>
+aad_data106 adc_ana_entry <>
+aad_data107 adc_ana_entry <>
+aad_data108 adc_ana_entry <>
+aad_data109 adc_ana_entry <>
+aad_data110 adc_ana_entry <>
+aad_data111 adc_ana_entry <>
+aad_data112 adc_ana_entry <>
+aad_data113 adc_ana_entry <>
+aad_data114 adc_ana_entry <>
+aad_data115 adc_ana_entry <>
+aad_data116 adc_ana_entry <>
+aad_data117 adc_ana_entry <>
+aad_data118 adc_ana_entry <>
+aad_data119 adc_ana_entry <>
+aad_data120 adc_ana_entry <>
+aad_data121 adc_ana_entry <>
+aad_data122 adc_ana_entry <>
+aad_data123 adc_ana_entry <>
+aad_data124 adc_ana_entry <>
+aad_data200 adc_ana_entry <>
+aad_data201 adc_ana_entry <>
+aad_data202 adc_ana_entry <>
+aad_data203 adc_ana_entry <>
+aad_data204 adc_ana_entry <>
+aad_data205 adc_ana_entry <>
+aad_data206 adc_ana_entry <>
+aad_data207 adc_ana_entry <>
+aad_data208 adc_ana_entry <>
+aad_data209 adc_ana_entry <>
+aad_data210 adc_ana_entry <>
+aad_data211 adc_ana_entry <>
+aad_data212 adc_ana_entry <>
+aad_data213 adc_ana_entry <>
+aad_data214 adc_ana_entry <>
+aad_data215 adc_ana_entry <>
+aad_data216 adc_ana_entry <>
+aad_data217 adc_ana_entry <>
+aad_data218 adc_ana_entry <>
+aad_data219 adc_ana_entry <>
+aad_data220 adc_ana_entry <>
+aad_data221 adc_ana_entry <>
+aad_data222 adc_ana_entry <>
+aad_data223 adc_ana_entry <>
+aad_data224 adc_ana_entry <>
+
+adc_ana_data    ENDS
+
+adc_chan        STRUC
+
+ac_read         DD ?
+ac_write        DD ?
+ac_data         DD ?
+ac_prev_phase   DW ?,?
+
+adc_chan        ENDS
+
+_DATA   segment use32 word public 'DATA'
+
+adc_chan0        adc_chan <>
+adc_chan1        adc_chan <>
+adc_chan2        adc_chan <>
+adc_chan3        adc_chan <>
+adc_chan4        adc_chan <>
+adc_chan5        adc_chan <>
+adc_chan6        adc_chan <>
+adc_chan7        adc_chan <>
+adc_chan8        adc_chan <>
+adc_chan9        adc_chan <>
+adc_chan10       adc_chan <>
+
+adc_chan         DD 11 DUP(?)
+
+_DATA   ends
+
+;;;;;;;;; INTERNAL PROCEDURES ;;;;;;;;;;;
+
+_TEXT   segment use32 word public 'CODE'
+
+    assume  cs:_TEXT
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           InitBuf
+;
+;       DESCRIPTION:    Init buffers
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public InitBuf_
+
+InitBuf_    Proc near
+    int 3
+    ret
+InitBuf_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CheckBuf
+;
+;       DESCRIPTION:    Check buffer
+;
+;       PARAMETERS:     EBX            Channel
+;                       ECX            Count
+;
+;       RETURNS:        EAX            0 = no data, 1 data ok
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CheckBuf_
+
+CheckBuf_    Proc near
+    int 3
+    ret
+CheckBuf_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           ReadBuf
+;
+;       DESCRIPTION:    Read buffer
+;
+;       PARAMETERS:     EDI            Data 
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public ReadBuf_
+
+ReadBuf_    Proc near
+    int 3
+    ret
+ReadBuf_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           WriteBuf
+;
+;       DESCRIPTION:    Write buffer
+;
+;       PARAMETERS:     EBX            Channel
+;                       EDX:EAX        Time
+;                       EDI            Data 
+;
+;       RETURNS:        EAX            0 = failed, 1 = ok
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public WriteBuf_
+
+WriteBuf_    Proc near
+    int 3
+    ret
+WriteBuf_    Endp
+
+_TEXT   ends
+
+    END
