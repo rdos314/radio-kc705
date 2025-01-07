@@ -147,8 +147,6 @@ void TAdcAna::Execute()
 
     RdosWaitMilli(100);
 
-    FRawMerge.StartUp();
-
     done = false;
 
     while (!done)
@@ -180,6 +178,8 @@ void TAdcAna::Execute()
     }
 
     lpos += 0x80000000 + 250000000;
+
+    FRawMerge.StartUp(lpos);
 
     for (i = 0; i < 11; i++)
     {

@@ -42,7 +42,7 @@ public:
 
     void SetPeriods(int periods);
     TAdcRawChan *Add(int chan, int freq);
-    void StartUp();
+    void StartUp(long long StartTime);
 
 protected:
     void AddFilter();

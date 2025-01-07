@@ -59,7 +59,6 @@ struct TAdcRawData
 struct TAdcRaw
 {
     int ReadPos;
-    struct TAdcRawData *ReadPtr;
     struct TAdcRawData *WritePtr;
     int WritePos;
     struct TAdcRawData *Data;
@@ -76,7 +75,6 @@ public:
 
     void WaitData(int count);
     long long GetCurrTime();
-    void MoveToTime(long long time);
 
     int Freq;
     int Periods;

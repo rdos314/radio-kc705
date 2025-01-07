@@ -50,7 +50,6 @@
 static void Move(struct TAdcRaw *raw, int count)
 {
     raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
-    raw->ReadPtr = raw->Data + raw->ReadPos;
 }
 
 /*##########################################################################
@@ -66,20 +65,8 @@ static void Move(struct TAdcRaw *raw, int count)
 ##########################################################################*/
 static long long PeekTime(struct TAdcRaw *raw, int count)
 {
-    int i;
-    int pos = raw->ReadPos;
-    struct TAdcRawData *ptr = raw->ReadPtr;
-
-    for (i = 0; i < count; i++)
-    {
-        pos = (pos + 1) & BUF_MASK;
-        if (pos)
-            ptr++;
-        else
-            ptr = raw->Data;
-    }
-
-    return ptr->time;
+    int pos = raw->ReadPos + count;
+    return (raw->Data + pos)->time;
 }
 
 /*##########################################################################
@@ -95,8 +82,7 @@ static long long PeekTime(struct TAdcRaw *raw, int count)
 ##########################################################################*/
 static int GetData(struct TAdcRaw *raw, long long time, struct TAdcAnaData *data, int maxcount)
 {
-    int pos = raw->ReadPos;
-    struct TAdcRawData *src = raw->ReadPtr;
+    struct TAdcRawData *src = raw->Data + raw->ReadPos;
     struct TAdcAnaData *dst = data;
     int count = 0;
 
@@ -112,14 +98,9 @@ static int GetData(struct TAdcRaw *raw, long long time, struct TAdcAnaData *data
         dst->Level = src->Level;
         dst->Diff = src->Diff;
 
+        src++;
         dst++;
         count++;
-
-        pos = (pos + 1) & BUF_MASK;
-        if (pos)
-            src++;
-        else
-            src = raw->Data;
     }
 
     return count;
@@ -216,8 +197,9 @@ TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawMerge::StartUp()
+void TAdcRawMerge::StartUp(long long StartTime)
 {
+    FCurrTime = StartTime;
     FStarted = true;
 }
 
@@ -237,58 +219,6 @@ void TAdcRawMerge::AddFilter()
     TAdcFilter *filter = new TAdcFilter(FFilterCount, FFreqArr, FPeriods);
     FFilterArr[FFilterCount] = filter;
     FFilterCount++;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawMerge::GetStart
-#
-#   Purpose....: Get start of all channels
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawMerge::GetStart()
-{
-    long long pos;
-    long long curr;
-    long long sum;
-    int i;
-    TAdcRawChan *chan = FRawChanArr[0];
-
-    chan->WaitData(2);
-    Move(FRaw, 1);
-    pos = chan->GetCurrTime();
-
-    for (i = 1; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->WaitData(2);
-        Move(FRaw + i, 1);
-        curr = chan->GetCurrTime();
-        if (curr > pos)
-            pos = curr;
-    }
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->MoveToTime(pos);
-    }
-
-    sum = 0;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FRawChanArr[i];
-        chan->WaitData(1);
-        curr = chan->GetCurrTime();
-        sum += curr;
-    }
-
-    FCurrTime = sum / 11;
 }
 
 /*##########################################################################
@@ -373,8 +303,6 @@ void TAdcRawMerge::Execute()
 
     while (!FStarted)
         RdosWaitMilli(25);
-
-    GetStart();
 
     for (;;)
     {

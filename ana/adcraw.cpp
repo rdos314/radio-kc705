@@ -64,7 +64,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods, struct TAdcRaw *data)
     FRaw->ReadPos = 0;
     FRaw->WritePos = 0;
     FRaw->Data = (struct TAdcRawData *)RdosAllocateCircularBuffer(BUF_SIZE * sizeof(struct TAdcRawData));
-    FRaw->ReadPtr = FRaw->Data;
     FRaw->WritePtr = FRaw->Data;
 
     FPrevPhase[0] = 0;
@@ -177,37 +176,9 @@ long long TAdcRawChan::PeekTime()
 ##########################################################################*/
 long long TAdcRawChan::GetCurrTime()
 {
-    return FRaw->ReadPtr->time;
-}
+    struct TAdcRawData *ptr = FRaw->Data + FRaw->ReadPos;
 
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::MoveToTime
-#
-#   Purpose....: Move to time
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::MoveToTime(long long time)
-{
-    for (;;)
-    {
-        WaitData(1);
-
-        if (FRaw->ReadPtr->time >= time)
-            break;
-        else
-        {
-            FRaw->ReadPos = (FRaw->ReadPos + 1) & BUF_MASK;
-            if (FRaw->ReadPos)
-                FRaw->ReadPtr++;
-            else
-                FRaw->ReadPtr = FRaw->Data;
-        }
-    }
+    return ptr->time;
 }
 
 /*##########################################################################
