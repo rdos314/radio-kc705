@@ -205,16 +205,9 @@ void TAdcRawMerge::ProcessData()
 ##########################################################################*/
 void TAdcRawMerge::WaitData(int index, int count)
 {
-    int size;
-    struct TAdcRaw *raw = GetBuf(index);
-
     for (;;)
     {
-        size = raw->WritePos - raw->ReadPos;
-        if (size < 0)
-            size += BUF_SIZE;
-
-        if (size > count)
+        if (CheckBuf(index, count))
             break;
         else
             FRawChanArr[index]->WaitData();

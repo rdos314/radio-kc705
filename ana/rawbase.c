@@ -64,53 +64,28 @@ void InitBuf()
 
 /*##########################################################################
 #
-#   Name       : GetBuf
+#   Name       : CheckBuf
 #
-#   Purpose....: InitBuf
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-struct TAdcRaw *GetBuf(int index)
-{
-    return Raw + index;
-}
-
-/*##########################################################################
-#
-#   Name       : MoveBuf
-#
-#   Purpose....: Move forward
+#   Purpose....: Check for data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void MoveBuf(int index, int count)
+int CheckBuf(int index, int count)
 {
+    int size;
     struct TAdcRaw *raw = Raw + index;
-    raw->ReadPos = (raw->ReadPos + count) & BUF_MASK;
-}
 
-/*##########################################################################
-#
-#   Name       : PeekBuf
-#
-#   Purpose....: Peek time ahead in stream
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-long long PeekBuf(int index, int count)
-{
-    struct TAdcRaw *raw = Raw + index;
-    int pos = raw->ReadPos + count;
-    return (raw->Data + pos)->time;
+    size = raw->WritePos - raw->ReadPos;
+    if (size < 0)
+        size += BUF_SIZE;
+
+    if (size > count)
+        return 1;
+    else
+        return 0;
 }
 
 /*##########################################################################

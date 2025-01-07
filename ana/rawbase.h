@@ -93,8 +93,8 @@ extern "C" {
 void InitBuf(int index);
 #pragma aux InitBuf parm routine [ebx]
 
-struct TAdcRaw *GetBuf(int index);
-#pragma aux GetBuf parm routine [ebx] value [edx]
+int CheckBuf(int index, int count);
+#pragma aux CheckBuf parm routine [ebx] [ecx] value [eax]
 
 void ReadBuf(struct TAdcAnaEntry *entry);
 #pragma aux ReadBuf parm routine [edi]
