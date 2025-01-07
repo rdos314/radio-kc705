@@ -75,7 +75,7 @@ void ReadBuf(struct TAdcAnaData *entry);
 #pragma aux ReadBuf parm routine [edi]
 
 int WriteBuf(int index, long long time, struct TAdcData *data);
-#pragma aux WriteBuf parm routine [ebx] [edx eax] [edi] value [eax]
+#pragma aux WriteBuf parm routine [ebx] [edx eax] [esi] value [eax]
 
 #ifdef __cplusplus
 }

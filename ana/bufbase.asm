@@ -258,7 +258,7 @@ ReadBuf_    Endp
 ;
 ;       PARAMETERS:     EBX            Channel
 ;                       EDX:EAX        Time
-;                       EDI            Data 
+;                       ESI            Data 
 ;
 ;       RETURNS:        EAX            0 = failed, 1 = ok
 ;
@@ -267,7 +267,59 @@ ReadBuf_    Endp
     public WriteBuf_
 
 WriteBuf_    Proc near
-    int 3
+    push ebx
+    push ecx
+    push edi
+    push ebp
+;
+    mov ebp,ds:[4*ebx].adc_chan_ptr
+    mov ecx,[ebp].ac_write
+    mov edi,ecx
+    inc ecx
+    and ecx,BUF_MASK
+    cmp ecx,[ebp].ac_read
+    jne wbOk
+;
+    xor eax,eax
+    jmp wbDone
+
+wbOk:
+    shl edi,OUT_SHIFT
+    add edi,[ebp].ac_data
+;
+    mov [edi].asd_time,eax
+;
+    mov eax,dword ptr [esi].aid_amp
+    mov dword ptr [edi].asd_amp,eax
+    mov ebx,eax
+    shr ebx,16
+    movzx eax,ax
+    add eax,ebx
+    shr eax,1
+    mov [edi].asd_level,ax
+;
+    mov ax,[esi].aid_phase+2
+    mov ebx,eax
+    sub ax,[ebp].ac_prev_phase+2
+    mov [ebp].ac_prev_phase+2,bx
+    mov [edi].asd_phase+2,ax
+;
+    mov ax,[esi].aid_phase
+    sub bx,ax
+    mov [edi].asd_diff,bx
+    mov ebx,eax
+    sub ax,[ebp].ac_prev_phase
+    mov [ebp].ac_prev_phase,bx
+    mov [edi].asd_phase,ax
+;
+    mov [ebp].ac_write,ecx
+    mov eax,1
+
+wbDone:
+    pop ebp
+    pop edi
+    pop ecx
+    pop ebx
     ret
 WriteBuf_    Endp
 
