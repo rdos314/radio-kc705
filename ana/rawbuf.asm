@@ -132,7 +132,7 @@ adc_chan_ptr     DD 11 DUP(?)
 
 read_size        DD 11 DUP(?)
 
-delay            DW ?
+delay_cnt        DW ?
 prim_val         DW ?
 sec_val          DW ?
 prim_ind         DD ?
@@ -203,7 +203,7 @@ InitRaw_    Endp
 SetupRaw_    Proc near
     pushad
 ;
-    mov delay,0
+    mov delay_cnt,0
 ;
     mov eax,edx
     xor edx,edx
@@ -296,7 +296,7 @@ wdOk:
     add ebx,SIZE adc_chan
     loop wdLoop
 ;
-    mov delay,128
+    mov delay_cnt,128
     ret
 WaitData  Endp
 
@@ -582,7 +582,7 @@ Advance   Endp
 ReadRaw_    Proc near
     pushad
 ;
-;    sub delay,1
+;    sub delay_cnt,1
 ;    jnc rrNoCheck
 ;
 ;    call WaitData
