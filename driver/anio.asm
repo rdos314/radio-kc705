@@ -1616,7 +1616,7 @@ racRetry:
     cmp edi,ecx
     jne racAvail
 ;
-    mov ds:ss_delay,80h
+    mov ds:ss_delay,0FFh
     GetThread
     mov ds:ss_thread,ax
     WaitForSignal
