@@ -432,6 +432,36 @@ SelectData    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           GetData
+;
+;       DESCRIPTION:    Get data series
+;
+;       PARAMETERS:     EDI        Data series
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+GetData    Proc near
+    movzx ecx,[edi].aad_count
+    movzx ebx,[edi].aad_chan
+    add edi,OFFSET aad_data00
+    mov ebx,ds:[4*ebx].adc_chan_ptr
+    mov esi,[ebx].ac_read
+    shl esi,OUT_SHIFT
+    add esi,[ebx].ac_data
+
+gdLoop:
+    add esi,4
+    movsd
+    movsd
+    movsd
+    loop gdLoop
+
+    ret
+GetData    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           Advance
 ;
 ;       DESCRIPTION:    Advance channels to new positions
@@ -475,6 +505,17 @@ ReadRaw_    Proc near
     call GetReadSize
     call CalcMean
     call SelectData
+;
+    push edi
+    lea edi,[edi].aad_prim
+    call GetData
+    pop edi
+;
+    push edi
+    lea edi,[edi].aad_sec
+    call GetData
+    pop edi
+;
     call Advance
 ;
     popad    
