@@ -62,8 +62,8 @@ struct TAdcMergeData
 {
     long long Time;
     short int Level[11];
-    struct TAdcMergeChan Primary;
-    struct TAdcMergeChan Secondary;
+    struct TAdcMergeChan Low;
+    struct TAdcMergeChan High;
 };
 
 #ifdef __cplusplus
@@ -75,6 +75,9 @@ void InitRaw(int index);
 
 void SetupRaw(int freq, int periods);
 #pragma aux SetupRaw parm routine [edx] [ecx]
+
+void StartRaw(long long StartPos);
+#pragma aux StartRaw parm routine [edx eax]
 
 int CheckRaw(int index, int count);
 #pragma aux CheckRaw parm routine [ebx] [ecx] value [eax]

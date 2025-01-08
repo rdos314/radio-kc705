@@ -99,8 +99,8 @@ adc_ana_data    STRUC
 
 aad_time    DD ?,?
 aad_level   DW 11 DUP(?)
-aad_prim    adc_chan_entry <>
-aad_sec     adc_chan_entry <>
+aad_low     adc_chan_entry <>
+aad_high    adc_chan_entry <>
 
 adc_ana_data    ENDS
 
@@ -137,6 +137,8 @@ prim_val         DW ?
 sec_val          DW ?
 prim_ind         DD ?
 sec_ind          DD ?
+start_pos        DD ?
+curr_pos         DD ?,?
 
 _DATA   ends
 
@@ -224,6 +226,26 @@ SetupRaw_    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           StartRaw
+;
+;       DESCRIPTION:    Start buffers
+;
+;       PARAMETERS:     EDX:EAX     Start time
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public StartRaw_
+
+StartRaw_    Proc near
+    mov start_pos,eax
+    mov curr_pos,0
+    mov curr_pos+4,0
+    ret
+StartRaw_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           CheckRaw
 ;
 ;       DESCRIPTION:    Check buffer
@@ -298,6 +320,8 @@ WaitData  Endp
 ;       NAME:           GetReadSize
 ;
 ;       DESCRIPTION:    Get read size
+;
+;       RETURNS:        EDX        Position
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -490,14 +514,33 @@ sdNext:
     loop sdLoop
 ;
     mov eax,prim_ind
-    mov [edi].aad_prim.aad_chan,al
+    cmp eax,sec_ind
+    jb sdPrimFirst
+
+sdSecFirst:
+    mov eax,sec_ind
+    mov [edi].aad_low.aad_chan,al
     mov eax,[4*eax].read_size
-    mov [edi].aad_prim.aad_count,al
+    mov [edi].aad_low.aad_count,al
+;
+    mov eax,prim_ind
+    mov [edi].aad_high.aad_chan,al
+    mov eax,[4*eax].read_size
+    mov [edi].aad_high.aad_count,al
+    jmp sdDone
+
+sdPrimFirst:
+    mov eax,prim_ind
+    mov [edi].aad_low.aad_chan,al
+    mov eax,[4*eax].read_size
+    mov [edi].aad_low.aad_count,al
 ;
     mov eax,sec_ind
-    mov [edi].aad_sec.aad_chan,al
+    mov [edi].aad_high.aad_chan,al
     mov eax,[4*eax].read_size
-    mov [edi].aad_sec.aad_count,al
+    mov [edi].aad_high.aad_count,al
+
+sdDone:
     ret
 SelectData    Endp
 
@@ -581,16 +624,29 @@ ReadRaw_    Proc near
 
 rrNoCheck:
     call GetReadSize
+;
+    sub edx,start_pos
+    cmp edx,curr_pos
+    jnc rrHighOk
+;    
+    inc curr_pos+4
+
+rrHighOk:
+    mov curr_pos,edx
+    mov [edi].aad_time,edx
+    mov edx,curr_pos+4
+    mov [edi].aad_time+4,edx
+;
     call CalcMean
     call SelectData
 ;
     push edi
-    lea edi,[edi].aad_prim
+    lea edi,[edi].aad_low
     call GetData
     pop edi
 ;
     push edi
-    lea edi,[edi].aad_sec
+    lea edi,[edi].aad_high
     call GetData
     pop edi
 ;

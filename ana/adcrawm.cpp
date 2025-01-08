@@ -135,6 +135,7 @@ TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 ##########################################################################*/
 void TAdcRawMerge::StartUp(long long StartTime)
 {
+    StartRaw(StartTime);
     FCurrTime = StartTime;
     FStarted = true;
 }
