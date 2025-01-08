@@ -322,6 +322,55 @@ GetReadSize    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           CalcMean
+;
+;       DESCRIPTION:    Calc means for channels
+;
+;       PARAMETERS:     EDI        Data
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+CalcMean    Proc near
+    push edi
+;
+    add edi,OFFSET aad_level
+    mov ecx,11
+    mov ebx,OFFSET adc_chan0
+    xor esi,esi
+
+cmChanLoop:
+    push ecx
+;
+    xor eax,eax
+    mov ebp,[ebx].ac_read
+    shl ebp,OUT_SHIFT
+    add ebp,[ebx].ac_data
+    mov ecx,[4*esi].read_size
+
+cmCalcLoop:
+    movzx edx,[ebp].asd_level
+    add eax,edx
+    add ebp,SIZE adc_save_data
+    loop cmCalcLoop
+;
+    xor edx,edx
+    div [4*esi].read_size
+    mov [edi+2*esi],ax
+;
+    pop ecx
+;
+    inc esi
+    add ebx,SIZE adc_chan    
+;
+    loop cmChanLoop
+;
+    pop edi
+    ret
+CalcMean   Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           Advance
 ;
 ;       DESCRIPTION:    Advance channels to new positions
@@ -363,6 +412,7 @@ ReadRaw_    Proc near
     pushad
 ;
     call GetReadSize
+    call CalcMean
     call Advance
 ;
     popad    
