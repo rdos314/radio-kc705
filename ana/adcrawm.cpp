@@ -56,10 +56,7 @@ TAdcRawMerge::TAdcRawMerge()
     FStarted = false;
 
     for (i = 0; i < 11; i++)
-    {
         FRawChanArr[i] = 0;
-        InitRaw(i);
-    }
 
     Start("Adc Raw Merge", 0x4000);
 }
@@ -112,7 +109,11 @@ void TAdcRawMerge::SetPeriods(int periods)
 ##########################################################################*/
 TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 {
-    TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
+    TAdcRawChan *raw;
+
+    InitRaw(chan, freq, FPeriods);
+
+    raw = new TAdcRawChan(chan, freq, FPeriods);
 
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
@@ -243,12 +244,12 @@ void TAdcRawMerge::Execute()
         if (counter == 0)
         {
             for (i = 0; i < 11; i++)
-                WaitData(i, 2 * 100 * FILT_AVG_COUNT);
+                WaitData(i, 2 * 1000 * FILT_AVG_COUNT);
 
             counter = 1;
         }
         else
-            counter = (counter + 1) % 100;
+            counter = (counter + 1) % 1000;
 
         ProcessData();
     }

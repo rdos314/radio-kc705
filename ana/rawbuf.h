@@ -70,8 +70,8 @@ struct TAdcMergeData
 extern "C" {
 #endif
 
-void InitRaw(int index);
-#pragma aux InitRaw parm routine [ebx]
+void InitRaw(int index, int freq, int periods);
+#pragma aux InitRaw parm routine [ebx] [edx] [ecx]
 
 int CheckRaw(int index, int count);
 #pragma aux CheckRaw parm routine [ebx] [ecx] value [eax]

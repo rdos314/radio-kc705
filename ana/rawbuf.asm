@@ -109,6 +109,7 @@ adc_chan        STRUC
 ac_read         DD ?
 ac_write        DD ?
 ac_data         DD ?
+ac_delay        DW ?
 ac_prev_phase   DW ?,?
 
 adc_chan        ENDS
@@ -151,16 +152,30 @@ _TEXT   segment use32 word public 'CODE'
 ;
 ;       DESCRIPTION:    Init buffers
 ;
-;       PARAMETERS:     EBX                          Channel
+;       PARAMETERS:     EBX         Channel
+;                       EDX         Frequency
+;                       ECX         Periods
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     public InitRaw_
 
 InitRaw_    Proc near
-    push ebx
-    push ecx
-    push edi
+    pushad
+;
+    mov eax,edx
+    xor edx,edx
+    div ecx
+;
+    xor edx,edx
+    mov ecx,BUF_SIZE / 8
+    div ecx
+;
+    mov ecx,eax
+    mov eax,1000
+    xor edx,edx
+    div ecx
+    mov cx,ax
 ;
     mov eax,SIZE adc_chan
     mul ebx
@@ -168,6 +183,7 @@ InitRaw_    Proc near
     lea ebx,ds:[4*ebx].adc_chan_ptr
     mov [ebx],edi
 ;
+    mov [edi].ac_delay,cx
     mov [edi].ac_read,0
     mov [edi].ac_write,0
     mov dword ptr [edi].ac_prev_phase,0
@@ -176,9 +192,7 @@ InitRaw_    Proc near
     UserGateApp allocate_circ_buf_nr
     mov [edi].ac_data,edx
 ;
-    pop edi
-    pop ecx
-    pop ebx    
+    popad
     ret
 InitRaw_    Endp
 
