@@ -146,6 +146,7 @@ _TEXT   segment use32 word public 'CODE'
 
     assume  cs:_TEXT
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
@@ -153,15 +154,53 @@ _TEXT   segment use32 word public 'CODE'
 ;
 ;       DESCRIPTION:    Init buffers
 ;
-;       PARAMETERS:     EBX         Channel
-;                       EDX         Frequency
-;                       ECX         Periods
+;       PARAMETERS:     EBX                          Channel
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     public InitRaw_
 
 InitRaw_    Proc near
+    push ebx
+    push ecx
+    push edi
+;
+    mov eax,SIZE adc_chan
+    mul ebx
+    lea edi,ds:[eax].adc_chan0
+    lea ebx,ds:[4*ebx].adc_chan_ptr
+    mov [ebx],edi
+;
+    mov [edi].ac_read,0
+    mov [edi].ac_write,0
+    mov dword ptr [edi].ac_prev_phase,0
+;
+    mov eax,BUF_SIZE SHL OUT_SHIFT
+    UserGateApp allocate_circ_buf_nr
+    mov [edi].ac_data,edx
+;
+    pop edi
+    pop ecx
+    pop ebx    
+    ret
+InitRaw_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           SetupRaw
+;
+;       DESCRIPTION:    Setup buffers
+;
+;       PARAMETERS:     EBX         Channel
+;                       EDX         Frequency
+;                       ECX         Periods
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public SetupRaw_
+
+SetupRaw_    Proc near
     pushad
 ;
     mov delay,0
@@ -183,21 +222,12 @@ InitRaw_    Proc near
     mov eax,SIZE adc_chan
     mul ebx
     lea edi,ds:[eax].adc_chan0
-    lea ebx,ds:[4*ebx].adc_chan_ptr
-    mov [ebx],edi
-;
+
     mov [edi].ac_delay,cx
-    mov [edi].ac_read,0
-    mov [edi].ac_write,0
-    mov dword ptr [edi].ac_prev_phase,0
-;
-    mov eax,BUF_SIZE SHL OUT_SHIFT
-    UserGateApp allocate_circ_buf_nr
-    mov [edi].ac_data,edx
 ;
     popad
     ret
-InitRaw_    Endp
+SetupRaw_    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
