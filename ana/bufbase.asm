@@ -266,7 +266,6 @@ grsLowLoop:
 grsLowTimeLoop:
     mov eax,[ebp].asd_time
     sub eax,edx
-    clc
     rcl eax,1
     jc grsLowFound
 ;
@@ -307,7 +306,6 @@ grsHighLoop:
 grsHighTimeLoop:
     mov eax,[ebp].asd_time
     sub eax,edx
-    clc
     rcl eax,1
     jnc grsHighFound
 ;
@@ -342,6 +340,33 @@ GetReadSize    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           Advance
+;
+;       DESCRIPTION:    Advance channels to new positions
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+Advance    Proc near
+    mov ecx,11
+    mov ebx,OFFSET adc_chan0
+    mov esi,OFFSET read_size
+
+aLoop:
+    mov eax,[esi]
+    add eax,[ebx].ac_read
+    and eax,BUF_MASK
+    mov [ebx].ac_read,eax
+;
+    add esi,4
+    add ebx,SIZE adc_chan    
+;
+    loop aLoop
+    ret
+Advance   Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           ReadBuf
 ;
 ;       DESCRIPTION:    Read buffer
@@ -356,34 +381,7 @@ ReadBuf_    Proc near
     pushad
 ;
     call GetReadSize
-;
-    mov ecx,11
-    mov ebx,OFFSET adc_chan0
-    mov esi,OFFSET read_size
-
-rbLoop:
-    mov eax,[esi]
-    cmp eax,8
-    ja rbLowOk
-;
-    int 3
-
-rbLowOk:
-    cmp ax,24
-    jb rbHighOk
-;
-    int 3
-
-rbHighOk:
-    shr eax,1
-    add eax,[ebx].ac_read
-    and eax,BUF_MASK
-    mov [ebx].ac_read,eax
-;
-    add esi,4
-    add ebx,SIZE adc_chan    
-;
-    loop rbLoop
+    call Advance
 ;
     popad    
     ret
