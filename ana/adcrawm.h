@@ -32,7 +32,7 @@
 #include "sigdev.h"
 #include "adcraw.h"
 
-class TAdcFilter;
+class TAdcFreq;
 
 class TAdcRawMerge : public TThread
 {
@@ -45,7 +45,6 @@ public:
     void StartUp(long long StartTime);
 
 protected:
-    void AddFilter();
     void ProcessData();
 
     virtual void Execute();
@@ -58,9 +57,7 @@ protected:
 
     TAdcRawChan *FRawChanArr[11];
 
-    int FFilterCount;
-    int FCurrFilter;
-    TAdcFilter *FFilterArr[16];
+    TAdcFreq *FFreqAna;
 };
 
 #endif

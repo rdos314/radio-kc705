@@ -32,7 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "adcraw.h"
-#include "adcfilt.h"
+#include "adcfreq.h"
 #include "adcana.h"
 
 /*##########################################################################

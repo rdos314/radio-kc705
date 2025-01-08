@@ -20,24 +20,24 @@
 #
 # The author of this program may be contacted at leif@rdos.net
 #
-# adcfilt.h
-# ADC filter class
+# adcfreq.h
+# ADC frequency determination class
 #
 ########################################################################*/
 
-#ifndef _ADCFILT_H
-#define _ADCFILT_H
+#ifndef _ADCFREQ_H
+#define _ADCFREQ_H
 
 #include "thread.h"
 #include "sigdev.h"
 #include "rawbuf.h"
 #include "adcana.h"
 
-class TAdcFilter : public TThread
+class TAdcFreq : public TThread
 {
 public:
-    TAdcFilter(int index, int freq[11], int periods);
-    virtual ~TAdcFilter();
+    TAdcFreq(int freq[11], int periods);
+    virtual ~TAdcFreq();
 
     struct TAdcMergeData *Get();
     void Post();

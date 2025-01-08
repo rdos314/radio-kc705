@@ -20,8 +20,8 @@
 #
 # The author of this program may be contacted at leif@rdos.net
 #
-# adcfilt.cpp
-# ADC filter class
+# adcfreq.cpp
+# ADC frequency determination class
 #
 ########################################################################*/
 
@@ -31,11 +31,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "adcfilt.h"
+#include "adcfreq.h"
 
 /*##########################################################################
 #
-#   Name       : TAdcFilter::TAdcFilter
+#   Name       : TAdcFreq::TAdcFreq
 #
 #   Purpose....: Constructor
 #
@@ -44,10 +44,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcFilter::TAdcFilter(int index, int freq[11], int periods)
+TAdcFreq::TAdcFreq(int freq[11], int periods)
 {
     int i;
-    char str[40];
 
     FPeriods = periods;
 
@@ -56,13 +55,12 @@ TAdcFilter::TAdcFilter(int index, int freq[11], int periods)
 
     FBusy = false;
 
-    sprintf(str, "Adc Filter %d", index);
-    Start(str, 0x4000);
+    Start("Adc Freq", 0x4000);
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcFilter::~TAdcFilter
+#   Name       : TAdcFreq::~TAdcFreq
 #
 #   Purpose....: Destructor
 #
@@ -71,13 +69,13 @@ TAdcFilter::TAdcFilter(int index, int freq[11], int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcFilter::~TAdcFilter()
+TAdcFreq::~TAdcFreq()
 {
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcFilter::Get
+#   Name       : TAdcFreq::Get
 #
 #   Purpose....: Get entry buff
 #
@@ -86,7 +84,7 @@ TAdcFilter::~TAdcFilter()
 #   Returns....: *
 #
 ##########################################################################*/
-struct TAdcMergeData *TAdcFilter::Get()
+struct TAdcMergeData *TAdcFreq::Get()
 {
     if (FBusy)
         return 0;
@@ -96,7 +94,7 @@ struct TAdcMergeData *TAdcFilter::Get()
 
 /*##########################################################################
 #
-#   Name       : TAdcFilter::Post
+#   Name       : TAdcFreq::Post
 #
 #   Purpose....: Post data
 #
@@ -105,13 +103,13 @@ struct TAdcMergeData *TAdcFilter::Get()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::Post()
+void TAdcFreq::Post()
 {
     FBusy = true;
 }
 
 /*
-void TAdcFilter::FixupPhases(struct TAdcChanAnaData *cdata)
+void TAdcFreq::FixupPhases(struct TAdcChanAnaData *cdata)
 {
     int i;
     int count = cdata->Count;
@@ -142,7 +140,7 @@ void TAdcFilter::FixupPhases(struct TAdcChanAnaData *cdata)
     }
 }
 
-void TAdcFilter::CalcAmp(struct TAdcChanAnaData *cdata)
+void TAdcFreq::CalcAmp(struct TAdcChanAnaData *cdata)
 {
     int i;
     int count = cdata->Count;
@@ -177,7 +175,7 @@ void TAdcFilter::CalcAmp(struct TAdcChanAnaData *cdata)
     cdata->AmpSd = (int)sqrt(val);
 }
 
-void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
+void TAdcFreq::CalcPhase(struct TAdcChanAnaData *cdata)
 {
     int i;
     int count = cdata->Count;
@@ -250,7 +248,7 @@ void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::HandleData(struct TAdcMergeData *entry)
+void TAdcFreq::HandleData(struct TAdcMergeData *entry)
 {
 }
 
@@ -335,7 +333,7 @@ void TAdcAna::AnaTime(long long time)
 
 /*##########################################################################
 #
-#   Name       : TAdcFilter::Execute
+#   Name       : TAdcFreq::Execute
 #
 #   Purpose....: Execute
 #
@@ -344,7 +342,7 @@ void TAdcAna::AnaTime(long long time)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::Execute()
+void TAdcFreq::Execute()
 {
     RdosMoveToNewCore();
 

@@ -33,7 +33,7 @@
 #include <math.h>
 #include "rawbuf.h"
 #include "adcraw.h"
-#include "adcfilt.h"
+#include "adcfreq.h"
 #include "adcrawm.h"
 
 /*##########################################################################
@@ -51,8 +51,7 @@ TAdcRawMerge::TAdcRawMerge()
 {
     int i;
 
-    FFilterCount = 0;
-    FCurrFilter = 0;
+    FFreqAna = 0;
     FStarted = false;
 
     for (i = 0; i < 11; i++)
@@ -77,10 +76,8 @@ TAdcRawMerge::TAdcRawMerge()
 ##########################################################################*/
 TAdcRawMerge::~TAdcRawMerge()
 {
-    int i;
-
-    for (i = 0; i < FFilterCount; i++)
-        delete FFilterArr[i];
+    if (FFreqAna)
+        delete FFreqAna;
 }
 
 /*##########################################################################
@@ -142,24 +139,6 @@ void TAdcRawMerge::StartUp(long long StartTime)
 
 /*##########################################################################
 #
-#   Name       : TAdcRawMerge::AddFilter
-#
-#   Purpose....: Add filter
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawMerge::AddFilter()
-{
-    TAdcFilter *filter = new TAdcFilter(FFilterCount, FFreqArr, FPeriods);
-    FFilterArr[FFilterCount] = filter;
-    FFilterCount++;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawMerge::ProcessData
 #
 #   Purpose....: Process data
@@ -171,21 +150,10 @@ void TAdcRawMerge::AddFilter()
 ##########################################################################*/
 void TAdcRawMerge::ProcessData()
 {
-    int filter;
     static struct TAdcMergeData def_entry;
     struct TAdcMergeData *entry = 0;
 
-/*
-    for (filter = 0; filter < FFilterCount; filter++)
-    {
-        entry = FFilterArr[filter]->Get();
-        if (entry)
-        {
-            entry->time = FCurrTime;
-            break;
-        }
-    }
-*/
+    entry = FFreqAna->Get();
 
     if (entry)
         ReadRaw(entry);
@@ -193,7 +161,7 @@ void TAdcRawMerge::ProcessData()
         ReadRaw(&def_entry);
 
     if (entry)
-        FFilterArr[filter]->Post();
+        FFreqAna->Post();
 }
 
 /*##########################################################################
@@ -209,13 +177,9 @@ void TAdcRawMerge::ProcessData()
 ##########################################################################*/
 void TAdcRawMerge::Execute()
 {
-    int i;
-    int counter = 0;
-
     RdosMoveToNewCore();
 
-    for (i = 0; i < 4; i++)
-        AddFilter();
+    FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
 
     while (!FStarted)
         RdosWaitMilli(25);
