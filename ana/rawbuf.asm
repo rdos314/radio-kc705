@@ -63,62 +63,44 @@ aae_level   DW ?
 
 adc_ana_entry   ENDS
 
+adc_chan_entry  STRUC
+
+aad_chan    DB ?
+aad_count   DB ?
+aad_data00 adc_ana_entry <>
+aad_data01 adc_ana_entry <>
+aad_data02 adc_ana_entry <>
+aad_data03 adc_ana_entry <>
+aad_data04 adc_ana_entry <>
+aad_data05 adc_ana_entry <>
+aad_data06 adc_ana_entry <>
+aad_data07 adc_ana_entry <>
+aad_data08 adc_ana_entry <>
+aad_data09 adc_ana_entry <>
+aad_data10 adc_ana_entry <>
+aad_data11 adc_ana_entry <>
+aad_data12 adc_ana_entry <>
+aad_data13 adc_ana_entry <>
+aad_data14 adc_ana_entry <>
+aad_data15 adc_ana_entry <>
+aad_data16 adc_ana_entry <>
+aad_data17 adc_ana_entry <>
+aad_data18 adc_ana_entry <>
+aad_data19 adc_ana_entry <>
+aad_data20 adc_ana_entry <>
+aad_data21 adc_ana_entry <>
+aad_data22 adc_ana_entry <>
+aad_data23 adc_ana_entry <>
+aad_data24 adc_ana_entry <>
+
+adc_chan_entry  ENDS
+
 adc_ana_data    STRUC
 
 aad_time    DD ?,?
 aad_level   DW 11 DUP(?)
-aad_count1  DW ?
-aad_count2  DW ?
-aad_data100 adc_ana_entry <>
-aad_data101 adc_ana_entry <>
-aad_data102 adc_ana_entry <>
-aad_data103 adc_ana_entry <>
-aad_data104 adc_ana_entry <>
-aad_data105 adc_ana_entry <>
-aad_data106 adc_ana_entry <>
-aad_data107 adc_ana_entry <>
-aad_data108 adc_ana_entry <>
-aad_data109 adc_ana_entry <>
-aad_data110 adc_ana_entry <>
-aad_data111 adc_ana_entry <>
-aad_data112 adc_ana_entry <>
-aad_data113 adc_ana_entry <>
-aad_data114 adc_ana_entry <>
-aad_data115 adc_ana_entry <>
-aad_data116 adc_ana_entry <>
-aad_data117 adc_ana_entry <>
-aad_data118 adc_ana_entry <>
-aad_data119 adc_ana_entry <>
-aad_data120 adc_ana_entry <>
-aad_data121 adc_ana_entry <>
-aad_data122 adc_ana_entry <>
-aad_data123 adc_ana_entry <>
-aad_data124 adc_ana_entry <>
-aad_data200 adc_ana_entry <>
-aad_data201 adc_ana_entry <>
-aad_data202 adc_ana_entry <>
-aad_data203 adc_ana_entry <>
-aad_data204 adc_ana_entry <>
-aad_data205 adc_ana_entry <>
-aad_data206 adc_ana_entry <>
-aad_data207 adc_ana_entry <>
-aad_data208 adc_ana_entry <>
-aad_data209 adc_ana_entry <>
-aad_data210 adc_ana_entry <>
-aad_data211 adc_ana_entry <>
-aad_data212 adc_ana_entry <>
-aad_data213 adc_ana_entry <>
-aad_data214 adc_ana_entry <>
-aad_data215 adc_ana_entry <>
-aad_data216 adc_ana_entry <>
-aad_data217 adc_ana_entry <>
-aad_data218 adc_ana_entry <>
-aad_data219 adc_ana_entry <>
-aad_data220 adc_ana_entry <>
-aad_data221 adc_ana_entry <>
-aad_data222 adc_ana_entry <>
-aad_data223 adc_ana_entry <>
-aad_data224 adc_ana_entry <>
+aad_prim    adc_chan_entry <>
+aad_sec     adc_chan_entry <>
 
 adc_ana_data    ENDS
 

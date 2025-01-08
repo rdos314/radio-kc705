@@ -43,7 +43,7 @@ struct TAdcData
     struct TPolar Polar[2];
 };
 
-struct TAdcAnaRaw
+struct TAdcMergeEntry
 {
     short int Amp[2];
     short int Phase[2];
@@ -51,14 +51,19 @@ struct TAdcAnaRaw
     short int Level;
 };
 
-struct TAdcAnaData
+struct TAdcMergeChan
+{
+    char Chan;
+    char Count;
+    struct TAdcMergeEntry Data[25];
+};
+
+struct TAdcMergeData
 {
     long long Time;
     short int Level[11];
-    short int PrimaryCount;
-    short int SecondaryCount;
-    struct TAdcAnaRaw PrimaryData[25];
-    struct TAdcAnaRaw SecondaryData[25];
+    struct TAdcMergeChan Primary;
+    struct TAdcMergeChan Secondary;
 };
 
 #ifdef __cplusplus
@@ -71,7 +76,7 @@ void InitRaw(int index);
 int CheckRaw(int index, int count);
 #pragma aux CheckRaw parm routine [ebx] [ecx] value [eax]
 
-void ReadRaw(struct TAdcAnaData *entry);
+void ReadRaw(struct TAdcMergeData *entry);
 #pragma aux ReadRaw parm routine [edi]
 
 int WriteRaw(int index, long long time, struct TAdcData *data);

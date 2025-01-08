@@ -86,7 +86,7 @@ TAdcFilter::~TAdcFilter()
 #   Returns....: *
 #
 ##########################################################################*/
-struct TAdcAnaData *TAdcFilter::Get()
+struct TAdcMergeData *TAdcFilter::Get()
 {
     if (FBusy)
         return 0;
@@ -250,7 +250,7 @@ void TAdcFilter::CalcPhase(struct TAdcChanAnaData *cdata)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFilter::HandleData(struct TAdcAnaData *entry)
+void TAdcFilter::HandleData(struct TAdcMergeData *entry)
 {
 }
 

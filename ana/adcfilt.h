@@ -39,17 +39,17 @@ public:
     TAdcFilter(int index, int freq[11], int periods);
     virtual ~TAdcFilter();
 
-    struct TAdcAnaData *Get();
+    struct TAdcMergeData *Get();
     void Post();
 
 protected:
-    void HandleData(struct TAdcAnaData *entry);
+    void HandleData(struct TAdcMergeData *entry);
     virtual void Execute();
 
     int FFreqArr[11];
     int FPeriods;
     bool FBusy;
-    struct TAdcAnaData FCurr;
+    struct TAdcMergeData FCurr;
 
     TSignalDevice FWaitSignal;
 };
