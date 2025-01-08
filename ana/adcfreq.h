@@ -43,6 +43,8 @@ public:
     void Post();
 
 protected:
+    double CalcNorm(double x, double u, double sd, double scale);
+
     void CalcPhase(struct TAdcMergeChan *data, int mean[2]);
     int CalcFreq(struct TAdcMergeData *entry);
     void HandleData(struct TAdcMergeData *entry);
