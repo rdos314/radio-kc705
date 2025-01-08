@@ -108,76 +108,6 @@ void TAdcFreq::Post()
     FBusy = true;
 }
 
-/*
-void TAdcFreq::FixupPhases(struct TAdcChanAnaData *cdata)
-{
-    int i;
-    int count = cdata->Count;
-    struct TAdcAnaData *data = cdata->Data;
-    int ref0, ref1;
-    int diff;
-
-    ref0 = data->Phase[0];
-    ref1 = data->Phase[1];
-
-    for (i = 0; i < count; i++)
-    {
-        diff = data->Phase[0] - ref0;
-        if (diff > 0x8000)
-            data->Phase[0] -= 0x10000;
-
-        if (diff < -0x8000)
-            data->Phase[0] += 0x10000;
-
-        diff = data->Phase[1] - ref1;
-        if (diff > 0x8000)
-            data->Phase[1] -= 0x10000;
-
-        if (diff < -0x8000)
-            data->Phase[1] += 0x10000;
-
-        data++;
-    }
-}
-
-void TAdcFreq::CalcAmp(struct TAdcChanAnaData *cdata)
-{
-    int i;
-    int count = cdata->Count;
-    struct TAdcAnaData *data;
-    int sum;
-    int val;
-    int avg;
-
-    sum = 0;
-    data = cdata->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        sum += data->Level;
-        data++;
-    }
-
-    avg = sum / count;
-    cdata->AmpMean = avg;
-
-    sum = 0;
-    data = cdata->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        val = data->Level - avg;
-        sum += val * val;
-        data++;
-    }
-
-    val = sum / (count - 1);
-    cdata->AmpSd = (int)sqrt(val);
-}
-
-*/
-
-
 /*##########################################################################
 #
 #   Name       : TAdcFreq::CalcPhase
@@ -278,6 +208,27 @@ double TAdcFreq::CalcNorm(double x, double u, double sd, double scale)
 
 /*##########################################################################
 #
+#   Name       : TAdcFreq::CheckAmp
+#
+#   Purpose....: Check amplitudes
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
+{
+    int i;
+    double f = (double)freq;
+    double val[11];
+
+    for (i = 0; i < 11; i++)
+        val[i] = CalcNorm(f, (double)FFreqArr[i], 1.0, 1.0);
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcFreq::HandleData
 #
 #   Purpose....: Handle data
@@ -292,57 +243,9 @@ void TAdcFreq::HandleData(struct TAdcMergeData *entry)
     int freq;
 
     freq = CalcFreq(entry);
+    CheckAmp(entry, freq);
+
 }
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::AnaTime
-#
-#   Purpose....: Ana time
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-
-/*
-void TAdcAna::AnaTime(long long time)
-{
-    int i;
-    bool ok = true;
-    TAdcAnaChan *chan;
-    struct TAdcMeanData data;
-    double Amp1[11];
-    double Amp2[11];
-    double Diff1[11];
-    double Diff2[11];
-    int f[2];
-
-    for (i = 0; i < 11 && ok; i++)
-    {
-        chan = FChanArr[i];
-        if (chan)
-            ok = chan->GetTime(time, &data);
-        else
-            ok = false;
-
-        if (ok)
-        {
-            Amp1[i] = (double)data.AmpMean[0] / 7300.0;  // should be 8192!
-            Amp2[i] = (double)data.AmpMean[1] / 7300.0;  // should be 8192!
-            Diff1[i] = (double)data.DiffMean[0] / 65536.0;
-            Diff2[i] = (double)data.DiffMean[1] / 65536.0;
-        }
-    }
-
-    if (ok)
-    {
-        f[0] = CalcFreq(Diff1);
-        f[1] = CalcFreq(Diff2);
-    }
-}
-*/
 
 /*##########################################################################
 #
