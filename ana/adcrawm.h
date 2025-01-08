@@ -41,6 +41,7 @@ public:
     virtual ~TAdcRawMerge();
 
     void SetPeriods(int periods);
+    void SetFreq(TAdcFreq *freq);
     TAdcRawChan *Add(int chan, int freq);
     void StartUp(long long StartTime);
 

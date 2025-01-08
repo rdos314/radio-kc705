@@ -96,6 +96,9 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     for (i = 0; i < 11; i++)
         FFreqArr[i] = StartFreq + i * Incr;
 
+    FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
+    FRawMerge.SetFreq(FFreqAna);
+
     RdosWaitMilli(50);
 
     Start("Adc IRQ", 0x4000);

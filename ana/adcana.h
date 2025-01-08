@@ -31,6 +31,7 @@
 #include "thread.h"
 #include "sigdev.h"
 #include "adcrawm.h"
+#include "adcfreq.h"
 
 class TAdcRawChan;
 
@@ -51,6 +52,7 @@ protected:
     int FFreqArr[11];
     int FPeriods;
 
+    TAdcFreq *FFreqAna;
     TAdcRawChan *FRawChanArr[11];
 };
 

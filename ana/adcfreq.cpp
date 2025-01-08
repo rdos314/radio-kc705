@@ -180,9 +180,9 @@ void TAdcFreq::CalcAmp(struct TAdcChanAnaData *cdata)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::HandleData
+#   Name       : TAdcFreq::CalcPhase
 #
-#   Purpose....: Handle data
+#   Purpose....: Phase averages
 #
 #   In params..: *
 #   Out params.: *
@@ -213,6 +213,52 @@ void TAdcFreq::CalcPhase(struct TAdcMergeChan *data, int mean[2])
 
 /*##########################################################################
 #
+#   Name       : TAdcFreq::CalcFreq
+#
+#   Purpose....: Calc frequency
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
+{
+    int phase[2];
+    int avp;
+    int val;
+    long long lval;
+    int chan;
+    int rfreq;
+    int freq[2];
+
+    CalcPhase(&entry->Low, phase);
+
+    avp = (phase[0] + phase[1]) / 2;
+
+    chan = entry->Low.Chan;
+    rfreq = FFreqArr[chan];
+    lval = FPeriods / 2;
+    lval = (long long)avp * (long long)rfreq / 0x10000LL / lval;
+    val = (int)lval;
+    freq[0] = rfreq + val;
+
+    CalcPhase(&entry->High, phase);
+
+    avp = (phase[0] + phase[1]) / 2;
+
+    chan = entry->High.Chan;
+    rfreq = FFreqArr[chan];
+    lval = FPeriods / 2;
+    lval = (long long)avp * (long long)rfreq / 0x10000LL / lval;
+    val = (int)lval;
+    freq[1] = rfreq + val;
+
+    return (freq[0] + freq[1]) / 2;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::HandleData
 #
 #   Purpose....: Handle data
@@ -224,41 +270,10 @@ void TAdcFreq::CalcPhase(struct TAdcMergeChan *data, int mean[2])
 ##########################################################################*/
 void TAdcFreq::HandleData(struct TAdcMergeData *entry)
 {
-    int lowm[2];
-    int highm[2];
+    int freq;
 
-    CalcPhase(&entry->Low, lowm);
-    CalcPhase(&entry->High, highm);
+    freq = CalcFreq(entry);
 }
-
-/*
-int TAdcAna::CalcFreq(double Diff[11])
-{
-    double val;
-    int f[11];
-    int i;
-    TAdcAnaChan *chan;
-    int sum;
-
-    for (i = 0; i < 11; i++)
-    {
-        chan = FChanArr[i];
-        if (chan)
-        {
-            val = (double)chan->Periods / 2.0;
-            val = Diff[i] / val;
-            val *= (double)chan->Freq;
-            f[i] = chan->Freq + (int)val;
-        }
-    }
-
-    sum = 0;
-    for (i = 0; i < 11; i++)
-        sum += f[i];
-
-    return sum / 11;
-}
-*/
 
 /*##########################################################################
 #

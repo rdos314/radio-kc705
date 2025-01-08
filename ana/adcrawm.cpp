@@ -78,8 +78,6 @@ TAdcRawMerge::TAdcRawMerge()
 ##########################################################################*/
 TAdcRawMerge::~TAdcRawMerge()
 {
-    if (FFreqAna)
-        delete FFreqAna;
 }
 
 /*##########################################################################
@@ -96,6 +94,22 @@ TAdcRawMerge::~TAdcRawMerge()
 void TAdcRawMerge::SetPeriods(int periods)
 {
     FPeriods = periods;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRawMerge::SetFreq
+#
+#   Purpose....: Set freq stage
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRawMerge::SetFreq(TAdcFreq *freq)
+{
+    FFreqAna = freq;
 }
 
 /*##########################################################################
@@ -179,8 +193,6 @@ void TAdcRawMerge::ProcessData()
 void TAdcRawMerge::Execute()
 {
     RdosMoveToNewCore();
-
-    FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
 
     while (!FStarted)
         RdosWaitMilli(25);
