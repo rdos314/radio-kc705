@@ -131,6 +131,11 @@ adc_chan_ptr     DD 11 DUP(?)
 
 read_size        DD 11 DUP(?)
 
+prim_val         DW ?
+sec_val          DW ?
+prim_ind         DD ?
+sec_ind          DD ?
+
 _DATA   ends
 
 ;;;;;;;;; INTERNAL PROCEDURES ;;;;;;;;;;;
@@ -371,6 +376,62 @@ CalcMean   Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           SelectData
+;
+;       DESCRIPTION:    Select data
+;
+;       PARAMETERS:     EDI        Data
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+SelectData    Proc near
+    lea esi,[edi].aad_level
+    mov prim_val,0
+    mov sec_val,0
+;
+    mov ecx,11
+    xor ebx,ebx
+
+sdLoop:
+    mov ax,[esi]
+    cmp ax,prim_val
+    jb sdNotPrim
+;
+    mov dx,prim_val
+    mov sec_val,dx
+    mov edx,prim_ind
+    mov sec_ind,edx
+    mov prim_val,ax
+    mov prim_ind,ebx
+    jmp sdNext
+
+sdNotPrim:
+    cmp ax,sec_val
+    jb sdNext
+;
+    mov sec_val,ax
+    mov sec_ind,ebx
+
+sdNext:
+    inc ebx
+    add esi,2
+    loop sdLoop
+;
+    mov eax,prim_ind
+    mov [edi].aad_prim.aad_chan,al
+    mov eax,[4*eax].read_size
+    mov [edi].aad_prim.aad_count,al
+;
+    mov eax,sec_ind
+    mov [edi].aad_sec.aad_chan,al
+    mov eax,[4*eax].read_size
+    mov [edi].aad_sec.aad_count,al
+    ret
+SelectData    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           Advance
 ;
 ;       DESCRIPTION:    Advance channels to new positions
@@ -413,6 +474,7 @@ ReadRaw_    Proc near
 ;
     call GetReadSize
     call CalcMean
+    call SelectData
     call Advance
 ;
     popad    
