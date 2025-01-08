@@ -43,6 +43,7 @@ public:
     void Post();
 
 protected:
+    void CalcPhase(struct TAdcMergeChan *data, int mean[2]);
     void HandleData(struct TAdcMergeData *entry);
     virtual void Execute();
 

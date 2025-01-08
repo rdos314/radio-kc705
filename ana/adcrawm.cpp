@@ -36,6 +36,8 @@
 #include "adcfreq.h"
 #include "adcrawm.h"
 
+static struct TAdcMergeData def_entry;
+
 /*##########################################################################
 #
 #   Name       : TAdcRawMerge::TAdcRawMerge
@@ -150,7 +152,6 @@ void TAdcRawMerge::StartUp(long long StartTime)
 ##########################################################################*/
 void TAdcRawMerge::ProcessData()
 {
-    static struct TAdcMergeData def_entry;
     struct TAdcMergeData *entry = 0;
 
     entry = FFreqAna->Get();
@@ -183,6 +184,8 @@ void TAdcRawMerge::Execute()
 
     while (!FStarted)
         RdosWaitMilli(25);
+
+    ReadRaw(&def_entry);
 
     for (;;)
         ProcessData();

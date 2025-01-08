@@ -175,67 +175,41 @@ void TAdcFreq::CalcAmp(struct TAdcChanAnaData *cdata)
     cdata->AmpSd = (int)sqrt(val);
 }
 
-void TAdcFreq::CalcPhase(struct TAdcChanAnaData *cdata)
+*/
+
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcFreq::CalcPhase(struct TAdcMergeChan *data, int mean[2])
 {
     int i;
-    int count = cdata->Count;
-    struct TAdcAnaData *data;
-    int sum;
-    int val;
-    int avg;
+    int count = data->Count;
+    struct TAdcMergeEntry *entry;
+    int sum0, sum1;
 
-    sum = 0;
-    data = cdata->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        sum += data->Phase[0];
-        data++;
-    }
-
-    avg = sum / count;
-    cdata->PhaseMean[0] = avg;
-
-    sum = 0;
-    data = cdata->Data;
+    sum0 = 0;
+    sum1 = 0;
+    entry = data->Data;
 
     for (i = 0; i < count; i++)
     {
-        val = data->Phase[0] - avg;
-        sum += val * val;
-        data++;
+        sum0 += entry->Phase[0];
+        sum1 += entry->Phase[1];
+        entry++;
     }
 
-    val = sum / (count - 1);
-    cdata->PhaseSd[0] = (int)sqrt(val);
-
-    sum = 0;
-    data = cdata->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        sum += data->Phase[1];
-        data++;
-    }
-
-    avg = sum / count;
-    cdata->PhaseMean[1] = avg;
-
-    sum = 0;
-    data = cdata->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        val = data->Phase[1] - avg;
-        sum += val * val;
-        data++;
-    }
-
-    val = sum / (count - 1);
-    cdata->PhaseSd[1] = (int)sqrt(val);
+    mean[0] = sum0 / count;
+    mean[1] = sum1 / count;
 }
-
-*/
 
 /*##########################################################################
 #
@@ -250,6 +224,11 @@ void TAdcFreq::CalcPhase(struct TAdcChanAnaData *cdata)
 ##########################################################################*/
 void TAdcFreq::HandleData(struct TAdcMergeData *entry)
 {
+    int lowm[2];
+    int highm[2];
+
+    CalcPhase(&entry->Low, lowm);
+    CalcPhase(&entry->High, highm);
 }
 
 /*
