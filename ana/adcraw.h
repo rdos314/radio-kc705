@@ -40,8 +40,6 @@ public:
     long long PeekTime();
     void StartUp(long long pos);
 
-    void WaitData();
-
     int Freq;
     int Periods;
 
@@ -49,10 +47,6 @@ protected:
     virtual void Execute();
 
     void GetTimebase();
-
-    bool FSignalData;
-    int FDelay;
-    TSignalDevice FWaitSignal;
 
     int FChan;
     bool FStarted;

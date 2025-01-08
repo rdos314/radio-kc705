@@ -55,7 +55,6 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 
     FStarted = false;
     FSynced = false;
-    FSignalData = false;
 
     FChan = chan;
 
@@ -98,24 +97,6 @@ void TAdcRawChan::StartUp(long long pos)
 {
     FStartTime = pos;
     FStarted = true;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::WaitData
-#
-#   Purpose....: Wait for data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::WaitData()
-{
-    FDelay = 100;
-    FSignalData = true;
-    FWaitSignal.WaitForever();
 }
 
 /*##########################################################################
@@ -258,17 +239,6 @@ void TAdcRawChan::Execute()
 
             diff = (int)(curr - FCurrTime);
             sum += diff;
-
-            if (FSignalData)
-            {
-                if (FDelay)
-                    FDelay--;
-                else
-                {
-                    FSignalData = false;
-                    FWaitSignal.Signal();
-                }
-            }
         }
 
         diff = sum / 256;
