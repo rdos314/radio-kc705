@@ -132,6 +132,7 @@ adc_chan_ptr     DD 11 DUP(?)
 
 read_size        DD 11 DUP(?)
 
+delay            DW ?
 prim_val         DW ?
 sec_val          DW ?
 prim_ind         DD ?
@@ -162,6 +163,8 @@ _TEXT   segment use32 word public 'CODE'
 
 InitRaw_    Proc near
     pushad
+;
+    mov delay,0
 ;
     mov eax,edx
     xor edx,edx
@@ -233,6 +236,39 @@ cbDone:
     pop ebx
     ret
 CheckRaw_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           WaitData
+;
+;       DESCRIPTION:    Wait for data
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+WaitData    Proc near
+    mov ecx,11
+    mov ebx,OFFSET adc_chan0
+    xor esi,esi
+
+wdLoop:
+    mov eax,[ebx].ac_write
+    sub eax,[ebx].ac_read
+    and eax,BUF_MASK
+    cmp eax,128*32
+    jae wdOk
+;
+    mov ax,[ebx].ac_delay
+    UserGateApp wait_milli_nr
+    jmp WaitData
+
+wdOk:
+    add ebx,SIZE adc_chan
+    loop wdLoop
+;
+    mov delay,128
+    ret
+WaitData  Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -516,6 +552,12 @@ Advance   Endp
 ReadRaw_    Proc near
     pushad
 ;
+;    sub delay,1
+;    jnc rrNoCheck
+;
+;    call WaitData
+
+rrNoCheck:
     call GetReadSize
     call CalcMean
     call SelectData
