@@ -160,7 +160,7 @@ _TEXT   segment use32 word public 'CODE'
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           InitBuf
+;       NAME:           InitRaw
 ;
 ;       DESCRIPTION:    Init buffers
 ;
@@ -168,9 +168,9 @@ _TEXT   segment use32 word public 'CODE'
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public InitBuf_
+    public InitRaw_
 
-InitBuf_    Proc near
+InitRaw_    Proc near
     push ebx
     push ecx
     push edi
@@ -193,12 +193,12 @@ InitBuf_    Proc near
     pop ecx
     pop ebx    
     ret
-InitBuf_    Endp
+InitRaw_    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           CheckBuf
+;       NAME:           CheckRaw
 ;
 ;       DESCRIPTION:    Check buffer
 ;
@@ -209,9 +209,9 @@ InitBuf_    Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public CheckBuf_
+    public CheckRaw_
 
-CheckBuf_    Proc near
+CheckRaw_    Proc near
     push ebx
 ;
     mov ebx,ds:[4*ebx].adc_chan_ptr
@@ -231,7 +231,7 @@ cbLower:
 cbDone:
     pop ebx
     ret
-CheckBuf_    Endp
+CheckRaw_    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -367,17 +367,17 @@ Advance   Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           ReadBuf
+;       NAME:           ReadRaw
 ;
-;       DESCRIPTION:    Read buffer
+;       DESCRIPTION:    Read raw
 ;
 ;       PARAMETERS:     EDI            Data 
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public ReadBuf_
+    public ReadRaw_
 
-ReadBuf_    Proc near
+ReadRaw_    Proc near
     pushad
 ;
     call GetReadSize
@@ -385,12 +385,12 @@ ReadBuf_    Proc near
 ;
     popad    
     ret
-ReadBuf_    Endp
+ReadRaw_    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           WriteBuf
+;       NAME:           WriteRaw
 ;
 ;       DESCRIPTION:    Write buffer
 ;
@@ -402,9 +402,9 @@ ReadBuf_    Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public WriteBuf_
+    public WriteRaw_
 
-WriteBuf_    Proc near
+WriteRaw_    Proc near
     push ebx
     push ecx
     push edi
@@ -459,7 +459,7 @@ wbDone:
     pop ecx
     pop ebx
     ret
-WriteBuf_    Endp
+WriteRaw_    Endp
 
 _TEXT   ends
 

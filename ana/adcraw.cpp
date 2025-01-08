@@ -236,7 +236,7 @@ void TAdcRawChan::Execute()
             {
                 if (FSynced)
                 {
-                    FStarted = WriteBuf(FChan, FCurrTime, data);
+                    FStarted = WriteRaw(FChan, FCurrTime, data);
                 }
                 else
                 {

@@ -30,7 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "rawbase.h"
+#include "rawbuf.h"
 #include "adcana.h"
 
 class TAdcFilter : public TThread

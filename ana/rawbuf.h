@@ -65,17 +65,17 @@ struct TAdcAnaData
 extern "C" {
 #endif
 
-void InitBuf(int index);
-#pragma aux InitBuf parm routine [ebx]
+void InitRaw(int index);
+#pragma aux InitRaw parm routine [ebx]
 
-int CheckBuf(int index, int count);
-#pragma aux CheckBuf parm routine [ebx] [ecx] value [eax]
+int CheckRaw(int index, int count);
+#pragma aux CheckRaw parm routine [ebx] [ecx] value [eax]
 
-void ReadBuf(struct TAdcAnaData *entry);
-#pragma aux ReadBuf parm routine [edi]
+void ReadRaw(struct TAdcAnaData *entry);
+#pragma aux ReadRaw parm routine [edi]
 
-int WriteBuf(int index, long long time, struct TAdcData *data);
-#pragma aux WriteBuf parm routine [ebx] [edx eax] [esi] value [eax]
+int WriteRaw(int index, long long time, struct TAdcData *data);
+#pragma aux WriteRaw parm routine [ebx] [edx eax] [esi] value [eax]
 
 #ifdef __cplusplus
 }

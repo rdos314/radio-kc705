@@ -31,7 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "rawbase.h"
+#include "rawbuf.h"
 #include "adcraw.h"
 #include "adcfilt.h"
 #include "adcrawm.h"
@@ -58,7 +58,7 @@ TAdcRawMerge::TAdcRawMerge()
     for (i = 0; i < 11; i++)
     {
         FRawChanArr[i] = 0;
-        InitBuf(i);
+        InitRaw(i);
     }
 
     Start("Adc Raw Merge", 0x4000);
@@ -184,9 +184,9 @@ void TAdcRawMerge::ProcessData()
 */
 
     if (entry)
-        ReadBuf(entry);
+        ReadRaw(entry);
     else
-        ReadBuf(&def_entry);
+        ReadRaw(&def_entry);
 
     if (entry)
         FFilterArr[filter]->Post();
@@ -207,7 +207,7 @@ void TAdcRawMerge::WaitData(int index, int count)
 {
     for (;;)
     {
-        if (CheckBuf(index, count))
+        if (CheckRaw(index, count))
             break;
         else
             FRawChanArr[index]->WaitData();
