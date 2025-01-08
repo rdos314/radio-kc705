@@ -47,7 +47,6 @@ public:
 protected:
     void AddFilter();
     void ProcessData();
-    void WaitData(int index, int count);
 
     virtual void Execute();
 

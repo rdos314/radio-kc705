@@ -197,28 +197,6 @@ void TAdcRawMerge::ProcessData()
 
 /*##########################################################################
 #
-#   Name       : TAdcRawMerge::WaitData
-#
-#   Purpose....: Wait for data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawMerge::WaitData(int index, int count)
-{
-    for (;;)
-    {
-        if (CheckRaw(index, count))
-            break;
-        else
-            FRawChanArr[index]->WaitData();
-    }
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcRawMerge::Execute
 #
 #   Purpose....: Execute
