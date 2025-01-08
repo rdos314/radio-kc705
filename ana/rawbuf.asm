@@ -109,7 +109,6 @@ adc_chan        STRUC
 ac_read         DD ?
 ac_write        DD ?
 ac_data         DD ?
-ac_delay        DW ?
 ac_prev_phase   DW ?,?
 
 adc_chan        ENDS
@@ -132,6 +131,7 @@ adc_chan_ptr     DD 11 DUP(?)
 
 read_size        DD 11 DUP(?)
 
+delay_ms         DW ?
 delay_cnt        DW ?
 prim_val         DW ?
 sec_val          DW ?
@@ -145,7 +145,6 @@ _DATA   ends
 _TEXT   segment use32 word public 'CODE'
 
     assume  cs:_TEXT
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -192,8 +191,7 @@ InitRaw_    Endp
 ;
 ;       DESCRIPTION:    Setup buffers
 ;
-;       PARAMETERS:     EBX         Channel
-;                       EDX         Frequency
+;       PARAMETERS:     EDX         Frequency
 ;                       ECX         Periods
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -217,13 +215,7 @@ SetupRaw_    Proc near
     mov eax,1000
     xor edx,edx
     div ecx
-    mov cx,ax
-;
-    mov eax,SIZE adc_chan
-    mul ebx
-    lea edi,ds:[eax].adc_chan0
-
-    mov [edi].ac_delay,cx
+    mov delay_ms,ax
 ;
     popad
     ret
@@ -288,7 +280,7 @@ wdLoop:
     cmp eax,128*32
     jae wdOk
 ;
-    mov ax,[ebx].ac_delay
+    mov ax,delay_ms
     UserGateApp wait_milli_nr
     jmp WaitData
 
@@ -582,10 +574,10 @@ Advance   Endp
 ReadRaw_    Proc near
     pushad
 ;
-;    sub delay_cnt,1
-;    jnc rrNoCheck
+    sub delay_cnt,1
+    jnc rrNoCheck
 ;
-;    call WaitData
+    call WaitData
 
 rrNoCheck:
     call GetReadSize

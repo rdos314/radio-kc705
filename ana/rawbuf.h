@@ -73,8 +73,8 @@ extern "C" {
 void InitRaw(int index);
 #pragma aux InitRaw parm routine [ebx]
 
-void SetupRaw(int index, int freq, int periods);
-#pragma aux SetupRaw parm routine [ebx] [edx] [ecx]
+void SetupRaw(int freq, int periods);
+#pragma aux SetupRaw parm routine [edx] [ecx]
 
 int CheckRaw(int index, int count);
 #pragma aux CheckRaw parm routine [ebx] [ecx] value [eax]

@@ -114,7 +114,8 @@ TAdcRawChan *TAdcRawMerge::Add(int chan, int freq)
 {
     TAdcRawChan *raw = new TAdcRawChan(chan, freq, FPeriods);
 
-    SetupRaw(chan, freq, FPeriods);
+    if (chan == 10)
+        SetupRaw(freq, FPeriods);
 
     FFreqArr[chan] = freq;
     FRawChanArr[chan] = raw;
@@ -241,17 +242,5 @@ void TAdcRawMerge::Execute()
         RdosWaitMilli(25);
 
     for (;;)
-    {
-        if (counter == 0)
-        {
-            for (i = 0; i < 11; i++)
-                WaitData(i, 2 * 100 * FILT_AVG_COUNT);
-
-            counter = 1;
-        }
-        else
-            counter = (counter + 1) % 100;
-
         ProcessData();
-    }
 }
