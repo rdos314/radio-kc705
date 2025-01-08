@@ -220,11 +220,18 @@ double TAdcFreq::CalcNorm(double x, double u, double sd, double scale)
 void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
 {
     int i;
+    double k;
     double f = (double)freq;
     double val[11];
 
-    for (i = 0; i < 11; i++)
-        val[i] = CalcNorm(f, (double)FFreqArr[i], 1.0, 1.0);
+    for (k = 1.0; k < 2.0; k+= 0.01)
+    {
+        for (i = 0; i < 11; i++)
+        {
+            val[i] = CalcNorm(f, (double)FFreqArr[i], 1000000.0 * k, 1.0);
+            val[i] = (double)entry->Level[i] / val[i];
+        }
+    }
 }
 
 /*##########################################################################
