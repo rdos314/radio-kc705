@@ -208,7 +208,7 @@ void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
     double period = (double)FPeriods;
     double val[11];
 
-    for (k = 0.5; k < 2.0; k*=1.1)
+    for (k = 0.8; k < 2.0; k+=0.01)
     {
         for (i = 0; i < 11; i++)
         {
