@@ -194,14 +194,13 @@ int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
 *   Returns....: *                                                          #
 *   Created....: 96-11-20 le                                                #
 *##########################################################################*/
-double TAdcFreq::CalcNorm(double x, double u, double sd, double scale)
+double TAdcFreq::CalcNorm(double x, double u, double sd)
 {
     double temp;
 
     temp = (x - u) / sd;
     temp = -0.5 * temp * temp;
     temp = exp(temp);
-    temp = temp * scale;
 
     return temp;
 }
@@ -220,13 +219,20 @@ double TAdcFreq::CalcNorm(double x, double u, double sd, double scale)
 void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
 {
     int i;
-    double f = (double)freq;
+    double k;
+    double f;
+    double f0 = (double)freq;
+    double period = (double)FPeriods;
     double val[11];
 
-    for (i = 0; i < 11; i++)
+    for (k = 0.5; k < 2.0; k*=1.1)
     {
-        val[i] = CalcNorm(f, (double)FFreqArr[i], 36000000.0 / (double)FPeriods, 1.0);
-        val[i] = (double)entry->Level[i] / val[i];
+        for (i = 0; i < 11; i++)
+        {
+            f = (double)FFreqArr[i];
+            val[i] = CalcNorm(f0, f, k * f / period);
+            val[i] = (double)entry->Level[i] / val[i];
+        }
     }
 }
 
