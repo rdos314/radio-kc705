@@ -187,24 +187,6 @@ int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
     return (freq[0] + freq[1]) / 2;
 }
 
-/*##################  TAdcFreq::CalcNorm ##########################
-*   Purpose....: Calculate normal distribution                                                                   #
-*   In params..: *                                                          #
-*   Out params.: *                                                          #
-*   Returns....: *                                                          #
-*   Created....: 96-11-20 le                                                #
-*##########################################################################*/
-double TAdcFreq::CalcNorm(double x, double u, double sd)
-{
-    double temp;
-
-    temp = (x - u) / sd;
-    temp = -0.5 * temp * temp;
-    temp = exp(temp);
-
-    return temp;
-}
-
 /*##########################################################################
 #
 #   Name       : TAdcFreq::CheckAmp
@@ -220,6 +202,7 @@ void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
 {
     int i;
     double k;
+    double temp;
     double f;
     double f0 = (double)freq;
     double period = (double)FPeriods;
@@ -230,7 +213,9 @@ void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
         for (i = 0; i < 11; i++)
         {
             f = (double)FFreqArr[i];
-            val[i] = CalcNorm(f0, f, k * f / period);
+            temp = period * k * (f0 - f) / f;
+            temp = temp * temp;
+            val[i] = exp(-temp);
             val[i] = (double)entry->Level[i] / val[i];
         }
     }
