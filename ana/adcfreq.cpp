@@ -201,24 +201,48 @@ int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
 void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
 {
     int i;
-    double k;
+    int chan[2];
+    int diff;
+    int sum;
+    double p;
     double temp;
-    double f;
+    double amp;
     double f0 = (double)freq;
     double period = (double)FPeriods;
-    double val[11];
+    double f[2];
+    double val[2];
+    double q[2];
+    int ref[2];
 
-    for (k = 0.8; k < 2.0; k+=0.01)
+    chan[0] = entry->Low.Chan;
+    chan[1] = entry->High.Chan;
+
+    f[0] = (double)FFreqArr[chan[0]];
+    f[1] = (double)FFreqArr[chan[1]];
+    p = (f[0] - f0) / (f[0] - f[1]);
+
+    for (i = 0; i < 2; i++)
     {
-        for (i = 0; i < 11; i++)
-        {
-            f = (double)FFreqArr[i];
-            temp = period * k * (f0 - f) / f;
-            temp = temp * temp;
-            val[i] = exp(-temp);
-            val[i] = (double)entry->Level[i] / val[i];
-        }
+        temp = period * 3.1415926 * (f0 - f[i]) / f[i] / 4.0;
+        temp = temp * temp;
+        val[i] = exp(-temp);
     }
+
+    q[0] = (double)entry->Level[chan[0]] / val[0];
+    q[1] = (double)entry->Level[chan[1]] / val[1];
+
+    amp = (1 - p) * q[0] + p * q[1];
+
+    ref[0] = (int)(amp * val[0]);
+    ref[1] = (int)(amp * val[1]);
+
+    sum = 0;
+    diff = ref[0] - entry->Level[chan[0]];
+    sum += diff * diff  * (1 - p);
+    diff = ref[1] - entry->Level[chan[1]];
+    sum += diff * diff  * p;
+
+    diff = sum / 2;
 }
 
 /*##########################################################################
