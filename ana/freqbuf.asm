@@ -89,8 +89,9 @@ adc_in_data    ENDS
 adc_out_data   STRUC
 
 aod_time        DD ?,?
+aod_low_freq    DD ?
+aod_high_freq   DD ?
 aod_mse         DD ?
-aod_freq        DD ?
 aod_low_phase   DW ?,?
 aod_high_phase  DW ?,?
 aod_amp         DW ?
@@ -215,21 +216,43 @@ CalcFreq    Proc near
     mov [edi].aod_low_phase,ax
     mov [edi].aod_low_phase+2,dx
 ;
+    movsx eax,ax
+    movsx edx,dx
     add eax,edx
-    shr eax,1
+    sar eax,1
     movzx ebx,[esi].aid_low.aicd_chan
     mov ecx,[4*ebx].freq_arr
-    mul ecx
+    imul ecx
     shrd eax,edx,15
-    xor edx,edx
+    cdq
     mov ebx,periods
-    div ebx
+    idiv ebx
     add eax,ecx
+    mov [edi].aod_low_freq,eax
 ;
     lea ebx,[esi].aid_high
     call CalcPhase
     mov [edi].aod_high_phase,ax
     mov [edi].aod_high_phase+2,dx
+;
+    movsx eax,ax
+    movsx edx,dx
+    add eax,edx
+    sar eax,1
+    movzx ebx,[esi].aid_high.aicd_chan
+    mov ecx,[4*ebx].freq_arr
+    imul ecx
+    shrd eax,edx,15
+    cdq
+    mov ebx,periods
+    idiv ebx
+    add eax,ecx
+    mov [edi].aod_high_freq,eax
+;
+    add eax,[edi].aod_low_freq
+    shr eax,1
+    mov val,eax
+    fild val
     ret
 CalcFreq    Endp
 
@@ -388,7 +411,6 @@ CalcAmpError    Endp
 ;
 ;       PARAMETERS:     ESI           In entry
 ;                       EDI           Out entry
-;                       EDX           Meassured freq
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -397,16 +419,13 @@ CalcAmpError    Endp
 CalcFreqAmp_    Proc near
     pushad
 ;
-    mov val,edx
-    fild val
-;
     call CalcFreq
     call CalcAmp
     call CalcAmpError
 ;
     fistp [edi].aod_mse
     fistp [edi].aod_amp
-    fistp [edi].aod_freq
+    fstp st(0)
 ;
     popad
     ret

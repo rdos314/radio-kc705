@@ -33,8 +33,11 @@
 struct TAdcFreqData
 {
     long long Time;
+    int LowFreq;
+    int HighFreq;
     int Mse;
-    int Freq;
+    short int LowPhase[2];
+    short int HighPhase[2];
     short int Amp;
 };
 
@@ -45,7 +48,7 @@ extern "C" {
 void InitFreq(int periods, int freq[11]);
 #pragma aux InitFreq parm routine [eax] [esi]
 
-void CalcFreqAmp(struct TAdcMergeData *in, struct TAdcFreqData *out, int freq);
+void CalcFreqAmp(struct TAdcMergeData *in, struct TAdcFreqData *out);
 #pragma aux CalcFreqAmp parm routine [esi] [edi] [edx]
 
 #ifdef __cplusplus

@@ -113,85 +113,6 @@ void TAdcFreq::Post()
 
 /*##########################################################################
 #
-#   Name       : TAdcFreq::CalcPhase
-#
-#   Purpose....: Phase averages
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcFreq::CalcPhase(struct TAdcMergeChan *data, int mean[2])
-{
-    int i;
-    int count = data->Count;
-    struct TAdcMergeEntry *entry;
-    int sum0, sum1;
-
-    sum0 = 0;
-    sum1 = 0;
-    entry = data->Data;
-
-    for (i = 0; i < count; i++)
-    {
-        sum0 += entry->Phase[0];
-        sum1 += entry->Phase[1];
-        entry++;
-    }
-
-    mean[0] = sum0 / count;
-    mean[1] = sum1 / count;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcFreq::CalcFreq
-#
-#   Purpose....: Calc frequency
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
-{
-    int phase[2];
-    int avp;
-    int val;
-    long long lval;
-    int chan;
-    int rfreq;
-    int freq[2];
-
-    CalcPhase(&entry->Low, phase);
-
-    avp = (phase[0] + phase[1]) / 2;
-
-    chan = entry->Low.Chan;
-    rfreq = FFreqArr[chan];
-    lval = FPeriods / 2;
-    lval = (long long)avp * (long long)rfreq / 0x10000LL / lval;
-    val = (int)lval;
-    freq[0] = rfreq + val;
-
-    CalcPhase(&entry->High, phase);
-
-    avp = (phase[0] + phase[1]) / 2;
-
-    chan = entry->High.Chan;
-    rfreq = FFreqArr[chan];
-    lval = FPeriods / 2;
-    lval = (long long)avp * (long long)rfreq / 0x10000LL / lval;
-    val = (int)lval;
-    freq[1] = rfreq + val;
-
-    return (freq[0] + freq[1]) / 2;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcFreq::HandleData
 #
 #   Purpose....: Handle data
@@ -203,11 +124,9 @@ int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
 ##########################################################################*/
 void TAdcFreq::HandleData(struct TAdcMergeData *entry)
 {
-    int freq;
     struct TAdcFreqData fdata;
 
-    freq = CalcFreq(entry);
-    CalcFreqAmp(entry, &fdata, freq);
+    CalcFreqAmp(entry, &fdata);
 }
 
 /*##########################################################################
