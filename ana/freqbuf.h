@@ -30,6 +30,14 @@
 
 #include "rawbuf.h"
 
+struct TAdcFreqData
+{
+    long long Time;
+    int Mse;
+    int Freq;
+    short int Amp;
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -37,11 +45,8 @@ extern "C" {
 void InitFreq(int periods, int freq[11]);
 #pragma aux InitFreq parm routine [eax] [esi]
 
-void CalcFreqAmp(struct TAdcMergeData *data, int freq);
-#pragma aux CalcFreqAmp parm routine [esi] [edx] 
-
-int CalcFreqError(struct TAdcMergeData *data, int freq);
-#pragma aux CalcFreqError parm routine [esi] [edx] value [eax]
+void CalcFreqAmp(struct TAdcMergeData *in, struct TAdcFreqData *out, int freq);
+#pragma aux CalcFreqAmp parm routine [esi] [edi] [edx]
 
 #ifdef __cplusplus
 }

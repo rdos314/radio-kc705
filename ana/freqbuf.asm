@@ -86,6 +86,15 @@ aid_high    adc_in_chan_entry <>
 
 adc_in_data    ENDS
 
+adc_out_data   STRUC
+
+aod_time    DD ?,?
+aod_mse     DD ?
+aod_freq    DD ?
+aod_amp     DW ?
+
+adc_out_data   ENDS
+
 _DATA   segment use32 word public 'DATA'
 
 periods     DD ?
@@ -144,38 +153,13 @@ InitFreq_    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           CalcExp
-;
-;       DESCRIPTION:    Calc e^x
-;
-;       PARAMETERS:     ST(0)         x
-;
-;       RETURNS:        ST(0)         e^x
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-CalcExp    Proc near
-    fldl2e
-    fmulp st(1), st(0)
-    fld1
-    fld st(1)
-    fprem
-    f2xm1
-    faddp
-    fscale
-    fstp st(1)
-    ret
-CalcExp    Endp
-
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;       NAME:           CalcFreqAmp
+;       NAME:           CalcAmp
 ;
 ;       DESCRIPTION:    Calc amp
 ;
-;       PARAMETERS:     ESI           In entry
+;       PARAMETERS:     ST(0)         f0
+;                       ESI           In entry
+;                       EDI           Out entry
 ;                       EDX           Meassured freq
 ;
 ;       RETURNS:        ST(0)         Amp
@@ -183,12 +167,7 @@ CalcExp    Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public CalcFreqAmp_
-
-CalcFreqAmp_    Proc near
-    mov val,edx
-    fild val
-;
+CalcAmp    Proc near
     movzx eax,[esi].aid_low.aicd_chan
     fild [4*eax].freq_arr
 ;
@@ -256,27 +235,26 @@ CalcFreqAmp_    Proc near
     fstp st(1)
     fstp st(1)
     ret
-CalcFreqAmp_    Endp
+CalcAmp    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           CalcFreqError
+;       NAME:           CalcAmpError
 ;
-;       DESCRIPTION:    Calc error
+;       DESCRIPTION:    Calc amp error
 ;
 ;       PARAMETERS:     ST(0)         Amp
 ;                       ESI           In entry
 ;
-;       RETURNS:        EAX           Error
+;       RETURNS:        ST(0)         Error
+;                       ST(1)         Amp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public CalcFreqError_
-
 f11   DD 11
 
-CalcFreqError_    Proc near
+CalcAmpError    Proc near
     fldz
 ;
     mov ecx,11
@@ -315,13 +293,38 @@ cfeLoop:
     fdivp
     fsqrt
 ;
-    fistp val
-    mov eax,val
-;
-    fstp st(0)
-    fstp st(0)    
     ret
-CalcFreqError_    Endp
+CalcAmpError    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcFreqAmp
+;
+;       DESCRIPTION:    Calc amp
+;
+;       PARAMETERS:     ESI           In entry
+;                       EDI           Out entry
+;                       EDX           Meassured freq
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcFreqAmp_
+
+CalcFreqAmp_    Proc near
+    mov val,edx
+    fild val
+;
+    call CalcAmp
+    call CalcAmpError
+;
+    fistp [edi].aod_mse
+    fistp [edi].aod_amp
+    fistp [edi].aod_freq
+;
+    ret
+CalcFreqAmp_    Endp
+
 
 _TEXT   ends
 

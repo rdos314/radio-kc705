@@ -270,12 +270,12 @@ void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
 void TAdcFreq::HandleData(struct TAdcMergeData *entry)
 {
     int freq;
+    struct TAdcFreqData fdata;
 
     freq = CalcFreq(entry);
     CheckAmp(entry, freq);
 
-    CalcFreqAmp(entry, freq);
-    CalcFreqError(entry, freq);
+    CalcFreqAmp(entry, &fdata, freq);
 }
 
 /*##########################################################################
