@@ -192,72 +192,6 @@ int TAdcFreq::CalcFreq(struct TAdcMergeData *entry)
 
 /*##########################################################################
 #
-#   Name       : TAdcFreq::CheckAmp
-#
-#   Purpose....: Check amplitudes
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcFreq::CheckAmp(struct TAdcMergeData *entry, int freq)
-{
-    int i;
-    int chan[2];
-    int sd;
-    double sum;
-    double p;
-    double temp;
-    double amp;
-    double f0 = (double)freq;
-    double period = (double)FPeriods;
-    double f;
-    double flow, fhi;
-    double val[2];
-    double q[2];
-
-    chan[0] = entry->Low.Chan;
-    chan[1] = entry->High.Chan;
-
-    flow = (double)FFreqArr[chan[0]];
-    fhi = (double)FFreqArr[chan[1]];
-
-    p = (f0 - flow) / (fhi - flow);
-
-    for (i = 0; i < 2; i++)
-    {
-        f = (double)FFreqArr[chan[i]];
-        temp = period * 3.1415926 * (f0 - f) / f / 4.0;
-        temp = temp * temp;
-        val[i] = exp(-temp);
-    }
-
-    q[0] = (double)entry->Level[chan[0]] / val[0];
-    q[1] = (double)entry->Level[chan[1]] / val[1];
-
-    amp = (1 - p) * q[0] + p * q[1];
-
-    sum = 0.0;
-
-    for (i = 0; i < 11; i++)
-    {
-        f = (double)FFreqArr[i];
-        temp = period * 3.1415926 * (f0 - f) / f / 4.0;
-        temp = temp * temp;
-        temp = amp * exp(-temp);
-        temp = temp - (double)entry->Level[i];
-        sum += temp * temp;
-    }
-
-    temp = sum / 11.0;
-    temp = sqrt(temp);
-
-    sd = (int)temp;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcFreq::HandleData
 #
 #   Purpose....: Handle data
@@ -273,8 +207,6 @@ void TAdcFreq::HandleData(struct TAdcMergeData *entry)
     struct TAdcFreqData fdata;
 
     freq = CalcFreq(entry);
-    CheckAmp(entry, freq);
-
     CalcFreqAmp(entry, &fdata, freq);
 }
 
