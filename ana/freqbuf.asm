@@ -312,7 +312,7 @@ cfeLoop:
     inc ebx
     loop cfeLoop
 ;
-    fstip val
+    fistp val
     mov eax,val
     ret
 CalcFreqError_    Endp
