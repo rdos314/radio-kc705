@@ -179,6 +179,7 @@ CalcExp    Endp
 ;                       EDX           Meassured freq
 ;
 ;       RETURNS:        ST(0)         Amp
+;                       ST(1)         f0
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -254,7 +255,6 @@ CalcFreqAmp_    Proc near
     fstp st(1)
     fstp st(1)
     fstp st(1)
-    fstp st(1)
     ret
 CalcFreqAmp_    Endp
 
@@ -267,7 +267,6 @@ CalcFreqAmp_    Endp
 ;
 ;       PARAMETERS:     ST(0)         Amp
 ;                       ESI           In entry
-;                       EDX           Meassured freq
 ;
 ;       RETURNS:        EAX           Error
 ;
@@ -276,8 +275,6 @@ CalcFreqAmp_    Endp
     public CalcFreqError_
 
 CalcFreqError_    Proc near
-    mov val,edx
-    fild val
     fldz
 ;
     mov ecx,11
@@ -287,7 +284,7 @@ cfeLoop:
     fild [esi+2*ebx].aid_level
     fild [4*ebx].freq_arr
     fld st(0)
-    fsub st(0), st(4) 
+    fsub st(0), st(5) 
     fdivrp
     fld sd_fact
     fmulp
@@ -304,7 +301,7 @@ cfeLoop:
     fscale
     fstp st(1)
 ;
-    fmul st(0), st(4)
+    fmul st(0), st(3)
     fsubp
     fmul st(0), st(0)
     faddp
