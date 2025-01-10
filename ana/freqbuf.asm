@@ -1,0 +1,196 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+; RDOS operating system
+; Copyright (C) 1988-2011, Leif Ekblad
+;
+; This program is free software; you can redistribute it and/or modify
+; it under the terms of the GNU General Public License as published by
+; the Free Software Foundation; either version 2 of the License, or
+; (at your option) any later version. The only exception to this rule
+; is for commercial usage in embedded systems. For information on
+; usage in commercial embedded systems, contact embedded@rdos.net
+;
+; This program is distributed in the hope that it will be useful,
+; but WITHOUT ANY WARRANTY; without even the implied warranty of
+; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+; GNU General Public License for more details.
+;
+; You should have received a copy of the GNU General Public License
+; along with this program; if not, write to the Free Software
+; Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+;
+; The author of this program may be contacted at leif@rdos.net
+;
+; freqbase.ASM
+; 
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+include \rdos\kernel\user.def
+include \rdos\kernel\user.inc
+
+.386p
+
+IN_SHIFT   = 4
+OUT_SHIFT  = 4
+
+BUF_SIZE   = 40000h
+BUF_MASK   = 3FFFFh
+
+adc_in_entry   STRUC
+
+aie_amp     DW ?,?
+aie_phase   DW ?,?
+aie_diff    DW ?
+aie_level   DW ?
+
+adc_in_entry   ENDS
+
+adc_in_chan_entry  STRUC
+
+aicd_chan    DB ?
+aicd_count   DB ?
+aicd_data00 adc_in_entry <>
+aicd_data01 adc_in_entry <>
+aicd_data02 adc_in_entry <>
+aicd_data03 adc_in_entry <>
+aicd_data04 adc_in_entry <>
+aicd_data05 adc_in_entry <>
+aicd_data06 adc_in_entry <>
+aicd_data07 adc_in_entry <>
+aicd_data08 adc_in_entry <>
+aicd_data09 adc_in_entry <>
+aicd_data10 adc_in_entry <>
+aicd_data11 adc_in_entry <>
+aicd_data12 adc_in_entry <>
+aicd_data13 adc_in_entry <>
+aicd_data14 adc_in_entry <>
+aicd_data15 adc_in_entry <>
+aicd_data16 adc_in_entry <>
+aicd_data17 adc_in_entry <>
+aicd_data18 adc_in_entry <>
+aicd_data19 adc_in_entry <>
+aicd_data20 adc_in_entry <>
+aicd_data21 adc_in_entry <>
+aicd_data22 adc_in_entry <>
+aicd_data23 adc_in_entry <>
+aicd_data24 adc_in_entry <>
+
+adc_in_chan_entry  ENDS
+
+adc_in_data    STRUC
+
+aid_time    DD ?,?
+aid_level   DW 11 DUP(?)
+aid_low     adc_in_chan_entry <>
+aid_high    adc_in_chan_entry <>
+
+adc_in_data    ENDS
+
+_DATA   segment use32 word public 'DATA'
+
+periods     DD ?
+sd_fact     DT ?
+freq_arr    DD 11 DUP(?)
+
+_DATA   ends
+
+;;;;;;;;; INTERNAL PROCEDURES ;;;;;;;;;;;
+
+_TEXT   segment use32 word public 'CODE'
+
+    assume  cs:_TEXT
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           InitFreq
+;
+;       DESCRIPTION:    Init freq
+;
+;       PARAMETERS:     EAX                          Periods
+;                       ESI                          Freq array
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public InitFreq_
+
+f4   DD 4
+
+InitFreq_    Proc near
+    push ecx
+    push esi
+    push edi
+;
+    mov periods,eax
+    fldpi
+    fild word ptr f4
+    fdivp
+    fild word ptr periods
+    fmulp
+    fstp sd_fact
+;
+    mov ecx,11
+    mov edi,OFFSET freq_arr
+    rep movsd
+;
+    pop edi
+    pop esi
+    pop ecx
+    ret
+InitFreq_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcExp
+;
+;       DESCRIPTION:    Calc e^x
+;
+;       PARAMETERS:     ST(0)         x
+;
+;       RETURNS:        ST(0)         e^x
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+CalcExp    Proc near
+    fldl2e
+    fmulp st(1), st(0)
+    fld1
+    fld st(1)
+    fprem
+    f2xm1
+    faddp
+    fscale
+    fstp st(1)
+    ret
+CalcExp    Endp
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcAmp
+;
+;       DESCRIPTION:    Calc amp
+;
+;       PARAMETERS:     ESI           In entry
+;
+;       RETURNS:        EAX           Amp
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcAmp_
+
+CalcAmp_    Proc near
+;    fld hi_freq
+;    fsub low_freq
+;    fld ref_freq
+;    fsub low_freq
+;    fdivp st(1), st(0)
+
+    ret
+CalcAmp_    Endp
+
+_TEXT   ends
+
+    END

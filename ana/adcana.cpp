@@ -34,6 +34,7 @@
 #include "adcana.h"
 #include "adcraw.h"
 #include "adcrawm.h"
+#include "freqbuf.h"
 
 /*##########################################################################
 #
@@ -95,6 +96,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     for (i = 0; i < 11; i++)
         FFreqArr[i] = StartFreq + i * Incr;
+
+    InitFreq(FPeriods, FFreqArr);
 
     FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
     FRawMerge.SetFreq(FFreqAna);
