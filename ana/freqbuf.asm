@@ -88,10 +88,12 @@ adc_in_data    ENDS
 
 adc_out_data   STRUC
 
-aod_time    DD ?,?
-aod_mse     DD ?
-aod_freq    DD ?
-aod_amp     DW ?
+aod_time        DD ?,?
+aod_mse         DD ?
+aod_freq        DD ?
+aod_low_phase   DW ?,?
+aod_high_phase  DW ?,?
+aod_amp         DW ?
 
 adc_out_data   ENDS
 
@@ -149,6 +151,87 @@ InitFreq_    Proc near
     pop ecx
     ret
 InitFreq_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcPhase
+;
+;       DESCRIPTION:    Calc phase 
+;
+;       PARAMETERS:     EBX           In chan entry
+;
+;       RETURNS:        EAX           Phase 0 
+;                       EDX           Phase 1
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+CalcPhase    Proc near
+    movzx ecx,[ebx].aicd_count
+    lea ebp,[ebx].aicd_data00
+    xor eax,eax
+    xor edx,edx
+    push ecx
+
+cpLoop:
+    movzx ebx,[ebp].aie_phase
+    add eax,ebx
+;
+    movzx ebx,[ebp].aie_phase+2
+    add edx,ebx
+;
+    add ebp,SIZE adc_in_entry
+    loop cpLoop
+;
+    pop ecx
+;
+    mov ebp,edx
+    xor edx,edx
+    div ecx
+    xchg eax,ebp
+    xor edx,edx
+    div ecx
+    mov edx,eax
+    mov eax,ebp
+    ret
+CalcPhase   Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcFreq
+;
+;       DESCRIPTION:    Calc freq
+;
+;       PARAMETERS:     ESI           In entry
+;
+;       RETURNS:        ST(0)         Freq
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+CalcFreq    Proc near
+    lea ebx,[esi].aid_low
+    call CalcPhase
+    mov [edi].aod_low_phase,ax
+    mov [edi].aod_low_phase+2,dx
+;
+    add eax,edx
+    shr eax,1
+    movzx ebx,[esi].aid_low.aicd_chan
+    mov ecx,[4*ebx].freq_arr
+    mul ecx
+    shrd eax,edx,15
+    xor edx,edx
+    mov ebx,periods
+    div ebx
+    add eax,ecx
+;
+    lea ebx,[esi].aid_high
+    call CalcPhase
+    mov [edi].aod_high_phase,ax
+    mov [edi].aod_high_phase+2,dx
+    ret
+CalcFreq    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
@@ -312,9 +395,12 @@ CalcAmpError    Endp
     public CalcFreqAmp_
 
 CalcFreqAmp_    Proc near
+    pushad
+;
     mov val,edx
     fild val
 ;
+    call CalcFreq
     call CalcAmp
     call CalcAmpError
 ;
@@ -322,6 +408,7 @@ CalcFreqAmp_    Proc near
     fistp [edi].aod_amp
     fistp [edi].aod_freq
 ;
+    popad
     ret
 CalcFreqAmp_    Endp
 
