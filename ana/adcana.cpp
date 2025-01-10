@@ -91,7 +91,6 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
     struct TAdcMergeData data;
-    int amp;
 
     FPeriods = Periods;
     FRawMerge.SetPeriods(Periods);
@@ -105,7 +104,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     data.High.Chan = 2;
     data.Level[1] = 1000;
     data.Level[2] = 2000;
-    amp = CalcFreqAmp(&data, 41100000);
+    CalcFreqAmp(&data, 41100000);
+    CalcFreqError(&data, 41100000);
 
     FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
     FRawMerge.SetFreq(FFreqAna);

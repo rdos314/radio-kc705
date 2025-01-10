@@ -178,7 +178,7 @@ CalcExp    Endp
 ;       PARAMETERS:     ESI           In entry
 ;                       EDX           Meassured freq
 ;
-;       RETURNS:        EAX           Amp
+;       RETURNS:        ST(0)         Amp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -251,15 +251,71 @@ CalcFreqAmp_    Proc near
     fstp st(1)
     fmul st(0), st(2)
     faddp
-    fistp val
-    fstp st(0)
-    fstp st(0)
-    fstp st(0)
-    fstp st(0)
-;
-    mov eax,val
+    fstp st(1)
+    fstp st(1)
+    fstp st(1)
+    fstp st(1)
     ret
 CalcFreqAmp_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           CalcFreqError
+;
+;       DESCRIPTION:    Calc error
+;
+;       PARAMETERS:     ST(0)         Amp
+;                       ESI           In entry
+;                       EDX           Meassured freq
+;
+;       RETURNS:        EAX           Error
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcFreqError_
+
+CalcFreqError_    Proc near
+    mov val,edx
+    fild val
+    fldz
+;
+    mov ecx,11
+    xor ebx,ebx
+
+cfeLoop:
+    fild [esi+2*ebx].aid_level
+    fild [4*ebx].freq_arr
+    fld st(0)
+    fsub st(0), st(4) 
+    fdivrp
+    fld sd_fact
+    fmulp
+    fmul st(0), st(0)
+    fchs
+;
+    fldl2e
+    fmulp st(1), st(0)
+    fld1
+    fld st(1)
+    fprem
+    f2xm1
+    faddp
+    fscale
+    fstp st(1)
+;
+    fmul st(0), st(4)
+    fsubp
+    fmul st(0), st(0)
+    faddp
+;    
+    inc ebx
+    loop cfeLoop
+;
+    fstip val
+    mov eax,val
+    ret
+CalcFreqError_    Endp
 
 _TEXT   ends
 
