@@ -274,6 +274,8 @@ CalcFreqAmp_    Endp
 
     public CalcFreqError_
 
+f11   DD 11
+
 CalcFreqError_    Proc near
     fldz
 ;
@@ -309,8 +311,15 @@ cfeLoop:
     inc ebx
     loop cfeLoop
 ;
+    fild f11
+    fdivp
+    fsqrt
+;
     fistp val
     mov eax,val
+;
+    fstp st(0)
+    fstp st(0)    
     ret
 CalcFreqError_    Endp
 
