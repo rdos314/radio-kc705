@@ -34,7 +34,6 @@
 #include "adcana.h"
 #include "adcraw.h"
 #include "adcrawm.h"
-#include "freqbuf.h"
 
 /*##########################################################################
 #
@@ -90,22 +89,12 @@ TAdcAna::~TAdcAna()
 void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
-    struct TAdcMergeData data;
 
     FPeriods = Periods;
     FRawMerge.SetPeriods(Periods);
 
     for (i = 0; i < 11; i++)
         FFreqArr[i] = StartFreq + i * Incr;
-
-    InitFreq(FPeriods, FFreqArr);
-
-    data.Low.Chan = 1;
-    data.High.Chan = 2;
-    data.Level[1] = 1000;
-    data.Level[2] = 2000;
-    CalcFreqAmp(&data, 41100000);
-    CalcFreqError(&data, 41100000);
 
     FFreqAna = new TAdcFreq(FFreqArr, FPeriods);
     FRawMerge.SetFreq(FFreqAna);

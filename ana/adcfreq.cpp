@@ -32,6 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "adcfreq.h"
+#include "freqbuf.h"
 
 /*##########################################################################
 #
@@ -52,6 +53,8 @@ TAdcFreq::TAdcFreq(int freq[11], int periods)
 
     for (i = 0; i < 11; i++)
         FFreqArr[i] = freq[i];
+
+    InitFreq(FPeriods, FFreqArr);
 
     FBusy = false;
 
@@ -271,6 +274,8 @@ void TAdcFreq::HandleData(struct TAdcMergeData *entry)
     freq = CalcFreq(entry);
     CheckAmp(entry, freq);
 
+    CalcFreqAmp(entry, freq);
+    CalcFreqError(entry, freq);
 }
 
 /*##########################################################################
