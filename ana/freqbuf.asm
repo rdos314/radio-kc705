@@ -192,8 +192,15 @@ CalcFreqAmp_    Proc near
     fild [4*eax].freq_arr
 ;
     mov freq,edx
-
+;
     fild freq
+    fld st(0)
+    fsub st(0), st(3)
+    fld st(2)
+    fsub st(0), st(4)
+    fdivp
+;
+
 
 ;    fld hi_freq
 ;    fsub low_freq
