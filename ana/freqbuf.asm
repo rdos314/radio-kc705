@@ -92,6 +92,8 @@ periods     DD ?
 sd_fact     DT ?
 freq_arr    DD 11 DUP(?)
 
+q0          DD ?
+
 freq        DD ?
 
 _DATA   ends
@@ -185,21 +187,47 @@ CalcExp    Endp
     public CalcFreqAmp_
 
 CalcFreqAmp_    Proc near
+    mov freq,edx
+    fild freq
+;
     movzx eax,[esi].aid_low.aicd_chan
     fild [4*eax].freq_arr
 ;
     movzx eax,[esi].aid_high.aicd_chan
     fild [4*eax].freq_arr
 ;
-    mov freq,edx
-;
-    fild freq
-    fld st(0)
-    fsub st(0), st(3)
     fld st(2)
-    fsub st(0), st(4)
+    fsub st(0), st(2)
+    fld st(1)
+    fsub st(0), st(3)
     fdivp
 ;
+    fld st(3)
+    fsub st(0), st(3) 
+    fdiv st(0), st(3)
+    fld sd_fact
+    fmulp
+    fmul st(0), st(0)
+    fchs
+;
+    fldl2e
+    fmulp st(1), st(0)
+    fld1
+    fld st(1)
+    fprem
+    f2xm1
+    faddp
+    fscale
+    fstp st(1)
+;
+    movzx eax,[esi].aid_low.aicd_chan
+    fild [esi+2*eax].aid_level
+    fdiv st(0), st(1)
+    fstp q0
+    fstp st(0)
+;
+    
+
 
 
 ;    fld hi_freq
