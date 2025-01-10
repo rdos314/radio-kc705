@@ -92,6 +92,8 @@ periods     DD ?
 sd_fact     DT ?
 freq_arr    DD 11 DUP(?)
 
+freq        DD ?
+
 _DATA   ends
 
 ;;;;;;;;; INTERNAL PROCEDURES ;;;;;;;;;;;
@@ -174,6 +176,7 @@ CalcExp    Endp
 ;       DESCRIPTION:    Calc amp
 ;
 ;       PARAMETERS:     ESI           In entry
+;                       EDX           Meassured freq
 ;
 ;       RETURNS:        EAX           Amp
 ;
@@ -182,7 +185,16 @@ CalcExp    Endp
     public CalcFreqAmp_
 
 CalcFreqAmp_    Proc near
-    fld sd_fact
+    movzx eax,[esi].aid_low.aicd_chan
+    fild [4*eax].freq_arr
+;
+    movzx eax,[esi].aid_high.aicd_chan
+    fild [4*eax].freq_arr
+;
+    mov freq,edx
+
+    fild freq
+
 ;    fld hi_freq
 ;    fsub low_freq
 ;    fld ref_freq
