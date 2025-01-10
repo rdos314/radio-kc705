@@ -169,7 +169,7 @@ CalcExp    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           CalcAmp
+;       NAME:           CalcFreqAmp
 ;
 ;       DESCRIPTION:    Calc amp
 ;
@@ -179,9 +179,10 @@ CalcExp    Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public CalcAmp_
+    public CalcFreqAmp_
 
-CalcAmp_    Proc near
+CalcFreqAmp_    Proc near
+    fld sd_fact
 ;    fld hi_freq
 ;    fsub low_freq
 ;    fld ref_freq
@@ -189,7 +190,7 @@ CalcAmp_    Proc near
 ;    fdivp st(1), st(0)
 
     ret
-CalcAmp_    Endp
+CalcFreqAmp_    Endp
 
 _TEXT   ends
 
