@@ -30,7 +30,7 @@ include \rdos\kernel\user.inc
 
 .386p
 
-IN_SHIFT   = 8
+BUF_SHIFT   = 8
 
 BUF_SIZE   = 10000h
 BUF_MASK   = 0FFFFh
@@ -92,6 +92,13 @@ adc_out_data   ENDS
 
 _DATA   segment use32 word public 'DATA'
 
+buf_read    DD ?
+buf_write   DD ?
+buf_data    DD ?
+
+delay_ms    DW ?
+delay_cnt   DW ?
+
 periods     DD ?
 sd_fact     DT ?
 freq_arr    DD 11 DUP(?)
@@ -138,6 +145,33 @@ InitFreq_    Proc near
     mov ecx,11
     mov edi,OFFSET freq_arr
     rep movsd
+;
+    mov delay_cnt,0
+;
+    mov eax,12
+    mul periods
+    mov ecx,eax
+;
+    mov eax,freq_arr+5*4
+    xor edx,edx
+    div ecx
+;
+    xor edx,edx
+    mov ecx,BUF_SIZE / 8
+    div ecx
+;
+    mov ecx,eax
+    mov eax,1000
+    xor edx,edx
+    div ecx
+    mov delay_ms,ax
+;
+    mov buf_read,0
+    mov buf_write,0
+;
+    mov eax,BUF_SIZE SHL BUF_SHIFT
+    UserGateApp allocate_circ_buf_nr
+    mov buf_data,edx
 ;
     pop edi
     pop esi
@@ -422,6 +456,58 @@ CalcFreqAmp_    Proc near
     popad
     ret
 CalcFreqAmp_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           ReadFreq
+;
+;       DESCRIPTION:    Read freq
+;
+;       PARAMETERS:     EDI            Data 
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public ReadFreq_
+
+ReadFreq_    Proc near
+    pushad
+;
+    popad
+    ret
+ReadFreq_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           GetFreqBuf
+;
+;       DESCRIPTION:    Get freq buf
+;
+;       RETURNS:        EAX            Buffer ptr
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public GetFreqBuf_
+
+GetFreqBuf_    Proc near
+    ret
+GetFreqBuf_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;       NAME:           PostFreq
+;
+;       DESCRIPTION:    Post freq
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public PostFreq_
+
+PostFreq_    Proc near
+    ret
+PostFreq_    Endp
 
 
 _TEXT   ends

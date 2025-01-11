@@ -32,11 +32,10 @@
 #include <string.h>
 #include <math.h>
 #include "rawbuf.h"
+#include "freqbuf.h"
 #include "adcraw.h"
 #include "adcfreq.h"
 #include "adcrawm.h"
-
-static struct TAdcMergeData def_entry;
 
 /*##########################################################################
 #
@@ -164,19 +163,18 @@ void TAdcRawMerge::StartUp(long long StartTime)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawMerge::ProcessData()
+bool TAdcRawMerge::ProcessData()
 {
-    struct TAdcMergeData *entry = 0;
-
-    entry = FFreqAna->Get();
+    struct TAdcMergeData *entry = GetFreqBuf();
 
     if (entry)
+    {
         ReadRaw(entry);
+        PostFreq();
+        return true;
+    }
     else
-        ReadRaw(&def_entry);
-
-    if (entry)
-        FFreqAna->Post();
+        return false;
 }
 
 /*##########################################################################
@@ -192,13 +190,15 @@ void TAdcRawMerge::ProcessData()
 ##########################################################################*/
 void TAdcRawMerge::Execute()
 {
+    struct TAdcMergeData entry;
+
     RdosMoveToNewCore();
 
     while (!FStarted)
         RdosWaitMilli(25);
 
-    ReadRaw(&def_entry);
+    ReadRaw(&entry);
 
-    for (;;)
-        ProcessData();
+    while (FStarted)
+        FStarted = ProcessData();
 }

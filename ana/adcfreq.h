@@ -39,19 +39,12 @@ public:
     TAdcFreq(int freq[11], int periods);
     virtual ~TAdcFreq();
 
-    struct TAdcMergeData *Get();
-    void Post();
-
 protected:
-    void HandleData(struct TAdcMergeData *entry);
+    void HandleData();
     virtual void Execute();
 
     int FFreqArr[11];
     int FPeriods;
-    bool FBusy;
-    struct TAdcMergeData FCurr;
-
-    TSignalDevice FWaitSignal;
 };
 
 #endif

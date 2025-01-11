@@ -46,7 +46,7 @@ public:
     void StartUp(long long StartTime);
 
 protected:
-    void ProcessData();
+    bool ProcessData();
 
     virtual void Execute();
 

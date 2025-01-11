@@ -56,8 +56,6 @@ TAdcFreq::TAdcFreq(int freq[11], int periods)
 
     InitFreq(FPeriods, FFreqArr);
 
-    FBusy = false;
-
     Start("Adc Freq", 0x4000);
 }
 
@@ -78,41 +76,6 @@ TAdcFreq::~TAdcFreq()
 
 /*##########################################################################
 #
-#   Name       : TAdcFreq::Get
-#
-#   Purpose....: Get entry buff
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-struct TAdcMergeData *TAdcFreq::Get()
-{
-    if (FBusy)
-        return 0;
-    else
-        return &FCurr;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcFreq::Post
-#
-#   Purpose....: Post data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcFreq::Post()
-{
-    FBusy = true;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcFreq::HandleData
 #
 #   Purpose....: Handle data
@@ -122,11 +85,11 @@ void TAdcFreq::Post()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcFreq::HandleData(struct TAdcMergeData *entry)
+void TAdcFreq::HandleData()
 {
-    struct TAdcFreqData fdata;
+    struct TAdcFreqData data;
 
-    CalcFreqAmp(entry, &fdata);
+    ReadFreq(&data);
 }
 
 /*##########################################################################
@@ -144,14 +107,6 @@ void TAdcFreq::Execute()
 {
     RdosMoveToNewCore();
 
-    while (FInstalled)
-    {
-        if (FBusy)
-        {
-            HandleData(&FCurr);
-            FBusy = false;
-        }
-        else
-            RdosWaitMilli(5);
-    }
+    for (;;)
+        HandleData();
 }

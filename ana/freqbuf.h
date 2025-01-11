@@ -48,8 +48,14 @@ extern "C" {
 void InitFreq(int periods, int freq[11]);
 #pragma aux InitFreq parm routine [eax] [esi]
 
-void CalcFreqAmp(struct TAdcMergeData *in, struct TAdcFreqData *out);
-#pragma aux CalcFreqAmp parm routine [esi] [edi] [edx]
+void ReadFreq(struct TAdcFreqData *entry);
+#pragma aux ReadFreq parm routine [edi]
+
+struct TAdcMergeData *GetFreqBuf();
+#pragma aux GetFreqBuf parm routine value [eax]
+
+void PostFreq(void);
+#pragma aux PostFreq parm routine
 
 #ifdef __cplusplus
 }
