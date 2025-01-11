@@ -33,7 +33,7 @@ include \rdos\kernel\user.inc
 IN_SHIFT   = 4
 OUT_SHIFT  = 4
 
-ANA_COUNT  = 25
+ANA_COUNT  = 14
 
 BUF_SIZE   = 10000h
 BUF_MASK   = 0FFFFh
@@ -88,25 +88,6 @@ aad_data15 adc_ana_entry <>
 aad_data16 adc_ana_entry <>
 aad_data17 adc_ana_entry <>
 aad_data18 adc_ana_entry <>
-aad_data19 adc_ana_entry <>
-aad_data20 adc_ana_entry <>
-aad_data21 adc_ana_entry <>
-aad_data22 adc_ana_entry <>
-aad_data23 adc_ana_entry <>
-aad_data24 adc_ana_entry <>
-aad_data25 adc_ana_entry <>
-aad_data26 adc_ana_entry <>
-aad_data27 adc_ana_entry <>
-aad_data28 adc_ana_entry <>
-aad_data29 adc_ana_entry <>
-aad_data30 adc_ana_entry <>
-aad_data31 adc_ana_entry <>
-aad_data32 adc_ana_entry <>
-aad_data33 adc_ana_entry <>
-aad_data34 adc_ana_entry <>
-aad_data35 adc_ana_entry <>
-aad_data36 adc_ana_entry <>
-aad_data37 adc_ana_entry <>
 
 adc_chan_entry  ENDS
 

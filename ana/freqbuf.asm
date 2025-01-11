@@ -66,6 +66,7 @@ aicd_data14 adc_in_entry <>
 aicd_data15 adc_in_entry <>
 aicd_data16 adc_in_entry <>
 aicd_data17 adc_in_entry <>
+aicd_data18 adc_in_entry <>
 
 adc_in_chan_entry  ENDS
 
@@ -95,9 +96,6 @@ _DATA   segment use32 word public 'DATA'
 buf_read    DD ?
 buf_write   DD ?
 buf_data    DD ?
-
-delay_ms    DW ?
-delay_cnt   DW ?
 
 periods     DD ?
 sd_fact     DT ?
@@ -146,26 +144,6 @@ InitFreq_    Proc near
     mov edi,OFFSET freq_arr
     rep movsd
 ;
-    mov delay_cnt,0
-;
-    mov eax,12
-    mul periods
-    mov ecx,eax
-;
-    mov eax,freq_arr+5*4
-    xor edx,edx
-    div ecx
-;
-    xor edx,edx
-    mov ecx,BUF_SIZE / 8
-    div ecx
-;
-    mov ecx,eax
-    mov eax,1000
-    xor edx,edx
-    div ecx
-    mov delay_ms,ax
-;
     mov buf_read,0
     mov buf_write,0
 ;
@@ -195,6 +173,17 @@ InitFreq_    Endp
 
 CalcPhase    Proc near
     movzx ecx,[ebx].aicd_count
+    or ecx,ecx
+    jnz cpDo
+;
+    mov eax,buf_read
+    mov edx,buf_write
+    int 3
+    mov eax,buf_read
+    mov edx,buf_write
+    jmp CalcPhase
+
+cpDo:
     lea ebp,[ebx].aicd_data00
     xor eax,eax
     xor edx,edx
@@ -431,60 +420,6 @@ CalcAmpError    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           CalcFreqAmp
-;
-;       DESCRIPTION:    Calc amp
-;
-;       PARAMETERS:     ESI           In entry
-;                       EDI           Out entry
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    public CalcFreqAmp_
-
-CalcFreqAmp_    Proc near
-    pushad
-;
-    call CalcFreq
-    call CalcAmp
-    call CalcAmpError
-;
-    fistp [edi].aod_mse
-    fistp [edi].aod_amp
-    fstp st(0)
-;
-    popad
-    ret
-CalcFreqAmp_    Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;       NAME:           WaitData
-;
-;       DESCRIPTION:    Wait for data
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-WaitData    Proc near
-    mov eax,buf_write
-    sub eax,buf_read
-    and eax,BUF_MASK
-    cmp eax,128*2
-    jae wdOk
-;
-    mov ax,delay_ms
-    UserGateApp wait_milli_nr
-    jmp WaitData
-
-wdOk:
-    mov delay_cnt,128
-    ret
-WaitData  Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
 ;       NAME:           ReadFreq
 ;
 ;       DESCRIPTION:    Read freq
@@ -497,17 +432,32 @@ WaitData  Endp
 
 ReadFreq_    Proc near
     pushad
-;
-    sub delay_cnt,1
-    jnc rrNoCheck
-;
-    call WaitData
 
-rrNoCheck:
-    mov eax,buf_read
-    inc eax
-    and eax,BUF_MASK
-    mov buf_read,eax
+rrRetry:
+    mov eax,buf_write
+    cmp eax,buf_read
+    jne rrData
+;
+    mov ax,10
+    UserGateApp wait_milli_nr
+    jmp rrRetry
+
+rrData:
+    mov esi,buf_read
+    shl esi,BUF_SHIFT
+    add esi,buf_data
+;
+    call CalcFreq
+    call CalcAmp
+    call CalcAmpError
+;
+    fistp [edi].aod_mse
+    fistp [edi].aod_amp
+    fstp st(0)
+;
+    inc esi
+    and esi,BUF_MASK
+    mov buf_read,esi
 ;
     popad
     ret
