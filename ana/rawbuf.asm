@@ -33,7 +33,7 @@ include \rdos\kernel\user.inc
 IN_SHIFT   = 4
 OUT_SHIFT  = 4
 
-ANA_COUNT  = 14
+ANA_COUNT  = 16
 
 BUF_SIZE   = 10000h
 BUF_MASK   = 0FFFFh

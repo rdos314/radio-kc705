@@ -455,9 +455,10 @@ rrData:
     fistp [edi].aod_amp
     fstp st(0)
 ;
-    inc esi
-    and esi,BUF_MASK
-    mov buf_read,esi
+    mov eax,buf_read
+    inc eax
+    and eax,BUF_MASK
+    mov buf_read,eax
 ;
     popad
     ret
