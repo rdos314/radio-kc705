@@ -33,6 +33,8 @@ include \rdos\kernel\user.inc
 IN_SHIFT   = 4
 OUT_SHIFT  = 4
 
+ANA_COUNT  = 12
+
 BUF_SIZE   = 10000h
 BUF_MASK   = 0FFFFh
 
@@ -65,8 +67,8 @@ adc_ana_entry   ENDS
 
 adc_chan_entry  STRUC
 
-aad_chan    DB ?
-aad_count   DB ?
+aad_chan    DW ?
+aad_count   DW ?
 aad_data00 adc_ana_entry <>
 aad_data01 adc_ana_entry <>
 aad_data02 adc_ana_entry <>
@@ -85,13 +87,6 @@ aad_data14 adc_ana_entry <>
 aad_data15 adc_ana_entry <>
 aad_data16 adc_ana_entry <>
 aad_data17 adc_ana_entry <>
-aad_data18 adc_ana_entry <>
-aad_data19 adc_ana_entry <>
-aad_data20 adc_ana_entry <>
-aad_data21 adc_ana_entry <>
-aad_data22 adc_ana_entry <>
-aad_data23 adc_ana_entry <>
-aad_data24 adc_ana_entry <>
 
 adc_chan_entry  ENDS
 
@@ -330,11 +325,11 @@ GetReadSize    Proc near
 ;
     mov ebx,OFFSET adc_chan5
     mov ebp,[ebx].ac_read
-    add ebp,16
+    add ebp,ANA_COUNT
     shl ebp,OUT_SHIFT
     add ebp,[ebx].ac_data
     mov edx,[ebp].asd_time
-    mov read_size+5*4,16
+    mov read_size+5*4,ANA_COUNT
 ;
     mov ecx,5
     mov ebx,OFFSET adc_chan0
@@ -342,7 +337,7 @@ GetReadSize    Proc near
 
 grsLowLoop:
     mov ebp,[ebx].ac_read
-    add ebp,16
+    add ebp,ANA_COUNT
     shl ebp,OUT_SHIFT
     add ebp,[ebx].ac_data
 
@@ -382,7 +377,7 @@ grsLowSave:
 
 grsHighLoop:
     mov ebp,[ebx].ac_read
-    add ebp,16
+    add ebp,ANA_COUNT
     shl ebp,OUT_SHIFT
     add ebp,[ebx].ac_data
 
@@ -519,26 +514,26 @@ sdNext:
 
 sdSecFirst:
     mov eax,sec_ind
-    mov [edi].aad_low.aad_chan,al
+    mov [edi].aad_low.aad_chan,ax
     mov eax,[4*eax].read_size
-    mov [edi].aad_low.aad_count,al
+    mov [edi].aad_low.aad_count,ax
 ;
     mov eax,prim_ind
-    mov [edi].aad_high.aad_chan,al
+    mov [edi].aad_high.aad_chan,ax
     mov eax,[4*eax].read_size
-    mov [edi].aad_high.aad_count,al
+    mov [edi].aad_high.aad_count,ax
     jmp sdDone
 
 sdPrimFirst:
     mov eax,prim_ind
-    mov [edi].aad_low.aad_chan,al
+    mov [edi].aad_low.aad_chan,ax
     mov eax,[4*eax].read_size
-    mov [edi].aad_low.aad_count,al
+    mov [edi].aad_low.aad_count,ax
 ;
     mov eax,sec_ind
-    mov [edi].aad_high.aad_chan,al
+    mov [edi].aad_high.aad_chan,ax
     mov eax,[4*eax].read_size
-    mov [edi].aad_high.aad_count,al
+    mov [edi].aad_high.aad_count,ax
 
 sdDone:
     ret

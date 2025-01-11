@@ -30,11 +30,10 @@ include \rdos\kernel\user.inc
 
 .386p
 
-IN_SHIFT   = 4
-OUT_SHIFT  = 4
+IN_SHIFT   = 8
 
-BUF_SIZE   = 40000h
-BUF_MASK   = 3FFFFh
+BUF_SIZE   = 10000h
+BUF_MASK   = 0FFFFh
 
 adc_in_entry   STRUC
 
@@ -47,8 +46,8 @@ adc_in_entry   ENDS
 
 adc_in_chan_entry  STRUC
 
-aicd_chan    DB ?
-aicd_count   DB ?
+aicd_chan    DW ?
+aicd_count   DW ?
 aicd_data00 adc_in_entry <>
 aicd_data01 adc_in_entry <>
 aicd_data02 adc_in_entry <>
@@ -67,13 +66,6 @@ aicd_data14 adc_in_entry <>
 aicd_data15 adc_in_entry <>
 aicd_data16 adc_in_entry <>
 aicd_data17 adc_in_entry <>
-aicd_data18 adc_in_entry <>
-aicd_data19 adc_in_entry <>
-aicd_data20 adc_in_entry <>
-aicd_data21 adc_in_entry <>
-aicd_data22 adc_in_entry <>
-aicd_data23 adc_in_entry <>
-aicd_data24 adc_in_entry <>
 
 adc_in_chan_entry  ENDS
 
