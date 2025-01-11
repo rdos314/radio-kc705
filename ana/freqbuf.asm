@@ -30,7 +30,7 @@ include \rdos\kernel\user.inc
 
 .386p
 
-BUF_SHIFT   = 8
+BUF_SHIFT   = 9
 
 BUF_SIZE   = 10000h
 BUF_MASK   = 0FFFFh
@@ -460,6 +460,31 @@ CalcFreqAmp_    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
+;       NAME:           WaitData
+;
+;       DESCRIPTION:    Wait for data
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+WaitData    Proc near
+    mov eax,buf_write
+    sub eax,buf_read
+    and eax,BUF_MASK
+    cmp eax,128*2
+    jae wdOk
+;
+    mov ax,delay_ms
+    UserGateApp wait_milli_nr
+    jmp WaitData
+
+wdOk:
+    mov delay_cnt,128
+    ret
+WaitData  Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
 ;       NAME:           ReadFreq
 ;
 ;       DESCRIPTION:    Read freq
@@ -472,6 +497,17 @@ CalcFreqAmp_    Endp
 
 ReadFreq_    Proc near
     pushad
+;
+    sub delay_cnt,1
+    jnc rrNoCheck
+;
+    call WaitData
+
+rrNoCheck:
+    mov eax,buf_read
+    inc eax
+    and eax,BUF_MASK
+    mov buf_read,eax
 ;
     popad
     ret
@@ -491,6 +527,24 @@ ReadFreq_    Endp
     public GetFreqBuf_
 
 GetFreqBuf_    Proc near
+    push ecx
+;
+    mov ecx,buf_write
+    mov eax,ecx
+    inc ecx
+    and ecx,BUF_MASK
+    cmp ecx,buf_read
+    jne gbOk
+;
+    xor eax,eax
+    jmp gbDone
+
+gbOk:
+    shl eax,BUF_SHIFT
+    add eax,buf_data
+	
+gbDone:
+    pop ecx
     ret
 GetFreqBuf_    Endp
 
@@ -506,6 +560,14 @@ GetFreqBuf_    Endp
     public PostFreq_
 
 PostFreq_    Proc near
+    push eax
+;
+    mov eax,buf_write
+    inc eax
+    and eax,BUF_MASK
+    mov buf_write,eax
+;
+    pop eax
     ret
 PostFreq_    Endp
 

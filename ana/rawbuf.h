@@ -28,7 +28,7 @@
 #ifndef _RAWBASE_H
 #define _RAWBASE_H
 
-#define FILT_AVG_COUNT       12
+#define FILT_AVG_COUNT       25
 
 struct TPolar
 {
@@ -55,7 +55,7 @@ struct TAdcMergeChan
 {
     short int Chan;
     short int Count;
-    struct TAdcMergeEntry Data[18];
+    struct TAdcMergeEntry Data[38];
 };
 
 struct TAdcMergeData
