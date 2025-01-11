@@ -33,8 +33,8 @@ include \rdos\kernel\user.inc
 IN_SHIFT   = 4
 OUT_SHIFT  = 4
 
-BUF_SIZE   = 40000h
-BUF_MASK   = 3FFFFh
+BUF_SIZE   = 10000h
+BUF_MASK   = 0FFFFh
 
 adc_in_data  STRUC
 
