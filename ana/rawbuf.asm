@@ -127,7 +127,7 @@ adc_chan_ptr     DD 11 DUP(?)
 
 read_size        DD 11 DUP(?)
 
-delay_ms         DW ?
+delay_us         DW ?
 delay_cnt        DW ?
 prim_val         DW ?
 sec_val          DW ?
@@ -205,15 +205,17 @@ SetupRaw_    Proc near
     xor edx,edx
     div ecx
 ;
-    xor edx,edx
+    mov edx,1000
+    mul edx
+;
     mov ecx,BUF_SIZE / 8
     div ecx
 ;
     mov ecx,eax
-    mov eax,1000
+    mov eax,1000000000
     xor edx,edx
     div ecx
-    mov delay_ms,ax
+    mov delay_us,ax
 ;
     popad
     ret
@@ -298,8 +300,8 @@ wdLoop:
     cmp eax,128*32
     jae wdOk
 ;
-    mov ax,delay_ms
-    UserGateApp wait_milli_nr
+    mov ax,delay_us
+    UserGateApp wait_micro_nr
     jmp WaitData
 
 wdOk:
