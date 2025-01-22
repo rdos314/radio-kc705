@@ -1,10 +1,9 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Wed Jan 18 22:29:51 2023
-// Host        : Leif-I7 running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode synth_stub -rename_top bram_freq -prefix
-//               bram_freq_ bram_freq_stub.v
+// Date        : Wed Jan 22 06:55:32 2025
+// Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
+// Command     : write_verilog -force -mode synth_stub C:/radio/vivado/filter/adc.runs/bram_freq_synth_1/bram_freq_stub.v
 // Design      : bram_freq
 // Purpose     : Stub declaration of top-level module interface
 // Device      : xc7k325tffg900-2

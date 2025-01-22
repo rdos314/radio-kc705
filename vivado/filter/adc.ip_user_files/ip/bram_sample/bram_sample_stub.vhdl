@@ -1,10 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Jan 18 22:27:38 2023
--- Host        : Leif-I7 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub -rename_top bram_sample -prefix
---               bram_sample_ bram_sample_stub.vhdl
+-- Date        : Wed Jan 22 06:54:53 2025
+-- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
+-- Command     : write_vhdl -force -mode synth_stub
+--               C:/radio/vivado/filter/adc.runs/bram_sample_synth_1/bram_sample_stub.vhdl
 -- Design      : bram_sample
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7k325tffg900-2

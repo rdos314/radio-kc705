@@ -40,6 +40,7 @@ module pci_app (
   
   output               user_lnk_rate,
   output   [1:0]       user_lnk_width,
+  output               cfg_interrupt_msienable,
 
   input wire [31:0]    control_base,
   output reg           control_rd,
@@ -52,11 +53,12 @@ module pci_app (
   input wire [127:0]   adc_d2,
   input wire [127:0]   adc_d3,
 
-  output wire          msix_enabled,  
-  input wire           msix_issue,
-  output wire          msix_clear,
-  input wire [31:0]    msix_adr,
-  input wire [31:0]    msix_data,
+  input wire           pos_issue,
+  output wire          pos_clear,
+  input wire [31:0]    pos_adr,
+  input wire [31:0]    pos_data,
+
+  input wire           adc_irq,
 
   output reg [9:0]     bar0_rd_address,
   output reg           bar0_rd,
@@ -93,9 +95,14 @@ module pci_app (
 
   wire             req_stop;
   
-  wire             int_req;
+
+// IRQ
+
+  reg              int_req;
   wire             int_ack;
   wire             int_num;
+  reg              pend_adc_irq;
+  
   
   // Tx
   wire [5:0]       tx_buf_av;
@@ -188,7 +195,6 @@ module pci_app (
   reg  [31:0]      q_bar1_data;
   reg              q_bar1_send;
   reg              bar1_ack;
-  
   
   //-------------------------------------------------------
   // Configuration (CFG) Interface
@@ -356,8 +362,8 @@ pcie_7x_0 pcie_i
   .cfg_interrupt_di                          ( int_num ),
   .cfg_interrupt_do                          ( ),
   .cfg_interrupt_mmenable                    ( ),
-  .cfg_interrupt_msienable                   ( ),
-  .cfg_interrupt_msixenable                  ( msix_enabled ),
+  .cfg_interrupt_msienable                   ( cfg_interrupt_msienable ),
+  .cfg_interrupt_msixenable                  ( ),
   .cfg_interrupt_msixfm                      ( ),
   .cfg_interrupt_stat                        ( cfg_interrupt_stat ),
   .cfg_pciecap_interrupt_msgnum              ( cfg_pciecap_interrupt_msgnum ),
@@ -441,7 +447,6 @@ pcie_7x_0 pcie_i
   assign pl_directed_link_auton = 1'b0;            // Zero out link autonomous input
   assign pl_upstream_prefer_deemph = 1'b1;         // Zero out preferred de-emphasis of upstream port
 
-  assign int_req = 1'b0;
   assign int_num = 1'b0;
 
   assign rx_np_ok = 1'b1;
@@ -530,10 +535,10 @@ pci_tx pci_tx_inst (
     .adc_d2(adc_d2),
     .adc_d3(adc_d3),
 
-    .msix_issue(msix_issue),
-    .msix_clear(msix_clear),
-    .msix_adr(msix_adr),
-    .msix_data(msix_data)
+    .pos_issue(pos_issue),
+    .pos_clear(pos_clear),
+    .pos_adr(pos_adr),
+    .pos_data(pos_data)
 );
  
 generate
@@ -800,6 +805,47 @@ generate
             begin
               bar1_ack <= 0;
               tx_bar_wr <= 0;
+            end
+          end
+        end
+      end
+    end
+
+    always @ ( posedge user_clk ) 
+    begin
+      if (user_reset)
+      begin
+        int_req <= 0;
+        pend_adc_irq <= 0;
+      end
+      else
+      begin
+        if (adc_irq)
+        begin
+          if (int_req)
+          begin
+            pend_adc_irq <= 1;
+            if (int_ack)
+              int_req <= 0;
+          end
+          else
+          begin       
+            int_req <= 1;
+          end
+        end
+        else
+        begin
+          if (int_req)
+          begin
+            if (int_ack)
+              int_req <= 0;
+          end
+          else
+          begin
+            if (pend_adc_irq)
+            begin
+              pend_adc_irq <= 0;
+              int_req <= 1;
             end
           end
         end

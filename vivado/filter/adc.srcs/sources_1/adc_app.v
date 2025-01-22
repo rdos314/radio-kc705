@@ -82,11 +82,10 @@ module adc_app (
   output reg [127:0]      d_2,
   output reg [127:0]      d_3,
   
-  input wire              msix_enabled,
-  output reg              msix_issue,
-  input wire              msix_clear,
-  output reg [31:0]       msix_adr,
-  output reg [31:0]       msix_data,
+  output reg              pos_issue,
+  input wire              pos_clear,
+  output reg [31:0]       pos_adr,
+  output reg [31:0]       pos_data,
 
   input wire [7:0]        bar1_rd_address,
   input wire              bar1_rd,
@@ -230,9 +229,9 @@ module adc_app (
   reg  [15:0]             pci_clear;
   wire [15:0]             pci_req;
 
-  wire [15:0]             msix_req;
-  reg  [15:0]             msix_ack;
-  reg  [15:0]             msix_mask;
+  wire [15:0]             pos_req;
+  reg  [15:0]             pos_ack;
+  reg  [15:0]             pos_mask;
 
   wire [15:0]             pci_stop;
   reg  [15:0]             pci_on;
@@ -249,9 +248,7 @@ module adc_app (
   wire [127:0]            chan0_d1;
   wire [127:0]            chan0_d2;
   wire [127:0]            chan0_d3;
-  reg  [31:0]             chan0_msix_adr;
-  reg  [31:0]             chan0_msix_data;
-  wire [31:0]             chan0_timestamp;
+  reg  [31:0]             chan0_pos_adr;
 
 // channel 1
 
@@ -262,9 +259,7 @@ module adc_app (
   wire [127:0]            chan1_d1;
   wire [127:0]            chan1_d2;
   wire [127:0]            chan1_d3;
-  reg  [31:0]             chan1_msix_adr;
-  reg  [31:0]             chan1_msix_data;
-  wire [31:0]             chan1_timestamp;
+  reg  [31:0]             chan1_pos_adr;
 
 // channel 2
 
@@ -275,9 +270,7 @@ module adc_app (
   wire [127:0]            chan2_d1;
   wire [127:0]            chan2_d2;
   wire [127:0]            chan2_d3;
-  reg  [31:0]             chan2_msix_adr;
-  reg  [31:0]             chan2_msix_data;
-  wire [31:0]             chan2_timestamp;
+  reg  [31:0]             chan2_pos_adr;
 
 // channel 3
 
@@ -288,9 +281,7 @@ module adc_app (
   wire [127:0]            chan3_d1;
   wire [127:0]            chan3_d2;
   wire [127:0]            chan3_d3;
-  reg  [31:0]             chan3_msix_adr;
-  reg  [31:0]             chan3_msix_data;
-  wire [31:0]             chan3_timestamp;
+  reg  [31:0]             chan3_pos_adr;
 
 // channel 4
 
@@ -301,9 +292,7 @@ module adc_app (
   wire [127:0]            chan4_d1;
   wire [127:0]            chan4_d2;
   wire [127:0]            chan4_d3;
-  reg  [31:0]             chan4_msix_adr;
-  reg  [31:0]             chan4_msix_data;
-  wire [31:0]             chan4_timestamp;
+  reg  [31:0]             chan4_pos_adr;
 
 // channel 5
 
@@ -314,9 +303,7 @@ module adc_app (
   wire [127:0]            chan5_d1;
   wire [127:0]            chan5_d2;
   wire [127:0]            chan5_d3;
-  reg  [31:0]             chan5_msix_adr;
-  reg  [31:0]             chan5_msix_data;
-  wire [31:0]             chan5_timestamp;
+  reg  [31:0]             chan5_pos_adr;
 
 // channel 6
 
@@ -327,9 +314,7 @@ module adc_app (
   wire [127:0]            chan6_d1;
   wire [127:0]            chan6_d2;
   wire [127:0]            chan6_d3;
-  reg  [31:0]             chan6_msix_adr;
-  reg  [31:0]             chan6_msix_data;
-  wire [31:0]             chan6_timestamp;
+  reg  [31:0]             chan6_pos_adr;
 
 // channel 7
 
@@ -340,9 +325,7 @@ module adc_app (
   wire [127:0]            chan7_d1;
   wire [127:0]            chan7_d2;
   wire [127:0]            chan7_d3;
-  reg  [31:0]             chan7_msix_adr;
-  reg  [31:0]             chan7_msix_data;
-  wire [31:0]             chan7_timestamp;
+  reg  [31:0]             chan7_pos_adr;
 
 // channel 8
 
@@ -353,9 +336,7 @@ module adc_app (
   wire [127:0]            chan8_d1;
   wire [127:0]            chan8_d2;
   wire [127:0]            chan8_d3;
-  reg  [31:0]             chan8_msix_adr;
-  reg  [31:0]             chan8_msix_data;
-  wire [31:0]             chan8_timestamp;
+  reg  [31:0]             chan8_pos_adr;
 
 // channel 9
 
@@ -366,9 +347,7 @@ module adc_app (
   wire [127:0]            chan9_d1;
   wire [127:0]            chan9_d2;
   wire [127:0]            chan9_d3;
-  reg  [31:0]             chan9_msix_adr;
-  reg  [31:0]             chan9_msix_data;
-  wire [31:0]             chan9_timestamp;
+  reg  [31:0]             chan9_pos_adr;
 
 // channel 10
 
@@ -379,9 +358,7 @@ module adc_app (
   wire [127:0]            chan10_d1;
   wire [127:0]            chan10_d2;
   wire [127:0]            chan10_d3;
-  reg  [31:0]             chan10_msix_adr;
-  reg  [31:0]             chan10_msix_data;
-  wire [31:0]             chan10_timestamp;
+  reg  [31:0]             chan10_pos_adr;
 
 // clock domain crossings
 
@@ -459,11 +436,9 @@ adc_ana ana_0 (
     .d_3(chan0_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan0_timestamp),
 
-    .msix_mask(msix_mask[0]),
-    .msix_issue(msix_req[0]),
-    .msix_clear(msix_ack[0])
+    .pos_issue(pos_req[0]),
+    .pos_clear(pos_ack[0])
 );
 
 adc_ana ana_1 (
@@ -501,11 +476,9 @@ adc_ana ana_1 (
     .d_3(chan1_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan1_timestamp),
 
-    .msix_mask(msix_mask[1]),
-    .msix_issue(msix_req[1]),
-    .msix_clear(msix_ack[1])
+    .pos_issue(pos_req[1]),
+    .pos_clear(pos_ack[1])
 );
 
 adc_ana ana_2 (
@@ -543,11 +516,9 @@ adc_ana ana_2 (
     .d_3(chan2_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan2_timestamp),
 
-    .msix_mask(msix_mask[2]),
-    .msix_issue(msix_req[2]),
-    .msix_clear(msix_ack[2])
+    .pos_issue(pos_req[2]),
+    .pos_clear(pos_ack[2])
 );
 
 adc_ana ana_3 (
@@ -585,11 +556,9 @@ adc_ana ana_3 (
     .d_3(chan3_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan3_timestamp),
 
-    .msix_mask(msix_mask[3]),
-    .msix_issue(msix_req[3]),
-    .msix_clear(msix_ack[3])
+    .pos_issue(pos_req[3]),
+    .pos_clear(pos_ack[3])
 );
 
 adc_ana ana_4 (
@@ -627,11 +596,9 @@ adc_ana ana_4 (
     .d_3(chan4_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan4_timestamp),
 
-    .msix_mask(msix_mask[4]),
-    .msix_issue(msix_req[4]),
-    .msix_clear(msix_ack[4])
+    .pos_issue(pos_req[4]),
+    .pos_clear(pos_ack[4])
 );
 
 adc_ana ana_5 (
@@ -669,11 +636,9 @@ adc_ana ana_5 (
     .d_3(chan5_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan5_timestamp),
 
-    .msix_mask(msix_mask[5]),
-    .msix_issue(msix_req[5]),
-    .msix_clear(msix_ack[5])
+    .pos_issue(pos_req[5]),
+    .pos_clear(pos_ack[5])
 );
 
 adc_ana ana_6 (
@@ -711,11 +676,9 @@ adc_ana ana_6 (
     .d_3(chan6_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan6_timestamp),
 
-    .msix_mask(msix_mask[6]),
-    .msix_issue(msix_req[6]),
-    .msix_clear(msix_ack[6])
+    .pos_issue(pos_req[6]),
+    .pos_clear(pos_ack[6])
 );
 
 adc_ana ana_7 (
@@ -753,11 +716,9 @@ adc_ana ana_7 (
     .d_3(chan7_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan7_timestamp),
 
-    .msix_mask(msix_mask[7]),
-    .msix_issue(msix_req[7]),
-    .msix_clear(msix_ack[7])
+    .pos_issue(pos_req[7]),
+    .pos_clear(pos_ack[7])
 );
 
 adc_ana ana_8 (
@@ -795,11 +756,9 @@ adc_ana ana_8 (
     .d_3(chan8_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan8_timestamp),
 
-    .msix_mask(msix_mask[8]),
-    .msix_issue(msix_req[8]),
-    .msix_clear(msix_ack[8])
+    .pos_issue(pos_req[8]),
+    .pos_clear(pos_ack[8])
 );
 
 adc_ana ana_9 (
@@ -837,11 +796,9 @@ adc_ana ana_9 (
     .d_3(chan9_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan9_timestamp),
 
-    .msix_mask(msix_mask[9]),
-    .msix_issue(msix_req[9]),
-    .msix_clear(msix_ack[9])
+    .pos_issue(pos_req[9]),
+    .pos_clear(pos_ack[9])
 );
 
 adc_ana ana_10 (
@@ -879,11 +836,9 @@ adc_ana ana_10 (
     .d_3(chan10_d3),
 
     .time_counter(time_counter),
-    .time_stamp(chan10_timestamp),
 
-    .msix_mask(msix_mask[10]),
-    .msix_issue(msix_req[10]),
-    .msix_clear(msix_ack[10])
+    .pos_issue(pos_req[10]),
+    .pos_clear(pos_ack[10])
 );
 
 /*
@@ -1260,22 +1215,6 @@ begin : adc_app
                 10 : bar1_rp_data[0] <= pci_active[10];
               endcase
             end 
-          7 : 
-            begin
-              case (pci_adr[6:3])
-                0 : bar1_rp_data <= chan0_timestamp;
-                1 : bar1_rp_data <= chan1_timestamp;
-                2 : bar1_rp_data <= chan2_timestamp;
-                3 : bar1_rp_data <= chan3_timestamp;
-                4 : bar1_rp_data <= chan4_timestamp;
-                5 : bar1_rp_data <= chan5_timestamp;
-                6 : bar1_rp_data <= chan6_timestamp;
-                7 : bar1_rp_data <= chan7_timestamp;
-                8 : bar1_rp_data <= chan8_timestamp;
-                9 : bar1_rp_data <= chan9_timestamp;
-                10 : bar1_rp_data <= chan10_timestamp;
-              endcase
-            end 
           default : bar1_rp_data <= pci_out;
         endcase
       end
@@ -1374,29 +1313,17 @@ begin : adc_app
       pci_init <= 0;
       pci_ana_req <= 0;
 
-      msix_mask <= 16'hffff;
-      chan0_msix_adr <= 0;
-      chan0_msix_data <= 0;
-      chan1_msix_adr <= 0;
-      chan1_msix_data <= 0;
-      chan2_msix_adr <= 0;
-      chan2_msix_data <= 0;
-      chan3_msix_adr <= 0;
-      chan3_msix_data <= 0;
-      chan4_msix_adr <= 0;
-      chan4_msix_data <= 0;
-      chan5_msix_adr <= 0;
-      chan5_msix_data <= 0;
-      chan6_msix_adr <= 0;
-      chan6_msix_data <= 0;
-      chan7_msix_adr <= 0;
-      chan7_msix_data <= 0;
-      chan8_msix_adr <= 0;
-      chan8_msix_data <= 0;
-      chan9_msix_adr <= 0;
-      chan9_msix_data <= 0;
-      chan10_msix_adr <= 0;
-      chan10_msix_data <= 0;
+      chan0_pos_adr <= 0;
+      chan1_pos_adr <= 0;
+      chan2_pos_adr <= 0;
+      chan3_pos_adr <= 0;
+      chan4_pos_adr <= 0;
+      chan5_pos_adr <= 0;
+      chan6_pos_adr <= 0;
+      chan7_pos_adr <= 0;
+      chan8_pos_adr <= 0;
+      chan9_pos_adr <= 0;
+      chan10_pos_adr <= 0;
     end
     else
     begin
@@ -1421,6 +1348,25 @@ begin : adc_app
                   8 : chan8_ack_pos <= pci_in[20:0];
                   9 : chan9_ack_pos <= pci_in[20:0];
                   10 : chan10_ack_pos <= pci_in[20:0];
+                endcase
+              end
+
+            3 : 
+              begin
+                pci_init <= 0;
+                pci_ana_req <= 0;
+                case (pci_adr[6:3])
+                  0 : chan0_pos_adr <= pci_in;
+                  1 : chan1_pos_adr <= pci_in;
+                  2 : chan2_pos_adr <= pci_in;
+                  3 : chan3_pos_adr <= pci_in;
+                  4 : chan4_pos_adr <= pci_in;
+                  5 : chan5_pos_adr <= pci_in;
+                  6 : chan6_pos_adr <= pci_in;
+                  7 : chan7_pos_adr <= pci_in;
+                  8 : chan8_pos_adr <= pci_in;
+                  9 : chan9_pos_adr <= pci_in;
+                  10 : chan10_pos_adr <= pci_in;
                 endcase
               end
 
@@ -1497,42 +1443,6 @@ begin : adc_app
         begin
           pci_ana_req <= 0;
           pci_init <= 0;
-          
-          case (pci_adr[6:0])
-            0 : chan0_msix_adr <= pci_in;
-            2 : chan0_msix_data <= pci_in;
-            3 : msix_mask[0] <= pci_in[0];
-            4 : chan1_msix_adr <= pci_in;
-            6 : chan1_msix_data <= pci_in;
-            7 : msix_mask[1] <= pci_in[0];
-            8 : chan2_msix_adr <= pci_in;
-            10 : chan2_msix_data <= pci_in;
-            11 : msix_mask[2] <= pci_in[0];
-            12 : chan3_msix_adr <= pci_in;
-            14 : chan3_msix_data <= pci_in;
-            15 : msix_mask[3] <= pci_in[0];
-            16 : chan4_msix_adr <= pci_in;
-            18 : chan4_msix_data <= pci_in;
-            19 : msix_mask[4] <= pci_in[0];
-            20 : chan5_msix_adr <= pci_in;
-            22 : chan5_msix_data <= pci_in;
-            23 : msix_mask[5] <= pci_in[0];
-            24 : chan6_msix_adr <= pci_in;
-            26 : chan6_msix_data <= pci_in;
-            27 : msix_mask[6] <= pci_in[0];
-            28 : chan7_msix_adr <= pci_in;
-            30 : chan7_msix_data <= pci_in;
-            31 : msix_mask[7] <= pci_in[0];
-            32 : chan8_msix_adr <= pci_in;
-            34 : chan8_msix_data <= pci_in;
-            35 : msix_mask[8] <= pci_in[0];
-            36 : chan9_msix_adr <= pci_in;
-            38 : chan9_msix_data <= pci_in;
-            39 : msix_mask[9] <= pci_in[0];
-            40 : chan10_msix_adr <= pci_in;
-            42 : chan10_msix_data <= pci_in;
-            43 : msix_mask[10] <= pci_in[0];
-          endcase          
         end
       end
       else
@@ -1624,32 +1534,32 @@ begin : adc_app
   begin
     if (pci_reset)
     begin
-      msix_ack <= 0;
+      pos_ack <= 0;
     end
     else
     begin
-      if (msix_issue | msix_clear)
-        msix_ack <= 0;
+      if (pos_issue | pos_clear)
+        pos_ack <= 0;
       else
       begin
-        casex (msix_req)
-          16'b0000000000000000 : msix_ack <= 0;
-          16'bxxxxxxxxxxxxxxx1 : msix_ack[0] <= 1; 
-          16'bxxxxxxxxxxxxxx10 : msix_ack[1] <= 1;
-          16'bxxxxxxxxxxxxx100 : msix_ack[2] <= 1;
-          16'bxxxxxxxxxxxx1000 : msix_ack[3] <= 1;
-          16'bxxxxxxxxxxx10000 : msix_ack[4] <= 1;
-          16'bxxxxxxxxxx100000 : msix_ack[5] <= 1;
-          16'bxxxxxxxxx1000000 : msix_ack[6] <= 1;
-          16'bxxxxxxxx10000000 : msix_ack[7] <= 1;
-          16'bxxxxxxx100000000 : msix_ack[8] <= 1;
-          16'bxxxxxx1000000000 : msix_ack[9] <= 1;
-          16'bxxxxx10000000000 : msix_ack[10] <= 1;
-          16'bxxxx100000000000 : msix_ack[11] <= 1;
-          16'bxxx1000000000000 : msix_ack[12] <= 1;
-          16'bxx10000000000000 : msix_ack[13] <= 1;
-          16'bx100000000000000 : msix_ack[14] <= 1;
-          16'b1000000000000000 : msix_ack[15] <= 1;
+        casex (pos_req)
+          16'b0000000000000000 : pos_ack <= 0;
+          16'bxxxxxxxxxxxxxxx1 : pos_ack[0] <= 1; 
+          16'bxxxxxxxxxxxxxx10 : pos_ack[1] <= 1;
+          16'bxxxxxxxxxxxxx100 : pos_ack[2] <= 1;
+          16'bxxxxxxxxxxxx1000 : pos_ack[3] <= 1;
+          16'bxxxxxxxxxxx10000 : pos_ack[4] <= 1;
+          16'bxxxxxxxxxx100000 : pos_ack[5] <= 1;
+          16'bxxxxxxxxx1000000 : pos_ack[6] <= 1;
+          16'bxxxxxxxx10000000 : pos_ack[7] <= 1;
+          16'bxxxxxxx100000000 : pos_ack[8] <= 1;
+          16'bxxxxxx1000000000 : pos_ack[9] <= 1;
+          16'bxxxxx10000000000 : pos_ack[10] <= 1;
+          16'bxxxx100000000000 : pos_ack[11] <= 1;
+          16'bxxx1000000000000 : pos_ack[12] <= 1;
+          16'bxx10000000000000 : pos_ack[13] <= 1;
+          16'bx100000000000000 : pos_ack[14] <= 1;
+          16'b1000000000000000 : pos_ack[15] <= 1;
         endcase
       end
     end
@@ -1832,102 +1742,98 @@ begin : adc_app
   begin
     if (pci_reset)
     begin
-      msix_issue <= 0;
+      pos_issue <= 0;
+      pos_data <= 0;
     end
     else
     begin
-      if (msix_issue)
+      if (pos_issue)
       begin
-        if (msix_clear)
-          msix_issue <= 0;
+        if (pos_clear)
+          pos_issue <= 0;
       end
       else
       begin      
-        if (msix_enabled)
-        begin
-          case (msix_ack)
-            16'b0000000000000001 : 
-              begin
-                msix_adr <= chan0_msix_adr;
-                msix_data <= chan0_msix_data;
-                msix_issue <= 1;
-              end          
+        case (pos_ack)
+          16'b0000000000000001 : 
+            begin
+              pos_adr <= chan0_pos_adr;
+              pos_data[20:0] <= chan0_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000000000010 :
-              begin
-                msix_adr <= chan1_msix_adr;
-                msix_data <= chan1_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000000000010 :
+            begin
+              pos_adr <= chan1_pos_adr;
+              pos_data[20:0] <= chan1_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000000000100 :
-              begin
-                msix_adr <= chan2_msix_adr;
-                msix_data <= chan2_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000000000100 :
+            begin
+              pos_adr <= chan2_pos_adr;
+              pos_data[20:0] <= chan2_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000000001000 :
-              begin
-                msix_adr <= chan3_msix_adr;
-                msix_data <= chan3_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000000001000 :
+            begin
+              pos_adr <= chan3_pos_adr;
+              pos_data[20:0] <= chan3_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000000010000 :
-              begin
-                msix_adr <= chan4_msix_adr;
-                msix_data <= chan4_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000000010000 :
+            begin
+              pos_adr <= chan4_pos_adr;
+              pos_data[20:0] <= chan4_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000000100000 :
-              begin
-                msix_adr <= chan5_msix_adr;
-                msix_data <= chan5_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000000100000 :
+            begin
+              pos_adr <= chan5_pos_adr;
+              pos_data[20:0] <= chan5_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000001000000 :
-              begin
-                msix_adr <= chan6_msix_adr;
-                msix_data <= chan6_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000001000000 :
+            begin
+              pos_adr <= chan6_pos_adr;
+              pos_data[20:0] <= chan6_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000010000000 :
-              begin
-                msix_adr <= chan7_msix_adr;
-                msix_data <= chan7_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000010000000 :
+            begin
+              pos_adr <= chan7_pos_adr;
+              pos_data[20:0] <= chan7_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000000100000000 :
-              begin
-                msix_adr <= chan8_msix_adr;
-                msix_data <= chan8_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000000100000000 :
+            begin
+              pos_adr <= chan8_pos_adr;
+              pos_data[20:0] <= chan8_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000001000000000 :
-              begin
-                msix_adr <= chan9_msix_adr;
-                msix_data <= chan9_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000001000000000 :
+            begin
+              pos_adr <= chan9_pos_adr;
+              pos_data[20:0] <= chan9_adr[20:0];
+              pos_issue <= 1;
+            end          
           
-            16'b0000010000000000 :
-              begin
-                msix_adr <= chan10_msix_adr;
-                msix_data <= chan10_msix_data;
-                msix_issue <= 1;
-              end          
+          16'b0000010000000000 :
+            begin
+              pos_adr <= chan10_pos_adr;
+              pos_data[20:0] <= chan10_adr[20:0];
+              pos_issue <= 1;
+            end          
 
-            default : msix_issue <= 0;
+            default : pos_issue <= 0;
           endcase
-        end
-        else
-          msix_issue <= 0;
       end
     end
   end

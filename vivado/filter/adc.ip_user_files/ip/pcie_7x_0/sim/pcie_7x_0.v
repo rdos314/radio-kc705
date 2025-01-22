@@ -1,4 +1,4 @@
-// (c) Copyright 1995-2023 Xilinx, Inc. All rights reserved.
+// (c) Copyright 1995-2025 Xilinx, Inc. All rights reserved.
 // 
 // This file contains confidential and proprietary information
 // of Xilinx, Inc. and is protected under U.S. and
@@ -507,7 +507,7 @@ input wire sys_rst_n;
     .xrom_bar("00000000"),
     .cost_table(1),
     .ven_id("10EE"),
-    .dev_id("AACD"),
+    .dev_id("AACE"),
     .rev_id("00"),
     .subsys_ven_id("10EE"),
     .subsys_id("0007"),
@@ -561,19 +561,19 @@ input wire sys_rst_n;
     .c_slot_cap_physical_slot_num("0"),
     .intx("FALSE"),
     .int_pin("0"),
-    .c_msi_cap_on("FALSE"),
-    .c_pm_cap_next_ptr("60"),
+    .c_msi_cap_on("TRUE"),
+    .c_pm_cap_next_ptr("48"),
     .c_msi_64b_addr("TRUE"),
-    .c_msi("1"),
+    .c_msi("0"),
     .c_msi_mult_msg_extn("0"),
     .c_msi_per_vctr_mask_cap("FALSE"),
-    .c_msix_cap_on("TRUE"),
+    .c_msix_cap_on("FALSE"),
     .c_msix_next_ptr("00"),
-    .c_pcie_cap_next_ptr("9C"),
-    .c_msix_table_size("00A"),
-    .c_msix_table_offset("200"),
+    .c_pcie_cap_next_ptr("00"),
+    .c_msix_table_size("000"),
+    .c_msix_table_offset("0"),
     .c_msix_table_bir("1"),
-    .c_msix_pba_offset("300"),
+    .c_msix_pba_offset("0"),
     .c_msix_pba_bir("1"),
     .dsi("0"),
     .c_dsi_bool("FALSE"),

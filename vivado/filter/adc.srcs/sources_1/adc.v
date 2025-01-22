@@ -106,7 +106,6 @@ module adc (
   wire                 pcie_user_lnk_up;
   wire                 pcie_user_lnk_rate;
   wire [1:0]           pcie_user_lnk_width;
-  wire                 cfg_interrupt_msixenable;  
   
   wire                 spi_locked;
 
@@ -133,11 +132,10 @@ module adc (
   wire [127:0]         adc_d2;  
   wire [127:0]         adc_d3; 
  
-  wire                 msix_enabled;
-  wire                 msix_issue;
-  wire                 msix_clear;
-  wire [31:0]          msix_adr;
-  wire [31:0]          msix_data;  
+  wire                 pos_issue;
+  wire                 pos_clear;
+  wire [31:0]          pos_adr;
+  wire [31:0]          pos_data;  
 
 // SPI
 
@@ -411,11 +409,10 @@ pci_app pci_app_inst (
     .adc_d2(adc_d2),
     .adc_d3(adc_d3),
     
-    .msix_enabled(msix_enabled),
-    .msix_issue(msix_issue),
-    .msix_clear(msix_clear),
-    .msix_adr(msix_adr),
-    .msix_data(msix_data),
+    .pos_issue(pos_issue),
+    .pos_clear(pos_clear),
+    .pos_adr(pos_adr),
+    .pos_data(pos_data),
 
     .bar0_rd_address(pci_bar0_rd_address),
     .bar0_rd(pci_bar0_rd),
@@ -551,11 +548,10 @@ adc_app adc_app_inst (
     .d_2(adc_d2),
     .d_3(adc_d3),
 
-    .msix_enabled(msix_enabled),
-    .msix_issue(msix_issue),
-    .msix_clear(msix_clear),
-    .msix_adr(msix_adr),
-    .msix_data(msix_data),
+    .pos_issue(pos_issue),
+    .pos_clear(pos_clear),
+    .pos_adr(pos_adr),
+    .pos_data(pos_data),
   
     .bar1_rd_address(pci_bar1_rd_address),
     .bar1_rd(pci_bar1_rd),

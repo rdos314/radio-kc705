@@ -60,11 +60,9 @@ module adc_ana (
   output reg [127:0]      d_3,
 
   input wire [31:0]       time_counter,
-  output reg [31:0]       time_stamp,
 
-  input wire              msix_mask,
-  output reg              msix_issue,
-  input wire              msix_clear
+  output reg              pos_issue,
+  input wire              pos_clear
 );
 
   reg                     config_div_wnd;
@@ -281,20 +279,12 @@ module adc_ana (
   reg  [13:0]             out_B3;
 
   wire                    b_report;
-  wire [15:0]             b_amp_sin_A;
-  wire [15:0]             b_amp_cos_A;
-  wire [15:0]             b_amp_sin_B;
-  wire [15:0]             b_amp_cos_B;
   wire [15:0]             b_amp_A;
   wire [15:0]             b_amp_B;
   wire [15:0]             b_phase_A;
   wire [15:0]             b_phase_B;
 
   wire                    d_report;
-  wire [15:0]             d_amp_sin_A;
-  wire [15:0]             d_amp_cos_A;
-  wire [15:0]             d_amp_sin_B;
-  wire [15:0]             d_amp_cos_B;
   wire [15:0]             d_amp_A;
   wire [15:0]             d_amp_B;
   wire [15:0]             d_phase_A;
@@ -318,6 +308,15 @@ module adc_ana (
   reg  [15:0]             delay_curr_phase;
   wire                    delay_run;
 
+  reg                     p_report;
+  reg [16:0]              p_amp;
+  reg [15:0]              p_amp_A;
+  reg [15:0]              p_amp_B;
+  reg [15:0]              p_phase_A;
+  reg [15:0]              p_phase_B;
+  reg [15:0]              p_curr_phase_A;
+  reg [15:0]              p_curr_phase_B;
+
   reg                     fifo_wr;
   reg  [127:0]            fifo_in;
 
@@ -332,7 +331,7 @@ module adc_ana (
 
   reg                     update_adr;
 
-  reg                     msix_sig;
+  reg                     pos_sig;
 
 // clock domain crossings
 
@@ -408,10 +407,6 @@ ana_freq base (
   .in_B2(out_B2),         // input wire [13:0] in_B2
   .in_B3(out_B3),         // input wire [13:0] in_B3
   .report(b_report),      // output wire report
-  .amp_sin_A(b_amp_sin_A),// output wire [15:0] amp_sin_A
-  .amp_cos_A(b_amp_cos_A),// output wire [15:0] amp_cos_A
-  .amp_sin_B(b_amp_sin_B),// output wire [15:0] amp_sin_B
-  .amp_cos_B(b_amp_cos_B),// output wire [15:0] amp_cos_B
   .amp_A(b_amp_A),        // output wire [15:0] amp_A
   .amp_B(b_amp_B),        // output wire [15:0] amp_B
   .phase_A(b_phase_A),    // output wire [15:0] phase_A
@@ -442,10 +437,6 @@ ana_freq delayed (
   .in_B2(out_B2),         // input wire [13:0] in_B2
   .in_B3(out_B3),         // input wire [13:0] in_B3
   .report(d_report),      // output wire report
-  .amp_sin_A(d_amp_sin_A),// output wire [15:0] amp_sin_A
-  .amp_cos_A(d_amp_cos_A),// output wire [15:0] amp_cos_A
-  .amp_sin_B(d_amp_sin_B),// output wire [15:0] amp_sin_B
-  .amp_cos_B(d_amp_cos_B),// output wire [15:0] amp_cos_B
   .amp_A(d_amp_A),        // output wire [15:0] amp_A
   .amp_B(d_amp_B),        // output wire [15:0] amp_B
   .phase_A(d_phase_A),    // output wire [15:0] phase_A
@@ -1197,6 +1188,34 @@ begin : adc_ana_gen
     if (reset)
     begin
       fifo_wr <= 0;
+      p_curr_phase_A = 0;
+      p_curr_phase_B = 0;
+    end
+    else
+    begin
+      if (p_report)
+      begin
+          fifo_wr <= 1;
+          fifo_in[15:0] <= p_amp_A;        
+          fifo_in[31:16] <= p_amp_B;        
+          fifo_in[47:32] <= p_phase_A - p_curr_phase_A;
+          fifo_in[63:48] <= p_phase_B - p_curr_phase_B;
+          fifo_in[79:64] <= p_amp;        
+          fifo_in[95:80] <= p_phase_B - p_phase_A;        
+          fifo_in[127:96] <= time_counter;        
+          p_curr_phase_A = p_phase_A;
+          p_curr_phase_B = p_phase_B;
+      end
+      else
+        fifo_wr <= 0;
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      p_report <= 0;
       base_update <= 0;
       delay_update <= 0;
       adc_active <= 0;
@@ -1219,15 +1238,12 @@ begin : adc_ana_gen
 
           if (adc_active)
           begin
-            fifo_wr <= 1;
-            fifo_in[15:0] <= b_amp_A;        
-            fifo_in[31:16] <= b_amp_B;        
-            fifo_in[47:32] <= b_phase_A - base_curr_phase;
-            fifo_in[63:48] <= b_phase_B - base_curr_phase;
-            fifo_in[79:64] <= b_amp_sin_A;        
-            fifo_in[95:80] <= b_amp_cos_A;        
-            fifo_in[111:96] <= b_amp_sin_B;        
-            fifo_in[127:112] <= b_amp_cos_B;        
+            p_report <= 1;
+            p_amp = b_amp_A + b_amp_B;
+            p_amp_A = b_amp_A;
+            p_amp_B = b_amp_B;
+            p_phase_A <= b_phase_A - base_curr_phase;
+            p_phase_B <= b_phase_B - base_curr_phase;
           end
           else
           begin
@@ -1260,15 +1276,12 @@ begin : adc_ana_gen
  
             if (adc_active)
             begin
-              fifo_wr <= 1;
-              fifo_in[15:0] <= d_amp_A;        
-              fifo_in[31:16] <= d_amp_B;        
-              fifo_in[47:32] <= d_phase_A - delay_curr_phase;
-              fifo_in[63:48] <= d_phase_B - delay_curr_phase;
-              fifo_in[79:64] <= d_amp_sin_A;        
-              fifo_in[95:80] <= d_amp_cos_A;        
-              fifo_in[111:96] <= d_amp_sin_B;        
-              fifo_in[127:112] <= d_amp_cos_B;        
+              p_report <= 1;
+              p_amp = d_amp_A + d_amp_B;
+              p_amp_A = d_amp_A;
+              p_amp_B = d_amp_B;
+              p_phase_A <= d_phase_A - delay_curr_phase;
+              p_phase_B <= d_phase_B - delay_curr_phase;
             end
             else
             begin
@@ -1295,7 +1308,7 @@ begin : adc_ana_gen
           else
           begin
             has_data <= 0;
-            fifo_wr <= 0;
+            p_report <= 0;
             base_update <= 0;
             delay_update <= 0;
 
@@ -1382,8 +1395,7 @@ begin : adc_ana_gen
       d_adr <= 0;
       report <= 0;
       update_adr <= 0;
-      msix_sig <= 0;
-      time_stamp <= 0;
+      pos_sig <= 0;
     end
     else
     begin
@@ -1393,8 +1405,7 @@ begin : adc_ana_gen
         d_adr <= 0;
         report <= 0;
         update_adr <= 0;
-        msix_sig <= 0;
-        time_stamp <= 0;
+        pos_sig <= 0;
       end
       else
       begin
@@ -1425,8 +1436,7 @@ begin : adc_ana_gen
               
             if (adr[11:6] == 0)
             begin
-              msix_sig <= 1;
-              time_stamp <= time_counter;
+              pos_sig <= 1;
             end
           end          
           else
@@ -1435,7 +1445,7 @@ begin : adc_ana_gen
               adr <= adr - 1;
 
             update_adr <= 0;
-            msix_sig <= 0;
+            pos_sig <= 0;
           end
         end
       end
@@ -1469,17 +1479,16 @@ begin : adc_ana_gen
   begin
     if (pci_reset)
     begin
-      msix_issue <= 0;
+      pos_issue <= 0;
     end
     else
     begin
-      if (msix_clear)
-        msix_issue <= 0;
+      if (pos_clear)
+        pos_issue <= 0;
       else
       begin
-        if (pci_stop | msix_sig)
-          if (!msix_mask)
-            msix_issue <= 1;
+        if (pos_sig)
+          pos_issue <= 1;
       end
     end
   end

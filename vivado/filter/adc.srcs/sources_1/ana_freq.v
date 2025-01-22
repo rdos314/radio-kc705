@@ -56,11 +56,6 @@ module ana_freq (
 
   output reg              report,
 
-  output wire [15:0]      amp_sin_A,
-  output wire [15:0]      amp_cos_A,
-  output wire [15:0]      amp_sin_B,
-  output wire [15:0]      amp_cos_B,
-
   output wire [15:0]      amp_A,
   output wire [15:0]      amp_B,
 
@@ -79,6 +74,11 @@ module ana_freq (
   wire [43:0]            out_cos_A;
   wire [43:0]            out_sin_B;
   wire [43:0]            out_cos_B;
+
+  wire [15:0]            amp_sin_A;
+  wire [15:0]            amp_cos_A;
+  wire [15:0]            amp_sin_B;
+  wire [15:0]            amp_cos_B;
   
   reg                    sum_notify_A;
   reg                    sum_notify_B;

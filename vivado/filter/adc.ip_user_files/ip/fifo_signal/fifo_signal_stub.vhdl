@@ -1,8 +1,8 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Sun Feb  5 16:31:20 2023
--- Host        : Leif-I7 running 64-bit major release  (build 9200)
+-- Date        : Wed Jan 22 06:54:32 2025
+-- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode synth_stub -rename_top fifo_signal -prefix
 --               fifo_signal_ fifo_signal_stub.vhdl
 -- Design      : fifo_signal

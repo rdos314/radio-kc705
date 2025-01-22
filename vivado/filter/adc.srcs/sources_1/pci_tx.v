@@ -67,10 +67,10 @@ module pci_tx (
   input wire [127:0]        adc_d2,
   input wire [127:0]        adc_d3,
 
-  input wire                msix_issue,
-  output reg                msix_clear,
-  input wire [31:0]         msix_adr,
-  input wire [31:0]         msix_data
+  input wire                pos_issue,
+  output reg                pos_clear,
+  input wire [31:0]         pos_adr,
+  input wire [31:0]         pos_data
 );
 
 
@@ -103,7 +103,7 @@ module pci_tx (
   reg [1:0]                 adc_count;
   reg                       adc_pend;
 
-  wire [31:0]               msix_pkt_data;
+  wire [31:0]               pos_pkt_data;
 
 /*
 ila_0 ila_0_inst (
@@ -178,10 +178,10 @@ generate
     assign adc_pkt_data[111:104] = adc_data[119:112];
     assign adc_pkt_data[103:96] = adc_data[127:120];
 
-    assign msix_pkt_data[31:24] = msix_data[7:0];
-    assign msix_pkt_data[23:16] = msix_data[15:8];
-    assign msix_pkt_data[15:8] = msix_data[23:16];
-    assign msix_pkt_data[7:0] = msix_data[31:24];
+    assign pos_pkt_data[31:24] = pos_data[7:0];
+    assign pos_pkt_data[23:16] = pos_data[15:8];
+    assign pos_pkt_data[15:8] = pos_data[23:16];
+    assign pos_pkt_data[7:0] = pos_data[31:24];
 
 
     always @ ( posedge clk ) 
@@ -235,7 +235,7 @@ generate
         bar_start <= 0;
         adc_pend <= 0;
         adc_clear <= 0;
-        msix_clear <= 0;
+        pos_clear <= 0;
       end
       else
       begin
@@ -244,7 +244,7 @@ generate
           if (adc_pend)
           begin
             rd_sent <= 0;
-            msix_clear <= 0;
+            pos_clear <= 0;
 
             adc_count <= adc_count + 1;
 
@@ -277,7 +277,7 @@ generate
             begin
               rd_sent <= 0;
               bar_pend <= 0;
-              msix_clear <= 0;
+              pos_clear <= 0;
 
               s_axis_tx_tdata  <= bar_pkt_data;
               s_axis_tx_tlast <= 1;
@@ -296,7 +296,7 @@ generate
               begin
                 rd_sent <= 0;
                 bar_start <= 0;
-                msix_clear <= 0;
+                pos_clear <= 0;
 
                 s_axis_tx_tvalid <= 1;
 
@@ -353,7 +353,7 @@ generate
                 if (adc_report & !adc_clear)
                 begin
                   rd_sent <= 0;
-                  msix_clear <= 0;
+                  pos_clear <= 0;
                   adc_pend <= 1;
                   adc_data <= adc_d0;
                   adc_count <= 0;
@@ -380,15 +380,15 @@ generate
                 end
                 else
                 begin
-                  if (msix_issue & !msix_clear)
+                  if (pos_issue & !pos_clear)
                   begin
                     rd_sent <= 0;
-                    msix_clear <= 1;
+                    pos_clear <= 1;
                     s_axis_tx_tvalid <= 1;
                     s_axis_tx_tkeep[15:0] <= 16'hffff;
                     s_axis_tx_tlast <= 1;
-                    s_axis_tx_tdata[127:96] <= msix_pkt_data;       // data
-                    s_axis_tx_tdata[95:64] <= msix_adr;             // address
+                    s_axis_tx_tdata[127:96] <= pos_pkt_data;       // data
+                    s_axis_tx_tdata[95:64] <= pos_adr;             // address
                     s_axis_tx_tdata[63:48] <= req_id;               // Requester ID
                     s_axis_tx_tdata[47:40] <= 0;                    // tag
                     s_axis_tx_tdata[39:36] <= 4'b0000;              // last be
@@ -404,7 +404,7 @@ generate
                   end
                   else
                   begin
-                    msix_clear <= 0;
+                    pos_clear <= 0;
 
                     if (rd_active & !rd_sent)
                     begin
@@ -450,7 +450,7 @@ generate
         begin
           rd_sent <= 0;
           adc_clear <= 0;
-          msix_clear <= 0;
+          pos_clear <= 0;
         end
       end
     end
