@@ -51,6 +51,12 @@ module adc_ana (
   input wire              pci_on,
   output reg              pci_stop,
 
+  output reg              level_add,
+  input wire              calc,
+  output reg              done,
+  output reg [4:0]        count,
+  output reg [15:0]       level,
+
   output reg              report,
   input wire              clear,
   output reg [47:0]       adr,  
@@ -316,6 +322,11 @@ module adc_ana (
   reg [15:0]              p_phase_B;
   reg [15:0]              p_curr_phase_A;
   reg [15:0]              p_curr_phase_B;
+
+  reg [21:0]              level_sum;
+  reg [15:0]              level_mask;
+  reg [21:0]              level_divend;
+  reg [21:0]              level_curr;
 
   reg                     fifo_wr;
   reg  [127:0]            fifo_in;
@@ -1188,26 +1199,78 @@ begin : adc_ana_gen
     if (reset)
     begin
       fifo_wr <= 0;
-      p_curr_phase_A = 0;
-      p_curr_phase_B = 0;
+      p_curr_phase_A <= 0;
+      p_curr_phase_B <= 0;
+      count <= 0;
+      level_sum <= 0;
+      level_add <= 0;
     end
     else
     begin
       if (p_report)
       begin
-          fifo_wr <= 1;
-          fifo_in[15:0] <= p_amp_A;        
-          fifo_in[31:16] <= p_amp_B;        
-          fifo_in[47:32] <= p_phase_A - p_curr_phase_A;
-          fifo_in[63:48] <= p_phase_B - p_curr_phase_B;
-          fifo_in[79:64] <= p_amp;        
-          fifo_in[95:80] <= p_phase_B - p_phase_A;        
-          fifo_in[127:96] <= time_counter;        
-          p_curr_phase_A = p_phase_A;
-          p_curr_phase_B = p_phase_B;
+        fifo_wr <= 1;
+        fifo_in[15:0] <= p_amp_A;        
+        fifo_in[31:16] <= p_amp_B;        
+        fifo_in[47:32] <= p_phase_A - p_curr_phase_A;
+        fifo_in[63:48] <= p_phase_B - p_curr_phase_B;
+        fifo_in[79:64] <= p_amp[16:1];        
+        fifo_in[95:80] <= p_phase_B - p_phase_A;        
+        fifo_in[127:96] <= time_counter;        
+        p_curr_phase_A <= p_phase_A;
+        p_curr_phase_B <= p_phase_B;
+
+        count <= acc_count + 1;
+        level_sum <= level_sum + p_amp;
+        level_add <= 1;
       end
       else
+      begin
+        if (acc_clr)
+        begin
+          count <= 0;
+          level_sum <= 0;
+        end
+
+        level_add <= 0;
         fifo_wr <= 0;
+      end
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      level_mask[15] <= 1;
+      level_mask[14:0] <= 0;
+      level_divend <= level_sum;
+
+      level_curr[21:17] <= count;
+      level_curr[16:0] <= 0;
+
+      level  <= 0;
+      done <= 0;
+    end
+    else
+    begin
+      if (calc)
+      begin
+        if (level_mask)
+        begin
+          if (level_divend >= level_curr)
+          begin
+            level_divend <= level_divend - level_curr;
+            level <= level | level_mask;
+          end
+
+          level_curr <= level_curr >> 1;
+          level_mask <= level_mask >> 1;
+          done <= 0;
+        end
+        else
+          done <= 1;
+      end
     end
   end
 
@@ -1239,9 +1302,9 @@ begin : adc_ana_gen
           if (adc_active)
           begin
             p_report <= 1;
-            p_amp = b_amp_A + b_amp_B;
-            p_amp_A = b_amp_A;
-            p_amp_B = b_amp_B;
+            p_amp <= b_amp_A + b_amp_B;
+            p_amp_A <= b_amp_A;
+            p_amp_B <= b_amp_B;
             p_phase_A <= b_phase_A - base_curr_phase;
             p_phase_B <= b_phase_B - base_curr_phase;
           end
@@ -1277,9 +1340,9 @@ begin : adc_ana_gen
             if (adc_active)
             begin
               p_report <= 1;
-              p_amp = d_amp_A + d_amp_B;
-              p_amp_A = d_amp_A;
-              p_amp_B = d_amp_B;
+              p_amp <= d_amp_A + d_amp_B;
+              p_amp_A <= d_amp_A;
+              p_amp_B <= d_amp_B;
               p_phase_A <= d_phase_A - delay_curr_phase;
               p_phase_B <= d_phase_B - delay_curr_phase;
             end
