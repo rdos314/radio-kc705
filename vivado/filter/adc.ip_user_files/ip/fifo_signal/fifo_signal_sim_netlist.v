@@ -1,10 +1,10 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Wed Jan 22 06:54:32 2025
+// Date        : Fri Jan 24 20:13:29 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode funcsim -rename_top fifo_signal -prefix
-//               fifo_signal_ fifo_signal_sim_netlist.v
+// Command     : write_verilog -force -mode funcsim
+//               C:/radio/vivado/filter/adc.runs/fifo_signal_synth_1/fifo_signal_sim_netlist.v
 // Design      : fifo_signal
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -15,33 +15,30 @@
 (* CHECK_LICENSE_TYPE = "fifo_signal,fifo_generator_v13_2_5,{}" *) (* downgradeipidentifiedwarnings = "yes" *) (* x_core_info = "fifo_generator_v13_2_5,Vivado 2019.2" *) 
 (* NotValidForBitStream *)
 module fifo_signal
-   (rst,
-    wr_clk,
-    rd_clk,
+   (clk,
+    rst,
     din,
     wr_en,
     rd_en,
     dout,
     full,
     empty);
+  (* x_interface_info = "xilinx.com:signal:clock:1.0 core_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME core_clk, FREQ_HZ 100000000, PHASE 0.000, INSERT_VIP 0" *) input clk;
   input rst;
-  (* x_interface_info = "xilinx.com:signal:clock:1.0 write_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME write_clk, FREQ_HZ 188000000, PHASE 0.000, INSERT_VIP 0" *) input wr_clk;
-  (* x_interface_info = "xilinx.com:signal:clock:1.0 read_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME read_clk, FREQ_HZ 250000000, PHASE 0.000, INSERT_VIP 0" *) input rd_clk;
-  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [127:0]din;
+  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [95:0]din;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_EN" *) input wr_en;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_EN" *) input rd_en;
-  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [127:0]dout;
+  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [95:0]dout;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE FULL" *) output full;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ EMPTY" *) output empty;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
   wire empty;
   wire full;
-  wire rd_clk;
   wire rd_en;
   wire rst;
-  wire wr_clk;
   wire wr_en;
   wire NLW_U0_almost_empty_UNCONNECTED;
   wire NLW_U0_almost_full_UNCONNECTED;
@@ -192,11 +189,11 @@ module fifo_signal
   (* C_AXI_RUSER_WIDTH = "1" *) 
   (* C_AXI_TYPE = "1" *) 
   (* C_AXI_WUSER_WIDTH = "1" *) 
-  (* C_COMMON_CLOCK = "0" *) 
+  (* C_COMMON_CLOCK = "1" *) 
   (* C_COUNT_TYPE = "0" *) 
   (* C_DATA_COUNT_WIDTH = "9" *) 
   (* C_DEFAULT_VALUE = "BlankString" *) 
-  (* C_DIN_WIDTH = "128" *) 
+  (* C_DIN_WIDTH = "96" *) 
   (* C_DIN_WIDTH_AXIS = "1" *) 
   (* C_DIN_WIDTH_RACH = "32" *) 
   (* C_DIN_WIDTH_RDCH = "64" *) 
@@ -204,7 +201,7 @@ module fifo_signal
   (* C_DIN_WIDTH_WDCH = "64" *) 
   (* C_DIN_WIDTH_WRCH = "2" *) 
   (* C_DOUT_RST_VAL = "0" *) 
-  (* C_DOUT_WIDTH = "128" *) 
+  (* C_DOUT_WIDTH = "96" *) 
   (* C_ENABLE_RLOCS = "0" *) 
   (* C_ENABLE_RST_SYNC = "1" *) 
   (* C_EN_SAFETY_CKT = "0" *) 
@@ -287,14 +284,14 @@ module fifo_signal
   (* C_PRIM_FIFO_TYPE_WACH = "512x36" *) 
   (* C_PRIM_FIFO_TYPE_WDCH = "1kx36" *) 
   (* C_PRIM_FIFO_TYPE_WRCH = "512x36" *) 
-  (* C_PROG_EMPTY_THRESH_ASSERT_VAL = "5" *) 
+  (* C_PROG_EMPTY_THRESH_ASSERT_VAL = "2" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RDCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WACH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) 
-  (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "6" *) 
+  (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "3" *) 
   (* C_PROG_EMPTY_TYPE = "0" *) 
   (* C_PROG_EMPTY_TYPE_AXIS = "0" *) 
   (* C_PROG_EMPTY_TYPE_RACH = "0" *) 
@@ -302,14 +299,14 @@ module fifo_signal
   (* C_PROG_EMPTY_TYPE_WACH = "0" *) 
   (* C_PROG_EMPTY_TYPE_WDCH = "0" *) 
   (* C_PROG_EMPTY_TYPE_WRCH = "0" *) 
-  (* C_PROG_FULL_THRESH_ASSERT_VAL = "502" *) 
+  (* C_PROG_FULL_THRESH_ASSERT_VAL = "510" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_RDCH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WACH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WDCH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) 
-  (* C_PROG_FULL_THRESH_NEGATE_VAL = "501" *) 
+  (* C_PROG_FULL_THRESH_NEGATE_VAL = "509" *) 
   (* C_PROG_FULL_TYPE = "0" *) 
   (* C_PROG_FULL_TYPE_AXIS = "0" *) 
   (* C_PROG_FULL_TYPE_RACH = "0" *) 
@@ -321,7 +318,7 @@ module fifo_signal
   (* C_RDCH_TYPE = "0" *) 
   (* C_RD_DATA_COUNT_WIDTH = "9" *) 
   (* C_RD_DEPTH = "512" *) 
-  (* C_RD_FREQ = "250" *) 
+  (* C_RD_FREQ = "1" *) 
   (* C_RD_PNTR_WIDTH = "9" *) 
   (* C_REG_SLICE_MODE_AXIS = "0" *) 
   (* C_REG_SLICE_MODE_RACH = "0" *) 
@@ -360,7 +357,7 @@ module fifo_signal
   (* C_WR_DEPTH_WACH = "16" *) 
   (* C_WR_DEPTH_WDCH = "1024" *) 
   (* C_WR_DEPTH_WRCH = "16" *) 
-  (* C_WR_FREQ = "188" *) 
+  (* C_WR_FREQ = "1" *) 
   (* C_WR_PNTR_WIDTH = "9" *) 
   (* C_WR_PNTR_WIDTH_AXIS = "10" *) 
   (* C_WR_PNTR_WIDTH_RACH = "4" *) 
@@ -452,7 +449,7 @@ module fifo_signal
         .axis_wr_data_count(NLW_U0_axis_wr_data_count_UNCONNECTED[10:0]),
         .backup(1'b0),
         .backup_marker(1'b0),
-        .clk(1'b0),
+        .clk(clk),
         .data_count(NLW_U0_data_count_UNCONNECTED[8:0]),
         .dbiterr(NLW_U0_dbiterr_UNCONNECTED),
         .din(din),
@@ -527,7 +524,7 @@ module fifo_signal
         .prog_full_thresh({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .prog_full_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .prog_full_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .rd_clk(rd_clk),
+        .rd_clk(1'b0),
         .rd_data_count(NLW_U0_rd_data_count_UNCONNECTED[8:0]),
         .rd_en(rd_en),
         .rd_rst(1'b0),
@@ -596,73 +593,54 @@ module fifo_signal
         .underflow(NLW_U0_underflow_UNCONNECTED),
         .valid(NLW_U0_valid_UNCONNECTED),
         .wr_ack(NLW_U0_wr_ack_UNCONNECTED),
-        .wr_clk(wr_clk),
+        .wr_clk(1'b0),
         .wr_data_count(NLW_U0_wr_data_count_UNCONNECTED[8:0]),
         .wr_en(wr_en),
         .wr_rst(1'b0),
         .wr_rst_busy(NLW_U0_wr_rst_busy_UNCONNECTED));
 endmodule
 
+(* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
 module fifo_signal_builtin_extdepth_v6
-   (full,
-    FULL,
-    empty,
-    EMPTY,
+   (empty,
+    full,
     dout,
-    full_0,
-    empty_0,
-    rd_clk,
-    RD_EN,
-    RST,
-    wr_clk,
-    WR_EN,
+    clk,
+    rd_en,
+    rd_rst_i,
+    wr_en,
     din);
-  output full;
-  output FULL;
   output empty;
-  output EMPTY;
+  output full;
   output [71:0]dout;
-  input full_0;
-  input empty_0;
-  input rd_clk;
-  input RD_EN;
-  input RST;
-  input wr_clk;
-  input WR_EN;
+  input clk;
+  input rd_en;
+  input rd_rst_i;
+  input wr_en;
   input [71:0]din;
 
-  wire EMPTY;
-  wire FULL;
-  wire RD_EN;
-  wire RST;
-  wire WR_EN;
+  wire clk;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
   wire [71:0]din;
   wire [71:0]dout;
   wire empty;
-  wire empty_0;
   wire full;
-  wire full_0;
-  wire rd_clk;
+  wire rd_en;
+  wire rd_rst_i;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
-  wire wr_clk;
+  wire wr_en;
 
   fifo_signal_builtin_prim_v6_1 \gonep.inst_prim 
-       (.EMPTY(EMPTY),
-        .FULL(FULL),
-        .RD_EN(RD_EN),
-        .RST(RST),
-        .WR_EN(WR_EN),
+       (.clk(clk),
         .din(din),
         .dout(dout),
         .empty(empty),
-        .empty_0(empty_0),
         .full(full),
-        .full_0(full_0),
-        .rd_clk(rd_clk),
-        .wr_clk(wr_clk));
+        .rd_en(rd_en),
+        .rd_rst_i(rd_rst_i),
+        .wr_en(wr_en));
   LUT1 #(
     .INIT(2'h2)) 
     i_0
@@ -687,64 +665,36 @@ endmodule
 
 (* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
 module fifo_signal_builtin_extdepth_v6_0
-   (WR_EN,
-    FULL,
-    RD_EN,
-    EMPTY,
-    dout,
-    wr_en,
-    \dout[127] ,
+   (dout,
+    clk,
     rd_en,
-    \dout[127]_0 ,
-    rd_clk,
-    RST,
-    wr_clk,
+    rd_rst_i,
+    wr_en,
     din);
-  output WR_EN;
-  output FULL;
-  output RD_EN;
-  output EMPTY;
-  output [55:0]dout;
-  input wr_en;
-  input \dout[127] ;
+  output [23:0]dout;
+  input clk;
   input rd_en;
-  input \dout[127]_0 ;
-  input rd_clk;
-  input RST;
-  input wr_clk;
-  input [55:0]din;
+  input rd_rst_i;
+  input wr_en;
+  input [23:0]din;
 
-  wire EMPTY;
-  wire FULL;
-  wire RD_EN;
-  wire RST;
-  wire WR_EN;
+  wire clk;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
-  wire [55:0]din;
-  wire [55:0]dout;
-  wire \dout[127] ;
-  wire \dout[127]_0 ;
-  wire rd_clk;
+  wire [23:0]din;
+  wire [23:0]dout;
   wire rd_en;
+  wire rd_rst_i;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
-  wire wr_clk;
   wire wr_en;
 
   fifo_signal_builtin_prim_v6 \gonep.inst_prim 
-       (.EMPTY(EMPTY),
-        .FULL(FULL),
-        .RD_EN(RD_EN),
-        .RST(RST),
-        .WR_EN(WR_EN),
+       (.clk(clk),
         .din(din),
         .dout(dout),
-        .\dout[127] (\dout[127] ),
-        .\dout[127]_0 (\dout[127]_0 ),
-        .rd_clk(rd_clk),
         .rd_en(rd_en),
-        .wr_clk(wr_clk),
+        .rd_rst_i(rd_rst_i),
         .wr_en(wr_en));
   LUT1 #(
     .INIT(2'h2)) 
@@ -768,48 +718,30 @@ module fifo_signal_builtin_extdepth_v6_0
         .O(dbr_as_reg));
 endmodule
 
+(* ORIG_REF_NAME = "builtin_prim_v6" *) 
 module fifo_signal_builtin_prim_v6
-   (EMPTY,
-    FULL,
-    dout,
-    RD_EN,
-    WR_EN,
-    rd_clk,
-    RST,
-    wr_clk,
-    din,
-    wr_en,
-    \dout[127] ,
+   (dout,
+    clk,
     rd_en,
-    \dout[127]_0 );
-  output EMPTY;
-  output FULL;
-  output [55:0]dout;
-  output RD_EN;
-  output WR_EN;
-  input rd_clk;
-  input RST;
-  input wr_clk;
-  input [55:0]din;
-  input wr_en;
-  input \dout[127] ;
+    rd_rst_i,
+    wr_en,
+    din);
+  output [23:0]dout;
+  input clk;
   input rd_en;
-  input \dout[127]_0 ;
+  input rd_rst_i;
+  input wr_en;
+  input [23:0]din;
 
-  wire EMPTY;
-  wire FULL;
-  wire [12:9]RDCOUNT;
-  wire RD_EN;
-  wire RST;
-  wire [12:9]WRCOUNT;
-  wire WR_EN;
-  wire [2:2]dbiterr_col;
-  wire [55:0]din;
-  wire [55:0]dout;
-  wire \dout[127] ;
-  wire \dout[127]_0 ;
+  wire clk;
+  wire [23:0]din;
+  wire [23:0]dout;
   wire \gf36e1_inst.sngfifo36e1_n_100 ;
   wire \gf36e1_inst.sngfifo36e1_n_101 ;
+  wire \gf36e1_inst.sngfifo36e1_n_102 ;
+  wire \gf36e1_inst.sngfifo36e1_n_103 ;
+  wire \gf36e1_inst.sngfifo36e1_n_104 ;
+  wire \gf36e1_inst.sngfifo36e1_n_105 ;
   wire \gf36e1_inst.sngfifo36e1_n_12 ;
   wire \gf36e1_inst.sngfifo36e1_n_13 ;
   wire \gf36e1_inst.sngfifo36e1_n_14 ;
@@ -818,12 +750,14 @@ module fifo_signal_builtin_prim_v6
   wire \gf36e1_inst.sngfifo36e1_n_17 ;
   wire \gf36e1_inst.sngfifo36e1_n_18 ;
   wire \gf36e1_inst.sngfifo36e1_n_19 ;
+  wire \gf36e1_inst.sngfifo36e1_n_2 ;
   wire \gf36e1_inst.sngfifo36e1_n_20 ;
   wire \gf36e1_inst.sngfifo36e1_n_25 ;
   wire \gf36e1_inst.sngfifo36e1_n_26 ;
   wire \gf36e1_inst.sngfifo36e1_n_27 ;
   wire \gf36e1_inst.sngfifo36e1_n_28 ;
   wire \gf36e1_inst.sngfifo36e1_n_29 ;
+  wire \gf36e1_inst.sngfifo36e1_n_3 ;
   wire \gf36e1_inst.sngfifo36e1_n_30 ;
   wire \gf36e1_inst.sngfifo36e1_n_31 ;
   wire \gf36e1_inst.sngfifo36e1_n_32 ;
@@ -834,34 +768,64 @@ module fifo_signal_builtin_prim_v6
   wire \gf36e1_inst.sngfifo36e1_n_37 ;
   wire \gf36e1_inst.sngfifo36e1_n_38 ;
   wire \gf36e1_inst.sngfifo36e1_n_39 ;
+  wire \gf36e1_inst.sngfifo36e1_n_4 ;
   wire \gf36e1_inst.sngfifo36e1_n_40 ;
   wire \gf36e1_inst.sngfifo36e1_n_41 ;
   wire \gf36e1_inst.sngfifo36e1_n_42 ;
   wire \gf36e1_inst.sngfifo36e1_n_43 ;
   wire \gf36e1_inst.sngfifo36e1_n_44 ;
   wire \gf36e1_inst.sngfifo36e1_n_45 ;
+  wire \gf36e1_inst.sngfifo36e1_n_46 ;
+  wire \gf36e1_inst.sngfifo36e1_n_47 ;
+  wire \gf36e1_inst.sngfifo36e1_n_48 ;
+  wire \gf36e1_inst.sngfifo36e1_n_49 ;
   wire \gf36e1_inst.sngfifo36e1_n_5 ;
+  wire \gf36e1_inst.sngfifo36e1_n_50 ;
+  wire \gf36e1_inst.sngfifo36e1_n_51 ;
+  wire \gf36e1_inst.sngfifo36e1_n_52 ;
+  wire \gf36e1_inst.sngfifo36e1_n_53 ;
+  wire \gf36e1_inst.sngfifo36e1_n_54 ;
+  wire \gf36e1_inst.sngfifo36e1_n_55 ;
+  wire \gf36e1_inst.sngfifo36e1_n_56 ;
+  wire \gf36e1_inst.sngfifo36e1_n_57 ;
+  wire \gf36e1_inst.sngfifo36e1_n_58 ;
+  wire \gf36e1_inst.sngfifo36e1_n_59 ;
+  wire \gf36e1_inst.sngfifo36e1_n_6 ;
+  wire \gf36e1_inst.sngfifo36e1_n_60 ;
+  wire \gf36e1_inst.sngfifo36e1_n_61 ;
+  wire \gf36e1_inst.sngfifo36e1_n_62 ;
+  wire \gf36e1_inst.sngfifo36e1_n_63 ;
+  wire \gf36e1_inst.sngfifo36e1_n_64 ;
+  wire \gf36e1_inst.sngfifo36e1_n_65 ;
+  wire \gf36e1_inst.sngfifo36e1_n_66 ;
+  wire \gf36e1_inst.sngfifo36e1_n_67 ;
+  wire \gf36e1_inst.sngfifo36e1_n_68 ;
+  wire \gf36e1_inst.sngfifo36e1_n_69 ;
   wire \gf36e1_inst.sngfifo36e1_n_7 ;
+  wire \gf36e1_inst.sngfifo36e1_n_70 ;
+  wire \gf36e1_inst.sngfifo36e1_n_71 ;
+  wire \gf36e1_inst.sngfifo36e1_n_72 ;
+  wire \gf36e1_inst.sngfifo36e1_n_73 ;
   wire \gf36e1_inst.sngfifo36e1_n_98 ;
   wire \gf36e1_inst.sngfifo36e1_n_99 ;
-  wire [2:2]pe;
-  wire [2:2]pf;
-  wire rd_clk;
+  wire prog_empty_fifo;
+  wire prog_full_fifo;
   wire rd_en;
-  wire [2:2]sbiterr_col;
-  wire wr_clk;
+  wire rd_rst_i;
   wire wr_en;
   wire [7:0]\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED ;
+  wire [12:9]\NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED ;
+  wire [12:9]\NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED ;
 
   (* box_type = "PRIMITIVE" *) 
   FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h0005),
-    .ALMOST_FULL_OFFSET(13'h000A),
+    .ALMOST_EMPTY_OFFSET(13'h0002),
+    .ALMOST_FULL_OFFSET(13'h0002),
     .DATA_WIDTH(72),
-    .DO_REG(1),
+    .DO_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
-    .EN_SYN("FALSE"),
+    .EN_SYN("TRUE"),
     .FIFO_MODE("FIFO36_72"),
     .FIRST_WORD_FALL_THROUGH("FALSE"),
     .INIT(72'h000000000000000000),
@@ -874,89 +838,57 @@ module fifo_signal_builtin_prim_v6
     .SIM_DEVICE("7SERIES"),
     .SRVAL(72'h000000000000000000)) 
     \gf36e1_inst.sngfifo36e1 
-       (.ALMOSTEMPTY(pe),
-        .ALMOSTFULL(pf),
-        .DBITERR(dbiterr_col),
-        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[55:36],din[31:0]}),
-        .DIP({1'b0,1'b0,1'b0,1'b0,din[35:32]}),
-        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,dout[55:36],dout[31:0]}),
-        .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,dout[35:32]}),
+       (.ALMOSTEMPTY(prog_empty_fifo),
+        .ALMOSTFULL(prog_full_fifo),
+        .DBITERR(\gf36e1_inst.sngfifo36e1_n_2 ),
+        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din}),
+        .DIP({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,\gf36e1_inst.sngfifo36e1_n_46 ,\gf36e1_inst.sngfifo36e1_n_47 ,\gf36e1_inst.sngfifo36e1_n_48 ,\gf36e1_inst.sngfifo36e1_n_49 ,\gf36e1_inst.sngfifo36e1_n_50 ,\gf36e1_inst.sngfifo36e1_n_51 ,\gf36e1_inst.sngfifo36e1_n_52 ,\gf36e1_inst.sngfifo36e1_n_53 ,\gf36e1_inst.sngfifo36e1_n_54 ,\gf36e1_inst.sngfifo36e1_n_55 ,\gf36e1_inst.sngfifo36e1_n_56 ,\gf36e1_inst.sngfifo36e1_n_57 ,\gf36e1_inst.sngfifo36e1_n_58 ,\gf36e1_inst.sngfifo36e1_n_59 ,\gf36e1_inst.sngfifo36e1_n_60 ,\gf36e1_inst.sngfifo36e1_n_61 ,\gf36e1_inst.sngfifo36e1_n_62 ,\gf36e1_inst.sngfifo36e1_n_63 ,\gf36e1_inst.sngfifo36e1_n_64 ,\gf36e1_inst.sngfifo36e1_n_65 ,\gf36e1_inst.sngfifo36e1_n_66 ,\gf36e1_inst.sngfifo36e1_n_67 ,\gf36e1_inst.sngfifo36e1_n_68 ,\gf36e1_inst.sngfifo36e1_n_69 ,\gf36e1_inst.sngfifo36e1_n_70 ,\gf36e1_inst.sngfifo36e1_n_71 ,\gf36e1_inst.sngfifo36e1_n_72 ,\gf36e1_inst.sngfifo36e1_n_73 ,dout}),
+        .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,\gf36e1_inst.sngfifo36e1_n_102 ,\gf36e1_inst.sngfifo36e1_n_103 ,\gf36e1_inst.sngfifo36e1_n_104 ,\gf36e1_inst.sngfifo36e1_n_105 }),
         .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
-        .EMPTY(EMPTY),
-        .FULL(FULL),
+        .EMPTY(\gf36e1_inst.sngfifo36e1_n_3 ),
+        .FULL(\gf36e1_inst.sngfifo36e1_n_4 ),
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
-        .RDCLK(rd_clk),
-        .RDCOUNT({RDCOUNT,\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
-        .RDEN(RD_EN),
+        .RDCLK(clk),
+        .RDCOUNT({\NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED [12:9],\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
+        .RDEN(rd_en),
         .RDERR(\gf36e1_inst.sngfifo36e1_n_5 ),
         .REGCE(1'b0),
-        .RST(RST),
+        .RST(rd_rst_i),
         .RSTREG(1'b0),
-        .SBITERR(sbiterr_col),
-        .WRCLK(wr_clk),
-        .WRCOUNT({WRCOUNT,\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
-        .WREN(WR_EN),
+        .SBITERR(\gf36e1_inst.sngfifo36e1_n_6 ),
+        .WRCLK(clk),
+        .WRCOUNT({\NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED [12:9],\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
+        .WREN(wr_en),
         .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
-  LUT3 #(
-    .INIT(8'h02)) 
-    \gf36e1_inst.sngfifo36e1_i_1 
-       (.I0(rd_en),
-        .I1(EMPTY),
-        .I2(\dout[127]_0 ),
-        .O(RD_EN));
-  LUT3 #(
-    .INIT(8'h02)) 
-    \gf36e1_inst.sngfifo36e1_i_3 
-       (.I0(wr_en),
-        .I1(FULL),
-        .I2(\dout[127] ),
-        .O(WR_EN));
 endmodule
 
 (* ORIG_REF_NAME = "builtin_prim_v6" *) 
 module fifo_signal_builtin_prim_v6_1
-   (EMPTY,
-    FULL,
-    dout,
+   (empty,
     full,
-    empty,
-    rd_clk,
-    RD_EN,
-    RST,
-    wr_clk,
-    WR_EN,
-    din,
-    full_0,
-    empty_0);
-  output EMPTY;
-  output FULL;
-  output [71:0]dout;
-  output full;
+    dout,
+    clk,
+    rd_en,
+    rd_rst_i,
+    wr_en,
+    din);
   output empty;
-  input rd_clk;
-  input RD_EN;
-  input RST;
-  input wr_clk;
-  input WR_EN;
+  output full;
+  output [71:0]dout;
+  input clk;
+  input rd_en;
+  input rd_rst_i;
+  input wr_en;
   input [71:0]din;
-  input full_0;
-  input empty_0;
 
-  wire EMPTY;
-  wire FULL;
-  wire [12:9]RDCOUNT;
-  wire RD_EN;
-  wire RST;
-  wire [12:9]WRCOUNT;
-  wire WR_EN;
-  wire [1:1]dbiterr_col;
+  wire clk;
+  wire dbiterr_i;
   wire [71:0]din;
   wire [71:0]dout;
   wire empty;
-  wire empty_0;
   wire full;
-  wire full_0;
   wire \gf36e1_inst.sngfifo36e1_n_12 ;
   wire \gf36e1_inst.sngfifo36e1_n_13 ;
   wire \gf36e1_inst.sngfifo36e1_n_14 ;
@@ -975,36 +907,27 @@ module fifo_signal_builtin_prim_v6_1
   wire \gf36e1_inst.sngfifo36e1_n_31 ;
   wire \gf36e1_inst.sngfifo36e1_n_32 ;
   wire \gf36e1_inst.sngfifo36e1_n_33 ;
-  wire \gf36e1_inst.sngfifo36e1_n_5 ;
-  wire \gf36e1_inst.sngfifo36e1_n_7 ;
-  wire [1:1]pe;
-  wire [1:1]pf;
-  wire rd_clk;
-  wire [1:1]sbiterr_col;
-  wire wr_clk;
+  wire overflow_i;
+  wire prog_empty_fifo;
+  wire prog_full_fifo;
+  wire rd_en;
+  wire rd_rst_i;
+  wire sbiterr_i;
+  wire underflow_i;
+  wire wr_en;
   wire [7:0]\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED ;
+  wire [12:9]\NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED ;
+  wire [12:9]\NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED ;
 
-  LUT2 #(
-    .INIT(4'hE)) 
-    empty_INST_0
-       (.I0(EMPTY),
-        .I1(empty_0),
-        .O(empty));
-  LUT2 #(
-    .INIT(4'hE)) 
-    full_INST_0
-       (.I0(FULL),
-        .I1(full_0),
-        .O(full));
   (* box_type = "PRIMITIVE" *) 
   FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h0005),
-    .ALMOST_FULL_OFFSET(13'h000A),
+    .ALMOST_EMPTY_OFFSET(13'h0002),
+    .ALMOST_FULL_OFFSET(13'h0002),
     .DATA_WIDTH(72),
-    .DO_REG(1),
+    .DO_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
-    .EN_SYN("FALSE"),
+    .EN_SYN("TRUE"),
     .FIFO_MODE("FIFO36_72"),
     .FIRST_WORD_FALL_THROUGH("FALSE"),
     .INIT(72'h000000000000000000),
@@ -1017,135 +940,114 @@ module fifo_signal_builtin_prim_v6_1
     .SIM_DEVICE("7SERIES"),
     .SRVAL(72'h000000000000000000)) 
     \gf36e1_inst.sngfifo36e1 
-       (.ALMOSTEMPTY(pe),
-        .ALMOSTFULL(pf),
-        .DBITERR(dbiterr_col),
+       (.ALMOSTEMPTY(prog_empty_fifo),
+        .ALMOSTFULL(prog_full_fifo),
+        .DBITERR(dbiterr_i),
         .DI({din[67:36],din[31:0]}),
         .DIP({din[71:68],din[35:32]}),
         .DO({dout[67:36],dout[31:0]}),
         .DOP({dout[71:68],dout[35:32]}),
         .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
-        .EMPTY(EMPTY),
-        .FULL(FULL),
+        .EMPTY(empty),
+        .FULL(full),
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
-        .RDCLK(rd_clk),
-        .RDCOUNT({RDCOUNT,\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
-        .RDEN(RD_EN),
-        .RDERR(\gf36e1_inst.sngfifo36e1_n_5 ),
+        .RDCLK(clk),
+        .RDCOUNT({\NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED [12:9],\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
+        .RDEN(rd_en),
+        .RDERR(underflow_i),
         .REGCE(1'b0),
-        .RST(RST),
+        .RST(rd_rst_i),
         .RSTREG(1'b0),
-        .SBITERR(sbiterr_col),
-        .WRCLK(wr_clk),
-        .WRCOUNT({WRCOUNT,\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
-        .WREN(WR_EN),
-        .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
+        .SBITERR(sbiterr_i),
+        .WRCLK(clk),
+        .WRCOUNT({\NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED [12:9],\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
+        .WREN(wr_en),
+        .WRERR(overflow_i));
 endmodule
 
+(* ORIG_REF_NAME = "builtin_top_v6" *) 
 module fifo_signal_builtin_top_v6
-   (dout,
+   (empty,
     full,
-    empty,
-    rd_clk,
-    RST,
-    wr_clk,
-    din,
+    dout,
+    clk,
+    rd_en,
+    rd_rst_i,
     wr_en,
-    rd_en);
-  output [127:0]dout;
-  output full;
+    din);
   output empty;
-  input rd_clk;
-  input RST;
-  input wr_clk;
-  input [127:0]din;
-  input wr_en;
+  output full;
+  output [95:0]dout;
+  input clk;
   input rd_en;
+  input rd_rst_i;
+  input wr_en;
+  input [95:0]din;
 
-  wire RST;
-  wire [127:0]din;
-  wire [127:0]dout;
-  wire [2:1]emp;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
   wire empty;
-  wire [2:1]ful;
   wire full;
-  wire rd_clk;
   wire rd_en;
-  wire rd_tmp;
-  wire wr_clk;
+  wire rd_rst_i;
   wire wr_en;
-  wire wr_tmp;
 
   fifo_signal_builtin_extdepth_v6 \gextw[1].gnll_fifo.inst_extd 
-       (.EMPTY(emp[1]),
-        .FULL(ful[1]),
-        .RD_EN(rd_tmp),
-        .RST(RST),
-        .WR_EN(wr_tmp),
+       (.clk(clk),
         .din(din[71:0]),
         .dout(dout[71:0]),
         .empty(empty),
-        .empty_0(emp[2]),
         .full(full),
-        .full_0(ful[2]),
-        .rd_clk(rd_clk),
-        .wr_clk(wr_clk));
-  fifo_signal_builtin_extdepth_v6_0 \gextw[2].gnll_fifo.inst_extd 
-       (.EMPTY(emp[2]),
-        .FULL(ful[2]),
-        .RD_EN(rd_tmp),
-        .RST(RST),
-        .WR_EN(wr_tmp),
-        .din(din[127:72]),
-        .dout(dout[127:72]),
-        .\dout[127] (ful[1]),
-        .\dout[127]_0 (emp[1]),
-        .rd_clk(rd_clk),
         .rd_en(rd_en),
-        .wr_clk(wr_clk),
+        .rd_rst_i(rd_rst_i),
+        .wr_en(wr_en));
+  fifo_signal_builtin_extdepth_v6_0 \gextw[2].gnll_fifo.inst_extd 
+       (.clk(clk),
+        .din(din[95:72]),
+        .dout(dout[95:72]),
+        .rd_en(rd_en),
+        .rd_rst_i(rd_rst_i),
         .wr_en(wr_en));
 endmodule
 
+(* ORIG_REF_NAME = "fifo_generator_top" *) 
 module fifo_signal_fifo_generator_top
-   (dout,
+   (empty,
     full,
-    empty,
-    wr_clk,
-    rd_clk,
-    din,
-    rst,
+    dout,
+    clk,
+    rd_en,
     wr_en,
-    rd_en);
-  output [127:0]dout;
-  output full;
+    din,
+    rst);
   output empty;
-  input wr_clk;
-  input rd_clk;
-  input [127:0]din;
-  input rst;
-  input wr_en;
+  output full;
+  output [95:0]dout;
+  input clk;
   input rd_en;
+  input wr_en;
+  input [95:0]din;
+  input rst;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
   wire empty;
   wire full;
-  wire rd_clk;
   wire rd_en;
   wire rst;
-  wire wr_clk;
   wire wr_en;
 
   fifo_signal_fifo_generator_v13_2_5_builtin \gbi.bi 
-       (.din(din),
+       (.clk(clk),
+        .din(din),
         .dout(dout),
         .empty(empty),
         .full(full),
-        .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
-        .wr_clk(wr_clk),
         .wr_en(wr_en));
 endmodule
 
@@ -1157,11 +1059,11 @@ endmodule
 (* C_AXI_ARUSER_WIDTH = "1" *) (* C_AXI_AWUSER_WIDTH = "1" *) (* C_AXI_BUSER_WIDTH = "1" *) 
 (* C_AXI_DATA_WIDTH = "64" *) (* C_AXI_ID_WIDTH = "1" *) (* C_AXI_LEN_WIDTH = "8" *) 
 (* C_AXI_LOCK_WIDTH = "1" *) (* C_AXI_RUSER_WIDTH = "1" *) (* C_AXI_TYPE = "1" *) 
-(* C_AXI_WUSER_WIDTH = "1" *) (* C_COMMON_CLOCK = "0" *) (* C_COUNT_TYPE = "0" *) 
-(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "128" *) 
+(* C_AXI_WUSER_WIDTH = "1" *) (* C_COMMON_CLOCK = "1" *) (* C_COUNT_TYPE = "0" *) 
+(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "96" *) 
 (* C_DIN_WIDTH_AXIS = "1" *) (* C_DIN_WIDTH_RACH = "32" *) (* C_DIN_WIDTH_RDCH = "64" *) 
 (* C_DIN_WIDTH_WACH = "1" *) (* C_DIN_WIDTH_WDCH = "64" *) (* C_DIN_WIDTH_WRCH = "2" *) 
-(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "128" *) (* C_ENABLE_RLOCS = "0" *) 
+(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "96" *) (* C_ENABLE_RLOCS = "0" *) 
 (* C_ENABLE_RST_SYNC = "1" *) (* C_EN_SAFETY_CKT = "0" *) (* C_ERROR_INJECTION_TYPE = "0" *) 
 (* C_ERROR_INJECTION_TYPE_AXIS = "0" *) (* C_ERROR_INJECTION_TYPE_RACH = "0" *) (* C_ERROR_INJECTION_TYPE_RDCH = "0" *) 
 (* C_ERROR_INJECTION_TYPE_WACH = "0" *) (* C_ERROR_INJECTION_TYPE_WDCH = "0" *) (* C_ERROR_INJECTION_TYPE_WRCH = "0" *) 
@@ -1189,18 +1091,18 @@ endmodule
 (* C_PRELOAD_LATENCY = "1" *) (* C_PRELOAD_REGS = "0" *) (* C_PRIM_FIFO_TYPE = "512x72" *) 
 (* C_PRIM_FIFO_TYPE_AXIS = "1kx18" *) (* C_PRIM_FIFO_TYPE_RACH = "512x36" *) (* C_PRIM_FIFO_TYPE_RDCH = "1kx36" *) 
 (* C_PRIM_FIFO_TYPE_WACH = "512x36" *) (* C_PRIM_FIFO_TYPE_WDCH = "1kx36" *) (* C_PRIM_FIFO_TYPE_WRCH = "512x36" *) 
-(* C_PROG_EMPTY_THRESH_ASSERT_VAL = "5" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
+(* C_PROG_EMPTY_THRESH_ASSERT_VAL = "2" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
 (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RDCH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WACH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
-(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "6" *) (* C_PROG_EMPTY_TYPE = "0" *) 
+(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "3" *) (* C_PROG_EMPTY_TYPE = "0" *) 
 (* C_PROG_EMPTY_TYPE_AXIS = "0" *) (* C_PROG_EMPTY_TYPE_RACH = "0" *) (* C_PROG_EMPTY_TYPE_RDCH = "0" *) 
 (* C_PROG_EMPTY_TYPE_WACH = "0" *) (* C_PROG_EMPTY_TYPE_WDCH = "0" *) (* C_PROG_EMPTY_TYPE_WRCH = "0" *) 
-(* C_PROG_FULL_THRESH_ASSERT_VAL = "502" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
+(* C_PROG_FULL_THRESH_ASSERT_VAL = "510" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
 (* C_PROG_FULL_THRESH_ASSERT_VAL_RDCH = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_WACH = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_WDCH = "1023" *) 
-(* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) (* C_PROG_FULL_THRESH_NEGATE_VAL = "501" *) (* C_PROG_FULL_TYPE = "0" *) 
+(* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) (* C_PROG_FULL_THRESH_NEGATE_VAL = "509" *) (* C_PROG_FULL_TYPE = "0" *) 
 (* C_PROG_FULL_TYPE_AXIS = "0" *) (* C_PROG_FULL_TYPE_RACH = "0" *) (* C_PROG_FULL_TYPE_RDCH = "0" *) 
 (* C_PROG_FULL_TYPE_WACH = "0" *) (* C_PROG_FULL_TYPE_WDCH = "0" *) (* C_PROG_FULL_TYPE_WRCH = "0" *) 
 (* C_RACH_TYPE = "0" *) (* C_RDCH_TYPE = "0" *) (* C_RD_DATA_COUNT_WIDTH = "9" *) 
-(* C_RD_DEPTH = "512" *) (* C_RD_FREQ = "250" *) (* C_RD_PNTR_WIDTH = "9" *) 
+(* C_RD_DEPTH = "512" *) (* C_RD_FREQ = "1" *) (* C_RD_PNTR_WIDTH = "9" *) 
 (* C_REG_SLICE_MODE_AXIS = "0" *) (* C_REG_SLICE_MODE_RACH = "0" *) (* C_REG_SLICE_MODE_RDCH = "0" *) 
 (* C_REG_SLICE_MODE_WACH = "0" *) (* C_REG_SLICE_MODE_WDCH = "0" *) (* C_REG_SLICE_MODE_WRCH = "0" *) 
 (* C_SELECT_XPM = "0" *) (* C_SYNCHRONIZER_STAGE = "2" *) (* C_UNDERFLOW_LOW = "0" *) 
@@ -1213,10 +1115,10 @@ endmodule
 (* C_WRCH_TYPE = "0" *) (* C_WR_ACK_LOW = "0" *) (* C_WR_DATA_COUNT_WIDTH = "9" *) 
 (* C_WR_DEPTH = "512" *) (* C_WR_DEPTH_AXIS = "1024" *) (* C_WR_DEPTH_RACH = "16" *) 
 (* C_WR_DEPTH_RDCH = "1024" *) (* C_WR_DEPTH_WACH = "16" *) (* C_WR_DEPTH_WDCH = "1024" *) 
-(* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "188" *) (* C_WR_PNTR_WIDTH = "9" *) 
+(* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "1" *) (* C_WR_PNTR_WIDTH = "9" *) 
 (* C_WR_PNTR_WIDTH_AXIS = "10" *) (* C_WR_PNTR_WIDTH_RACH = "4" *) (* C_WR_PNTR_WIDTH_RDCH = "10" *) 
 (* C_WR_PNTR_WIDTH_WACH = "4" *) (* C_WR_PNTR_WIDTH_WDCH = "10" *) (* C_WR_PNTR_WIDTH_WRCH = "4" *) 
-(* C_WR_RESPONSE_LATENCY = "1" *) 
+(* C_WR_RESPONSE_LATENCY = "1" *) (* ORIG_REF_NAME = "fifo_generator_v13_2_5" *) 
 module fifo_signal_fifo_generator_v13_2_5
    (backup,
     backup_marker,
@@ -1458,7 +1360,7 @@ module fifo_signal_fifo_generator_v13_2_5
   input wr_rst;
   input rd_clk;
   input rd_rst;
-  input [127:0]din;
+  input [95:0]din;
   input wr_en;
   input rd_en;
   input [8:0]prog_empty_thresh;
@@ -1471,7 +1373,7 @@ module fifo_signal_fifo_generator_v13_2_5
   input injectdbiterr;
   input injectsbiterr;
   input sleep;
-  output [127:0]dout;
+  output [95:0]dout;
   output full;
   output almost_full;
   output wr_ack;
@@ -1683,14 +1585,13 @@ module fifo_signal_fifo_generator_v13_2_5
 
   wire \<const0> ;
   wire \<const1> ;
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
   wire empty;
   wire full;
-  wire rd_clk;
   wire rd_en;
   wire rst;
-  wire wr_clk;
   wire wr_en;
 
   assign almost_empty = \<const0> ;
@@ -2220,211 +2121,175 @@ module fifo_signal_fifo_generator_v13_2_5
   VCC VCC
        (.P(\<const1> ));
   fifo_signal_fifo_generator_v13_2_5_synth inst_fifo_gen
-       (.din(din),
-        .dout(dout),
-        .empty(empty),
-        .full(full),
-        .rd_clk(rd_clk),
-        .rd_en(rd_en),
-        .rst(rst),
-        .wr_clk(wr_clk),
-        .wr_en(wr_en));
-endmodule
-
-module fifo_signal_fifo_generator_v13_2_5_builtin
-   (dout,
-    full,
-    empty,
-    wr_clk,
-    rd_clk,
-    din,
-    rst,
-    wr_en,
-    rd_en);
-  output [127:0]dout;
-  output full;
-  output empty;
-  input wr_clk;
-  input rd_clk;
-  input [127:0]din;
-  input rst;
-  input wr_en;
-  input rd_en;
-
-  wire [127:0]din;
-  wire [127:0]dout;
-  wire empty;
-  wire full;
-  wire rd_clk;
-  wire rd_en;
-  wire rst;
-  wire wr_clk;
-  wire wr_en;
-  wire wr_rst_i;
-
-  fifo_signal_reset_builtin \g7ser_birst.rstbt 
-       (.RST(wr_rst_i),
-        .rd_clk(rd_clk),
-        .rst(rst),
-        .wr_clk(wr_clk));
-  fifo_signal_builtin_top_v6 \v7_bi_fifo.fblk 
-       (.RST(wr_rst_i),
+       (.clk(clk),
         .din(din),
         .dout(dout),
         .empty(empty),
         .full(full),
-        .rd_clk(rd_clk),
         .rd_en(rd_en),
-        .wr_clk(wr_clk),
+        .rst(rst),
         .wr_en(wr_en));
 endmodule
 
-module fifo_signal_fifo_generator_v13_2_5_synth
-   (dout,
+(* ORIG_REF_NAME = "fifo_generator_v13_2_5_builtin" *) 
+module fifo_signal_fifo_generator_v13_2_5_builtin
+   (empty,
     full,
-    empty,
-    wr_clk,
-    rd_clk,
-    din,
-    rst,
+    dout,
+    clk,
+    rd_en,
     wr_en,
-    rd_en);
-  output [127:0]dout;
-  output full;
+    din,
+    rst);
   output empty;
-  input wr_clk;
-  input rd_clk;
-  input [127:0]din;
-  input rst;
-  input wr_en;
+  output full;
+  output [95:0]dout;
+  input clk;
   input rd_en;
+  input wr_en;
+  input [95:0]din;
+  input rst;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
   wire empty;
   wire full;
-  wire rd_clk;
   wire rd_en;
+  wire rd_rst_i;
   wire rst;
-  wire wr_clk;
   wire wr_en;
 
-  fifo_signal_fifo_generator_top \gconvfifo.rf 
-       (.din(din),
+  fifo_signal_reset_builtin \g7ser_birst.rstbt 
+       (.clk(clk),
+        .rd_rst_i(rd_rst_i),
+        .rst(rst));
+  fifo_signal_builtin_top_v6 \v7_bi_fifo.fblk 
+       (.clk(clk),
+        .din(din),
         .dout(dout),
         .empty(empty),
         .full(full),
-        .rd_clk(rd_clk),
         .rd_en(rd_en),
-        .rst(rst),
-        .wr_clk(wr_clk),
+        .rd_rst_i(rd_rst_i),
         .wr_en(wr_en));
 endmodule
 
-module fifo_signal_reset_builtin
-   (RST,
-    wr_clk,
-    rst,
-    rd_clk);
-  output RST;
-  input wr_clk;
+(* ORIG_REF_NAME = "fifo_generator_v13_2_5_synth" *) 
+module fifo_signal_fifo_generator_v13_2_5_synth
+   (empty,
+    full,
+    dout,
+    clk,
+    rd_en,
+    wr_en,
+    din,
+    rst);
+  output empty;
+  output full;
+  output [95:0]dout;
+  input clk;
+  input rd_en;
+  input wr_en;
+  input [95:0]din;
   input rst;
-  input rd_clk;
 
-  wire RST;
+  wire clk;
+  wire [95:0]din;
+  wire [95:0]dout;
+  wire empty;
+  wire full;
+  wire rd_en;
+  wire rst;
+  wire wr_en;
+
+  fifo_signal_fifo_generator_top \gconvfifo.rf 
+       (.clk(clk),
+        .din(din),
+        .dout(dout),
+        .empty(empty),
+        .full(full),
+        .rd_en(rd_en),
+        .rst(rst),
+        .wr_en(wr_en));
+endmodule
+
+(* ORIG_REF_NAME = "reset_builtin" *) 
+module fifo_signal_reset_builtin
+   (rd_rst_i,
+    clk,
+    rst);
+  output rd_rst_i;
+  input clk;
+  input rst;
+
+  wire clk;
   (* async_reg = "true" *) (* msgon = "true" *) wire [5:0]power_on_rd_rst;
   (* async_reg = "true" *) (* msgon = "true" *) wire [5:0]power_on_wr_rst;
-  wire rd_clk;
+  wire rd_rst_i;
   (* async_reg = "true" *) (* msgon = "true" *) wire rd_rst_reg1;
   (* async_reg = "true" *) (* msgon = "true" *) wire rd_rst_reg2;
   wire rst;
-  wire \rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ;
-  wire \rsync.ric.wr_rst_fb_reg_n_0_[0] ;
-  wire \rsync.ric.wr_rst_reg_i_1_n_0 ;
-  wire wr_clk;
+  wire \rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0 ;
+  wire \rsync.rcc.wr_rst_fb_reg_n_0_[0] ;
+  wire \rsync.rcc.wr_rst_reg_i_1_n_0 ;
   wire wr_rst_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire wr_rst_reg1;
   (* async_reg = "true" *) (* msgon = "true" *) wire wr_rst_reg2;
 
   LUT2 #(
     .INIT(4'hE)) 
-    \gf36e1_inst.sngfifo36e1_i_2 
+    \gf36e1_inst.sngfifo36e1_i_1 
        (.I0(wr_rst_reg),
         .I1(power_on_wr_rst[0]),
-        .O(RST));
+        .O(rd_rst_i));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_0
+       (.I0(1'b0),
+        .O(rd_rst_reg1));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_1
+       (.I0(1'b0),
+        .O(rd_rst_reg2));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_2
+       (.I0(1'b1),
+        .O(power_on_rd_rst[5]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_3
+       (.I0(1'b1),
+        .O(power_on_rd_rst[4]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_4
+       (.I0(1'b1),
+        .O(power_on_rd_rst[3]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_5
+       (.I0(1'b1),
+        .O(power_on_rd_rst[2]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_6
+       (.I0(1'b1),
+        .O(power_on_rd_rst[1]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_7
+       (.I0(1'b1),
+        .O(power_on_rd_rst[0]));
   (* ASYNC_REG *) 
   (* KEEP = "yes" *) 
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[0] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[1]),
-        .Q(power_on_rd_rst[0]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[1] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[2]),
-        .Q(power_on_rd_rst[1]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[2] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[3]),
-        .Q(power_on_rd_rst[2]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[3] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[4]),
-        .Q(power_on_rd_rst[3]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[4] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[5]),
-        .Q(power_on_rd_rst[4]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[5] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(1'b0),
-        .Q(power_on_rd_rst[5]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[0] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[0] 
+       (.C(clk),
         .CE(1'b1),
         .D(power_on_wr_rst[1]),
         .Q(power_on_wr_rst[0]),
@@ -2434,8 +2299,8 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[1] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[1] 
+       (.C(clk),
         .CE(1'b1),
         .D(power_on_wr_rst[2]),
         .Q(power_on_wr_rst[1]),
@@ -2445,8 +2310,8 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[2] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[2] 
+       (.C(clk),
         .CE(1'b1),
         .D(power_on_wr_rst[3]),
         .Q(power_on_wr_rst[2]),
@@ -2456,8 +2321,8 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[3] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[3] 
+       (.C(clk),
         .CE(1'b1),
         .D(power_on_wr_rst[4]),
         .Q(power_on_wr_rst[3]),
@@ -2467,8 +2332,8 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[4] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[4] 
+       (.C(clk),
         .CE(1'b1),
         .D(power_on_wr_rst[5]),
         .Q(power_on_wr_rst[4]),
@@ -2478,62 +2343,40 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[5] 
-       (.C(wr_clk),
+    \rsync.rcc.power_on_wr_rst_reg[5] 
+       (.C(clk),
         .CE(1'b1),
         .D(1'b0),
         .Q(power_on_wr_rst[5]),
         .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
-    .INIT(1'b0)) 
-    \rsync.ric.rd_rst_reg1_reg 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(1'b0),
-        .PRE(rst),
-        .Q(rd_rst_reg1));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
-    .INIT(1'b0)) 
-    \rsync.ric.rd_rst_reg2_reg 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(rd_rst_reg1),
-        .PRE(rst),
-        .Q(rd_rst_reg2));
   FDRE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_fb_reg[0] 
-       (.C(wr_clk),
+    \rsync.rcc.wr_rst_fb_reg[0] 
+       (.C(clk),
         .CE(1'b1),
-        .D(\rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ),
-        .Q(\rsync.ric.wr_rst_fb_reg_n_0_[0] ),
+        .D(\rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0 ),
+        .Q(\rsync.rcc.wr_rst_fb_reg_n_0_[0] ),
         .R(1'b0));
-  (* srl_bus_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg " *) 
-  (* srl_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg[1]_srl4 " *) 
+  (* srl_bus_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.rcc.wr_rst_fb_reg " *) 
+  (* srl_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.rcc.wr_rst_fb_reg[1]_srl4 " *) 
   SRL16E #(
     .INIT(16'h0000)) 
-    \rsync.ric.wr_rst_fb_reg[1]_srl4 
+    \rsync.rcc.wr_rst_fb_reg[1]_srl4 
        (.A0(1'b1),
         .A1(1'b1),
         .A2(1'b0),
         .A3(1'b0),
         .CE(1'b1),
-        .CLK(wr_clk),
+        .CLK(clk),
         .D(wr_rst_reg),
-        .Q(\rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ));
+        .Q(\rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0 ));
   (* ASYNC_REG *) 
   (* KEEP = "yes" *) 
   (* msgon = "true" *) 
   FDPE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg1_reg 
-       (.C(wr_clk),
+    \rsync.rcc.wr_rst_reg1_reg 
+       (.C(clk),
         .CE(1'b1),
         .D(1'b0),
         .PRE(rst),
@@ -2543,24 +2386,24 @@ module fifo_signal_reset_builtin
   (* msgon = "true" *) 
   FDPE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg2_reg 
-       (.C(wr_clk),
+    \rsync.rcc.wr_rst_reg2_reg 
+       (.C(clk),
         .CE(1'b1),
         .D(wr_rst_reg1),
         .PRE(rst),
         .Q(wr_rst_reg2));
   LUT2 #(
     .INIT(4'h2)) 
-    \rsync.ric.wr_rst_reg_i_1 
+    \rsync.rcc.wr_rst_reg_i_1 
        (.I0(wr_rst_reg),
-        .I1(\rsync.ric.wr_rst_fb_reg_n_0_[0] ),
-        .O(\rsync.ric.wr_rst_reg_i_1_n_0 ));
+        .I1(\rsync.rcc.wr_rst_fb_reg_n_0_[0] ),
+        .O(\rsync.rcc.wr_rst_reg_i_1_n_0 ));
   FDPE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg_reg 
-       (.C(wr_clk),
+    \rsync.rcc.wr_rst_reg_reg 
+       (.C(clk),
         .CE(1'b1),
-        .D(\rsync.ric.wr_rst_reg_i_1_n_0 ),
+        .D(\rsync.rcc.wr_rst_reg_i_1_n_0 ),
         .PRE(wr_rst_reg2),
         .Q(wr_rst_reg));
 endmodule

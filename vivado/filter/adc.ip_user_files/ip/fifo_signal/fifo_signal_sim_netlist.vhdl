@@ -1,10 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Jan 22 06:54:32 2025
+-- Date        : Fri Jan 24 20:13:29 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim -rename_top fifo_signal -prefix
---               fifo_signal_ fifo_signal_sim_netlist.vhdl
+-- Command     : write_vhdl -force -mode funcsim
+--               C:/radio/vivado/filter/adc.runs/fifo_signal_synth_1/fifo_signal_sim_netlist.vhdl
 -- Design      : fifo_signal
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -16,32 +16,24 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_builtin_prim_v6 is
   port (
-    EMPTY : out STD_LOGIC;
-    FULL : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 55 downto 0 );
-    RD_EN : out STD_LOGIC;
-    WR_EN : out STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    RST : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 55 downto 0 );
-    \^wr_en\ : in STD_LOGIC;
-    \dout[127]\ : in STD_LOGIC;
-    \^rd_en\ : in STD_LOGIC;
-    \dout[127]_0\ : in STD_LOGIC
+    dout : out STD_LOGIC_VECTOR ( 23 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
+    rd_rst_i : in STD_LOGIC;
+    wr_en : in STD_LOGIC;
+    din : in STD_LOGIC_VECTOR ( 23 downto 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_builtin_prim_v6 : entity is "builtin_prim_v6";
 end fifo_signal_builtin_prim_v6;
 
 architecture STRUCTURE of fifo_signal_builtin_prim_v6 is
-  signal \^empty\ : STD_LOGIC;
-  signal \^full\ : STD_LOGIC;
-  signal RDCOUNT : STD_LOGIC_VECTOR ( 12 downto 9 );
-  signal \^rd_en_1\ : STD_LOGIC;
-  signal WRCOUNT : STD_LOGIC_VECTOR ( 12 downto 9 );
-  signal \^wr_en_1\ : STD_LOGIC;
-  signal dbiterr_col : STD_LOGIC_VECTOR ( 2 to 2 );
   signal \gf36e1_inst.sngfifo36e1_n_100\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_101\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_102\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_103\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_104\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_105\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_12\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_13\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_14\ : STD_LOGIC;
@@ -50,12 +42,14 @@ architecture STRUCTURE of fifo_signal_builtin_prim_v6 is
   signal \gf36e1_inst.sngfifo36e1_n_17\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_18\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_19\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_2\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_20\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_25\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_26\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_27\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_28\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_29\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_3\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_30\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_31\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_32\ : STD_LOGIC;
@@ -66,36 +60,63 @@ architecture STRUCTURE of fifo_signal_builtin_prim_v6 is
   signal \gf36e1_inst.sngfifo36e1_n_37\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_38\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_39\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_4\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_40\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_41\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_42\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_43\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_44\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_45\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_46\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_47\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_48\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_49\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_5\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_50\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_51\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_52\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_53\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_54\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_55\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_56\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_57\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_58\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_59\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_6\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_60\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_61\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_62\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_63\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_64\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_65\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_66\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_67\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_68\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_69\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_7\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_70\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_71\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_72\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_73\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_98\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_99\ : STD_LOGIC;
-  signal pe : STD_LOGIC_VECTOR ( 2 to 2 );
-  signal pf : STD_LOGIC_VECTOR ( 2 to 2 );
-  signal sbiterr_col : STD_LOGIC_VECTOR ( 2 to 2 );
+  signal prog_empty_fifo : STD_LOGIC;
+  signal prog_full_fifo : STD_LOGIC;
   signal \NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED\ : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal \NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED\ : STD_LOGIC_VECTOR ( 12 downto 9 );
+  signal \NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED\ : STD_LOGIC_VECTOR ( 12 downto 9 );
   attribute box_type : string;
   attribute box_type of \gf36e1_inst.sngfifo36e1\ : label is "PRIMITIVE";
 begin
-  EMPTY <= \^empty\;
-  FULL <= \^full\;
-  RD_EN <= \^rd_en_1\;
-  WR_EN <= \^wr_en_1\;
 \gf36e1_inst.sngfifo36e1\: unisim.vcomponents.FIFO36E1
     generic map(
-      ALMOST_EMPTY_OFFSET => X"0005",
-      ALMOST_FULL_OFFSET => X"000A",
+      ALMOST_EMPTY_OFFSET => X"0002",
+      ALMOST_FULL_OFFSET => X"0002",
       DATA_WIDTH => 72,
-      DO_REG => 1,
+      DO_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
-      EN_SYN => false,
+      EN_SYN => true,
       FIFO_MODE => "FIFO36_72",
       FIRST_WORD_FALL_THROUGH => false,
       INIT => X"000000000000000000",
@@ -109,14 +130,12 @@ begin
       SRVAL => X"000000000000000000"
     )
         port map (
-      ALMOSTEMPTY => pe(2),
-      ALMOSTFULL => pf(2),
-      DBITERR => dbiterr_col(2),
-      DI(63 downto 52) => B"000000000000",
-      DI(51 downto 32) => din(55 downto 36),
-      DI(31 downto 0) => din(31 downto 0),
-      DIP(7 downto 4) => B"0000",
-      DIP(3 downto 0) => din(35 downto 32),
+      ALMOSTEMPTY => prog_empty_fifo,
+      ALMOSTFULL => prog_full_fifo,
+      DBITERR => \gf36e1_inst.sngfifo36e1_n_2\,
+      DI(63 downto 24) => B"0000000000000000000000000000000000000000",
+      DI(23 downto 0) => din(23 downto 0),
+      DIP(7 downto 0) => B"00000000",
       DO(63) => \gf36e1_inst.sngfifo36e1_n_34\,
       DO(62) => \gf36e1_inst.sngfifo36e1_n_35\,
       DO(61) => \gf36e1_inst.sngfifo36e1_n_36\,
@@ -129,20 +148,50 @@ begin
       DO(54) => \gf36e1_inst.sngfifo36e1_n_43\,
       DO(53) => \gf36e1_inst.sngfifo36e1_n_44\,
       DO(52) => \gf36e1_inst.sngfifo36e1_n_45\,
-      DO(51 downto 32) => dout(55 downto 36),
-      DO(31 downto 0) => dout(31 downto 0),
+      DO(51) => \gf36e1_inst.sngfifo36e1_n_46\,
+      DO(50) => \gf36e1_inst.sngfifo36e1_n_47\,
+      DO(49) => \gf36e1_inst.sngfifo36e1_n_48\,
+      DO(48) => \gf36e1_inst.sngfifo36e1_n_49\,
+      DO(47) => \gf36e1_inst.sngfifo36e1_n_50\,
+      DO(46) => \gf36e1_inst.sngfifo36e1_n_51\,
+      DO(45) => \gf36e1_inst.sngfifo36e1_n_52\,
+      DO(44) => \gf36e1_inst.sngfifo36e1_n_53\,
+      DO(43) => \gf36e1_inst.sngfifo36e1_n_54\,
+      DO(42) => \gf36e1_inst.sngfifo36e1_n_55\,
+      DO(41) => \gf36e1_inst.sngfifo36e1_n_56\,
+      DO(40) => \gf36e1_inst.sngfifo36e1_n_57\,
+      DO(39) => \gf36e1_inst.sngfifo36e1_n_58\,
+      DO(38) => \gf36e1_inst.sngfifo36e1_n_59\,
+      DO(37) => \gf36e1_inst.sngfifo36e1_n_60\,
+      DO(36) => \gf36e1_inst.sngfifo36e1_n_61\,
+      DO(35) => \gf36e1_inst.sngfifo36e1_n_62\,
+      DO(34) => \gf36e1_inst.sngfifo36e1_n_63\,
+      DO(33) => \gf36e1_inst.sngfifo36e1_n_64\,
+      DO(32) => \gf36e1_inst.sngfifo36e1_n_65\,
+      DO(31) => \gf36e1_inst.sngfifo36e1_n_66\,
+      DO(30) => \gf36e1_inst.sngfifo36e1_n_67\,
+      DO(29) => \gf36e1_inst.sngfifo36e1_n_68\,
+      DO(28) => \gf36e1_inst.sngfifo36e1_n_69\,
+      DO(27) => \gf36e1_inst.sngfifo36e1_n_70\,
+      DO(26) => \gf36e1_inst.sngfifo36e1_n_71\,
+      DO(25) => \gf36e1_inst.sngfifo36e1_n_72\,
+      DO(24) => \gf36e1_inst.sngfifo36e1_n_73\,
+      DO(23 downto 0) => dout(23 downto 0),
       DOP(7) => \gf36e1_inst.sngfifo36e1_n_98\,
       DOP(6) => \gf36e1_inst.sngfifo36e1_n_99\,
       DOP(5) => \gf36e1_inst.sngfifo36e1_n_100\,
       DOP(4) => \gf36e1_inst.sngfifo36e1_n_101\,
-      DOP(3 downto 0) => dout(35 downto 32),
+      DOP(3) => \gf36e1_inst.sngfifo36e1_n_102\,
+      DOP(2) => \gf36e1_inst.sngfifo36e1_n_103\,
+      DOP(1) => \gf36e1_inst.sngfifo36e1_n_104\,
+      DOP(0) => \gf36e1_inst.sngfifo36e1_n_105\,
       ECCPARITY(7 downto 0) => \NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED\(7 downto 0),
-      EMPTY => \^empty\,
-      FULL => \^full\,
+      EMPTY => \gf36e1_inst.sngfifo36e1_n_3\,
+      FULL => \gf36e1_inst.sngfifo36e1_n_4\,
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
-      RDCLK => rd_clk,
-      RDCOUNT(12 downto 9) => RDCOUNT(12 downto 9),
+      RDCLK => clk,
+      RDCOUNT(12 downto 9) => \NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED\(12 downto 9),
       RDCOUNT(8) => \gf36e1_inst.sngfifo36e1_n_12\,
       RDCOUNT(7) => \gf36e1_inst.sngfifo36e1_n_13\,
       RDCOUNT(6) => \gf36e1_inst.sngfifo36e1_n_14\,
@@ -152,14 +201,14 @@ begin
       RDCOUNT(2) => \gf36e1_inst.sngfifo36e1_n_18\,
       RDCOUNT(1) => \gf36e1_inst.sngfifo36e1_n_19\,
       RDCOUNT(0) => \gf36e1_inst.sngfifo36e1_n_20\,
-      RDEN => \^rd_en_1\,
+      RDEN => rd_en,
       RDERR => \gf36e1_inst.sngfifo36e1_n_5\,
       REGCE => '0',
-      RST => RST,
+      RST => rd_rst_i,
       RSTREG => '0',
-      SBITERR => sbiterr_col(2),
-      WRCLK => wr_clk,
-      WRCOUNT(12 downto 9) => WRCOUNT(12 downto 9),
+      SBITERR => \gf36e1_inst.sngfifo36e1_n_6\,
+      WRCLK => clk,
+      WRCOUNT(12 downto 9) => \NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED\(12 downto 9),
       WRCOUNT(8) => \gf36e1_inst.sngfifo36e1_n_25\,
       WRCOUNT(7) => \gf36e1_inst.sngfifo36e1_n_26\,
       WRCOUNT(6) => \gf36e1_inst.sngfifo36e1_n_27\,
@@ -169,28 +218,8 @@ begin
       WRCOUNT(2) => \gf36e1_inst.sngfifo36e1_n_31\,
       WRCOUNT(1) => \gf36e1_inst.sngfifo36e1_n_32\,
       WRCOUNT(0) => \gf36e1_inst.sngfifo36e1_n_33\,
-      WREN => \^wr_en_1\,
+      WREN => wr_en,
       WRERR => \gf36e1_inst.sngfifo36e1_n_7\
-    );
-\gf36e1_inst.sngfifo36e1_i_1\: unisim.vcomponents.LUT3
-    generic map(
-      INIT => X"02"
-    )
-        port map (
-      I0 => \^rd_en\,
-      I1 => \^empty\,
-      I2 => \dout[127]_0\,
-      O => \^rd_en_1\
-    );
-\gf36e1_inst.sngfifo36e1_i_3\: unisim.vcomponents.LUT3
-    generic map(
-      INIT => X"02"
-    )
-        port map (
-      I0 => \^wr_en\,
-      I1 => \^full\,
-      I2 => \dout[127]\,
-      O => \^wr_en_1\
     );
 end STRUCTURE;
 library IEEE;
@@ -199,30 +228,21 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_builtin_prim_v6_1 is
   port (
-    EMPTY : out STD_LOGIC;
-    FULL : out STD_LOGIC;
+    empty : out STD_LOGIC;
+    full : out STD_LOGIC;
     dout : out STD_LOGIC_VECTOR ( 71 downto 0 );
-    \^full\ : out STD_LOGIC;
-    \^empty\ : out STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    RD_EN : in STD_LOGIC;
-    RST : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    WR_EN : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 71 downto 0 );
-    full_0 : in STD_LOGIC;
-    empty_0 : in STD_LOGIC
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
+    rd_rst_i : in STD_LOGIC;
+    wr_en : in STD_LOGIC;
+    din : in STD_LOGIC_VECTOR ( 71 downto 0 )
   );
   attribute ORIG_REF_NAME : string;
   attribute ORIG_REF_NAME of fifo_signal_builtin_prim_v6_1 : entity is "builtin_prim_v6";
 end fifo_signal_builtin_prim_v6_1;
 
 architecture STRUCTURE of fifo_signal_builtin_prim_v6_1 is
-  signal \^empty_1\ : STD_LOGIC;
-  signal \^full_1\ : STD_LOGIC;
-  signal RDCOUNT : STD_LOGIC_VECTOR ( 12 downto 9 );
-  signal WRCOUNT : STD_LOGIC_VECTOR ( 12 downto 9 );
-  signal dbiterr_col : STD_LOGIC_VECTOR ( 1 to 1 );
+  signal dbiterr_i : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_12\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_13\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_14\ : STD_LOGIC;
@@ -241,44 +261,26 @@ architecture STRUCTURE of fifo_signal_builtin_prim_v6_1 is
   signal \gf36e1_inst.sngfifo36e1_n_31\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_32\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_33\ : STD_LOGIC;
-  signal \gf36e1_inst.sngfifo36e1_n_5\ : STD_LOGIC;
-  signal \gf36e1_inst.sngfifo36e1_n_7\ : STD_LOGIC;
-  signal pe : STD_LOGIC_VECTOR ( 1 to 1 );
-  signal pf : STD_LOGIC_VECTOR ( 1 to 1 );
-  signal sbiterr_col : STD_LOGIC_VECTOR ( 1 to 1 );
+  signal overflow_i : STD_LOGIC;
+  signal prog_empty_fifo : STD_LOGIC;
+  signal prog_full_fifo : STD_LOGIC;
+  signal sbiterr_i : STD_LOGIC;
+  signal underflow_i : STD_LOGIC;
   signal \NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED\ : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal \NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED\ : STD_LOGIC_VECTOR ( 12 downto 9 );
+  signal \NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED\ : STD_LOGIC_VECTOR ( 12 downto 9 );
   attribute box_type : string;
   attribute box_type of \gf36e1_inst.sngfifo36e1\ : label is "PRIMITIVE";
 begin
-  EMPTY <= \^empty_1\;
-  FULL <= \^full_1\;
-empty_INST_0: unisim.vcomponents.LUT2
-    generic map(
-      INIT => X"E"
-    )
-        port map (
-      I0 => \^empty_1\,
-      I1 => empty_0,
-      O => \^empty\
-    );
-full_INST_0: unisim.vcomponents.LUT2
-    generic map(
-      INIT => X"E"
-    )
-        port map (
-      I0 => \^full_1\,
-      I1 => full_0,
-      O => \^full\
-    );
 \gf36e1_inst.sngfifo36e1\: unisim.vcomponents.FIFO36E1
     generic map(
-      ALMOST_EMPTY_OFFSET => X"0005",
-      ALMOST_FULL_OFFSET => X"000A",
+      ALMOST_EMPTY_OFFSET => X"0002",
+      ALMOST_FULL_OFFSET => X"0002",
       DATA_WIDTH => 72,
-      DO_REG => 1,
+      DO_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
-      EN_SYN => false,
+      EN_SYN => true,
       FIFO_MODE => "FIFO36_72",
       FIRST_WORD_FALL_THROUGH => false,
       INIT => X"000000000000000000",
@@ -292,9 +294,9 @@ full_INST_0: unisim.vcomponents.LUT2
       SRVAL => X"000000000000000000"
     )
         port map (
-      ALMOSTEMPTY => pe(1),
-      ALMOSTFULL => pf(1),
-      DBITERR => dbiterr_col(1),
+      ALMOSTEMPTY => prog_empty_fifo,
+      ALMOSTFULL => prog_full_fifo,
+      DBITERR => dbiterr_i,
       DI(63 downto 32) => din(67 downto 36),
       DI(31 downto 0) => din(31 downto 0),
       DIP(7 downto 4) => din(71 downto 68),
@@ -304,12 +306,12 @@ full_INST_0: unisim.vcomponents.LUT2
       DOP(7 downto 4) => dout(71 downto 68),
       DOP(3 downto 0) => dout(35 downto 32),
       ECCPARITY(7 downto 0) => \NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED\(7 downto 0),
-      EMPTY => \^empty_1\,
-      FULL => \^full_1\,
+      EMPTY => empty,
+      FULL => full,
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
-      RDCLK => rd_clk,
-      RDCOUNT(12 downto 9) => RDCOUNT(12 downto 9),
+      RDCLK => clk,
+      RDCOUNT(12 downto 9) => \NLW_gf36e1_inst.sngfifo36e1_RDCOUNT_UNCONNECTED\(12 downto 9),
       RDCOUNT(8) => \gf36e1_inst.sngfifo36e1_n_12\,
       RDCOUNT(7) => \gf36e1_inst.sngfifo36e1_n_13\,
       RDCOUNT(6) => \gf36e1_inst.sngfifo36e1_n_14\,
@@ -319,14 +321,14 @@ full_INST_0: unisim.vcomponents.LUT2
       RDCOUNT(2) => \gf36e1_inst.sngfifo36e1_n_18\,
       RDCOUNT(1) => \gf36e1_inst.sngfifo36e1_n_19\,
       RDCOUNT(0) => \gf36e1_inst.sngfifo36e1_n_20\,
-      RDEN => RD_EN,
-      RDERR => \gf36e1_inst.sngfifo36e1_n_5\,
+      RDEN => rd_en,
+      RDERR => underflow_i,
       REGCE => '0',
-      RST => RST,
+      RST => rd_rst_i,
       RSTREG => '0',
-      SBITERR => sbiterr_col(1),
-      WRCLK => wr_clk,
-      WRCOUNT(12 downto 9) => WRCOUNT(12 downto 9),
+      SBITERR => sbiterr_i,
+      WRCLK => clk,
+      WRCOUNT(12 downto 9) => \NLW_gf36e1_inst.sngfifo36e1_WRCOUNT_UNCONNECTED\(12 downto 9),
       WRCOUNT(8) => \gf36e1_inst.sngfifo36e1_n_25\,
       WRCOUNT(7) => \gf36e1_inst.sngfifo36e1_n_26\,
       WRCOUNT(6) => \gf36e1_inst.sngfifo36e1_n_27\,
@@ -336,8 +338,8 @@ full_INST_0: unisim.vcomponents.LUT2
       WRCOUNT(2) => \gf36e1_inst.sngfifo36e1_n_31\,
       WRCOUNT(1) => \gf36e1_inst.sngfifo36e1_n_32\,
       WRCOUNT(0) => \gf36e1_inst.sngfifo36e1_n_33\,
-      WREN => WR_EN,
-      WRERR => \gf36e1_inst.sngfifo36e1_n_7\
+      WREN => wr_en,
+      WRERR => overflow_i
     );
 end STRUCTURE;
 library IEEE;
@@ -346,11 +348,12 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_reset_builtin is
   port (
-    RST : out STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    \^rst\ : in STD_LOGIC;
-    rd_clk : in STD_LOGIC
+    rd_rst_i : out STD_LOGIC;
+    clk : in STD_LOGIC;
+    rst : in STD_LOGIC
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_reset_builtin : entity is "reset_builtin";
 end fifo_signal_reset_builtin;
 
 architecture STRUCTURE of fifo_signal_reset_builtin is
@@ -368,9 +371,9 @@ architecture STRUCTURE of fifo_signal_reset_builtin is
   signal rd_rst_reg2 : STD_LOGIC;
   attribute async_reg of rd_rst_reg2 : signal is "true";
   attribute msgon of rd_rst_reg2 : signal is "true";
-  signal \rsync.ric.wr_rst_fb_reg[1]_srl4_n_0\ : STD_LOGIC;
-  signal \rsync.ric.wr_rst_fb_reg_n_0_[0]\ : STD_LOGIC;
-  signal \rsync.ric.wr_rst_reg_i_1_n_0\ : STD_LOGIC;
+  signal \rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0\ : STD_LOGIC;
+  signal \rsync.rcc.wr_rst_fb_reg_n_0_[0]\ : STD_LOGIC;
+  signal \rsync.rcc.wr_rst_reg_i_1_n_0\ : STD_LOGIC;
   signal wr_rst_reg : STD_LOGIC;
   signal wr_rst_reg1 : STD_LOGIC;
   attribute async_reg of wr_rst_reg1 : signal is "true";
@@ -379,235 +382,187 @@ architecture STRUCTURE of fifo_signal_reset_builtin is
   attribute async_reg of wr_rst_reg2 : signal is "true";
   attribute msgon of wr_rst_reg2 : signal is "true";
   attribute ASYNC_REG_boolean : boolean;
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[0]\ : label is std.standard.true;
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[0]\ : label is std.standard.true;
   attribute KEEP : string;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[0]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[0]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[1]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[1]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[1]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[2]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[2]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[2]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[3]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[3]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[3]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[4]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[4]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[4]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_rd_rst_reg[5]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_rd_rst_reg[5]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_rd_rst_reg[5]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[0]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[0]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[0]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[1]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[1]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[1]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[2]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[2]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[2]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[3]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[3]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[3]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[4]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[4]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[4]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.power_on_wr_rst_reg[5]\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.power_on_wr_rst_reg[5]\ : label is "yes";
-  attribute msgon of \rsync.ric.power_on_wr_rst_reg[5]\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.rd_rst_reg1_reg\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.rd_rst_reg1_reg\ : label is "yes";
-  attribute msgon of \rsync.ric.rd_rst_reg1_reg\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.rd_rst_reg2_reg\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.rd_rst_reg2_reg\ : label is "yes";
-  attribute msgon of \rsync.ric.rd_rst_reg2_reg\ : label is "true";
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[0]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[0]\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[1]\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[1]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[1]\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[2]\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[2]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[2]\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[3]\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[3]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[3]\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[4]\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[4]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[4]\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.power_on_wr_rst_reg[5]\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.power_on_wr_rst_reg[5]\ : label is "yes";
+  attribute msgon of \rsync.rcc.power_on_wr_rst_reg[5]\ : label is "true";
   attribute srl_bus_name : string;
-  attribute srl_bus_name of \rsync.ric.wr_rst_fb_reg[1]_srl4\ : label is "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg ";
+  attribute srl_bus_name of \rsync.rcc.wr_rst_fb_reg[1]_srl4\ : label is "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.rcc.wr_rst_fb_reg ";
   attribute srl_name : string;
-  attribute srl_name of \rsync.ric.wr_rst_fb_reg[1]_srl4\ : label is "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg[1]_srl4 ";
-  attribute ASYNC_REG_boolean of \rsync.ric.wr_rst_reg1_reg\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.wr_rst_reg1_reg\ : label is "yes";
-  attribute msgon of \rsync.ric.wr_rst_reg1_reg\ : label is "true";
-  attribute ASYNC_REG_boolean of \rsync.ric.wr_rst_reg2_reg\ : label is std.standard.true;
-  attribute KEEP of \rsync.ric.wr_rst_reg2_reg\ : label is "yes";
-  attribute msgon of \rsync.ric.wr_rst_reg2_reg\ : label is "true";
+  attribute srl_name of \rsync.rcc.wr_rst_fb_reg[1]_srl4\ : label is "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.rcc.wr_rst_fb_reg[1]_srl4 ";
+  attribute ASYNC_REG_boolean of \rsync.rcc.wr_rst_reg1_reg\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.wr_rst_reg1_reg\ : label is "yes";
+  attribute msgon of \rsync.rcc.wr_rst_reg1_reg\ : label is "true";
+  attribute ASYNC_REG_boolean of \rsync.rcc.wr_rst_reg2_reg\ : label is std.standard.true;
+  attribute KEEP of \rsync.rcc.wr_rst_reg2_reg\ : label is "yes";
+  attribute msgon of \rsync.rcc.wr_rst_reg2_reg\ : label is "true";
 begin
-\gf36e1_inst.sngfifo36e1_i_2\: unisim.vcomponents.LUT2
+\gf36e1_inst.sngfifo36e1_i_1\: unisim.vcomponents.LUT2
     generic map(
       INIT => X"E"
     )
         port map (
       I0 => wr_rst_reg,
       I1 => power_on_wr_rst(0),
-      O => RST
+      O => rd_rst_i
     );
-\rsync.ric.power_on_rd_rst_reg[0]\: unisim.vcomponents.FDRE
+i_0: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '0',
+      O => rd_rst_reg1
+    );
+i_1: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '0',
+      O => rd_rst_reg2
+    );
+i_2: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(5)
+    );
+i_3: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(4)
+    );
+i_4: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(3)
+    );
+i_5: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(2)
+    );
+i_6: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(1)
+    );
+i_7: unisim.vcomponents.LUT1
+    generic map(
+      INIT => X"2"
+    )
+        port map (
+      I0 => '1',
+      O => power_on_rd_rst(0)
+    );
+\rsync.rcc.power_on_wr_rst_reg[0]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => rd_clk,
-      CE => '1',
-      D => power_on_rd_rst(1),
-      Q => power_on_rd_rst(0),
-      R => '0'
-    );
-\rsync.ric.power_on_rd_rst_reg[1]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => power_on_rd_rst(2),
-      Q => power_on_rd_rst(1),
-      R => '0'
-    );
-\rsync.ric.power_on_rd_rst_reg[2]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => power_on_rd_rst(3),
-      Q => power_on_rd_rst(2),
-      R => '0'
-    );
-\rsync.ric.power_on_rd_rst_reg[3]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => power_on_rd_rst(4),
-      Q => power_on_rd_rst(3),
-      R => '0'
-    );
-\rsync.ric.power_on_rd_rst_reg[4]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => power_on_rd_rst(5),
-      Q => power_on_rd_rst(4),
-      R => '0'
-    );
-\rsync.ric.power_on_rd_rst_reg[5]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => '0',
-      Q => power_on_rd_rst(5),
-      R => '0'
-    );
-\rsync.ric.power_on_wr_rst_reg[0]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '1'
-    )
-        port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => power_on_wr_rst(1),
       Q => power_on_wr_rst(0),
       R => '0'
     );
-\rsync.ric.power_on_wr_rst_reg[1]\: unisim.vcomponents.FDRE
+\rsync.rcc.power_on_wr_rst_reg[1]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => power_on_wr_rst(2),
       Q => power_on_wr_rst(1),
       R => '0'
     );
-\rsync.ric.power_on_wr_rst_reg[2]\: unisim.vcomponents.FDRE
+\rsync.rcc.power_on_wr_rst_reg[2]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => power_on_wr_rst(3),
       Q => power_on_wr_rst(2),
       R => '0'
     );
-\rsync.ric.power_on_wr_rst_reg[3]\: unisim.vcomponents.FDRE
+\rsync.rcc.power_on_wr_rst_reg[3]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => power_on_wr_rst(4),
       Q => power_on_wr_rst(3),
       R => '0'
     );
-\rsync.ric.power_on_wr_rst_reg[4]\: unisim.vcomponents.FDRE
+\rsync.rcc.power_on_wr_rst_reg[4]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => power_on_wr_rst(5),
       Q => power_on_wr_rst(4),
       R => '0'
     );
-\rsync.ric.power_on_wr_rst_reg[5]\: unisim.vcomponents.FDRE
+\rsync.rcc.power_on_wr_rst_reg[5]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '1'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => '0',
       Q => power_on_wr_rst(5),
       R => '0'
     );
-\rsync.ric.rd_rst_reg1_reg\: unisim.vcomponents.FDPE
+\rsync.rcc.wr_rst_fb_reg[0]\: unisim.vcomponents.FDRE
     generic map(
       INIT => '0'
     )
         port map (
-      C => rd_clk,
+      C => clk,
       CE => '1',
-      D => '0',
-      PRE => \^rst\,
-      Q => rd_rst_reg1
-    );
-\rsync.ric.rd_rst_reg2_reg\: unisim.vcomponents.FDPE
-    generic map(
-      INIT => '0'
-    )
-        port map (
-      C => rd_clk,
-      CE => '1',
-      D => rd_rst_reg1,
-      PRE => \^rst\,
-      Q => rd_rst_reg2
-    );
-\rsync.ric.wr_rst_fb_reg[0]\: unisim.vcomponents.FDRE
-    generic map(
-      INIT => '0'
-    )
-        port map (
-      C => wr_clk,
-      CE => '1',
-      D => \rsync.ric.wr_rst_fb_reg[1]_srl4_n_0\,
-      Q => \rsync.ric.wr_rst_fb_reg_n_0_[0]\,
+      D => \rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0\,
+      Q => \rsync.rcc.wr_rst_fb_reg_n_0_[0]\,
       R => '0'
     );
-\rsync.ric.wr_rst_fb_reg[1]_srl4\: unisim.vcomponents.SRL16E
+\rsync.rcc.wr_rst_fb_reg[1]_srl4\: unisim.vcomponents.SRL16E
     generic map(
       INIT => X"0000"
     )
@@ -617,49 +572,49 @@ begin
       A2 => '0',
       A3 => '0',
       CE => '1',
-      CLK => wr_clk,
+      CLK => clk,
       D => wr_rst_reg,
-      Q => \rsync.ric.wr_rst_fb_reg[1]_srl4_n_0\
+      Q => \rsync.rcc.wr_rst_fb_reg[1]_srl4_n_0\
     );
-\rsync.ric.wr_rst_reg1_reg\: unisim.vcomponents.FDPE
+\rsync.rcc.wr_rst_reg1_reg\: unisim.vcomponents.FDPE
     generic map(
       INIT => '0'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => '0',
-      PRE => \^rst\,
+      PRE => rst,
       Q => wr_rst_reg1
     );
-\rsync.ric.wr_rst_reg2_reg\: unisim.vcomponents.FDPE
+\rsync.rcc.wr_rst_reg2_reg\: unisim.vcomponents.FDPE
     generic map(
       INIT => '0'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
       D => wr_rst_reg1,
-      PRE => \^rst\,
+      PRE => rst,
       Q => wr_rst_reg2
     );
-\rsync.ric.wr_rst_reg_i_1\: unisim.vcomponents.LUT2
+\rsync.rcc.wr_rst_reg_i_1\: unisim.vcomponents.LUT2
     generic map(
       INIT => X"2"
     )
         port map (
       I0 => wr_rst_reg,
-      I1 => \rsync.ric.wr_rst_fb_reg_n_0_[0]\,
-      O => \rsync.ric.wr_rst_reg_i_1_n_0\
+      I1 => \rsync.rcc.wr_rst_fb_reg_n_0_[0]\,
+      O => \rsync.rcc.wr_rst_reg_i_1_n_0\
     );
-\rsync.ric.wr_rst_reg_reg\: unisim.vcomponents.FDPE
+\rsync.rcc.wr_rst_reg_reg\: unisim.vcomponents.FDPE
     generic map(
       INIT => '0'
     )
         port map (
-      C => wr_clk,
+      C => clk,
       CE => '1',
-      D => \rsync.ric.wr_rst_reg_i_1_n_0\,
+      D => \rsync.rcc.wr_rst_reg_i_1_n_0\,
       PRE => wr_rst_reg2,
       Q => wr_rst_reg
     );
@@ -670,20 +625,17 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_builtin_extdepth_v6 is
   port (
-    \^full\ : out STD_LOGIC;
-    FULL : out STD_LOGIC;
-    \^empty\ : out STD_LOGIC;
-    EMPTY : out STD_LOGIC;
+    empty : out STD_LOGIC;
+    full : out STD_LOGIC;
     dout : out STD_LOGIC_VECTOR ( 71 downto 0 );
-    full_0 : in STD_LOGIC;
-    empty_0 : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    RD_EN : in STD_LOGIC;
-    RST : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    WR_EN : in STD_LOGIC;
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
+    rd_rst_i : in STD_LOGIC;
+    wr_en : in STD_LOGIC;
     din : in STD_LOGIC_VECTOR ( 71 downto 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_builtin_extdepth_v6 : entity is "builtin_extdepth_v6";
 end fifo_signal_builtin_extdepth_v6;
 
 architecture STRUCTURE of fifo_signal_builtin_extdepth_v6 is
@@ -704,19 +656,14 @@ architecture STRUCTURE of fifo_signal_builtin_extdepth_v6 is
 begin
 \gonep.inst_prim\: entity work.fifo_signal_builtin_prim_v6_1
      port map (
-      EMPTY => EMPTY,
-      FULL => FULL,
-      RD_EN => RD_EN,
-      RST => RST,
-      WR_EN => WR_EN,
+      clk => clk,
       din(71 downto 0) => din(71 downto 0),
       dout(71 downto 0) => dout(71 downto 0),
-      \^empty\ => \^empty\,
-      empty_0 => empty_0,
-      \^full\ => \^full\,
-      full_0 => full_0,
-      rd_clk => rd_clk,
-      wr_clk => wr_clk
+      empty => empty,
+      full => full,
+      rd_en => rd_en,
+      rd_rst_i => rd_rst_i,
+      wr_en => wr_en
     );
 i_0: unisim.vcomponents.LUT1
     generic map(
@@ -757,19 +704,12 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_builtin_extdepth_v6_0 is
   port (
-    WR_EN : out STD_LOGIC;
-    FULL : out STD_LOGIC;
-    RD_EN : out STD_LOGIC;
-    EMPTY : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 55 downto 0 );
-    \^wr_en\ : in STD_LOGIC;
-    \dout[127]\ : in STD_LOGIC;
-    \^rd_en\ : in STD_LOGIC;
-    \dout[127]_0\ : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    RST : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 55 downto 0 )
+    dout : out STD_LOGIC_VECTOR ( 23 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
+    rd_rst_i : in STD_LOGIC;
+    wr_en : in STD_LOGIC;
+    din : in STD_LOGIC_VECTOR ( 23 downto 0 )
   );
   attribute ORIG_REF_NAME : string;
   attribute ORIG_REF_NAME of fifo_signal_builtin_extdepth_v6_0 : entity is "builtin_extdepth_v6";
@@ -793,19 +733,12 @@ architecture STRUCTURE of fifo_signal_builtin_extdepth_v6_0 is
 begin
 \gonep.inst_prim\: entity work.fifo_signal_builtin_prim_v6
      port map (
-      EMPTY => EMPTY,
-      FULL => FULL,
-      RD_EN => RD_EN,
-      RST => RST,
-      WR_EN => WR_EN,
-      din(55 downto 0) => din(55 downto 0),
-      dout(55 downto 0) => dout(55 downto 0),
-      \dout[127]\ => \dout[127]\,
-      \dout[127]_0\ => \dout[127]_0\,
-      rd_clk => rd_clk,
-      \^rd_en\ => \^rd_en\,
-      wr_clk => wr_clk,
-      \^wr_en\ => \^wr_en\
+      clk => clk,
+      din(23 downto 0) => din(23 downto 0),
+      dout(23 downto 0) => dout(23 downto 0),
+      rd_en => rd_en,
+      rd_rst_i => rd_rst_i,
+      wr_en => wr_en
     );
 i_0: unisim.vcomponents.LUT1
     generic map(
@@ -846,55 +779,40 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_builtin_top_v6 is
   port (
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
-    full : out STD_LOGIC;
     empty : out STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    RST : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
+    full : out STD_LOGIC;
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
+    rd_rst_i : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    rd_en : in STD_LOGIC
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_builtin_top_v6 : entity is "builtin_top_v6";
 end fifo_signal_builtin_top_v6;
 
 architecture STRUCTURE of fifo_signal_builtin_top_v6 is
-  signal emp : STD_LOGIC_VECTOR ( 2 downto 1 );
-  signal ful : STD_LOGIC_VECTOR ( 2 downto 1 );
-  signal rd_tmp : STD_LOGIC;
-  signal wr_tmp : STD_LOGIC;
 begin
 \gextw[1].gnll_fifo.inst_extd\: entity work.fifo_signal_builtin_extdepth_v6
      port map (
-      EMPTY => emp(1),
-      FULL => ful(1),
-      RD_EN => rd_tmp,
-      RST => RST,
-      WR_EN => wr_tmp,
+      clk => clk,
       din(71 downto 0) => din(71 downto 0),
       dout(71 downto 0) => dout(71 downto 0),
-      \^empty\ => empty,
-      empty_0 => emp(2),
-      \^full\ => full,
-      full_0 => ful(2),
-      rd_clk => rd_clk,
-      wr_clk => wr_clk
+      empty => empty,
+      full => full,
+      rd_en => rd_en,
+      rd_rst_i => rd_rst_i,
+      wr_en => wr_en
     );
 \gextw[2].gnll_fifo.inst_extd\: entity work.fifo_signal_builtin_extdepth_v6_0
      port map (
-      EMPTY => emp(2),
-      FULL => ful(2),
-      RD_EN => rd_tmp,
-      RST => RST,
-      WR_EN => wr_tmp,
-      din(55 downto 0) => din(127 downto 72),
-      dout(55 downto 0) => dout(127 downto 72),
-      \dout[127]\ => ful(1),
-      \dout[127]_0\ => emp(1),
-      rd_clk => rd_clk,
-      \^rd_en\ => rd_en,
-      wr_clk => wr_clk,
-      \^wr_en\ => wr_en
+      clk => clk,
+      din(23 downto 0) => din(95 downto 72),
+      dout(23 downto 0) => dout(95 downto 72),
+      rd_en => rd_en,
+      rd_rst_i => rd_rst_i,
+      wr_en => wr_en
     );
 end STRUCTURE;
 library IEEE;
@@ -903,38 +821,37 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_fifo_generator_v13_2_5_builtin is
   port (
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
-    full : out STD_LOGIC;
     empty : out STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
-    rst : in STD_LOGIC;
+    full : out STD_LOGIC;
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    rd_en : in STD_LOGIC
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 );
+    rst : in STD_LOGIC
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_fifo_generator_v13_2_5_builtin : entity is "fifo_generator_v13_2_5_builtin";
 end fifo_signal_fifo_generator_v13_2_5_builtin;
 
 architecture STRUCTURE of fifo_signal_fifo_generator_v13_2_5_builtin is
-  signal wr_rst_i : STD_LOGIC;
+  signal rd_rst_i : STD_LOGIC;
 begin
 \g7ser_birst.rstbt\: entity work.fifo_signal_reset_builtin
      port map (
-      RST => wr_rst_i,
-      rd_clk => rd_clk,
-      \^rst\ => rst,
-      wr_clk => wr_clk
+      clk => clk,
+      rd_rst_i => rd_rst_i,
+      rst => rst
     );
 \v7_bi_fifo.fblk\: entity work.fifo_signal_builtin_top_v6
      port map (
-      RST => wr_rst_i,
-      din(127 downto 0) => din(127 downto 0),
-      dout(127 downto 0) => dout(127 downto 0),
+      clk => clk,
+      din(95 downto 0) => din(95 downto 0),
+      dout(95 downto 0) => dout(95 downto 0),
       empty => empty,
       full => full,
-      rd_clk => rd_clk,
       rd_en => rd_en,
-      wr_clk => wr_clk,
+      rd_rst_i => rd_rst_i,
       wr_en => wr_en
     );
 end STRUCTURE;
@@ -944,30 +861,30 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_fifo_generator_top is
   port (
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
-    full : out STD_LOGIC;
     empty : out STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
-    rst : in STD_LOGIC;
+    full : out STD_LOGIC;
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    rd_en : in STD_LOGIC
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 );
+    rst : in STD_LOGIC
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_fifo_generator_top : entity is "fifo_generator_top";
 end fifo_signal_fifo_generator_top;
 
 architecture STRUCTURE of fifo_signal_fifo_generator_top is
 begin
 \gbi.bi\: entity work.fifo_signal_fifo_generator_v13_2_5_builtin
      port map (
-      din(127 downto 0) => din(127 downto 0),
-      dout(127 downto 0) => dout(127 downto 0),
+      clk => clk,
+      din(95 downto 0) => din(95 downto 0),
+      dout(95 downto 0) => dout(95 downto 0),
       empty => empty,
       full => full,
-      rd_clk => rd_clk,
       rd_en => rd_en,
       rst => rst,
-      wr_clk => wr_clk,
       wr_en => wr_en
     );
 end STRUCTURE;
@@ -977,30 +894,30 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal_fifo_generator_v13_2_5_synth is
   port (
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
-    full : out STD_LOGIC;
     empty : out STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
-    rst : in STD_LOGIC;
+    full : out STD_LOGIC;
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
+    clk : in STD_LOGIC;
+    rd_en : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    rd_en : in STD_LOGIC
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 );
+    rst : in STD_LOGIC
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_fifo_generator_v13_2_5_synth : entity is "fifo_generator_v13_2_5_synth";
 end fifo_signal_fifo_generator_v13_2_5_synth;
 
 architecture STRUCTURE of fifo_signal_fifo_generator_v13_2_5_synth is
 begin
 \gconvfifo.rf\: entity work.fifo_signal_fifo_generator_top
      port map (
-      din(127 downto 0) => din(127 downto 0),
-      dout(127 downto 0) => dout(127 downto 0),
+      clk => clk,
+      din(95 downto 0) => din(95 downto 0),
+      dout(95 downto 0) => dout(95 downto 0),
       empty => empty,
       full => full,
-      rd_clk => rd_clk,
       rd_en => rd_en,
       rst => rst,
-      wr_clk => wr_clk,
       wr_en => wr_en
     );
 end STRUCTURE;
@@ -1019,7 +936,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
     wr_rst : in STD_LOGIC;
     rd_clk : in STD_LOGIC;
     rd_rst : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
     prog_empty_thresh : in STD_LOGIC_VECTOR ( 8 downto 0 );
@@ -1032,7 +949,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
     injectdbiterr : in STD_LOGIC;
     injectsbiterr : in STD_LOGIC;
     sleep : in STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
     full : out STD_LOGIC;
     almost_full : out STD_LOGIC;
     wr_ack : out STD_LOGIC;
@@ -1293,7 +1210,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_AXI_WUSER_WIDTH : integer;
   attribute C_AXI_WUSER_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
   attribute C_COMMON_CLOCK : integer;
-  attribute C_COMMON_CLOCK of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
+  attribute C_COMMON_CLOCK of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
   attribute C_COUNT_TYPE : integer;
   attribute C_COUNT_TYPE of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
   attribute C_DATA_COUNT_WIDTH : integer;
@@ -1301,7 +1218,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_DEFAULT_VALUE : string;
   attribute C_DEFAULT_VALUE of fifo_signal_fifo_generator_v13_2_5 : entity is "BlankString";
   attribute C_DIN_WIDTH : integer;
-  attribute C_DIN_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 128;
+  attribute C_DIN_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 96;
   attribute C_DIN_WIDTH_AXIS : integer;
   attribute C_DIN_WIDTH_AXIS of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
   attribute C_DIN_WIDTH_RACH : integer;
@@ -1317,7 +1234,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_DOUT_RST_VAL : string;
   attribute C_DOUT_RST_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is "0";
   attribute C_DOUT_WIDTH : integer;
-  attribute C_DOUT_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 128;
+  attribute C_DOUT_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 96;
   attribute C_ENABLE_RLOCS : integer;
   attribute C_ENABLE_RLOCS of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
   attribute C_ENABLE_RST_SYNC : integer;
@@ -1483,7 +1400,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_PRIM_FIFO_TYPE_WRCH : string;
   attribute C_PRIM_FIFO_TYPE_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is "512x36";
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL : integer;
-  attribute C_PROG_EMPTY_THRESH_ASSERT_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 5;
+  attribute C_PROG_EMPTY_THRESH_ASSERT_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 2;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS : integer;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS of fifo_signal_fifo_generator_v13_2_5 : entity is 1022;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH : integer;
@@ -1497,7 +1414,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH : integer;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is 1022;
   attribute C_PROG_EMPTY_THRESH_NEGATE_VAL : integer;
-  attribute C_PROG_EMPTY_THRESH_NEGATE_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 6;
+  attribute C_PROG_EMPTY_THRESH_NEGATE_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 3;
   attribute C_PROG_EMPTY_TYPE : integer;
   attribute C_PROG_EMPTY_TYPE of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
   attribute C_PROG_EMPTY_TYPE_AXIS : integer;
@@ -1513,7 +1430,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_PROG_EMPTY_TYPE_WRCH : integer;
   attribute C_PROG_EMPTY_TYPE_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL : integer;
-  attribute C_PROG_FULL_THRESH_ASSERT_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 502;
+  attribute C_PROG_FULL_THRESH_ASSERT_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 510;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_AXIS : integer;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_AXIS of fifo_signal_fifo_generator_v13_2_5 : entity is 1023;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_RACH : integer;
@@ -1527,7 +1444,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_WRCH : integer;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is 1023;
   attribute C_PROG_FULL_THRESH_NEGATE_VAL : integer;
-  attribute C_PROG_FULL_THRESH_NEGATE_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 501;
+  attribute C_PROG_FULL_THRESH_NEGATE_VAL of fifo_signal_fifo_generator_v13_2_5 : entity is 509;
   attribute C_PROG_FULL_TYPE : integer;
   attribute C_PROG_FULL_TYPE of fifo_signal_fifo_generator_v13_2_5 : entity is 0;
   attribute C_PROG_FULL_TYPE_AXIS : integer;
@@ -1551,7 +1468,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_RD_DEPTH : integer;
   attribute C_RD_DEPTH of fifo_signal_fifo_generator_v13_2_5 : entity is 512;
   attribute C_RD_FREQ : integer;
-  attribute C_RD_FREQ of fifo_signal_fifo_generator_v13_2_5 : entity is 250;
+  attribute C_RD_FREQ of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
   attribute C_RD_PNTR_WIDTH : integer;
   attribute C_RD_PNTR_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 9;
   attribute C_REG_SLICE_MODE_AXIS : integer;
@@ -1629,7 +1546,7 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_WR_DEPTH_WRCH : integer;
   attribute C_WR_DEPTH_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is 16;
   attribute C_WR_FREQ : integer;
-  attribute C_WR_FREQ of fifo_signal_fifo_generator_v13_2_5 : entity is 188;
+  attribute C_WR_FREQ of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
   attribute C_WR_PNTR_WIDTH : integer;
   attribute C_WR_PNTR_WIDTH of fifo_signal_fifo_generator_v13_2_5 : entity is 9;
   attribute C_WR_PNTR_WIDTH_AXIS : integer;
@@ -1646,6 +1563,8 @@ entity fifo_signal_fifo_generator_v13_2_5 is
   attribute C_WR_PNTR_WIDTH_WRCH of fifo_signal_fifo_generator_v13_2_5 : entity is 4;
   attribute C_WR_RESPONSE_LATENCY : integer;
   attribute C_WR_RESPONSE_LATENCY of fifo_signal_fifo_generator_v13_2_5 : entity is 1;
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of fifo_signal_fifo_generator_v13_2_5 : entity is "fifo_generator_v13_2_5";
 end fifo_signal_fifo_generator_v13_2_5;
 
 architecture STRUCTURE of fifo_signal_fifo_generator_v13_2_5 is
@@ -2184,14 +2103,13 @@ VCC: unisim.vcomponents.VCC
     );
 inst_fifo_gen: entity work.fifo_signal_fifo_generator_v13_2_5_synth
      port map (
-      din(127 downto 0) => din(127 downto 0),
-      dout(127 downto 0) => dout(127 downto 0),
+      clk => clk,
+      din(95 downto 0) => din(95 downto 0),
+      dout(95 downto 0) => dout(95 downto 0),
       empty => empty,
       full => full,
-      rd_clk => rd_clk,
       rd_en => rd_en,
       rst => rst,
-      wr_clk => wr_clk,
       wr_en => wr_en
     );
 end STRUCTURE;
@@ -2201,13 +2119,12 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity fifo_signal is
   port (
+    clk : in STD_LOGIC;
     rst : in STD_LOGIC;
-    wr_clk : in STD_LOGIC;
-    rd_clk : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 127 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 95 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 127 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 95 downto 0 );
     full : out STD_LOGIC;
     empty : out STD_LOGIC
   );
@@ -2396,7 +2313,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_AXI_WUSER_WIDTH : integer;
   attribute C_AXI_WUSER_WIDTH of U0 : label is 1;
   attribute C_COMMON_CLOCK : integer;
-  attribute C_COMMON_CLOCK of U0 : label is 0;
+  attribute C_COMMON_CLOCK of U0 : label is 1;
   attribute C_COUNT_TYPE : integer;
   attribute C_COUNT_TYPE of U0 : label is 0;
   attribute C_DATA_COUNT_WIDTH : integer;
@@ -2404,7 +2321,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_DEFAULT_VALUE : string;
   attribute C_DEFAULT_VALUE of U0 : label is "BlankString";
   attribute C_DIN_WIDTH : integer;
-  attribute C_DIN_WIDTH of U0 : label is 128;
+  attribute C_DIN_WIDTH of U0 : label is 96;
   attribute C_DIN_WIDTH_AXIS : integer;
   attribute C_DIN_WIDTH_AXIS of U0 : label is 1;
   attribute C_DIN_WIDTH_RACH : integer;
@@ -2420,7 +2337,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_DOUT_RST_VAL : string;
   attribute C_DOUT_RST_VAL of U0 : label is "0";
   attribute C_DOUT_WIDTH : integer;
-  attribute C_DOUT_WIDTH of U0 : label is 128;
+  attribute C_DOUT_WIDTH of U0 : label is 96;
   attribute C_ENABLE_RLOCS : integer;
   attribute C_ENABLE_RLOCS of U0 : label is 0;
   attribute C_ENABLE_RST_SYNC : integer;
@@ -2586,7 +2503,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_PRIM_FIFO_TYPE_WRCH : string;
   attribute C_PRIM_FIFO_TYPE_WRCH of U0 : label is "512x36";
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL : integer;
-  attribute C_PROG_EMPTY_THRESH_ASSERT_VAL of U0 : label is 5;
+  attribute C_PROG_EMPTY_THRESH_ASSERT_VAL of U0 : label is 2;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS : integer;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS of U0 : label is 1022;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH : integer;
@@ -2600,7 +2517,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH : integer;
   attribute C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH of U0 : label is 1022;
   attribute C_PROG_EMPTY_THRESH_NEGATE_VAL : integer;
-  attribute C_PROG_EMPTY_THRESH_NEGATE_VAL of U0 : label is 6;
+  attribute C_PROG_EMPTY_THRESH_NEGATE_VAL of U0 : label is 3;
   attribute C_PROG_EMPTY_TYPE : integer;
   attribute C_PROG_EMPTY_TYPE of U0 : label is 0;
   attribute C_PROG_EMPTY_TYPE_AXIS : integer;
@@ -2616,7 +2533,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_PROG_EMPTY_TYPE_WRCH : integer;
   attribute C_PROG_EMPTY_TYPE_WRCH of U0 : label is 0;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL : integer;
-  attribute C_PROG_FULL_THRESH_ASSERT_VAL of U0 : label is 502;
+  attribute C_PROG_FULL_THRESH_ASSERT_VAL of U0 : label is 510;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_AXIS : integer;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_AXIS of U0 : label is 1023;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_RACH : integer;
@@ -2630,7 +2547,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_WRCH : integer;
   attribute C_PROG_FULL_THRESH_ASSERT_VAL_WRCH of U0 : label is 1023;
   attribute C_PROG_FULL_THRESH_NEGATE_VAL : integer;
-  attribute C_PROG_FULL_THRESH_NEGATE_VAL of U0 : label is 501;
+  attribute C_PROG_FULL_THRESH_NEGATE_VAL of U0 : label is 509;
   attribute C_PROG_FULL_TYPE : integer;
   attribute C_PROG_FULL_TYPE of U0 : label is 0;
   attribute C_PROG_FULL_TYPE_AXIS : integer;
@@ -2654,7 +2571,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_RD_DEPTH : integer;
   attribute C_RD_DEPTH of U0 : label is 512;
   attribute C_RD_FREQ : integer;
-  attribute C_RD_FREQ of U0 : label is 250;
+  attribute C_RD_FREQ of U0 : label is 1;
   attribute C_RD_PNTR_WIDTH : integer;
   attribute C_RD_PNTR_WIDTH of U0 : label is 9;
   attribute C_REG_SLICE_MODE_AXIS : integer;
@@ -2732,7 +2649,7 @@ architecture STRUCTURE of fifo_signal is
   attribute C_WR_DEPTH_WRCH : integer;
   attribute C_WR_DEPTH_WRCH of U0 : label is 16;
   attribute C_WR_FREQ : integer;
-  attribute C_WR_FREQ of U0 : label is 188;
+  attribute C_WR_FREQ of U0 : label is 1;
   attribute C_WR_PNTR_WIDTH : integer;
   attribute C_WR_PNTR_WIDTH of U0 : label is 9;
   attribute C_WR_PNTR_WIDTH_AXIS : integer;
@@ -2750,14 +2667,12 @@ architecture STRUCTURE of fifo_signal is
   attribute C_WR_RESPONSE_LATENCY : integer;
   attribute C_WR_RESPONSE_LATENCY of U0 : label is 1;
   attribute x_interface_info : string;
+  attribute x_interface_info of clk : signal is "xilinx.com:signal:clock:1.0 core_clk CLK";
+  attribute x_interface_parameter : string;
+  attribute x_interface_parameter of clk : signal is "XIL_INTERFACENAME core_clk, FREQ_HZ 100000000, PHASE 0.000, INSERT_VIP 0";
   attribute x_interface_info of empty : signal is "xilinx.com:interface:fifo_read:1.0 FIFO_READ EMPTY";
   attribute x_interface_info of full : signal is "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE FULL";
-  attribute x_interface_info of rd_clk : signal is "xilinx.com:signal:clock:1.0 read_clk CLK";
-  attribute x_interface_parameter : string;
-  attribute x_interface_parameter of rd_clk : signal is "XIL_INTERFACENAME read_clk, FREQ_HZ 250000000, PHASE 0.000, INSERT_VIP 0";
   attribute x_interface_info of rd_en : signal is "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_EN";
-  attribute x_interface_info of wr_clk : signal is "xilinx.com:signal:clock:1.0 write_clk CLK";
-  attribute x_interface_parameter of wr_clk : signal is "XIL_INTERFACENAME write_clk, FREQ_HZ 188000000, PHASE 0.000, INSERT_VIP 0";
   attribute x_interface_info of wr_en : signal is "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_EN";
   attribute x_interface_info of din : signal is "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA";
   attribute x_interface_info of dout : signal is "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA";
@@ -2846,11 +2761,11 @@ U0: entity work.fifo_signal_fifo_generator_v13_2_5
       axis_wr_data_count(10 downto 0) => NLW_U0_axis_wr_data_count_UNCONNECTED(10 downto 0),
       backup => '0',
       backup_marker => '0',
-      clk => '0',
+      clk => clk,
       data_count(8 downto 0) => NLW_U0_data_count_UNCONNECTED(8 downto 0),
       dbiterr => NLW_U0_dbiterr_UNCONNECTED,
-      din(127 downto 0) => din(127 downto 0),
-      dout(127 downto 0) => dout(127 downto 0),
+      din(95 downto 0) => din(95 downto 0),
+      dout(95 downto 0) => dout(95 downto 0),
       empty => empty,
       full => full,
       injectdbiterr => '0',
@@ -2921,7 +2836,7 @@ U0: entity work.fifo_signal_fifo_generator_v13_2_5
       prog_full_thresh(8 downto 0) => B"000000000",
       prog_full_thresh_assert(8 downto 0) => B"000000000",
       prog_full_thresh_negate(8 downto 0) => B"000000000",
-      rd_clk => rd_clk,
+      rd_clk => '0',
       rd_data_count(8 downto 0) => NLW_U0_rd_data_count_UNCONNECTED(8 downto 0),
       rd_en => rd_en,
       rd_rst => '0',
@@ -2990,7 +2905,7 @@ U0: entity work.fifo_signal_fifo_generator_v13_2_5
       underflow => NLW_U0_underflow_UNCONNECTED,
       valid => NLW_U0_valid_UNCONNECTED,
       wr_ack => NLW_U0_wr_ack_UNCONNECTED,
-      wr_clk => wr_clk,
+      wr_clk => '0',
       wr_data_count(8 downto 0) => NLW_U0_wr_data_count_UNCONNECTED(8 downto 0),
       wr_en => wr_en,
       wr_rst => '0',
