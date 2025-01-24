@@ -62,7 +62,7 @@ module adc_app (
 
   output wire [2:0]       state,
 
-  input wire [31:0]       time_counter,
+  input wire [63:0]       time_counter,
     
   input wire              adc_en,
   input wire [13:0]       adc_A0,
@@ -169,60 +169,135 @@ module adc_app (
   reg  [31:0]             rx_in;
   wire [31:0]             rx_out;
 
+  wire [15:0]             notify;
+  reg  [15:0]             freeze;
+  wire [15:0]             completed;
+  reg  [15:0]             read;
+  wire [15:0]             available;
+  wire [15:0]             done;
+
+
 // channel 0
 
   reg  [13:0]             chan0_count;
   reg  [29:0]             chan0_incr;
+
+  wire [4:0]              chan0_size;
+  wire [15:0]             chan0_level;
+  wire [127:0]            chan0_d0;
+  wire [127:0]            chan0_d1;
+  wire [127:0]            chan0_d2;
 
 // channel 1
 
   reg  [13:0]             chan1_count;
   reg  [29:0]             chan1_incr;
 
+  wire [4:0]              chan1_size;
+  wire [15:0]             chan1_level;
+  wire [127:0]            chan1_d0;
+  wire [127:0]            chan1_d1;
+  wire [127:0]            chan1_d2;
+
 // channel 2
 
   reg  [13:0]             chan2_count;
   reg  [29:0]             chan2_incr;
+
+  wire [4:0]              chan2_size;
+  wire [15:0]             chan2_level;
+  wire [127:0]            chan2_d0;
+  wire [127:0]            chan2_d1;
+  wire [127:0]            chan2_d2;
 
 // channel 3
 
   reg  [13:0]             chan3_count;
   reg  [29:0]             chan3_incr;
 
+  wire [4:0]              chan3_size;
+  wire [15:0]             chan3_level;
+  wire [127:0]            chan3_d0;
+  wire [127:0]            chan3_d1;
+  wire [127:0]            chan3_d2;
+
 // channel 4
 
   reg  [13:0]             chan4_count;
   reg  [29:0]             chan4_incr;
+
+  wire [4:0]              chan4_size;
+  wire [15:0]             chan4_level;
+  wire [127:0]            chan4_d0;
+  wire [127:0]            chan4_d1;
+  wire [127:0]            chan4_d2;
 
 // channel 5
 
   reg  [13:0]             chan5_count;
   reg  [29:0]             chan5_incr;
 
+  wire [4:0]              chan5_size;
+  wire [15:0]             chan5_level;
+  wire [127:0]            chan5_d0;
+  wire [127:0]            chan5_d1;
+  wire [127:0]            chan5_d2;
+
 // channel 6
 
   reg  [13:0]             chan6_count;
   reg  [29:0]             chan6_incr;
+
+  wire [4:0]              chan6_size;
+  wire [15:0]             chan6_level;
+  wire [127:0]            chan6_d0;
+  wire [127:0]            chan6_d1;
+  wire [127:0]            chan6_d2;
 
 // channel 7
 
   reg  [13:0]             chan7_count;
   reg  [29:0]             chan7_incr;
 
+  wire [4:0]              chan7_size;
+  wire [15:0]             chan7_level;
+  wire [127:0]            chan7_d0;
+  wire [127:0]            chan7_d1;
+  wire [127:0]            chan7_d2;
+
 // channel 8
 
   reg  [13:0]             chan8_count;
   reg  [29:0]             chan8_incr;
+
+  wire [4:0]              chan8_size;
+  wire [15:0]             chan8_level;
+  wire [127:0]            chan8_d0;
+  wire [127:0]            chan8_d1;
+  wire [127:0]            chan8_d2;
 
 // channel 9
 
   reg  [13:0]             chan9_count;
   reg  [29:0]             chan9_incr;
 
+  wire [4:0]              chan9_size;
+  wire [15:0]             chan9_level;
+  wire [127:0]            chan9_d0;
+  wire [127:0]            chan9_d1;
+  wire [127:0]            chan9_d2;
+
 // channel 10
 
   reg  [13:0]             chan10_count;
   reg  [29:0]             chan10_incr;
+
+  wire [4:0]              chan10_size;
+  wire [15:0]             chan10_level;
+  wire [127:0]            chan10_d0;
+  wire [127:0]            chan10_d1;
+  wire [127:0]            chan10_d2;
+
 
 // pci domain
 
@@ -238,127 +313,6 @@ module adc_app (
   reg  [15:0]             pci_active;
   reg                     pci_adc_on;
 
-
-// channel 0
-
-  reg  [47:0]             chan0_phys;
-  wire [47:0]             chan0_adr;
-  reg  [20:0]             chan0_ack_pos;
-  wire [127:0]            chan0_d0;
-  wire [127:0]            chan0_d1;
-  wire [127:0]            chan0_d2;
-  wire [127:0]            chan0_d3;
-  reg  [31:0]             chan0_pos_adr;
-
-// channel 1
-
-  reg  [47:0]             chan1_phys;
-  wire [47:0]             chan1_adr;
-  reg  [20:0]             chan1_ack_pos;
-  wire [127:0]            chan1_d0;
-  wire [127:0]            chan1_d1;
-  wire [127:0]            chan1_d2;
-  wire [127:0]            chan1_d3;
-  reg  [31:0]             chan1_pos_adr;
-
-// channel 2
-
-  reg  [47:0]             chan2_phys;
-  wire [47:0]             chan2_adr;
-  reg  [20:0]             chan2_ack_pos;
-  wire [127:0]            chan2_d0;
-  wire [127:0]            chan2_d1;
-  wire [127:0]            chan2_d2;
-  wire [127:0]            chan2_d3;
-  reg  [31:0]             chan2_pos_adr;
-
-// channel 3
-
-  reg  [47:0]             chan3_phys;
-  wire [47:0]             chan3_adr;
-  reg  [20:0]             chan3_ack_pos;
-  wire [127:0]            chan3_d0;
-  wire [127:0]            chan3_d1;
-  wire [127:0]            chan3_d2;
-  wire [127:0]            chan3_d3;
-  reg  [31:0]             chan3_pos_adr;
-
-// channel 4
-
-  reg  [47:0]             chan4_phys;
-  wire [47:0]             chan4_adr;
-  reg  [20:0]             chan4_ack_pos;
-  wire [127:0]            chan4_d0;
-  wire [127:0]            chan4_d1;
-  wire [127:0]            chan4_d2;
-  wire [127:0]            chan4_d3;
-  reg  [31:0]             chan4_pos_adr;
-
-// channel 5
-
-  reg  [47:0]             chan5_phys;
-  wire [47:0]             chan5_adr;
-  reg  [20:0]             chan5_ack_pos;
-  wire [127:0]            chan5_d0;
-  wire [127:0]            chan5_d1;
-  wire [127:0]            chan5_d2;
-  wire [127:0]            chan5_d3;
-  reg  [31:0]             chan5_pos_adr;
-
-// channel 6
-
-  reg  [47:0]             chan6_phys;
-  wire [47:0]             chan6_adr;
-  reg  [20:0]             chan6_ack_pos;
-  wire [127:0]            chan6_d0;
-  wire [127:0]            chan6_d1;
-  wire [127:0]            chan6_d2;
-  wire [127:0]            chan6_d3;
-  reg  [31:0]             chan6_pos_adr;
-
-// channel 7
-
-  reg  [47:0]             chan7_phys;
-  wire [47:0]             chan7_adr;
-  reg  [20:0]             chan7_ack_pos;
-  wire [127:0]            chan7_d0;
-  wire [127:0]            chan7_d1;
-  wire [127:0]            chan7_d2;
-  wire [127:0]            chan7_d3;
-  reg  [31:0]             chan7_pos_adr;
-
-// channel 8
-
-  reg  [47:0]             chan8_phys;
-  wire [47:0]             chan8_adr;
-  reg  [20:0]             chan8_ack_pos;
-  wire [127:0]            chan8_d0;
-  wire [127:0]            chan8_d1;
-  wire [127:0]            chan8_d2;
-  wire [127:0]            chan8_d3;
-  reg  [31:0]             chan8_pos_adr;
-
-// channel 9
-
-  reg  [47:0]             chan9_phys;
-  wire [47:0]             chan9_adr;
-  reg  [20:0]             chan9_ack_pos;
-  wire [127:0]            chan9_d0;
-  wire [127:0]            chan9_d1;
-  wire [127:0]            chan9_d2;
-  wire [127:0]            chan9_d3;
-  reg  [31:0]             chan9_pos_adr;
-
-// channel 10
-
-  reg  [47:0]             chan10_phys;
-  wire [47:0]             chan10_adr;
-  reg  [20:0]             chan10_ack_pos;
-  wire [127:0]            chan10_d0;
-  wire [127:0]            chan10_d1;
-  wire [127:0]            chan10_d2;
-  wire [127:0]            chan10_d3;
-  reg  [31:0]             chan10_pos_adr;
 
 // clock domain crossings
 
@@ -419,26 +373,21 @@ adc_ana ana_0 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[0]),
-    .phys_adr(chan0_phys),
-    .ack_pos(chan0_ack_pos),
     .pci_on(pci_on[0]),
-    .pci_stop(pci_stop[0]),
     
-    .report(pci_req[0]),
-    .clear(pci_clear[0]),
-    .adr(chan0_adr),
+    .notify(notify[0]),
+    .freeze(freeze[0]),
+    .completed(completed[0]),
+    .size(chan0_size),
+    .level(chan0_level),
+
+    .read(read[0]),
+    .available(available[0]),
+    .done(done[0]),
+
     .d_0(chan0_d0),
     .d_1(chan0_d1),
-    .d_2(chan0_d2),
-    .d_3(chan0_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[0]),
-    .pos_clear(pos_ack[0])
+    .d_2(chan0_d2)
 );
 
 adc_ana ana_1 (
@@ -459,26 +408,21 @@ adc_ana ana_1 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
 
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[1]),
-    .phys_adr(chan1_phys),
-    .ack_pos(chan1_ack_pos),
     .pci_on(pci_on[1]),
-    .pci_stop(pci_stop[1]),
     
-    .report(pci_req[1]),
-    .clear(pci_clear[1]),
-    .adr(chan1_adr),
+    .notify(notify[1]),
+    .freeze(freeze[1]),
+    .completed(completed[1]),
+    .size(chan1_size),
+    .level(chan1_level),
+
+    .read(read[1]),
+    .available(available[1]),
+    .done(done[1]),
+
     .d_0(chan1_d0),
     .d_1(chan1_d1),
-    .d_2(chan1_d2),
-    .d_3(chan1_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[1]),
-    .pos_clear(pos_ack[1])
+    .d_2(chan1_d2)
 );
 
 adc_ana ana_2 (
@@ -499,26 +443,21 @@ adc_ana ana_2 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[2]),
-    .phys_adr(chan2_phys),
-    .ack_pos(chan2_ack_pos),
     .pci_on(pci_on[2]),
-    .pci_stop(pci_stop[2]),
     
-    .report(pci_req[2]),
-    .clear(pci_clear[2]),
-    .adr(chan2_adr),
+    .notify(notify[2]),
+    .freeze(freeze[2]),
+    .completed(completed[2]),
+    .size(chan2_size),
+    .level(chan2_level),
+
+    .read(read[2]),
+    .available(available[2]),
+    .done(done[2]),
+
     .d_0(chan2_d0),
     .d_1(chan2_d1),
-    .d_2(chan2_d2),
-    .d_3(chan2_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[2]),
-    .pos_clear(pos_ack[2])
+    .d_2(chan2_d2)
 );
 
 adc_ana ana_3 (
@@ -539,26 +478,21 @@ adc_ana ana_3 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[3]),
-    .phys_adr(chan3_phys),
-    .ack_pos(chan3_ack_pos),
     .pci_on(pci_on[3]),
-    .pci_stop(pci_stop[3]),
     
-    .report(pci_req[3]),
-    .clear(pci_clear[3]),
-    .adr(chan3_adr),
+    .notify(notify[3]),
+    .freeze(freeze[3]),
+    .completed(completed[3]),
+    .size(chan3_size),
+    .level(chan3_level),
+
+    .read(read[3]),
+    .available(available[3]),
+    .done(done[3]),
+
     .d_0(chan3_d0),
     .d_1(chan3_d1),
-    .d_2(chan3_d2),
-    .d_3(chan3_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[3]),
-    .pos_clear(pos_ack[3])
+    .d_2(chan3_d2)
 );
 
 adc_ana ana_4 (
@@ -579,26 +513,21 @@ adc_ana ana_4 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[4]),
-    .phys_adr(chan4_phys),
-    .ack_pos(chan4_ack_pos),
     .pci_on(pci_on[4]),
-    .pci_stop(pci_stop[4]),
     
-    .report(pci_req[4]),
-    .clear(pci_clear[4]),
-    .adr(chan4_adr),
+    .notify(notify[4]),
+    .freeze(freeze[4]),
+    .completed(completed[4]),
+    .size(chan4_size),
+    .level(chan4_level),
+
+    .read(read[4]),
+    .available(available[4]),
+    .done(done[4]),
+
     .d_0(chan4_d0),
     .d_1(chan4_d1),
-    .d_2(chan4_d2),
-    .d_3(chan4_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[4]),
-    .pos_clear(pos_ack[4])
+    .d_2(chan4_d2)
 );
 
 adc_ana ana_5 (
@@ -619,26 +548,21 @@ adc_ana ana_5 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[5]),
-    .phys_adr(chan5_phys),
-    .ack_pos(chan5_ack_pos),
     .pci_on(pci_on[5]),
-    .pci_stop(pci_stop[5]),
     
-    .report(pci_req[5]),
-    .clear(pci_clear[5]),
-    .adr(chan5_adr),
+    .notify(notify[5]),
+    .freeze(freeze[5]),
+    .completed(completed[5]),
+    .size(chan5_size),
+    .level(chan5_level),
+
+    .read(read[5]),
+    .available(available[5]),
+    .done(done[5]),
+
     .d_0(chan5_d0),
     .d_1(chan5_d1),
-    .d_2(chan5_d2),
-    .d_3(chan5_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[5]),
-    .pos_clear(pos_ack[5])
+    .d_2(chan5_d2)
 );
 
 adc_ana ana_6 (
@@ -659,26 +583,21 @@ adc_ana ana_6 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[6]),
-    .phys_adr(chan6_phys),
-    .ack_pos(chan6_ack_pos),
     .pci_on(pci_on[6]),
-    .pci_stop(pci_stop[6]),
     
-    .report(pci_req[6]),
-    .clear(pci_clear[6]),
-    .adr(chan6_adr),
+    .notify(notify[6]),
+    .freeze(freeze[6]),
+    .completed(completed[6]),
+    .size(chan6_size),
+    .level(chan6_level),
+
+    .read(read[6]),
+    .available(available[6]),
+    .done(done[6]),
+
     .d_0(chan6_d0),
     .d_1(chan6_d1),
-    .d_2(chan6_d2),
-    .d_3(chan6_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[6]),
-    .pos_clear(pos_ack[6])
+    .d_2(chan6_d2)
 );
 
 adc_ana ana_7 (
@@ -699,26 +618,21 @@ adc_ana ana_7 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[7]),
-    .phys_adr(chan7_phys),
-    .ack_pos(chan7_ack_pos),
     .pci_on(pci_on[7]),
-    .pci_stop(pci_stop[7]),
     
-    .report(pci_req[7]),
-    .clear(pci_clear[7]),
-    .adr(chan7_adr),
+    .notify(notify[7]),
+    .freeze(freeze[7]),
+    .completed(completed[7]),
+    .size(chan7_size),
+    .level(chan7_level),
+
+    .read(read[7]),
+    .available(available[7]),
+    .done(done[7]),
+
     .d_0(chan7_d0),
     .d_1(chan7_d1),
-    .d_2(chan7_d2),
-    .d_3(chan7_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[7]),
-    .pos_clear(pos_ack[7])
+    .d_2(chan7_d2)
 );
 
 adc_ana ana_8 (
@@ -739,26 +653,21 @@ adc_ana ana_8 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[8]),
-    .phys_adr(chan8_phys),
-    .ack_pos(chan8_ack_pos),
     .pci_on(pci_on[8]),
-    .pci_stop(pci_stop[8]),
     
-    .report(pci_req[8]),
-    .clear(pci_clear[8]),
-    .adr(chan8_adr),
+    .notify(notify[8]),
+    .freeze(freeze[8]),
+    .completed(completed[8]),
+    .size(chan8_size),
+    .level(chan8_level),
+
+    .read(read[8]),
+    .available(available[8]),
+    .done(done[8]),
+
     .d_0(chan8_d0),
     .d_1(chan8_d1),
-    .d_2(chan8_d2),
-    .d_3(chan8_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[8]),
-    .pos_clear(pos_ack[8])
+    .d_2(chan8_d2)
 );
 
 adc_ana ana_9 (
@@ -779,26 +688,21 @@ adc_ana ana_9 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[9]),
-    .phys_adr(chan9_phys),
-    .ack_pos(chan9_ack_pos),
     .pci_on(pci_on[9]),
-    .pci_stop(pci_stop[9]),
     
-    .report(pci_req[9]),
-    .clear(pci_clear[9]),
-    .adr(chan9_adr),
+    .notify(notify[9]),
+    .freeze(freeze[9]),
+    .completed(completed[9]),
+    .size(chan9_size),
+    .level(chan9_level),
+
+    .read(read[9]),
+    .available(available[9]),
+    .done(done[9]),
+
     .d_0(chan9_d0),
     .d_1(chan9_d1),
-    .d_2(chan9_d2),
-    .d_3(chan9_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[9]),
-    .pos_clear(pos_ack[9])
+    .d_2(chan9_d2)
 );
 
 adc_ana ana_10 (
@@ -819,26 +723,21 @@ adc_ana ana_10 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .pci_clk(pci_clk),
-    .pci_reset(pci_reset),
-    .pci_init(pci_init[10]),
-    .phys_adr(chan10_phys),
-    .ack_pos(chan10_ack_pos),
     .pci_on(pci_on[10]),
-    .pci_stop(pci_stop[10]),
     
-    .report(pci_req[10]),
-    .clear(pci_clear[10]),
-    .adr(chan10_adr),
+    .notify(notify[10]),
+    .freeze(freeze[10]),
+    .completed(completed[10]),
+    .size(chan10_size),
+    .level(chan10_level),
+
+    .read(read[10]),
+    .available(available[10]),
+    .done(done[10]),
+
     .d_0(chan10_d0),
     .d_1(chan10_d1),
-    .d_2(chan10_d2),
-    .d_3(chan10_d3),
-
-    .time_counter(time_counter),
-
-    .pos_issue(pos_req[10]),
-    .pos_clear(pos_ack[10])
+    .d_2(chan10_d2)
 );
 
 /*
@@ -1181,23 +1080,6 @@ begin : adc_app
       if (pci_adr[7] == 0)
       begin
         case (pci_adr[2:0])
-          3 : 
-            begin
-              bar1_rp_data[31:21] <= 0;
-              case (pci_adr[6:3])
-                0 : bar1_rp_data[20:0] <= chan0_adr[20:0];
-                1 : bar1_rp_data[20:0] <= chan1_adr[20:0];
-                2 : bar1_rp_data[20:0] <= chan2_adr[20:0];
-                3 : bar1_rp_data[20:0] <= chan3_adr[20:0];
-                4 : bar1_rp_data[20:0] <= chan4_adr[20:0];
-                5 : bar1_rp_data[20:0] <= chan5_adr[20:0];
-                6 : bar1_rp_data[20:0] <= chan6_adr[20:0];
-                7 : bar1_rp_data[20:0] <= chan7_adr[20:0];
-                8 : bar1_rp_data[20:0] <= chan8_adr[20:0];
-                9 : bar1_rp_data[20:0] <= chan9_adr[20:0];
-                10 : bar1_rp_data[20:0] <= chan10_adr[20:0];
-              endcase
-            end 
           6 : 
             begin
               bar1_rp_data[31:1] <= 0;
@@ -1312,18 +1194,6 @@ begin : adc_app
     begin
       pci_init <= 0;
       pci_ana_req <= 0;
-
-      chan0_pos_adr <= 0;
-      chan1_pos_adr <= 0;
-      chan2_pos_adr <= 0;
-      chan3_pos_adr <= 0;
-      chan4_pos_adr <= 0;
-      chan5_pos_adr <= 0;
-      chan6_pos_adr <= 0;
-      chan7_pos_adr <= 0;
-      chan8_pos_adr <= 0;
-      chan9_pos_adr <= 0;
-      chan10_pos_adr <= 0;
     end
     else
     begin
@@ -1332,82 +1202,6 @@ begin : adc_app
         if (pci_adr[7] == 0)
         begin
           case (pci_adr[2:0])
-            2 : 
-              begin
-                pci_init <= 0;
-                pci_ana_req <= 0;
-                case (pci_adr[6:3])
-                  0 : chan0_ack_pos <= pci_in[20:0];
-                  1 : chan1_ack_pos <= pci_in[20:0];
-                  2 : chan2_ack_pos <= pci_in[20:0];
-                  3 : chan3_ack_pos <= pci_in[20:0];
-                  4 : chan4_ack_pos <= pci_in[20:0];
-                  5 : chan5_ack_pos <= pci_in[20:0];
-                  6 : chan6_ack_pos <= pci_in[20:0];
-                  7 : chan7_ack_pos <= pci_in[20:0];
-                  8 : chan8_ack_pos <= pci_in[20:0];
-                  9 : chan9_ack_pos <= pci_in[20:0];
-                  10 : chan10_ack_pos <= pci_in[20:0];
-                endcase
-              end
-
-            3 : 
-              begin
-                pci_init <= 0;
-                pci_ana_req <= 0;
-                case (pci_adr[6:3])
-                  0 : chan0_pos_adr <= pci_in;
-                  1 : chan1_pos_adr <= pci_in;
-                  2 : chan2_pos_adr <= pci_in;
-                  3 : chan3_pos_adr <= pci_in;
-                  4 : chan4_pos_adr <= pci_in;
-                  5 : chan5_pos_adr <= pci_in;
-                  6 : chan6_pos_adr <= pci_in;
-                  7 : chan7_pos_adr <= pci_in;
-                  8 : chan8_pos_adr <= pci_in;
-                  9 : chan9_pos_adr <= pci_in;
-                  10 : chan10_pos_adr <= pci_in;
-                endcase
-              end
-
-            4 : 
-              begin
-                pci_init <= 0;
-                pci_ana_req <= 0;
-                case (pci_adr[6:3])
-                  0 : chan0_phys[31:0] <= pci_in;
-                  1 : chan1_phys[31:0] <= pci_in;
-                  2 : chan2_phys[31:0] <= pci_in;
-                  3 : chan3_phys[31:0] <= pci_in;
-                  4 : chan4_phys[31:0] <= pci_in;
-                  5 : chan5_phys[31:0] <= pci_in;
-                  6 : chan6_phys[31:0] <= pci_in;
-                  7 : chan7_phys[31:0] <= pci_in;
-                  8 : chan8_phys[31:0] <= pci_in;
-                  9 : chan9_phys[31:0] <= pci_in;
-                  10 : chan10_phys[31:0] <= pci_in;
-                endcase
-              end
-
-            5 : 
-              begin
-                pci_init <= 0;
-                pci_ana_req <= 0;
-                case (pci_adr[6:3])
-                  0 : chan0_phys[47:32] <= pci_in[15:0];
-                  1 : chan1_phys[47:32] <= pci_in[15:0];
-                  2 : chan2_phys[47:32] <= pci_in[15:0];
-                  3 : chan3_phys[47:32] <= pci_in[15:0];
-                  4 : chan4_phys[47:32] <= pci_in[15:0];
-                  5 : chan5_phys[47:32] <= pci_in[15:0];
-                  6 : chan6_phys[47:32] <= pci_in[15:0];
-                  7 : chan7_phys[47:32] <= pci_in[15:0];
-                  8 : chan8_phys[47:32] <= pci_in[15:0];
-                  9 : chan9_phys[47:32] <= pci_in[15:0];
-                  10 : chan10_phys[47:32] <= pci_in[15:0];
-                endcase
-              end
-              
             6 :
               begin
                 pci_ana_req <= 1;
@@ -1624,216 +1418,94 @@ begin : adc_app
         case (pci_clear)
           16'b0000000000000001 : 
             begin
-              adr <= chan0_adr;
               d_0 <= chan0_d0; 
               d_1 <= chan0_d1; 
               d_2 <= chan0_d2; 
-              d_3 <= chan0_d3;  
               report <= 1;
             end          
           
           16'b0000000000000010 :
             begin
-              adr <= chan1_adr;
               d_0 <= chan1_d0; 
               d_1 <= chan1_d1; 
               d_2 <= chan1_d2; 
-              d_3 <= chan1_d3;  
               report <= 1;
             end          
 
           16'b0000000000000100 :
             begin
-              adr <= chan2_adr;
               d_0 <= chan2_d0; 
               d_1 <= chan2_d1; 
               d_2 <= chan2_d2; 
-              d_3 <= chan2_d3;  
               report <= 1;
             end          
 
           16'b0000000000001000 :
             begin
-              adr <= chan3_adr;
               d_0 <= chan3_d0; 
               d_1 <= chan3_d1; 
               d_2 <= chan3_d2; 
-              d_3 <= chan3_d3;  
               report <= 1;
             end          
 
           16'b0000000000010000 :
             begin
-              adr <= chan4_adr;
               d_0 <= chan4_d0; 
               d_1 <= chan4_d1; 
               d_2 <= chan4_d2; 
-              d_3 <= chan4_d3;  
               report <= 1;
             end          
 
           16'b0000000000100000 :
             begin
-              adr <= chan5_adr;
               d_0 <= chan5_d0; 
               d_1 <= chan5_d1; 
               d_2 <= chan5_d2; 
-              d_3 <= chan5_d3;  
               report <= 1;
             end          
 
           16'b0000000001000000 :
             begin
-              adr <= chan6_adr;
               d_0 <= chan6_d0; 
               d_1 <= chan6_d1; 
               d_2 <= chan6_d2; 
-              d_3 <= chan6_d3;  
               report <= 1;
             end          
 
           16'b0000000010000000 :
             begin
-              adr <= chan7_adr;
               d_0 <= chan7_d0; 
               d_1 <= chan7_d1; 
               d_2 <= chan7_d2; 
-              d_3 <= chan7_d3;  
               report <= 1;
             end          
 
           16'b0000000100000000 :
             begin
-              adr <= chan8_adr;
               d_0 <= chan8_d0; 
               d_1 <= chan8_d1; 
               d_2 <= chan8_d2; 
-              d_3 <= chan8_d3;  
               report <= 1;
             end          
 
           16'b0000001000000000 :
             begin
-              adr <= chan9_adr;
               d_0 <= chan9_d0; 
               d_1 <= chan9_d1; 
               d_2 <= chan9_d2; 
-              d_3 <= chan9_d3;  
               report <= 1;
             end          
 
           16'b0000010000000000 :
             begin
-              adr <= chan10_adr;
               d_0 <= chan10_d0; 
               d_1 <= chan10_d1; 
               d_2 <= chan10_d2; 
-              d_3 <= chan10_d3;  
               report <= 1;
             end          
 
           default : ;
         endcase
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
-      pos_issue <= 0;
-      pos_data <= 0;
-    end
-    else
-    begin
-      if (pos_issue)
-      begin
-        if (pos_clear)
-          pos_issue <= 0;
-      end
-      else
-      begin      
-        case (pos_ack)
-          16'b0000000000000001 : 
-            begin
-              pos_adr <= chan0_pos_adr;
-              pos_data[20:0] <= chan0_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000000000010 :
-            begin
-              pos_adr <= chan1_pos_adr;
-              pos_data[20:0] <= chan1_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000000000100 :
-            begin
-              pos_adr <= chan2_pos_adr;
-              pos_data[20:0] <= chan2_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000000001000 :
-            begin
-              pos_adr <= chan3_pos_adr;
-              pos_data[20:0] <= chan3_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000000010000 :
-            begin
-              pos_adr <= chan4_pos_adr;
-              pos_data[20:0] <= chan4_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000000100000 :
-            begin
-              pos_adr <= chan5_pos_adr;
-              pos_data[20:0] <= chan5_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000001000000 :
-            begin
-              pos_adr <= chan6_pos_adr;
-              pos_data[20:0] <= chan6_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000010000000 :
-            begin
-              pos_adr <= chan7_pos_adr;
-              pos_data[20:0] <= chan7_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000000100000000 :
-            begin
-              pos_adr <= chan8_pos_adr;
-              pos_data[20:0] <= chan8_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000001000000000 :
-            begin
-              pos_adr <= chan9_pos_adr;
-              pos_data[20:0] <= chan9_adr[20:0];
-              pos_issue <= 1;
-            end          
-          
-          16'b0000010000000000 :
-            begin
-              pos_adr <= chan10_pos_adr;
-              pos_data[20:0] <= chan10_adr[20:0];
-              pos_issue <= 1;
-            end          
-
-            default : pos_issue <= 0;
-          endcase
       end
     end
   end

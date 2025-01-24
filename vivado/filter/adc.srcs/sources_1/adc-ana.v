@@ -43,32 +43,20 @@ module adc_ana (
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
   
-  input wire              pci_clk,
-  input wire              pci_reset,
-  input wire              pci_init,
-  input wire [47:0]       phys_adr,
-  input wire [20:0]       ack_pos,
   input wire              pci_on,
-  output reg              pci_stop,
 
-  output reg              level_add,
-  input wire              calc,
-  output reg              done,
-  output reg [4:0]        count,
+  output reg              notify,
+  input wire              freeze,
+  output reg              completed,
+  output reg [4:0]        size,
   output reg [15:0]       level,
 
-  output reg              report,
-  input wire              clear,
-  output reg [47:0]       adr,  
+  input wire              read,
+  output reg              available,
+  output reg              done,
   output reg [127:0]      d_0,
   output reg [127:0]      d_1,
-  output reg [127:0]      d_2,
-  output reg [127:0]      d_3,
-
-  input wire [31:0]       time_counter,
-
-  output reg              pos_issue,
-  input wire              pos_clear
+  output reg [127:0]      d_2
 );
 
   reg                     config_div_wnd;
@@ -329,20 +317,15 @@ module adc_ana (
   reg [21:0]              level_curr;
 
   reg                     fifo_wr;
-  reg  [127:0]            fifo_in;
+  reg  [95:0]             fifo_in;
 
-// pci domain
-
-  wire [127:0]            fifo_out;
+  wire [95:0]             fifo_out;
   wire                    fifo_empty;
   reg                     fifo_rd;
 
   reg                     d_pend;
   reg  [1:0]              d_adr;
-
-  reg                     update_adr;
-
-  reg                     pos_sig;
+  reg  [4:0]              d_size;
 
 // clock domain crossings
 
@@ -383,13 +366,12 @@ bram_sample sample (
 );
 
 fifo_signal signal_inst (
-  .rst(pci_reset),          // input wire rst
-  .wr_clk(clk),             // input wire wr_clk
-  .rd_clk(pci_clk),         // input wire rd_clk
-  .din(fifo_in),            // input wire [127 : 0] din
+  .rst(reset),              // input wire rst
+  .clk(clk),                // input wire wr_clk
+  .din(fifo_in),            // input wire [95 : 0] din
   .wr_en(fifo_wr),          // input wire wr_en
   .rd_en(fifo_rd),          // input wire rd_en
-  .dout(fifo_out),          // output wire [127 : 0] dout
+  .dout(fifo_out),          // output wire [95 : 0] dout
   .full(),                  // output wire full
   .empty(fifo_empty)        // output wire empty
 );
@@ -1201,9 +1183,9 @@ begin : adc_ana_gen
       fifo_wr <= 0;
       p_curr_phase_A <= 0;
       p_curr_phase_B <= 0;
-      count <= 0;
+      size <= 0;
       level_sum <= 0;
-      level_add <= 0;
+      notify <= 0;
     end
     else
     begin
@@ -1216,24 +1198,143 @@ begin : adc_ana_gen
         fifo_in[63:48] <= p_phase_B - p_curr_phase_B;
         fifo_in[79:64] <= p_amp[16:1];        
         fifo_in[95:80] <= p_phase_B - p_phase_A;        
-        fifo_in[127:96] <= time_counter;        
         p_curr_phase_A <= p_phase_A;
         p_curr_phase_B <= p_phase_B;
 
-        count <= acc_count + 1;
+        size <= size + 1;
         level_sum <= level_sum + p_amp;
-        level_add <= 1;
+        notify <= 1;
       end
       else
       begin
-        if (acc_clr)
+        if (freeze)
         begin
-          count <= 0;
+          size <= 0;
           level_sum <= 0;
         end
 
-        level_add <= 0;
+        notify <= 0;
         fifo_wr <= 0;
+      end
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      d_size <= 0;
+    end
+    else
+    begin
+      if (freeze)
+        d_size <= size;
+      else
+      begin
+        if (fifo_rd | read)
+          d_size <= d_size - 1;
+      end
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+      fifo_rd <= 0;
+    else
+    begin
+      if (read)
+        fifo_rd <= 1;
+      else
+      begin
+        if (d_size == 0)
+          fifo_rd <= 0;
+      end
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (fifo_rd)
+      d_pend <= 1;
+    else
+      d_pend <= 0;
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      available <= 0;
+      done <= 0;
+      d_adr <= 0;
+    end
+    else
+    begin
+      if (d_pend)
+      begin
+        done <= 0;
+        case (d_adr)
+          0: 
+            begin
+              d_0[95:0] <= fifo_out;
+              available <= 0;
+              d_adr <= d_adr + 1;
+            end
+          1: 
+            begin
+              d_0[127:96] <= fifo_out[31:0];
+              d_1[63:0] <= fifo_out[95:32];
+              available <= 0;
+              d_adr <= d_adr + 1;
+            end
+          2: 
+            begin
+              d_1[127:64] <= fifo_out[63:0];
+              d_2[31:0] <= fifo_out[95:64];
+              available <= 0;
+              d_adr <= d_adr + 1;
+            end
+          3: 
+            begin
+              d_2[127:32] <= fifo_out;
+              available <= 1;
+              d_adr <= 0;
+            end
+        endcase
+      end
+      else
+      begin
+        case (d_adr)
+          0: 
+            begin
+              if (available)
+                done <= 1;
+              else
+                done <= 0;                             
+              available <= 0;
+            end
+          1: 
+            begin
+              d_0[127:96] <= 0;
+              d_1 <= 0;
+              d_2 <= 0;
+              available <= 1;
+            end
+          2: 
+            begin
+              d_1[127:64] <= 0;
+              d_2 <= 0;
+              available <= 1;
+            end
+          3:
+            begin
+              d_2[127:32] <= 0;
+              available <= 1;
+            end
+        endcase
+
+        d_adr <= 0;
       end
     end
   end
@@ -1250,11 +1351,11 @@ begin : adc_ana_gen
       level_curr[16:0] <= 0;
 
       level  <= 0;
-      done <= 0;
+      completed <= 0;
     end
     else
     begin
-      if (calc)
+      if (freeze)
       begin
         if (level_mask)
         begin
@@ -1266,10 +1367,10 @@ begin : adc_ana_gen
 
           level_curr <= level_curr >> 1;
           level_mask <= level_mask >> 1;
-          done <= 0;
+          completed <= 0;
         end
         else
-          done <= 1;
+          completed <= 1;
       end
     end
   end
@@ -1422,138 +1523,6 @@ begin : adc_ana_gen
       base_start <= 1;
     else
       base_start <= 0;
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (fifo_empty)
-      fifo_rd <= 0;
-    else
-    begin
-      if (report)
-        fifo_rd <= 0;
-      else
-      begin
-        if (fifo_rd)
-          fifo_rd <= 0;
-        else
-          fifo_rd <= 1;
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (fifo_rd)
-      d_pend <= 1;
-    else
-      d_pend <= 0;
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
-      adr <= 0;
-      d_adr <= 0;
-      report <= 0;
-      update_adr <= 0;
-      pos_sig <= 0;
-    end
-    else
-    begin
-      if (pci_init)
-      begin
-        adr <= phys_adr;
-        d_adr <= 0;
-        report <= 0;
-        update_adr <= 0;
-        pos_sig <= 0;
-      end
-      else
-      begin
-        if (d_pend)
-        begin
-          update_adr <= 0;
-
-          if (d_adr == 2'b11)
-            report <= 1;
-          else
-            report <= 0;
-          
-          d_adr <= d_adr + 1;
-          case (d_adr)
-            0: d_0 <= fifo_out;
-            1: d_1 <= fifo_out;
-            2: d_2 <= fifo_out;
-            3: d_3 <= fifo_out;
-          endcase
-        end
-        else
-        begin
-          if (clear)
-          begin
-            report <= 0;
-            adr[20:6] <= adr[20:6] + 1;
-            update_adr <= 1;
-              
-            if (adr[11:6] == 0)
-            begin
-              pos_sig <= 1;
-            end
-          end          
-          else
-          begin
-            if (pci_stop)
-              adr <= adr - 1;
-
-            update_adr <= 0;
-            pos_sig <= 0;
-          end
-        end
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-      pci_stop <= 0;
-    else
-    begin
-      if (pci_init)
-        pci_stop <= 0;
-      else
-      begin
-        if (update_adr)
-        begin
-          if (adr[20:5] == ack_pos[20:5])
-              pci_stop <= 1;
-          else
-            pci_stop <= 0;
-        end
-        else
-          pci_stop <= 0;
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
-      pos_issue <= 0;
-    end
-    else
-    begin
-      if (pos_clear)
-        pos_issue <= 0;
-      else
-      begin
-        if (pos_sig)
-          pos_issue <= 1;
-      end
-    end
   end
 
 end
