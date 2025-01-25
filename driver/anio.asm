@@ -52,27 +52,23 @@ cb_timestamp      DD ?          ; 4
 
 control_bar     ENDS
 
-; this should be at most 32 bytes (8 DD)
+; this should be at most 16 bytes (4 DD)
 
 signal_bar_entry     STRUC
 
 sbe_size          DD ?
 sbe_phase_incr    DD ?
-
 sbe_send_pos      DD ?    ; driver ACK pos
-sbe_rec_pos       DD ?    ; ADC report pos
-
-sbe_phys          DD ?,?
-
 sbe_run           DD ?
-sbe_timestamp     DD ?
 
 signal_bar_entry     ENDS
 
 signal_bar     STRUC
 
-sb_signal_arr     DB 32 * CHANNEL_COUNT DUP(?)
-sb_msix_arr       DB 8 * CHANNEL_COUNT DUP(?)
+sb_signal_arr     DB 16 * 16 DUP(?)
+sb_buf_phys       DD ?,?
+sb_pos_phys       DD ?
+sb_start          DD ?
 
 signal_bar     ENDS
 

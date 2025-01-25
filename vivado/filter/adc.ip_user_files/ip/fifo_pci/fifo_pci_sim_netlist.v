@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Fri Jan 24 20:11:10 2025
+// Date        : Sat Jan 25 14:51:50 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim C:/radio/vivado/filter/adc.runs/fifo_pci_synth_1/fifo_pci_sim_netlist.v
 // Design      : fifo_pci
@@ -26,15 +26,15 @@ module fifo_pci
   input rst;
   (* x_interface_info = "xilinx.com:signal:clock:1.0 write_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME write_clk, FREQ_HZ 188000000, PHASE 0.000, INSERT_VIP 0" *) input wr_clk;
   (* x_interface_info = "xilinx.com:signal:clock:1.0 read_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME read_clk, FREQ_HZ 250000000, PHASE 0.000, INSERT_VIP 0" *) input rd_clk;
-  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [511:0]din;
+  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [516:0]din;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_EN" *) input wr_en;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_EN" *) input rd_en;
-  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [511:0]dout;
+  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [516:0]dout;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE FULL" *) output full;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ EMPTY" *) output empty;
 
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire empty;
   wire full;
   wire rd_clk;
@@ -195,7 +195,7 @@ module fifo_pci
   (* C_COUNT_TYPE = "0" *) 
   (* C_DATA_COUNT_WIDTH = "9" *) 
   (* C_DEFAULT_VALUE = "BlankString" *) 
-  (* C_DIN_WIDTH = "512" *) 
+  (* C_DIN_WIDTH = "517" *) 
   (* C_DIN_WIDTH_AXIS = "1" *) 
   (* C_DIN_WIDTH_RACH = "32" *) 
   (* C_DIN_WIDTH_RDCH = "64" *) 
@@ -203,7 +203,7 @@ module fifo_pci
   (* C_DIN_WIDTH_WDCH = "64" *) 
   (* C_DIN_WIDTH_WRCH = "2" *) 
   (* C_DOUT_RST_VAL = "0" *) 
-  (* C_DOUT_WIDTH = "512" *) 
+  (* C_DOUT_WIDTH = "517" *) 
   (* C_ENABLE_RLOCS = "0" *) 
   (* C_ENABLE_RST_SYNC = "1" *) 
   (* C_EN_SAFETY_CKT = "0" *) 
@@ -1124,13 +1124,13 @@ module fifo_pci_builtin_extdepth_v6_6
     din);
   output EMPTY;
   output FULL;
-  output [7:0]dout;
+  output [12:0]dout;
   input rd_clk;
   input RD_EN;
   input RST;
   input wr_clk;
   input WR_EN;
-  input [7:0]din;
+  input [12:0]din;
 
   wire EMPTY;
   wire FULL;
@@ -1139,8 +1139,8 @@ module fifo_pci_builtin_extdepth_v6_6
   wire WR_EN;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
-  wire [7:0]din;
-  wire [7:0]dout;
+  wire [12:0]din;
+  wire [12:0]dout;
   wire rd_clk;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
@@ -1191,13 +1191,13 @@ module fifo_pci_builtin_prim_v6
     din);
   output EMPTY;
   output FULL;
-  output [7:0]dout;
+  output [12:0]dout;
   input rd_clk;
   input RD_EN;
   input RST;
   input wr_clk;
   input WR_EN;
-  input [7:0]din;
+  input [12:0]din;
 
   wire EMPTY;
   wire FULL;
@@ -1207,8 +1207,8 @@ module fifo_pci_builtin_prim_v6
   wire [12:9]WRCOUNT;
   wire WR_EN;
   wire [8:8]dbiterr_col;
-  wire [7:0]din;
-  wire [7:0]dout;
+  wire [12:0]din;
+  wire [12:0]dout;
   wire \gf36e1_inst.sngfifo36e1_n_100 ;
   wire \gf36e1_inst.sngfifo36e1_n_101 ;
   wire \gf36e1_inst.sngfifo36e1_n_102 ;
@@ -1286,11 +1286,6 @@ module fifo_pci_builtin_prim_v6
   wire \gf36e1_inst.sngfifo36e1_n_82 ;
   wire \gf36e1_inst.sngfifo36e1_n_83 ;
   wire \gf36e1_inst.sngfifo36e1_n_84 ;
-  wire \gf36e1_inst.sngfifo36e1_n_85 ;
-  wire \gf36e1_inst.sngfifo36e1_n_86 ;
-  wire \gf36e1_inst.sngfifo36e1_n_87 ;
-  wire \gf36e1_inst.sngfifo36e1_n_88 ;
-  wire \gf36e1_inst.sngfifo36e1_n_89 ;
   wire \gf36e1_inst.sngfifo36e1_n_98 ;
   wire \gf36e1_inst.sngfifo36e1_n_99 ;
   wire [8:8]pe;
@@ -1324,9 +1319,9 @@ module fifo_pci_builtin_prim_v6
        (.ALMOSTEMPTY(pe),
         .ALMOSTFULL(pf),
         .DBITERR(dbiterr_col),
-        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din}),
+        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din}),
         .DIP({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,\gf36e1_inst.sngfifo36e1_n_46 ,\gf36e1_inst.sngfifo36e1_n_47 ,\gf36e1_inst.sngfifo36e1_n_48 ,\gf36e1_inst.sngfifo36e1_n_49 ,\gf36e1_inst.sngfifo36e1_n_50 ,\gf36e1_inst.sngfifo36e1_n_51 ,\gf36e1_inst.sngfifo36e1_n_52 ,\gf36e1_inst.sngfifo36e1_n_53 ,\gf36e1_inst.sngfifo36e1_n_54 ,\gf36e1_inst.sngfifo36e1_n_55 ,\gf36e1_inst.sngfifo36e1_n_56 ,\gf36e1_inst.sngfifo36e1_n_57 ,\gf36e1_inst.sngfifo36e1_n_58 ,\gf36e1_inst.sngfifo36e1_n_59 ,\gf36e1_inst.sngfifo36e1_n_60 ,\gf36e1_inst.sngfifo36e1_n_61 ,\gf36e1_inst.sngfifo36e1_n_62 ,\gf36e1_inst.sngfifo36e1_n_63 ,\gf36e1_inst.sngfifo36e1_n_64 ,\gf36e1_inst.sngfifo36e1_n_65 ,\gf36e1_inst.sngfifo36e1_n_66 ,\gf36e1_inst.sngfifo36e1_n_67 ,\gf36e1_inst.sngfifo36e1_n_68 ,\gf36e1_inst.sngfifo36e1_n_69 ,\gf36e1_inst.sngfifo36e1_n_70 ,\gf36e1_inst.sngfifo36e1_n_71 ,\gf36e1_inst.sngfifo36e1_n_72 ,\gf36e1_inst.sngfifo36e1_n_73 ,\gf36e1_inst.sngfifo36e1_n_74 ,\gf36e1_inst.sngfifo36e1_n_75 ,\gf36e1_inst.sngfifo36e1_n_76 ,\gf36e1_inst.sngfifo36e1_n_77 ,\gf36e1_inst.sngfifo36e1_n_78 ,\gf36e1_inst.sngfifo36e1_n_79 ,\gf36e1_inst.sngfifo36e1_n_80 ,\gf36e1_inst.sngfifo36e1_n_81 ,\gf36e1_inst.sngfifo36e1_n_82 ,\gf36e1_inst.sngfifo36e1_n_83 ,\gf36e1_inst.sngfifo36e1_n_84 ,\gf36e1_inst.sngfifo36e1_n_85 ,\gf36e1_inst.sngfifo36e1_n_86 ,\gf36e1_inst.sngfifo36e1_n_87 ,\gf36e1_inst.sngfifo36e1_n_88 ,\gf36e1_inst.sngfifo36e1_n_89 ,dout}),
+        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,\gf36e1_inst.sngfifo36e1_n_46 ,\gf36e1_inst.sngfifo36e1_n_47 ,\gf36e1_inst.sngfifo36e1_n_48 ,\gf36e1_inst.sngfifo36e1_n_49 ,\gf36e1_inst.sngfifo36e1_n_50 ,\gf36e1_inst.sngfifo36e1_n_51 ,\gf36e1_inst.sngfifo36e1_n_52 ,\gf36e1_inst.sngfifo36e1_n_53 ,\gf36e1_inst.sngfifo36e1_n_54 ,\gf36e1_inst.sngfifo36e1_n_55 ,\gf36e1_inst.sngfifo36e1_n_56 ,\gf36e1_inst.sngfifo36e1_n_57 ,\gf36e1_inst.sngfifo36e1_n_58 ,\gf36e1_inst.sngfifo36e1_n_59 ,\gf36e1_inst.sngfifo36e1_n_60 ,\gf36e1_inst.sngfifo36e1_n_61 ,\gf36e1_inst.sngfifo36e1_n_62 ,\gf36e1_inst.sngfifo36e1_n_63 ,\gf36e1_inst.sngfifo36e1_n_64 ,\gf36e1_inst.sngfifo36e1_n_65 ,\gf36e1_inst.sngfifo36e1_n_66 ,\gf36e1_inst.sngfifo36e1_n_67 ,\gf36e1_inst.sngfifo36e1_n_68 ,\gf36e1_inst.sngfifo36e1_n_69 ,\gf36e1_inst.sngfifo36e1_n_70 ,\gf36e1_inst.sngfifo36e1_n_71 ,\gf36e1_inst.sngfifo36e1_n_72 ,\gf36e1_inst.sngfifo36e1_n_73 ,\gf36e1_inst.sngfifo36e1_n_74 ,\gf36e1_inst.sngfifo36e1_n_75 ,\gf36e1_inst.sngfifo36e1_n_76 ,\gf36e1_inst.sngfifo36e1_n_77 ,\gf36e1_inst.sngfifo36e1_n_78 ,\gf36e1_inst.sngfifo36e1_n_79 ,\gf36e1_inst.sngfifo36e1_n_80 ,\gf36e1_inst.sngfifo36e1_n_81 ,\gf36e1_inst.sngfifo36e1_n_82 ,\gf36e1_inst.sngfifo36e1_n_83 ,\gf36e1_inst.sngfifo36e1_n_84 ,dout}),
         .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,\gf36e1_inst.sngfifo36e1_n_102 ,\gf36e1_inst.sngfifo36e1_n_103 ,\gf36e1_inst.sngfifo36e1_n_104 ,\gf36e1_inst.sngfifo36e1_n_105 }),
         .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
         .EMPTY(EMPTY),
@@ -2179,19 +2174,19 @@ module fifo_pci_builtin_top_v6
     din,
     wr_en,
     rd_en);
-  output [511:0]dout;
+  output [516:0]dout;
   output full;
   output empty;
   input rd_clk;
   input RST;
   input wr_clk;
-  input [511:0]din;
+  input [516:0]din;
   input wr_en;
   input rd_en;
 
   wire RST;
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire [8:1]emp;
   wire empty;
   wire [8:1]ful;
@@ -2291,8 +2286,8 @@ module fifo_pci_builtin_top_v6
         .RD_EN(rd_tmp),
         .RST(RST),
         .WR_EN(wr_tmp),
-        .din(din[511:504]),
-        .dout(dout[511:504]),
+        .din(din[516:504]),
+        .dout(dout[516:504]),
         .rd_clk(rd_clk),
         .wr_clk(wr_clk));
 endmodule
@@ -2308,18 +2303,18 @@ module fifo_pci_fifo_generator_top
     rst,
     wr_en,
     rd_en);
-  output [511:0]dout;
+  output [516:0]dout;
   output full;
   output empty;
   input wr_clk;
   input rd_clk;
-  input [511:0]din;
+  input [516:0]din;
   input rst;
   input wr_en;
   input rd_en;
 
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire empty;
   wire full;
   wire rd_clk;
@@ -2349,10 +2344,10 @@ endmodule
 (* C_AXI_DATA_WIDTH = "64" *) (* C_AXI_ID_WIDTH = "1" *) (* C_AXI_LEN_WIDTH = "8" *) 
 (* C_AXI_LOCK_WIDTH = "1" *) (* C_AXI_RUSER_WIDTH = "1" *) (* C_AXI_TYPE = "1" *) 
 (* C_AXI_WUSER_WIDTH = "1" *) (* C_COMMON_CLOCK = "0" *) (* C_COUNT_TYPE = "0" *) 
-(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "512" *) 
+(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "517" *) 
 (* C_DIN_WIDTH_AXIS = "1" *) (* C_DIN_WIDTH_RACH = "32" *) (* C_DIN_WIDTH_RDCH = "64" *) 
 (* C_DIN_WIDTH_WACH = "1" *) (* C_DIN_WIDTH_WDCH = "64" *) (* C_DIN_WIDTH_WRCH = "2" *) 
-(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "512" *) (* C_ENABLE_RLOCS = "0" *) 
+(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "517" *) (* C_ENABLE_RLOCS = "0" *) 
 (* C_ENABLE_RST_SYNC = "1" *) (* C_EN_SAFETY_CKT = "0" *) (* C_ERROR_INJECTION_TYPE = "0" *) 
 (* C_ERROR_INJECTION_TYPE_AXIS = "0" *) (* C_ERROR_INJECTION_TYPE_RACH = "0" *) (* C_ERROR_INJECTION_TYPE_RDCH = "0" *) 
 (* C_ERROR_INJECTION_TYPE_WACH = "0" *) (* C_ERROR_INJECTION_TYPE_WDCH = "0" *) (* C_ERROR_INJECTION_TYPE_WRCH = "0" *) 
@@ -2649,7 +2644,7 @@ module fifo_pci_fifo_generator_v13_2_5
   input wr_rst;
   input rd_clk;
   input rd_rst;
-  input [511:0]din;
+  input [516:0]din;
   input wr_en;
   input rd_en;
   input [8:0]prog_empty_thresh;
@@ -2662,7 +2657,7 @@ module fifo_pci_fifo_generator_v13_2_5
   input injectdbiterr;
   input injectsbiterr;
   input sleep;
-  output [511:0]dout;
+  output [516:0]dout;
   output full;
   output almost_full;
   output wr_ack;
@@ -2874,8 +2869,8 @@ module fifo_pci_fifo_generator_v13_2_5
 
   wire \<const0> ;
   wire \<const1> ;
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire empty;
   wire full;
   wire rd_clk;
@@ -3433,18 +3428,18 @@ module fifo_pci_fifo_generator_v13_2_5_builtin
     rst,
     wr_en,
     rd_en);
-  output [511:0]dout;
+  output [516:0]dout;
   output full;
   output empty;
   input wr_clk;
   input rd_clk;
-  input [511:0]din;
+  input [516:0]din;
   input rst;
   input wr_en;
   input rd_en;
 
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire empty;
   wire full;
   wire rd_clk;
@@ -3482,18 +3477,18 @@ module fifo_pci_fifo_generator_v13_2_5_synth
     rst,
     wr_en,
     rd_en);
-  output [511:0]dout;
+  output [516:0]dout;
   output full;
   output empty;
   input wr_clk;
   input rd_clk;
-  input [511:0]din;
+  input [516:0]din;
   input rst;
   input wr_en;
   input rd_en;
 
-  wire [511:0]din;
-  wire [511:0]dout;
+  wire [516:0]din;
+  wire [516:0]dout;
   wire empty;
   wire full;
   wire rd_clk;

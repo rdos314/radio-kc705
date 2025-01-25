@@ -76,11 +76,11 @@ module adc_app (
   
   output reg              report,
   input wire              clear,
-  output reg [47:0]       adr,
-  output reg [127:0]      d_0,
-  output reg [127:0]      d_1,
-  output reg [127:0]      d_2,
-  output reg [127:0]      d_3,
+  output wire [47:0]      adr,
+  output wire [127:0]     d_0,
+  output wire [127:0]     d_1,
+  output wire [127:0]     d_2,
+  output wire [127:0]     d_3,
   
   output reg              pos_issue,
   input wire              pos_clear,
@@ -151,6 +151,25 @@ module adc_app (
   reg  [1:0]              pci_count;
 
   reg                     pci_adc_en;
+  
+  reg  [26:0]             pci_phys_adr;
+  reg  [9:0]              pci_out_pos;
+
+  reg  [31:0]             bar_rp;
+  reg                     bar_reply;
+
+  wire [516:0]            fifo_out;
+  reg                     fifo_rd;
+  wire                    fifo_empty;
+
+  assign d_0 = fifo_out[127:0];
+  assign d_1 = fifo_out[255:128];
+  assign d_2 = fifo_out[383:255];
+  assign d_3 = fifo_out[511:384];
+  assign adr[47:21] = pci_phys_adr;
+  assign adr[20:11] = pci_out_pos;
+  assign adr[10:6] = fifo_out[516:512];
+  assign adr[5:0] = 0;
 
 // rx domain
 
@@ -165,7 +184,7 @@ module adc_app (
 
   reg                     rx_en;
   reg                     rx_wr;
-  reg  [7:0]              rx_adr;
+  reg  [5:0]              rx_adr;
   reg  [31:0]             rx_in;
   wire [31:0]             rx_out;
 
@@ -176,6 +195,21 @@ module adc_app (
   wire [15:0]             available;
   wire [15:0]             done;
 
+  wire [516:0]            fifo_in;
+  reg                     fifo_wr;
+  wire                    fifo_full;
+
+  reg  [127:0]            fifo_d0;
+  reg  [127:0]            fifo_d1;
+  reg  [127:0]            fifo_d2;
+  reg  [127:0]            fifo_d3;
+  reg  [6:0]              fifo_adr;
+
+  assign fifo_in[127:0] = fifo_d0;
+  assign fifo_in[255:128] = fifo_d1;
+  assign fifo_in[383:255] = fifo_d2;
+  assign fifo_in[511:384] = fifo_d3;
+  assign fifo_in[516:512] = fifo_adr[6:2];
 
 // channel 0
 
@@ -344,13 +378,13 @@ bram_signal bram_signal_inst (
   .clka(pci_clk),    // input wire clka
   .ena(pci_en),      // input wire ena
   .wea(pci_wr),      // input wire [0 : 0] wea
-  .addra(pci_adr),   // input wire [7 : 0] addra
+  .addra(pci_adr[5:0]), // input wire [5 : 0] addra
   .dina(pci_in),     // input wire [31 : 0] dina
   .douta(pci_out),   // output wire [31 : 0] douta
   .clkb(rx_clk),     // input wire clkb
   .enb(rx_en),       // input wire enb
   .web(rx_wr),       // input wire [0 : 0] web
-  .addrb(rx_adr),    // input wire [7 : 0] addrb
+  .addrb(rx_adr),    // input wire [5 : 0] addrb
   .dinb(rx_in),      // input wire [31 : 0] dinb
   .doutb(rx_out)     // output wire [31 : 0] doutb
 );
@@ -740,6 +774,18 @@ adc_ana ana_10 (
     .d_2(chan10_d2)
 );
 
+fifo_pci fifo_inst (
+  .rst(pci_reset),          // input wire rst
+  .wr_clk(clk),             // input wire wr_clk
+  .rd_clk(pci_clk),         // input wire rd_clk
+  .din(fifo_in),            // input wire [516 : 0] din
+  .wr_en(fifo_wr),          // input wire wr_en
+  .rd_en(fifo_rd),          // input wire rd_en
+  .dout(fifo_out),          // output wire [516 : 0] dout
+  .full(fifo_full),         // output wire full
+  .empty(fifo_empty)        // output wire empty
+);
+
 /*
 ila_2 ila_2_inst (
   .clk(pci_clk),                 // input wire clk
@@ -1077,35 +1123,38 @@ begin : adc_app
     begin
       bar1_rp <= 1;
 
-      if (pci_adr[7] == 0)
-      begin
-        case (pci_adr[2:0])
-          6 : 
-            begin
-              bar1_rp_data[31:1] <= 0;
-              case (pci_adr[6:3])
-                0 : bar1_rp_data[0] <= pci_active[0];
-                1 : bar1_rp_data[0] <= pci_active[1];
-                2 : bar1_rp_data[0] <= pci_active[2];
-                3 : bar1_rp_data[0] <= pci_active[3];
-                4 : bar1_rp_data[0] <= pci_active[4];
-                5 : bar1_rp_data[0] <= pci_active[5];
-                6 : bar1_rp_data[0] <= pci_active[6];
-                7 : bar1_rp_data[0] <= pci_active[7];
-                8 : bar1_rp_data[0] <= pci_active[8];
-                9 : bar1_rp_data[0] <= pci_active[9];
-                10 : bar1_rp_data[0] <= pci_active[10];
-              endcase
-            end 
-          default : bar1_rp_data <= pci_out;
-        endcase
-      end
-      else
-        bar1_rp_data <= pci_out;
+      case (pci_adr[1:0])
+        3 : 
+          begin
+            bar1_rp_data[31:1] <= 0;
+            case (pci_adr[5:2])
+              0 : bar1_rp_data[0] <= pci_active[0];
+              1 : bar1_rp_data[0] <= pci_active[1];
+              2 : bar1_rp_data[0] <= pci_active[2];
+              3 : bar1_rp_data[0] <= pci_active[3];
+              4 : bar1_rp_data[0] <= pci_active[4];
+              5 : bar1_rp_data[0] <= pci_active[5];
+              6 : bar1_rp_data[0] <= pci_active[6];
+              7 : bar1_rp_data[0] <= pci_active[7];
+              8 : bar1_rp_data[0] <= pci_active[8];
+              9 : bar1_rp_data[0] <= pci_active[9];
+              10 : bar1_rp_data[0] <= pci_active[10];
+              default : bar1_rp_data <= 0;
+            endcase
+          end 
+        default : bar1_rp_data <= pci_out;
+      endcase
     end
     else
-      bar1_rp <= 0;
-
+    begin
+      if (bar_reply)
+      begin
+        bar1_rp <= 1;
+        bar1_rp_data <= bar_rp;
+      end
+      else
+        bar1_rp <= 0;
+    end
     pci_rd <= pci_rd_pend;
   end
 
@@ -1117,42 +1166,93 @@ begin : adc_app
       pci_rd_pend <= 0;
       pci_wr_pend <= 0;
       pci_wr <= 0;
+      bar_reply <= 0;
     end
     else
     begin
       if (bar1_wr)
       begin
-        pci_adr <= bar1_wr_address;
-        pci_in <= bar1_wr_data;
+        bar_reply <= 0;
 
-        if (bar1_wr_be == 4'b1111)
+        if (bar1_wr_address[7:6] == 0)
         begin
-          pci_en <= 1;
-          pci_rd_pend <= 0;
-          pci_wr_pend <= 0;
-          pci_wr <= 1;
+          pci_adr <= bar1_wr_address;
+          pci_in <= bar1_wr_data;
+
+          if (bar1_wr_be == 4'b1111)
+          begin
+            pci_en <= 1;
+            pci_rd_pend <= 0;
+            pci_wr_pend <= 0;
+            pci_wr <= 1;
+          end
+          else
+          begin
+            pci_en <= 1;
+            pci_rd_pend <= 0;
+            pci_wr_pend <= 1;
+            pci_wr <= 0;
+            pci_be <= bar1_wr_be;
+          end
         end
         else
         begin
-          pci_en <= 1;
-          pci_rd_pend <= 0;
-          pci_wr_pend <= 1;
-          pci_wr <= 0;
-          pci_be <= bar1_wr_be;
+          if (bar1_wr_address[7:6] == 1)
+          begin
+            case (bar1_rd_address[5:2])
+              0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
+              1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
+            endcase
+          end
         end
       end
       else
       begin
         if (bar1_rd)
         begin
-          pci_adr <= bar1_rd_address;
-          pci_en <= 1;
-          pci_rd_pend <= 1;
-          pci_wr_pend <= 0;
-          pci_wr <= 0;
+          if (bar1_rd_address[7:6] == 0)
+          begin
+            pci_adr <= bar1_rd_address;
+            pci_en <= 1;
+            pci_rd_pend <= 1;
+            pci_wr_pend <= 0;
+            pci_wr <= 0;
+            bar_reply <= 0;
+          end
+          else
+          begin
+            if (bar1_rd_address[7:6] == 1)
+            begin
+              case (bar1_rd_address[5:2])
+                0 : 
+                  begin
+                    bar_rp[31:21] <= pci_phys_adr[10:0];
+                    bar_rp[20:0] <= 0;
+                    bar_reply <= 1;
+                  end
+                1 : 
+                  begin
+                    bar_rp[31:16] <= 0;
+                    bar_rp[15:0] <= pci_phys_adr[26:11];
+                    bar_reply <= 1;
+                  end
+                default: 
+                  begin
+                    bar_rp <= 0;
+                    bar_reply <= 1;
+                  end
+              endcase
+            end
+            else
+            begin
+              bar_rp <= 0;
+              bar_reply <= 1;
+            end
+          end
         end
         else
         begin
+          bar_reply <= 0;
           if (pci_wr_pend)
           begin
             if (!pci_be[0])
@@ -1160,7 +1260,7 @@ begin : adc_app
               
             if (!pci_be[1])
               pci_in[15:8] <= pci_out[15:8];
-            
+          
             if (!pci_be[2])
               pci_in[23:16] <= pci_out[23:16];
             
@@ -1186,10 +1286,6 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
     if (pci_reset)
     begin
       pci_init <= 0;
@@ -1199,45 +1295,32 @@ begin : adc_app
     begin
       if (pci_wr)
       begin
-        if (pci_adr[7] == 0)
-        begin
-          case (pci_adr[2:0])
-            6 :
-              begin
-                pci_ana_req <= 1;
-                pci_ana_chan <= pci_adr[6:3];
-                case (pci_adr[6:3])
-                  0: pci_init[0] <= 1;
-                  1: pci_init[1] <= 1;
-                  2: pci_init[2] <= 1;
-                  3: pci_init[3] <= 1;
-                  4: pci_init[4] <= 1;
-                  5: pci_init[5] <= 1;
-                  6: pci_init[6] <= 1;
-                  7: pci_init[7] <= 1;
-                  8: pci_init[8] <= 1;
-                  9: pci_init[9] <= 1;
-                  10: pci_init[10] <= 1;
-                  11: pci_init[11] <= 1;
-                  12: pci_init[12] <= 1;
-                  13: pci_init[13] <= 1;
-                  14: pci_init[14] <= 1;
-                  15: pci_init[15] <= 1;
-                endcase     
-              end
+        case (pci_adr[1:0])
+          3 :
+            begin
+              pci_ana_req <= 1;
+              pci_ana_chan <= pci_adr[5:2];
+              case (pci_adr[5:2])
+                0: pci_init[0] <= 1;
+                1: pci_init[1] <= 1;
+                2: pci_init[2] <= 1;
+                3: pci_init[3] <= 1;
+                4: pci_init[4] <= 1;
+                5: pci_init[5] <= 1;
+                6: pci_init[6] <= 1;
+                7: pci_init[7] <= 1;
+                8: pci_init[8] <= 1;
+                9: pci_init[9] <= 1;
+                10: pci_init[10] <= 1;
+              endcase     
+            end
               
-            default : 
-              begin
-                pci_ana_req <= 0;
-                pci_init <= 0;
-              end
-          endcase
-        end
-        else
-        begin
-          pci_ana_req <= 0;
-          pci_init <= 0;
-        end
+          default : 
+            begin
+              pci_ana_req <= 0;
+              pci_init <= 0;
+            end
+        endcase
       end
       else
       begin
@@ -1583,13 +1666,12 @@ begin : adc_app
     begin
       if (rx_en)
       begin
-        if (rx_adr[2] == 1)
+        if (rx_adr[1:0] == 3)
         begin
           rx_en <= 0;
           rx_init <= 0;
         end
-        else
-          rx_adr <= rx_adr + 1;
+        rx_adr <= rx_adr + 1;
       end
       else
       begin
@@ -1603,112 +1685,112 @@ begin : adc_app
           16'bxxxxxxxxxxxxxxx1 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h00;
+              rx_adr <= 6'h00;
               rx_init[0] <= 1;
             end
 
           16'bxxxxxxxxxxxxxx10 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h08;
+              rx_adr <= 6'h04;
               rx_init[1] <= 1;
             end
 
           16'bxxxxxxxxxxxxx100 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h10;
+              rx_adr <= 6'h08;
               rx_init[2] <= 1;
             end
 
           16'bxxxxxxxxxxxx1000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h18;
+              rx_adr <= 6'h0C;
               rx_init[3] <= 1;
             end
 
             16'bxxxxxxxxxxx10000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h20;
+              rx_adr <= 6'h10;
               rx_init[4] <= 1;
             end
 
             16'bxxxxxxxxxx100000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h28;
+              rx_adr <= 6'h14;
               rx_init[5] <= 1;
             end
 
             16'bxxxxxxxxx1000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h30;
+              rx_adr <= 6'h18;
               rx_init[6] <= 1;
             end
 
             16'bxxxxxxxx10000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h38;
+              rx_adr <= 6'h1C;
               rx_init[7] <= 1;
             end
 
             16'bxxxxxxx100000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h40;
+              rx_adr <= 6'h20;
               rx_init[8] <= 1;
             end
 
             16'bxxxxxx1000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h48;
+              rx_adr <= 6'h24;
               rx_init[9] <= 1;
             end
 
             16'bxxxxx10000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h50;
+              rx_adr <= 6'h28;
               rx_init[10] <= 1;
             end
 
             16'bxxxx100000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h58;
+              rx_adr <= 6'h2C;
               rx_init[11] <= 1;
             end
 
             16'bxxx1000000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h60;
+              rx_adr <= 6'h30;
               rx_init[12] <= 1;
             end
 
             16'bxx10000000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h68;
+              rx_adr <= 6'h34;
               rx_init[13] <= 1;
             end
 
             16'bx100000000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h70;
+              rx_adr <= 6'h38;
               rx_init[14] <= 1;
             end
 
             16'b1000000000000000 :
             begin
               rx_en <= 1;
-              rx_adr <= 8'h78;
+              rx_adr <= 6'h3C;
               rx_init[15] <= 1;
             end
           endcase
@@ -1725,11 +1807,10 @@ begin : adc_app
     begin
       if (rx_init[0])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan0_count <= rx_out[15:0];
           2 : chan0_incr <= rx_out[31:2];
           3 : rx_conf[0] <= 1;
-          default: rx_conf[0] <= 0;
         endcase
       end
       else
@@ -1745,11 +1826,10 @@ begin : adc_app
     begin
       if (rx_init[1])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan1_count <= rx_out[15:0];
           2 : chan1_incr <= rx_out[31:2];
           3 : rx_conf[1] <= 1;
-          default: rx_conf[1] <= 0;
         endcase
       end
       else
@@ -1765,11 +1845,10 @@ begin : adc_app
     begin
       if (rx_init[2])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan2_count <= rx_out[15:0];
           2 : chan2_incr <= rx_out[31:2];
           3 : rx_conf[2] <= 1;
-          default: rx_conf[2] <= 0;
         endcase
       end
       else
@@ -1785,11 +1864,10 @@ begin : adc_app
     begin
       if (rx_init[3])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan3_count <= rx_out[15:0];
           2 : chan3_incr <= rx_out[31:2];
           3 : rx_conf[3] <= 1;
-          default: rx_conf[3] <= 0;
         endcase
       end
       else
@@ -1805,11 +1883,10 @@ begin : adc_app
     begin
       if (rx_init[4])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan4_count <= rx_out[15:0];
           2 : chan4_incr <= rx_out[31:2];
           3 : rx_conf[4] <= 1;
-          default: rx_conf[4] <= 0;
         endcase
       end
       else
@@ -1825,11 +1902,10 @@ begin : adc_app
     begin
       if (rx_init[5])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan5_count <= rx_out[15:0];
           2 : chan5_incr <= rx_out[31:2];
           3 : rx_conf[5] <= 1;
-          default: rx_conf[5] <= 0;
         endcase
       end
       else
@@ -1845,11 +1921,10 @@ begin : adc_app
     begin
       if (rx_init[6])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan6_count <= rx_out[15:0];
           2 : chan6_incr <= rx_out[31:2];
           3 : rx_conf[6] <= 1;
-          default: rx_conf[6] <= 0;
         endcase
       end
       else
@@ -1865,11 +1940,10 @@ begin : adc_app
     begin
       if (rx_init[7])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan7_count <= rx_out[15:0];
           2 : chan7_incr <= rx_out[31:2];
           3 : rx_conf[7] <= 1;
-          default: rx_conf[7] <= 0;
         endcase
       end
       else
@@ -1885,11 +1959,10 @@ begin : adc_app
     begin
       if (rx_init[8])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan8_count <= rx_out[15:0];
           2 : chan8_incr <= rx_out[31:2];
           3 : rx_conf[8] <= 1;
-          default: rx_conf[8] <= 0;
         endcase
       end
       else
@@ -1905,11 +1978,10 @@ begin : adc_app
     begin
       if (rx_init[9])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan9_count <= rx_out[15:0];
           2 : chan9_incr <= rx_out[31:2];
           3 : rx_conf[9] <= 1;
-          default: rx_conf[9] <= 0;
         endcase
       end
       else
@@ -1925,11 +1997,10 @@ begin : adc_app
     begin
       if (rx_init[10])
       begin
-        case (rx_adr[2:0])
+        case (rx_adr[1:0])
           1 : chan10_count <= rx_out[15:0];
           2 : chan10_incr <= rx_out[31:2];
           3 : rx_conf[10] <= 1;
-          default: rx_conf[10] <= 0;
         endcase
       end
       else

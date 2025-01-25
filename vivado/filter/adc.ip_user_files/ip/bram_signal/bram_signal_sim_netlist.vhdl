@@ -1,11 +1,11 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Jan 18 22:19:38 2023
--- Host        : Leif-I7 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim -rename_top bram_signal -prefix
---               bram_signal_ bram_msix_sim_netlist.vhdl
--- Design      : bram_msix
+-- Date        : Sat Jan 25 16:21:43 2025
+-- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
+-- Command     : write_vhdl -force -mode funcsim
+--               C:/radio/vivado/filter/adc.runs/bram_signal_synth_1/bram_signal_sim_netlist.vhdl
+-- Design      : bram_signal
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
 -- Device      : xc7k325tffg900-2
@@ -22,13 +22,15 @@ entity bram_signal_blk_mem_gen_prim_wrapper_init is
     clkb : in STD_LOGIC;
     ena : in STD_LOGIC;
     enb : in STD_LOGIC;
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_prim_wrapper_init : entity is "blk_mem_gen_prim_wrapper_init";
 end bram_signal_blk_mem_gen_prim_wrapper_init;
 
 architecture STRUCTURE of bram_signal_blk_mem_gen_prim_wrapper_init is
@@ -228,11 +230,11 @@ begin
       WRITE_WIDTH_B => 36
     )
         port map (
-      ADDRARDADDR(15) => '1',
-      ADDRARDADDR(14 downto 5) => addra(9 downto 0),
+      ADDRARDADDR(15 downto 11) => B"10000",
+      ADDRARDADDR(10 downto 5) => addra(5 downto 0),
       ADDRARDADDR(4 downto 0) => B"11111",
-      ADDRBWRADDR(15) => '1',
-      ADDRBWRADDR(14 downto 5) => addrb(9 downto 0),
+      ADDRBWRADDR(15 downto 11) => B"10000",
+      ADDRBWRADDR(10 downto 5) => addrb(5 downto 0),
       ADDRBWRADDR(4 downto 0) => B"11111",
       CASCADEINA => '0',
       CASCADEINB => '0',
@@ -291,21 +293,23 @@ entity bram_signal_blk_mem_gen_prim_width is
     clkb : in STD_LOGIC;
     ena : in STD_LOGIC;
     enb : in STD_LOGIC;
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_prim_width : entity is "blk_mem_gen_prim_width";
 end bram_signal_blk_mem_gen_prim_width;
 
 architecture STRUCTURE of bram_signal_blk_mem_gen_prim_width is
 begin
 \prim_init.ram\: entity work.bram_signal_blk_mem_gen_prim_wrapper_init
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dina(31 downto 0) => dina(31 downto 0),
@@ -330,21 +334,23 @@ entity bram_signal_blk_mem_gen_generic_cstr is
     clkb : in STD_LOGIC;
     ena : in STD_LOGIC;
     enb : in STD_LOGIC;
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_generic_cstr : entity is "blk_mem_gen_generic_cstr";
 end bram_signal_blk_mem_gen_generic_cstr;
 
 architecture STRUCTURE of bram_signal_blk_mem_gen_generic_cstr is
 begin
 \ramloop[0].ram.r\: entity work.bram_signal_blk_mem_gen_prim_width
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dina(31 downto 0) => dina(31 downto 0),
@@ -369,21 +375,23 @@ entity bram_signal_blk_mem_gen_top is
     clkb : in STD_LOGIC;
     ena : in STD_LOGIC;
     enb : in STD_LOGIC;
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_top : entity is "blk_mem_gen_top";
 end bram_signal_blk_mem_gen_top;
 
 architecture STRUCTURE of bram_signal_blk_mem_gen_top is
 begin
 \valid.cstr\: entity work.bram_signal_blk_mem_gen_generic_cstr
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dina(31 downto 0) => dina(31 downto 0),
@@ -408,21 +416,23 @@ entity bram_signal_blk_mem_gen_v8_4_4_synth is
     clkb : in STD_LOGIC;
     ena : in STD_LOGIC;
     enb : in STD_LOGIC;
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_v8_4_4_synth : entity is "blk_mem_gen_v8_4_4_synth";
 end bram_signal_blk_mem_gen_v8_4_4_synth;
 
 architecture STRUCTURE of bram_signal_blk_mem_gen_v8_4_4_synth is
 begin
 \gnbram.gnativebmg.native_blk_mem_gen\: entity work.bram_signal_blk_mem_gen_top
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dina(31 downto 0) => dina(31 downto 0),
@@ -446,7 +456,7 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
     ena : in STD_LOGIC;
     regcea : in STD_LOGIC;
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clkb : in STD_LOGIC;
@@ -454,7 +464,7 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
     enb : in STD_LOGIC;
     regceb : in STD_LOGIC;
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 );
     injectsbiterr : in STD_LOGIC;
@@ -462,7 +472,7 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
     eccpipece : in STD_LOGIC;
     sbiterr : out STD_LOGIC;
     dbiterr : out STD_LOGIC;
-    rdaddrecc : out STD_LOGIC_VECTOR ( 9 downto 0 );
+    rdaddrecc : out STD_LOGIC_VECTOR ( 5 downto 0 );
     sleep : in STD_LOGIC;
     deepsleep : in STD_LOGIC;
     shutdown : in STD_LOGIC;
@@ -503,12 +513,12 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
     s_axi_injectdbiterr : in STD_LOGIC;
     s_axi_sbiterr : out STD_LOGIC;
     s_axi_dbiterr : out STD_LOGIC;
-    s_axi_rdaddrecc : out STD_LOGIC_VECTOR ( 9 downto 0 )
+    s_axi_rdaddrecc : out STD_LOGIC_VECTOR ( 5 downto 0 )
   );
   attribute C_ADDRA_WIDTH : integer;
-  attribute C_ADDRA_WIDTH of bram_signal_blk_mem_gen_v8_4_4 : entity is 10;
+  attribute C_ADDRA_WIDTH of bram_signal_blk_mem_gen_v8_4_4 : entity is 6;
   attribute C_ADDRB_WIDTH : integer;
-  attribute C_ADDRB_WIDTH of bram_signal_blk_mem_gen_v8_4_4 : entity is 10;
+  attribute C_ADDRB_WIDTH of bram_signal_blk_mem_gen_v8_4_4 : entity is 6;
   attribute C_ALGORITHM : integer;
   attribute C_ALGORITHM of bram_signal_blk_mem_gen_v8_4_4 : entity is 1;
   attribute C_AXI_ID_WIDTH : integer;
@@ -588,7 +598,7 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
   attribute C_INITB_VAL : string;
   attribute C_INITB_VAL of bram_signal_blk_mem_gen_v8_4_4 : entity is "0";
   attribute C_INIT_FILE : string;
-  attribute C_INIT_FILE of bram_signal_blk_mem_gen_v8_4_4 : entity is "bram_msix.mem";
+  attribute C_INIT_FILE of bram_signal_blk_mem_gen_v8_4_4 : entity is "bram_signal.mem";
   attribute C_INIT_FILE_NAME : string;
   attribute C_INIT_FILE_NAME of bram_signal_blk_mem_gen_v8_4_4 : entity is "no_coe_file_loaded";
   attribute C_INTERFACE_TYPE : integer;
@@ -602,9 +612,9 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
   attribute C_PRIM_TYPE : integer;
   attribute C_PRIM_TYPE of bram_signal_blk_mem_gen_v8_4_4 : entity is 1;
   attribute C_READ_DEPTH_A : integer;
-  attribute C_READ_DEPTH_A of bram_signal_blk_mem_gen_v8_4_4 : entity is 1024;
+  attribute C_READ_DEPTH_A of bram_signal_blk_mem_gen_v8_4_4 : entity is 64;
   attribute C_READ_DEPTH_B : integer;
-  attribute C_READ_DEPTH_B of bram_signal_blk_mem_gen_v8_4_4 : entity is 1024;
+  attribute C_READ_DEPTH_B of bram_signal_blk_mem_gen_v8_4_4 : entity is 64;
   attribute C_READ_LATENCY_A : integer;
   attribute C_READ_LATENCY_A of bram_signal_blk_mem_gen_v8_4_4 : entity is 1;
   attribute C_READ_LATENCY_B : integer;
@@ -642,9 +652,9 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
   attribute C_WEB_WIDTH : integer;
   attribute C_WEB_WIDTH of bram_signal_blk_mem_gen_v8_4_4 : entity is 1;
   attribute C_WRITE_DEPTH_A : integer;
-  attribute C_WRITE_DEPTH_A of bram_signal_blk_mem_gen_v8_4_4 : entity is 1024;
+  attribute C_WRITE_DEPTH_A of bram_signal_blk_mem_gen_v8_4_4 : entity is 64;
   attribute C_WRITE_DEPTH_B : integer;
-  attribute C_WRITE_DEPTH_B of bram_signal_blk_mem_gen_v8_4_4 : entity is 1024;
+  attribute C_WRITE_DEPTH_B of bram_signal_blk_mem_gen_v8_4_4 : entity is 64;
   attribute C_WRITE_MODE_A : string;
   attribute C_WRITE_MODE_A of bram_signal_blk_mem_gen_v8_4_4 : entity is "WRITE_FIRST";
   attribute C_WRITE_MODE_B : string;
@@ -655,6 +665,8 @@ entity bram_signal_blk_mem_gen_v8_4_4 is
   attribute C_WRITE_WIDTH_B of bram_signal_blk_mem_gen_v8_4_4 : entity is 32;
   attribute C_XDEVICEFAMILY : string;
   attribute C_XDEVICEFAMILY of bram_signal_blk_mem_gen_v8_4_4 : entity is "kintex7";
+  attribute ORIG_REF_NAME : string;
+  attribute ORIG_REF_NAME of bram_signal_blk_mem_gen_v8_4_4 : entity is "blk_mem_gen_v8_4_4";
   attribute downgradeipidentifiedwarnings : string;
   attribute downgradeipidentifiedwarnings of bram_signal_blk_mem_gen_v8_4_4 : entity is "yes";
 end bram_signal_blk_mem_gen_v8_4_4;
@@ -663,10 +675,6 @@ architecture STRUCTURE of bram_signal_blk_mem_gen_v8_4_4 is
   signal \<const0>\ : STD_LOGIC;
 begin
   dbiterr <= \<const0>\;
-  rdaddrecc(9) <= \<const0>\;
-  rdaddrecc(8) <= \<const0>\;
-  rdaddrecc(7) <= \<const0>\;
-  rdaddrecc(6) <= \<const0>\;
   rdaddrecc(5) <= \<const0>\;
   rdaddrecc(4) <= \<const0>\;
   rdaddrecc(3) <= \<const0>\;
@@ -685,10 +693,6 @@ begin
   s_axi_bresp(0) <= \<const0>\;
   s_axi_bvalid <= \<const0>\;
   s_axi_dbiterr <= \<const0>\;
-  s_axi_rdaddrecc(9) <= \<const0>\;
-  s_axi_rdaddrecc(8) <= \<const0>\;
-  s_axi_rdaddrecc(7) <= \<const0>\;
-  s_axi_rdaddrecc(6) <= \<const0>\;
   s_axi_rdaddrecc(5) <= \<const0>\;
   s_axi_rdaddrecc(4) <= \<const0>\;
   s_axi_rdaddrecc(3) <= \<const0>\;
@@ -744,8 +748,8 @@ GND: unisim.vcomponents.GND
     );
 inst_blk_mem_gen: entity work.bram_signal_blk_mem_gen_v8_4_4_synth
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dina(31 downto 0) => dina(31 downto 0),
@@ -767,20 +771,20 @@ entity bram_signal is
     clka : in STD_LOGIC;
     ena : in STD_LOGIC;
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
-    addra : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addra : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clkb : in STD_LOGIC;
     enb : in STD_LOGIC;
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
-    addrb : in STD_LOGIC_VECTOR ( 9 downto 0 );
+    addrb : in STD_LOGIC_VECTOR ( 5 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 )
   );
   attribute NotValidForBitStream : boolean;
   attribute NotValidForBitStream of bram_signal : entity is true;
   attribute CHECK_LICENSE_TYPE : string;
-  attribute CHECK_LICENSE_TYPE of bram_signal : entity is "bram_msix,blk_mem_gen_v8_4_4,{}";
+  attribute CHECK_LICENSE_TYPE of bram_signal : entity is "bram_signal,blk_mem_gen_v8_4_4,{}";
   attribute downgradeipidentifiedwarnings : string;
   attribute downgradeipidentifiedwarnings of bram_signal : entity is "yes";
   attribute x_core_info : string;
@@ -800,17 +804,17 @@ architecture STRUCTURE of bram_signal is
   signal NLW_U0_s_axi_sbiterr_UNCONNECTED : STD_LOGIC;
   signal NLW_U0_s_axi_wready_UNCONNECTED : STD_LOGIC;
   signal NLW_U0_sbiterr_UNCONNECTED : STD_LOGIC;
-  signal NLW_U0_rdaddrecc_UNCONNECTED : STD_LOGIC_VECTOR ( 9 downto 0 );
+  signal NLW_U0_rdaddrecc_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
   signal NLW_U0_s_axi_bid_UNCONNECTED : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal NLW_U0_s_axi_bresp_UNCONNECTED : STD_LOGIC_VECTOR ( 1 downto 0 );
-  signal NLW_U0_s_axi_rdaddrecc_UNCONNECTED : STD_LOGIC_VECTOR ( 9 downto 0 );
+  signal NLW_U0_s_axi_rdaddrecc_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
   signal NLW_U0_s_axi_rdata_UNCONNECTED : STD_LOGIC_VECTOR ( 31 downto 0 );
   signal NLW_U0_s_axi_rid_UNCONNECTED : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal NLW_U0_s_axi_rresp_UNCONNECTED : STD_LOGIC_VECTOR ( 1 downto 0 );
   attribute C_ADDRA_WIDTH : integer;
-  attribute C_ADDRA_WIDTH of U0 : label is 10;
+  attribute C_ADDRA_WIDTH of U0 : label is 6;
   attribute C_ADDRB_WIDTH : integer;
-  attribute C_ADDRB_WIDTH of U0 : label is 10;
+  attribute C_ADDRB_WIDTH of U0 : label is 6;
   attribute C_ALGORITHM : integer;
   attribute C_ALGORITHM of U0 : label is 1;
   attribute C_AXI_ID_WIDTH : integer;
@@ -890,7 +894,7 @@ architecture STRUCTURE of bram_signal is
   attribute C_INITB_VAL : string;
   attribute C_INITB_VAL of U0 : label is "0";
   attribute C_INIT_FILE : string;
-  attribute C_INIT_FILE of U0 : label is "bram_msix.mem";
+  attribute C_INIT_FILE of U0 : label is "bram_signal.mem";
   attribute C_INIT_FILE_NAME : string;
   attribute C_INIT_FILE_NAME of U0 : label is "no_coe_file_loaded";
   attribute C_INTERFACE_TYPE : integer;
@@ -904,9 +908,9 @@ architecture STRUCTURE of bram_signal is
   attribute C_PRIM_TYPE : integer;
   attribute C_PRIM_TYPE of U0 : label is 1;
   attribute C_READ_DEPTH_A : integer;
-  attribute C_READ_DEPTH_A of U0 : label is 1024;
+  attribute C_READ_DEPTH_A of U0 : label is 64;
   attribute C_READ_DEPTH_B : integer;
-  attribute C_READ_DEPTH_B of U0 : label is 1024;
+  attribute C_READ_DEPTH_B of U0 : label is 64;
   attribute C_READ_LATENCY_A : integer;
   attribute C_READ_LATENCY_A of U0 : label is 1;
   attribute C_READ_LATENCY_B : integer;
@@ -944,9 +948,9 @@ architecture STRUCTURE of bram_signal is
   attribute C_WEB_WIDTH : integer;
   attribute C_WEB_WIDTH of U0 : label is 1;
   attribute C_WRITE_DEPTH_A : integer;
-  attribute C_WRITE_DEPTH_A of U0 : label is 1024;
+  attribute C_WRITE_DEPTH_A of U0 : label is 64;
   attribute C_WRITE_DEPTH_B : integer;
-  attribute C_WRITE_DEPTH_B of U0 : label is 1024;
+  attribute C_WRITE_DEPTH_B of U0 : label is 64;
   attribute C_WRITE_MODE_A : string;
   attribute C_WRITE_MODE_A of U0 : label is "WRITE_FIRST";
   attribute C_WRITE_MODE_B : string;
@@ -977,8 +981,8 @@ architecture STRUCTURE of bram_signal is
 begin
 U0: entity work.bram_signal_blk_mem_gen_v8_4_4
      port map (
-      addra(9 downto 0) => addra(9 downto 0),
-      addrb(9 downto 0) => addrb(9 downto 0),
+      addra(5 downto 0) => addra(5 downto 0),
+      addrb(5 downto 0) => addrb(5 downto 0),
       clka => clka,
       clkb => clkb,
       dbiterr => NLW_U0_dbiterr_UNCONNECTED,
@@ -992,7 +996,7 @@ U0: entity work.bram_signal_blk_mem_gen_v8_4_4
       enb => enb,
       injectdbiterr => '0',
       injectsbiterr => '0',
-      rdaddrecc(9 downto 0) => NLW_U0_rdaddrecc_UNCONNECTED(9 downto 0),
+      rdaddrecc(5 downto 0) => NLW_U0_rdaddrecc_UNCONNECTED(5 downto 0),
       regcea => '0',
       regceb => '0',
       rsta => '0',
@@ -1022,7 +1026,7 @@ U0: entity work.bram_signal_blk_mem_gen_v8_4_4
       s_axi_dbiterr => NLW_U0_s_axi_dbiterr_UNCONNECTED,
       s_axi_injectdbiterr => '0',
       s_axi_injectsbiterr => '0',
-      s_axi_rdaddrecc(9 downto 0) => NLW_U0_s_axi_rdaddrecc_UNCONNECTED(9 downto 0),
+      s_axi_rdaddrecc(5 downto 0) => NLW_U0_s_axi_rdaddrecc_UNCONNECTED(5 downto 0),
       s_axi_rdata(31 downto 0) => NLW_U0_s_axi_rdata_UNCONNECTED(31 downto 0),
       s_axi_rid(3 downto 0) => NLW_U0_s_axi_rid_UNCONNECTED(3 downto 0),
       s_axi_rlast => NLW_U0_s_axi_rlast_UNCONNECTED,
