@@ -143,13 +143,13 @@ module adc_app (
   reg  [3:0]              pci_ana_chan;
 
   reg  [15:0]             pci_pend;
-  reg  [15:0]             pci_init;
   reg  [1:0]              pci_count;
 
   reg                     pci_adc_en;
   
   reg  [26:0]             pci_phys_adr;
   reg  [13:0]             pci_out_pos;
+  reg  [13:0]             pci_in_pos;
 
   reg  [31:0]             pci_pos_phys;
 
@@ -169,9 +169,10 @@ module adc_app (
   reg  [15:0]             rx_conf;
   reg  [15:0]             rx_pend;
   reg  [15:0]             rx_pend_2;
-  reg  [15:0]             rx_active_2;
-  reg  [15:0]             rx_active_3;
-  reg  [15:0]             rx_stop;
+
+  reg                     rx_active;
+  reg                     rx_active_2;
+  reg                     rx_stop;
 
   reg                     rx_en;
   reg                     rx_wr;
@@ -321,9 +322,10 @@ module adc_app (
   reg  [15:0]             pos_mask;
 
   wire [15:0]             pci_stop;
-  reg  [15:0]             pci_on;
-  reg  [15:0]             pci_active;
+  reg                     pci_adc_start;
+  reg                     pci_adc_stop;
   reg                     pci_adc_on;
+  reg                     pci_active;
 
 
 // clock domain crossings
@@ -339,7 +341,7 @@ module adc_app (
  (* ASYNC_REG="TRUE" *)  reg                  up_on_1;
 
  (* ASYNC_REG="TRUE" *)  reg [15:0]           rx_pend_1;
- (* ASYNC_REG="TRUE" *)  reg [15:0]           rx_active_1;
+ (* ASYNC_REG="TRUE" *)  reg                  rx_active_1;
 
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_ok_1;
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_fail_1;
@@ -358,11 +360,11 @@ fifo_pci fifo_inst (
   .rd_clk(pci_clk),         // input wire rd_clk
   .din(fifo_in),            // input wire [127 : 0] din
   .wr_en(fifo_wr),          // input wire wr_en
-  .rd_en(adc_rd),           // input wire rd_en
-  .dout(adc_data),          // output wire [127 : 0] dout
+  .rd_en(filt_rd),          // input wire rd_en
+  .dout(filt_data),         // output wire [127 : 0] dout
   .full(fifo_full),         // output wire full
   .empty(),                 // output wire empty
-  .prog_empty(adc_almost_empty) // output wire empty
+  .prog_empty(filt_almost_empty) // output wire empty
 );
 
 bram_signal bram_signal_inst (
@@ -387,8 +389,8 @@ adc_ana ana_0 (
     .conf(rx_conf[0]),
     .incr(chan0_incr),
     .count(chan0_count),
-    .stop(rx_stop[0]),
-
+    .active(rx_active),
+    
     .in_A0(adc_A0),
     .in_A1(adc_A1),
     .in_A2(adc_A2),
@@ -397,8 +399,6 @@ adc_ana ana_0 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[0]),
     
     .notify(notify[0]),
     .freeze(freeze[0]),
@@ -422,7 +422,7 @@ adc_ana ana_1 (
     .conf(rx_conf[1]),
     .incr(chan1_incr),
     .count(chan1_count),
-    .stop(rx_stop[1]),
+    .active(rx_active),    
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -433,8 +433,6 @@ adc_ana ana_1 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
 
-    .pci_on(pci_on[1]),
-    
     .notify(notify[1]),
     .freeze(freeze[1]),
     .completed(completed[1]),
@@ -457,7 +455,7 @@ adc_ana ana_2 (
     .conf(rx_conf[2]),
     .incr(chan2_incr),
     .count(chan2_count),
-    .stop(rx_stop[2]),
+    .active(rx_active),   
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -467,8 +465,6 @@ adc_ana ana_2 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[2]),
     
     .notify(notify[2]),
     .freeze(freeze[2]),
@@ -492,7 +488,7 @@ adc_ana ana_3 (
     .conf(rx_conf[3]),
     .incr(chan3_incr),
     .count(chan3_count),
-    .stop(rx_stop[3]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -502,9 +498,7 @@ adc_ana ana_3 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[3]),
-    
+        
     .notify(notify[3]),
     .freeze(freeze[3]),
     .completed(completed[3]),
@@ -527,7 +521,7 @@ adc_ana ana_4 (
     .conf(rx_conf[4]),
     .incr(chan4_incr),
     .count(chan4_count),
-    .stop(rx_stop[4]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -537,9 +531,7 @@ adc_ana ana_4 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[4]),
-    
+        
     .notify(notify[4]),
     .freeze(freeze[4]),
     .completed(completed[4]),
@@ -562,7 +554,7 @@ adc_ana ana_5 (
     .conf(rx_conf[5]),
     .incr(chan5_incr),
     .count(chan5_count),
-    .stop(rx_stop[5]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -572,9 +564,7 @@ adc_ana ana_5 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[5]),
-    
+        
     .notify(notify[5]),
     .freeze(freeze[5]),
     .completed(completed[5]),
@@ -597,7 +587,7 @@ adc_ana ana_6 (
     .conf(rx_conf[6]),
     .incr(chan6_incr),
     .count(chan6_count),
-    .stop(rx_stop[6]),
+    .active(rx_active),    
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -607,8 +597,6 @@ adc_ana ana_6 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[6]),
     
     .notify(notify[6]),
     .freeze(freeze[6]),
@@ -632,7 +620,7 @@ adc_ana ana_7 (
     .conf(rx_conf[7]),
     .incr(chan7_incr),
     .count(chan7_count),
-    .stop(rx_stop[7]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -642,9 +630,7 @@ adc_ana ana_7 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[7]),
-    
+        
     .notify(notify[7]),
     .freeze(freeze[7]),
     .completed(completed[7]),
@@ -667,7 +653,7 @@ adc_ana ana_8 (
     .conf(rx_conf[8]),
     .incr(chan8_incr),
     .count(chan8_count),
-    .stop(rx_stop[8]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -677,9 +663,7 @@ adc_ana ana_8 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[8]),
-    
+        
     .notify(notify[8]),
     .freeze(freeze[8]),
     .completed(completed[8]),
@@ -702,7 +686,7 @@ adc_ana ana_9 (
     .conf(rx_conf[9]),
     .incr(chan9_incr),
     .count(chan9_count),
-    .stop(rx_stop[9]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -712,9 +696,7 @@ adc_ana ana_9 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[9]),
-    
+        
     .notify(notify[9]),
     .freeze(freeze[9]),
     .completed(completed[9]),
@@ -737,7 +719,7 @@ adc_ana ana_10 (
     .conf(rx_conf[10]),
     .incr(chan10_incr),
     .count(chan10_count),
-    .stop(rx_stop[10]),
+    .active(rx_active),
 
     .in_A0(adc_A0),
     .in_A1(adc_A1),
@@ -747,9 +729,7 @@ adc_ana ana_10 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .pci_on(pci_on[10]),
-    
+        
     .notify(notify[10]),
     .freeze(freeze[10]),
     .completed(completed[10]),
@@ -1101,28 +1081,7 @@ begin : adc_app
     if (pci_rd)
     begin
       bar1_rp <= 1;
-
-      case (pci_adr[1:0])
-        3 : 
-          begin
-            bar1_rp_data[31:1] <= 0;
-            case (pci_adr[5:2])
-              0 : bar1_rp_data[0] <= pci_active[0];
-              1 : bar1_rp_data[0] <= pci_active[1];
-              2 : bar1_rp_data[0] <= pci_active[2];
-              3 : bar1_rp_data[0] <= pci_active[3];
-              4 : bar1_rp_data[0] <= pci_active[4];
-              5 : bar1_rp_data[0] <= pci_active[5];
-              6 : bar1_rp_data[0] <= pci_active[6];
-              7 : bar1_rp_data[0] <= pci_active[7];
-              8 : bar1_rp_data[0] <= pci_active[8];
-              9 : bar1_rp_data[0] <= pci_active[9];
-              10 : bar1_rp_data[0] <= pci_active[10];
-              default : bar1_rp_data <= 0;
-            endcase
-          end 
-        default : bar1_rp_data <= pci_out;
-      endcase
+      bar1_rp_data <= pci_out;
     end
     else
     begin
@@ -1146,6 +1105,9 @@ begin : adc_app
       pci_wr_pend <= 0;
       pci_wr <= 0;
       bar_reply <= 0;
+      pci_in_pos <= 0;
+      pci_adc_start <= 0;
+      pci_adc_stop <= 0;
     end
     else
     begin
@@ -1155,6 +1117,8 @@ begin : adc_app
 
         if (bar1_wr_address[7:6] == 0)
         begin
+          pci_adc_start <= 0;
+          pci_adc_stop <= 0;
           pci_adr <= bar1_wr_address;
           pci_in <= bar1_wr_data;
 
@@ -1182,12 +1146,21 @@ begin : adc_app
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
               2 : pci_pos_phys[31:0] <= bar1_wr_data[31:0];
+              3 : pci_in_pos <= bar1_wr_data[20:7];
+              4 : 
+                if (bar1_wr_data[0])
+                  pci_adc_start <= 1;
+                else
+                  pci_adc_stop <= 1;
             endcase
           end
         end
       end
       else
       begin
+        pci_adc_start <= 0;
+        pci_adc_stop <= 0;
+
         if (bar1_rd)
         begin
           if (bar1_rd_address[7:6] == 0)
@@ -1221,6 +1194,19 @@ begin : adc_app
                     bar_rp <= pci_pos_phys;
                     bar_reply <= 1;
                   end
+                3 :
+                  begin
+                    bar_rp[31:21] <= 0;
+                    bar_rp[20:7] <= pci_in_pos;
+                    bar_rp[6:0] <= 0;
+                    bar_reply <= 1;
+                  end                     
+                4 :
+                  begin
+                    bar_rp[31:1] <= 0;
+                    bar_rp[0] <= pci_active;
+                    bar_reply <= 1;
+                  end                     
                 default: 
                   begin
                     bar_rp <= 0;
@@ -1273,7 +1259,6 @@ begin : adc_app
   begin
     if (pci_reset)
     begin
-      pci_init <= 0;
       pci_ana_req <= 0;
     end
     else
@@ -1285,32 +1270,17 @@ begin : adc_app
             begin
               pci_ana_req <= 1;
               pci_ana_chan <= pci_adr[5:2];
-              case (pci_adr[5:2])
-                0: pci_init[0] <= 1;
-                1: pci_init[1] <= 1;
-                2: pci_init[2] <= 1;
-                3: pci_init[3] <= 1;
-                4: pci_init[4] <= 1;
-                5: pci_init[5] <= 1;
-                6: pci_init[6] <= 1;
-                7: pci_init[7] <= 1;
-                8: pci_init[8] <= 1;
-                9: pci_init[9] <= 1;
-                10: pci_init[10] <= 1;
-              endcase     
             end
               
           default : 
             begin
               pci_ana_req <= 0;
-              pci_init <= 0;
             end
         endcase
       end
       else
       begin
         pci_ana_req <= 0;
-        pci_init <= 0;
       end
     end
   end
@@ -1366,34 +1336,29 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
-      pci_active <= 0;
-    else
-      pci_active <= (pci_active | pci_init) & (~pci_stop);
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
       pci_adc_on <= 0;
     else
     begin
-      if (pci_active)
+      if (pci_adc_start)
         pci_adc_on <= 1;
       else
-        pci_adc_on <= 0;
+      begin
+        if (pci_adc_stop)
+          pci_adc_on <= 0;
+      end
     end
   end
 
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
-      pci_on <= 0;
+      pci_active <= 0;
     else
     begin
       if (pci_adc_en)
-        pci_on <= pci_active;
+        pci_active <= pci_adc_on;
       else
-        pci_on <= 0;
+        pci_active <= 0;
     end
   end
 
@@ -1438,24 +1403,6 @@ begin : adc_app
   begin
     if (rx_reset)
     begin
-      rx_active_1 <= 0;
-      rx_active_2 <= 0;
-      rx_active_3 <= 0;
-      rx_stop <= 0;
-    end
-    else
-    begin
-      rx_active_1 <= pci_active;
-      rx_active_2 <= rx_active_1;
-      rx_active_3 <= rx_active_2;
-      rx_stop <= rx_active_3 & (rx_active_3 ^ rx_active_2);
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (rx_reset)
-    begin
       rx_req <= 0;
       rx_pend <= 0;
     end
@@ -1469,6 +1416,13 @@ begin : adc_app
         rx_req <= rx_req | (rx_pend & (rx_pend ^ rx_pend_2));
       end
     end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    rx_active_1 <= pci_active;
+    rx_active_2 <= rx_active_1;
+    rx_active <= rx_active_2;
   end
 
   always @ ( posedge rx_clk ) 

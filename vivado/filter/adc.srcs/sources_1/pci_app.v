@@ -232,9 +232,6 @@ module pci_app (
   wire [1:0]                                  pl_directed_link_width;
   wire                                        pl_upstream_prefer_deemph;
 
-  wire                                        sys_rst_n;
-  wire                                        sys_clk;
-
 // pcie_pcie2_top pcie_i
 pcie_7x_0 pcie_i
  (

@@ -32,7 +32,7 @@ module adc_ana (
   input wire              conf,
   input wire [29:0]       incr,
   input wire [13:0]       count,
-  input wire              stop,
+  input wire              active,
 
   input wire [13:0]       in_A0,
   input wire [13:0]       in_A1,
@@ -43,8 +43,6 @@ module adc_ana (
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
   
-  input wire              pci_on,
-
   output reg              notify,
   input wire              freeze,
   output reg              completed,
@@ -239,8 +237,6 @@ module adc_ana (
   reg                     coeff_done;
   reg                     coeff_req;
   reg                     coeff_wr;
-  reg  [63:0]             coeff_sin;
-  reg  [63:0]             coeff_cos;
   reg  [10:0]             coeff_adr;
 
   reg                     start;
@@ -249,10 +245,12 @@ module adc_ana (
   reg  [15:0]             delay_phase;
 
   reg  [1:0]              adc_delay;
-  reg                     adc_on;
   reg                     pend_run;
   reg                     adc_run;
   reg                     adc_active;
+
+  reg                     was_active;
+  reg                     stop;
 
   reg  [13:0]             temp_A0;
   reg  [13:0]             temp_A1;
@@ -326,10 +324,6 @@ module adc_ana (
   reg                     d_pend;
   reg  [1:0]              d_adr;
   reg  [4:0]              d_size;
-
-// clock domain crossings
-
- (* ASYNC_REG="TRUE" *)  reg                  adc_on_1;
 
 ana_synt ana_synt_inst (
   .aclk(clk),                             // input wire aclk
@@ -450,6 +444,28 @@ ila_1 ila_1_inst (
 generate
 begin : adc_ana_gen
 
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      was_active <= 0;
+      stop <= 0;
+    end
+    else
+    begin
+      was_active <= active;
+
+      if (was_active)
+      begin
+        if (active)
+          stop <= 0;
+        else
+          stop <= 1;
+      end
+      else
+        stop <= 0;
+    end
+  end
 
   always @ ( posedge clk ) 
   begin
@@ -1151,12 +1167,6 @@ begin : adc_ana_gen
 
   always @ ( posedge clk ) 
   begin
-    adc_on_1 <= pci_on;
-    adc_on <= adc_on_1;
-  end
-
-  always @ ( posedge clk ) 
-  begin
     if (reset)
       adc_run <= 0;
     else
@@ -1165,7 +1175,7 @@ begin : adc_ana_gen
         adc_run <= 0;
       else
       begin
-        if (adc_on)
+        if (active)
         begin        
           if (pend_run)
             adc_run <= 1;
