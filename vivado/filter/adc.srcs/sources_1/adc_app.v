@@ -61,9 +61,7 @@ module adc_app (
   output reg              adc_running,
 
   output wire [2:0]       state,
-
-  input wire [63:0]       time_counter,
-    
+   
   input wire              adc_en,
   input wire [13:0]       adc_A0,
   input wire [13:0]       adc_A1,
@@ -74,13 +72,11 @@ module adc_app (
   input wire [13:0]       adc_B2,
   input wire [13:0]       adc_B3,
   
-  output reg              report,
-  input wire              clear,
-  output wire [47:0]      adr,
-  output wire [127:0]     d_0,
-  output wire [127:0]     d_1,
-  output wire [127:0]     d_2,
-  output wire [127:0]     d_3,
+  input wire              filt_next_address,
+  output wire  [47:0]     filt_address,
+  input wire              filt_rd,
+  output wire  [127:0]    filt_data,
+  output wire             filt_almost_empty,
   
   output reg              pos_issue,
   input wire              pos_clear,
@@ -153,26 +149,21 @@ module adc_app (
   reg                     pci_adc_en;
   
   reg  [26:0]             pci_phys_adr;
-  reg  [9:0]              pci_out_pos;
+  reg  [13:0]             pci_out_pos;
+
+  reg  [31:0]             pci_pos_phys;
 
   reg  [31:0]             bar_rp;
   reg                     bar_reply;
 
-  wire [516:0]            fifo_out;
-  reg                     fifo_rd;
-  wire                    fifo_empty;
-
-  assign d_0 = fifo_out[127:0];
-  assign d_1 = fifo_out[255:128];
-  assign d_2 = fifo_out[383:255];
-  assign d_3 = fifo_out[511:384];
-  assign adr[47:21] = pci_phys_adr;
-  assign adr[20:11] = pci_out_pos;
-  assign adr[10:6] = fifo_out[516:512];
-  assign adr[5:0] = 0;
+  assign filt_address[47:21] = pci_phys_adr;
+  assign filt_address[20:7] = pci_out_pos;
+  assign filt_address[6:0] = 0;
 
 // rx domain
 
+  reg  [63:0]             time_counter;
+ 
   reg  [15:0]             rx_req;
   reg  [15:0]             rx_init;
   reg  [15:0]             rx_conf;
@@ -195,21 +186,9 @@ module adc_app (
   wire [15:0]             available;
   wire [15:0]             done;
 
-  wire [516:0]            fifo_in;
+  wire [127:0]            fifo_in;
   reg                     fifo_wr;
   wire                    fifo_full;
-
-  reg  [127:0]            fifo_d0;
-  reg  [127:0]            fifo_d1;
-  reg  [127:0]            fifo_d2;
-  reg  [127:0]            fifo_d3;
-  reg  [6:0]              fifo_adr;
-
-  assign fifo_in[127:0] = fifo_d0;
-  assign fifo_in[255:128] = fifo_d1;
-  assign fifo_in[383:255] = fifo_d2;
-  assign fifo_in[511:384] = fifo_d3;
-  assign fifo_in[516:512] = fifo_adr[6:2];
 
 // channel 0
 
@@ -339,7 +318,6 @@ module adc_app (
   wire [15:0]             pci_req;
 
   wire [15:0]             pos_req;
-  reg  [15:0]             pos_ack;
   reg  [15:0]             pos_mask;
 
   wire [15:0]             pci_stop;
@@ -373,6 +351,19 @@ module adc_app (
   assign state[0] = up_adc_started;
   assign state[1] = up_adc_probing;
   assign state[2] = up_adc_running;
+
+fifo_pci fifo_inst (
+  .rst(pci_reset),          // input wire rst
+  .wr_clk(rx_clk),          // input wire wr_clk
+  .rd_clk(pci_clk),         // input wire rd_clk
+  .din(fifo_in),            // input wire [127 : 0] din
+  .wr_en(fifo_wr),          // input wire wr_en
+  .rd_en(adc_rd),           // input wire rd_en
+  .dout(adc_data),          // output wire [127 : 0] dout
+  .full(fifo_full),         // output wire full
+  .empty(),                 // output wire empty
+  .prog_empty(adc_almost_empty) // output wire empty
+);
 
 bram_signal bram_signal_inst (
   .clka(pci_clk),    // input wire clka
@@ -772,18 +763,6 @@ adc_ana ana_10 (
     .d_0(chan10_d0),
     .d_1(chan10_d1),
     .d_2(chan10_d2)
-);
-
-fifo_pci fifo_inst (
-  .rst(pci_reset),          // input wire rst
-  .wr_clk(clk),             // input wire wr_clk
-  .rd_clk(pci_clk),         // input wire rd_clk
-  .din(fifo_in),            // input wire [516 : 0] din
-  .wr_en(fifo_wr),          // input wire wr_en
-  .rd_en(fifo_rd),          // input wire rd_en
-  .dout(fifo_out),          // output wire [516 : 0] dout
-  .full(fifo_full),         // output wire full
-  .empty(fifo_empty)        // output wire empty
 );
 
 /*
@@ -1202,6 +1181,7 @@ begin : adc_app
             case (bar1_rd_address[5:2])
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
+              2 : pci_pos_phys[31:0] <= bar1_wr_data[31:0];
             endcase
           end
         end
@@ -1234,6 +1214,11 @@ begin : adc_app
                   begin
                     bar_rp[31:16] <= 0;
                     bar_rp[15:0] <= pci_phys_adr[26:11];
+                    bar_reply <= 1;
+                  end
+                2 : 
+                  begin
+                    bar_rp <= pci_pos_phys;
                     bar_reply <= 1;
                   end
                 default: 
@@ -1374,76 +1359,6 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-    if (pci_reset)
-    begin
-      pci_clear <= 0;
-    end
-    else
-    begin
-      if (report || pci_clear)
-        pci_clear <= 0;
-      else
-      begin
-        casex (pci_req)
-          16'b0000000000000000 : pci_clear <= 0;
-          16'bxxxxxxxxxxxxxxx1 : pci_clear[0] <= 1; 
-          16'bxxxxxxxxxxxxxx10 : pci_clear[1] <= 1;
-          16'bxxxxxxxxxxxxx100 : pci_clear[2] <= 1;
-          16'bxxxxxxxxxxxx1000 : pci_clear[3] <= 1;
-          16'bxxxxxxxxxxx10000 : pci_clear[4] <= 1;
-          16'bxxxxxxxxxx100000 : pci_clear[5] <= 1;
-          16'bxxxxxxxxx1000000 : pci_clear[6] <= 1;
-          16'bxxxxxxxx10000000 : pci_clear[7] <= 1;
-          16'bxxxxxxx100000000 : pci_clear[8] <= 1;
-          16'bxxxxxx1000000000 : pci_clear[9] <= 1;
-          16'bxxxxx10000000000 : pci_clear[10] <= 1;
-          16'bxxxx100000000000 : pci_clear[11] <= 1;
-          16'bxxx1000000000000 : pci_clear[12] <= 1;
-          16'bxx10000000000000 : pci_clear[13] <= 1;
-          16'bx100000000000000 : pci_clear[14] <= 1;
-          16'b1000000000000000 : pci_clear[15] <= 1;
-        endcase
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
-      pos_ack <= 0;
-    end
-    else
-    begin
-      if (pos_issue | pos_clear)
-        pos_ack <= 0;
-      else
-      begin
-        casex (pos_req)
-          16'b0000000000000000 : pos_ack <= 0;
-          16'bxxxxxxxxxxxxxxx1 : pos_ack[0] <= 1; 
-          16'bxxxxxxxxxxxxxx10 : pos_ack[1] <= 1;
-          16'bxxxxxxxxxxxxx100 : pos_ack[2] <= 1;
-          16'bxxxxxxxxxxxx1000 : pos_ack[3] <= 1;
-          16'bxxxxxxxxxxx10000 : pos_ack[4] <= 1;
-          16'bxxxxxxxxxx100000 : pos_ack[5] <= 1;
-          16'bxxxxxxxxx1000000 : pos_ack[6] <= 1;
-          16'bxxxxxxxx10000000 : pos_ack[7] <= 1;
-          16'bxxxxxxx100000000 : pos_ack[8] <= 1;
-          16'bxxxxxx1000000000 : pos_ack[9] <= 1;
-          16'bxxxxx10000000000 : pos_ack[10] <= 1;
-          16'bxxxx100000000000 : pos_ack[11] <= 1;
-          16'bxxx1000000000000 : pos_ack[12] <= 1;
-          16'bxx10000000000000 : pos_ack[13] <= 1;
-          16'bx100000000000000 : pos_ack[14] <= 1;
-          16'b1000000000000000 : pos_ack[15] <= 1;
-        endcase
-      end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
     pci_adc_en_1 <= adc_en;
     pci_adc_en <= pci_adc_en_1;
   end
@@ -1485,110 +1400,12 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
-    begin
-      adr <= 0;
-      report <= 0;
-    end
+      pci_out_pos <= 0;
     else
     begin
-      if (report)
+      if (filt_next_address)
       begin
-        if (clear)
-          report <= 0;
-      end
-      else
-      begin      
-        case (pci_clear)
-          16'b0000000000000001 : 
-            begin
-              d_0 <= chan0_d0; 
-              d_1 <= chan0_d1; 
-              d_2 <= chan0_d2; 
-              report <= 1;
-            end          
-          
-          16'b0000000000000010 :
-            begin
-              d_0 <= chan1_d0; 
-              d_1 <= chan1_d1; 
-              d_2 <= chan1_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000000000100 :
-            begin
-              d_0 <= chan2_d0; 
-              d_1 <= chan2_d1; 
-              d_2 <= chan2_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000000001000 :
-            begin
-              d_0 <= chan3_d0; 
-              d_1 <= chan3_d1; 
-              d_2 <= chan3_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000000010000 :
-            begin
-              d_0 <= chan4_d0; 
-              d_1 <= chan4_d1; 
-              d_2 <= chan4_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000000100000 :
-            begin
-              d_0 <= chan5_d0; 
-              d_1 <= chan5_d1; 
-              d_2 <= chan5_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000001000000 :
-            begin
-              d_0 <= chan6_d0; 
-              d_1 <= chan6_d1; 
-              d_2 <= chan6_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000010000000 :
-            begin
-              d_0 <= chan7_d0; 
-              d_1 <= chan7_d1; 
-              d_2 <= chan7_d2; 
-              report <= 1;
-            end          
-
-          16'b0000000100000000 :
-            begin
-              d_0 <= chan8_d0; 
-              d_1 <= chan8_d1; 
-              d_2 <= chan8_d2; 
-              report <= 1;
-            end          
-
-          16'b0000001000000000 :
-            begin
-              d_0 <= chan9_d0; 
-              d_1 <= chan9_d1; 
-              d_2 <= chan9_d2; 
-              report <= 1;
-            end          
-
-          16'b0000010000000000 :
-            begin
-              d_0 <= chan10_d0; 
-              d_1 <= chan10_d1; 
-              d_2 <= chan10_d2; 
-              report <= 1;
-            end          
-
-          default : ;
-        endcase
+        pci_out_pos <= pci_out_pos + 1;
       end
     end
   end

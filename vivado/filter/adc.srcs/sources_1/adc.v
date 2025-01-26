@@ -124,13 +124,11 @@ module adc (
 
   wire                 trig;
 
-  wire                 adc_report;
-  wire                 adc_clear;
-  wire [47:0]          adc_adr;
-  wire [127:0]         adc_d0;  
-  wire [127:0]         adc_d1;  
-  wire [127:0]         adc_d2;  
-  wire [127:0]         adc_d3; 
+  wire                 filt_next_address;
+  wire [47:0]          filt_address;
+  wire                 filt_rd;
+  wire [127:0]         filt_data;
+  wire                 filt_almost_empty;
  
   wire                 pos_issue;
   wire                 pos_clear;
@@ -222,8 +220,6 @@ module adc (
   wire [31:0]          pci_bar1_wr_data;
   wire [3:0]           pci_bar1_wr_be;
   wire                 pci_bar1_wr;
-
-  wire [31:0]          time_counter;
 
 // sys module
 
@@ -401,14 +397,12 @@ pci_app pci_app_inst (
     .control_base(control_base),
     .control_rd(control_rd),
     
-    .adc_report(adc_report),
-    .adc_clear(adc_clear),
-    .adc_adr(adc_adr),
-    .adc_d0(adc_d0),
-    .adc_d1(adc_d1),
-    .adc_d2(adc_d2),
-    .adc_d3(adc_d3),
-    
+    .filt_next_address(filt_next_address),
+    .filt_address(filt_address),
+    .filt_rd(filt_rd),
+    .filt_data(filt_data),
+    .filt_almost_empty(filt_almost_empty),
+
     .pos_issue(pos_issue),
     .pos_clear(pos_clear),
     .pos_adr(pos_adr),
@@ -487,9 +481,7 @@ control_bar control_bar_inst (
         
     .rx_control_msg(rx_pci_control_msg),
     .rx_control_index(rx_pci_control_index),
-    .rx_control_data(rx_pci_control_data),
-
-    .time_counter(time_counter)
+    .rx_control_data(rx_pci_control_data)
 );
 
 adc_app adc_app_inst (
@@ -528,7 +520,6 @@ adc_app adc_app_inst (
     .adc_running(adc_running),
 
     .state(adc_state),
-    .time_counter(time_counter),
 
     .adc_en(adc_en),
     .adc_A0(adc_A0),
@@ -539,14 +530,12 @@ adc_app adc_app_inst (
     .adc_B1(adc_B1),
     .adc_B2(adc_B2),
     .adc_B3(adc_B3),
-    
-    .report(adc_report),
-    .clear(adc_clear),
-    .adr(adc_adr),
-    .d_0(adc_d0),
-    .d_1(adc_d1),
-    .d_2(adc_d2),
-    .d_3(adc_d3),
+
+    .filt_next_address(filt_next_address),
+    .filt_address(filt_address),
+    .filt_rd(filt_rd),
+    .filt_data(filt_data),
+    .filt_almost_empty(filt_almost_empty),
 
     .pos_issue(pos_issue),
     .pos_clear(pos_clear),

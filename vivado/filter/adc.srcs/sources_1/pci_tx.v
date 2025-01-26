@@ -59,13 +59,11 @@ module pci_tx (
   input  wire               bar_wr,
   output wire               bar_busy,
 
-  input wire                adc_report,
-  output reg                adc_clear,
-  input wire [47:0]         adc_adr,
-  input wire [127:0]        adc_d0,
-  input wire [127:0]        adc_d1,
-  input wire [127:0]        adc_d2,
-  input wire [127:0]        adc_d3,
+  output reg                filt_next_address,
+  input wire [63:0]         filt_address,
+  output reg                filt_rd,
+  input wire [127:0]        filt_data,
+  input wire                filt_almost_empty,
 
   input wire                pos_issue,
   output reg                pos_clear,
@@ -98,10 +96,10 @@ module pci_tx (
   reg                       bar_start;
   reg [9:0]                 bar_count;
 
-  reg [127:0]               adc_data;
-  wire [127:0]              adc_pkt_data;
-  reg [1:0]                 adc_count;
-  reg                       adc_pend;
+  wire [127:0]              filt_pkt_data;
+  reg [2:0]                 filt_count;
+  reg                       filt_pend_rd;
+  reg [127:0]               filt_pend_data;
 
   wire [31:0]               pos_pkt_data;
 
@@ -158,31 +156,30 @@ generate
     assign bar_pkt_data[111:104] = q_bar_data[119:112];
     assign bar_pkt_data[103:96] = q_bar_data[127:120];
 
-    assign adc_pkt_data[31:24] = adc_data[7:0];
-    assign adc_pkt_data[23:16] = adc_data[15:8];
-    assign adc_pkt_data[15:8] = adc_data[23:16];
-    assign adc_pkt_data[7:0] = adc_data[31:24];
+    assign filt_pkt_data[31:24] = filt_data[7:0];
+    assign filt_pkt_data[23:16] = filt_data[15:8];
+    assign filt_pkt_data[15:8] = filt_data[23:16];
+    assign filt_pkt_data[7:0] = filt_data[31:24];
 
-    assign adc_pkt_data[63:56] = adc_data[39:32];
-    assign adc_pkt_data[55:48] = adc_data[47:40];
-    assign adc_pkt_data[47:40] = adc_data[55:48];
-    assign adc_pkt_data[39:32] = adc_data[63:56];
+    assign filt_pkt_data[63:56] = filt_data[39:32];
+    assign filt_pkt_data[55:48] = filt_data[47:40];
+    assign filt_pkt_data[47:40] = filt_data[55:48];
+    assign filt_pkt_data[39:32] = filt_data[63:56];
 
-    assign adc_pkt_data[95:88] = adc_data[71:64];
-    assign adc_pkt_data[87:80] = adc_data[79:72];
-    assign adc_pkt_data[79:72] = adc_data[87:80];
-    assign adc_pkt_data[71:64] = adc_data[95:88];
+    assign filt_pkt_data[95:88] = filt_data[71:64];
+    assign filt_pkt_data[87:80] = filt_data[79:72];
+    assign filt_pkt_data[79:72] = filt_data[87:80];
+    assign filt_pkt_data[71:64] = filt_data[95:88];
 
-    assign adc_pkt_data[127:120] = adc_data[103:96];
-    assign adc_pkt_data[119:112] = adc_data[111:104];
-    assign adc_pkt_data[111:104] = adc_data[119:112];
-    assign adc_pkt_data[103:96] = adc_data[127:120];
+    assign filt_pkt_data[127:120] = filt_data[103:96];
+    assign filt_pkt_data[119:112] = filt_data[111:104];
+    assign filt_pkt_data[111:104] = filt_data[119:112];
+    assign filt_pkt_data[103:96] = filt_data[127:120];
 
-    assign pos_pkt_data[31:24] = pos_data[7:0];
-    assign pos_pkt_data[23:16] = pos_data[15:8];
-    assign pos_pkt_data[15:8] = pos_data[23:16];
-    assign pos_pkt_data[7:0] = pos_data[31:24];
-
+    assign pos_pkt_data[31:24] = filt_data[7:0];
+    assign pos_pkt_data[23:16] = filt_data[15:8];
+    assign pos_pkt_data[15:8] = filt_data[23:16];
+    assign pos_pkt_data[7:0] = filt_data[31:24];
 
     always @ ( posedge clk ) 
     begin
@@ -204,7 +201,7 @@ generate
 
     always @ ( posedge clk ) 
     begin
-     if (reset)
+      if (reset)
         rd_active <= 0;
       else
       begin
@@ -233,50 +230,48 @@ generate
         bar_count <= 0;
         bar_pend <= 0;
         bar_start <= 0;
-        adc_pend <= 0;
-        adc_clear <= 0;
+        filt_pend_rd <= 0;
+        filt_next_address <= 0;
         pos_clear <= 0;
       end
       else
       begin
         if (s_axis_tx_tready)
         begin
-          if (adc_pend)
+          if (filt_rd | filt_pend_rd)
           begin
             rd_sent <= 0;
+            filt_pend_rd <= 0;
+            filt_next_address <= 0;
             pos_clear <= 0;
 
-            adc_count <= adc_count + 1;
+            filt_count <= filt_count + 1;
 
-            s_axis_tx_tdata <= adc_pkt_data;
+            if (filt_rd)
+              s_axis_tx_tdata <= filt_pkt_data;
+            else
+              s_axis_tx_tdata <= filt_pend_data;
+
             s_axis_tx_tkeep[15:0] <= 16'hffff;
 
-            case (adc_count)
-              0: adc_data <= adc_d1;
-              1: adc_data <= adc_d2;
-              2: adc_data <= adc_d3;
-            endcase
-
-            if (adc_count == 3)
+            if (filt_count == 3'b111)
             begin
               s_axis_tx_tlast <= 1;
-              adc_clear <= 1;
-              adc_pend <= 0;
+              filt_rd <= 0;
             end
             else
             begin
               s_axis_tx_tlast <= 0;
-              adc_clear <= 0;
+              filt_rd <= 1;
             end
           end
           else
           begin
-            adc_clear <= 0;
-
             if (bar_pend)
             begin
               rd_sent <= 0;
               bar_pend <= 0;
+              filt_next_address <= 0;
               pos_clear <= 0;
 
               s_axis_tx_tdata  <= bar_pkt_data;
@@ -296,6 +291,7 @@ generate
               begin
                 rd_sent <= 0;
                 bar_start <= 0;
+                filt_next_address <= 0;
                 pos_clear <= 0;
 
                 s_axis_tx_tvalid <= 1;
@@ -350,20 +346,20 @@ generate
               end
               else
               begin
-                if (adc_report & !adc_clear)
+                if (!filt_almost_empty)
                 begin
                   rd_sent <= 0;
+                  filt_rd <= 1;
                   pos_clear <= 0;
-                  adc_pend <= 1;
-                  adc_data <= adc_d0;
-                  adc_count <= 0;
+                  filt_count <= 0;
+                  filt_next_address <= 1;
 
                   s_axis_tx_tvalid <= 1;
                   s_axis_tx_tkeep[15:0] <= 16'hffff;
                   s_axis_tx_tlast <= 0;
 
-                  s_axis_tx_tdata[127:96] <= adc_adr[31:0];         // address low
-                  s_axis_tx_tdata[79:64] <= adc_adr[47:32];         // address high
+                  s_axis_tx_tdata[127:96] <= filt_address[31:0];    // address low
+                  s_axis_tx_tdata[79:64] <= filt_address[47:32];    // address high
                   s_axis_tx_tdata[95:80] <= 0;                      // address high
                   s_axis_tx_tdata[63:48] <= req_id;                 // Requester ID
                   s_axis_tx_tdata[47:40] <= 0;                      // tag
@@ -376,7 +372,7 @@ generate
                   s_axis_tx_tdata[15:12] <= 4'b0010;                // TD, EP, Attr
                   s_axis_tx_tdata[11:10] <= 2'b0;                   // AT
                   s_axis_tx_tdata[9:8] <= 2'b0;                     // len high
-                  s_axis_tx_tdata[7:0] <= 8'h10;                    // 64 byte size
+                  s_axis_tx_tdata[7:0] <= 8'h20;                    // 128 byte size
                 end
                 else
                 begin
@@ -384,6 +380,7 @@ generate
                   begin
                     rd_sent <= 0;
                     pos_clear <= 1;
+                    filt_next_address <= 0;
                     s_axis_tx_tvalid <= 1;
                     s_axis_tx_tkeep[15:0] <= 16'hffff;
                     s_axis_tx_tlast <= 1;
@@ -409,6 +406,7 @@ generate
                     if (rd_active & !rd_sent)
                     begin
                       rd_sent <= 1;
+                      filt_next_address <= 0;
                       s_axis_tx_tvalid <= 1;
                       s_axis_tx_tkeep[15:0] <= 16'h0fff;
                       s_axis_tx_tlast <= 1;
@@ -433,6 +431,7 @@ generate
                       s_axis_tx_tdata <= 0;
                       s_axis_tx_tkeep <= 0;
                       s_axis_tx_tlast <= 0;
+                      filt_next_address <= 0;
   
                       if (bar_loaded)
                       begin
@@ -448,9 +447,15 @@ generate
         end
         else
         begin
-          rd_sent <= 0;
-          adc_clear <= 0;
           pos_clear <= 0;
+          rd_sent <= 0;
+          filt_next_address <= 0;
+          if (filt_rd)
+          begin
+            filt_rd <= 0;
+            filt_pend_rd <= 1;
+            filt_pend_data <= filt_pkt_data;
+          end
         end
       end
     end
