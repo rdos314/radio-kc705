@@ -52,7 +52,6 @@ module pci_app (
   input wire           filt_almost_empty,
 
   input wire           pos_issue,
-  output wire          pos_clear,
   input wire [31:0]    pos_adr,
   input wire [31:0]    pos_data,
 
@@ -529,7 +528,6 @@ pci_tx pci_tx_inst (
     .filt_almost_empty(filt_almost_empty),
 
     .pos_issue(pos_issue),
-    .pos_clear(pos_clear),
     .pos_adr(pos_adr),
     .pos_data(pos_data)
 );

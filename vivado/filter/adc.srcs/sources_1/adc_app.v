@@ -79,7 +79,6 @@ module adc_app (
   output wire             filt_almost_empty,
   
   output reg              pos_issue,
-  input wire              pos_clear,
   output reg [31:0]       pos_adr,
   output reg [31:0]       pos_data,
 
@@ -151,7 +150,7 @@ module adc_app (
   reg  [13:0]             pci_out_pos;
   reg  [13:0]             pci_in_pos;
 
-  reg  [31:0]             pci_pos_phys;
+  reg  [19:0]             pci_pos_phys;
 
   reg  [31:0]             bar_rp;
   reg                     bar_reply;
@@ -1145,7 +1144,7 @@ begin : adc_app
             case (bar1_rd_address[5:2])
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
-              2 : pci_pos_phys[31:0] <= bar1_wr_data[31:0];
+              2 : pci_pos_phys[19:0] <= bar1_wr_data[31:12];
               3 : pci_in_pos <= bar1_wr_data[20:7];
               4 : 
                 if (bar1_wr_data[0])
@@ -1191,7 +1190,8 @@ begin : adc_app
                   end
                 2 : 
                   begin
-                    bar_rp <= pci_pos_phys;
+                    bar_rp[31:12] <= pci_pos_phys;
+                    bar_rp[11:0] <= 0;
                     bar_reply <= 1;
                   end
                 3 :
@@ -1372,6 +1372,31 @@ begin : adc_app
       begin
         pci_out_pos <= pci_out_pos + 1;
       end
+    end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+      pos_issue <= 0;
+    else
+    begin
+      if (filt_next_address)
+      begin
+        if (pci_out_pos[6:0] == 0)
+        begin
+          pos_adr[31:12] <= pci_pos_phys;
+          pos_adr[11:0] <= 0;
+          pos_data[31:21] <= 0;
+          pos_data[20:7] <= pci_out_pos;
+          pos_data[6:0] <= 0;
+          pos_issue <= 1;
+        end
+        else
+          pos_issue <= 0;
+      end
+      else
+        pos_issue <= 0;
     end
   end
  

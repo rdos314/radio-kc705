@@ -131,7 +131,6 @@ module adc (
   wire                 filt_almost_empty;
  
   wire                 pos_issue;
-  wire                 pos_clear;
   wire [31:0]          pos_adr;
   wire [31:0]          pos_data;  
 
@@ -404,7 +403,6 @@ pci_app pci_app_inst (
     .filt_almost_empty(filt_almost_empty),
 
     .pos_issue(pos_issue),
-    .pos_clear(pos_clear),
     .pos_adr(pos_adr),
     .pos_data(pos_data),
 
@@ -538,7 +536,6 @@ adc_app adc_app_inst (
     .filt_almost_empty(filt_almost_empty),
 
     .pos_issue(pos_issue),
-    .pos_clear(pos_clear),
     .pos_adr(pos_adr),
     .pos_data(pos_data),
   
