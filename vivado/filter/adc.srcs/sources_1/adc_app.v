@@ -194,10 +194,10 @@ module adc_app (
   reg  [8:0]              poll_pos;
   reg                     read_out;
   reg                     data_done;
-  reg  [6:0]              data_pos;
+  reg  [8:0]              data_pos;
   reg  [15:0]             level_ok;
 
-  wire [127:0]            fifo_in;
+  reg [127:0]             fifo_in;
   reg                     fifo_wr;
   wire                    fifo_full;
 
@@ -1863,6 +1863,7 @@ begin : adc_app
     begin
       poll_pos <= 24;
       freeze <= 0;
+    end
     else
     begin
       if (rx_active)
@@ -2060,33 +2061,30 @@ begin : adc_app
     end
     begin
       if (freeze)
-      begin
         read_out <= 1;
-        data_pos <= 0;
-      end
       else
       begin
         if (read_out)
         begin
-          if (fifo_wr)
-            data_pos <= data_pos + 1;
-          else
-          begin
-            if (data_done)
-              read_out <= 0;
-          end
+          if (data_done)
+            read_out <= 0;
         end
       end
     end
   end
 
-
   always @ ( posedge rx_clk ) 
   begin
-    if (read_out)
+    if (freeze | rx_reset)
     begin
-      case (data_pos)
-        0 :
+      data_pos <= 0;
+    end
+    else
+    begin
+      if (read_out)
+      begin
+        case (data_pos[8:2])
+          0 :
           begin
             fifo_in[63:0] <= time_counter;
             fifo_in[68:64] <= chan0_curr_size;
@@ -2097,10 +2095,11 @@ begin : adc_app
             fifo_in[111:101] <= 0;
             fifo_in[116:112] <= chan3_curr_size;
             fifo_in[127:117] <= 0;
+            data_pos <= 4;
             fifo_wr <= 1;
           end
 
-        1 :
+          1 :
           begin
             if (level_ok[0])
             begin
@@ -2119,13 +2118,14 @@ begin : adc_app
               fifo_in[100:96] <= chan10_curr_size;
               fifo_in[111:101] <= 0;
               fifo_in[127:112] <= chan0_curr_level;
+              data_pos <= 8;
               fifo_wr <= 1;
             end
             else
               fifo_wr <= 0;
           end
 
-        2 :
+          2 :
           begin
             if (level_ok[8:1] == 8'b11111111)
             begin
@@ -2137,43 +2137,48 @@ begin : adc_app
               fifo_in[95:80] <= chan6_curr_level;
               fifo_in[111:96] <= chan7_curr_level;
               fifo_in[127:112] <= chan8_curr_level;
+              data_pos <= 12;
               fifo_wr <= 1;
             end
             else
               fifo_wr <= 0;
           end
 
-        3 :
+          3 :
           begin
             if (level_ok[10:9] == 2'b11)
             begin
               fifo_in[15:0] <= chan9_curr_level;
               fifo_in[31:16] <= chan10_curr_level;
               fifo_in[127:32] <= 0;
+              data_pos <= 16;
               fifo_wr <= 1;
             end
             fifo_wr <= 0;
           end
 
-        4 :
+          4 :
           begin
             fifo_in[127:0] <= 0;
+            data_pos <= 20;
             fifo_wr <= 1;
           end
 
-        5 :
+          5 :
           begin
             fifo_in[127:0] <= 0;
+            data_pos <= 24;
             fifo_wr <= 1;
           end
 
-        default:
+          default:
           begin
           end
-      endcase
+        endcase
+      end
+      else
+        fifo_wr <= 0;
     end
-    else
-      fifo_wr <= 0;
   end
 
 endgenerate
