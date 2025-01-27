@@ -159,6 +159,12 @@ module adc_app (
   assign filt_address[20:7] = pci_out_pos;
   assign filt_address[6:0] = 0;
 
+  reg                     pci_abort;
+  reg                     pci_adc_start;
+  reg                     pci_adc_stop;
+  reg                     pci_adc_on;
+  reg                     pci_active;
+
 // rx domain
 
   reg  [63:0]             time_counter;
@@ -171,7 +177,6 @@ module adc_app (
 
   reg                     rx_active;
   reg                     rx_active_2;
-  reg                     rx_stop;
 
   reg                     rx_en;
   reg                     rx_wr;
@@ -180,7 +185,7 @@ module adc_app (
   wire [31:0]             rx_out;
 
   wire [15:0]             notify;
-  reg  [15:0]             freeze;
+  reg                     freeze;
   wire [15:0]             completed;
   reg  [15:0]             read;
   wire [15:0]             available;
@@ -201,6 +206,9 @@ module adc_app (
   wire [127:0]            chan0_d1;
   wire [127:0]            chan0_d2;
 
+  reg  [4:0]              chan0_curr_size;
+  reg  [15:0]             chan0_curr_level;
+
 // channel 1
 
   reg  [13:0]             chan1_count;
@@ -211,6 +219,9 @@ module adc_app (
   wire [127:0]            chan1_d0;
   wire [127:0]            chan1_d1;
   wire [127:0]            chan1_d2;
+
+  reg  [4:0]              chan1_curr_size;
+  reg  [15:0]             chan1_curr_level;
 
 // channel 2
 
@@ -223,6 +234,9 @@ module adc_app (
   wire [127:0]            chan2_d1;
   wire [127:0]            chan2_d2;
 
+  reg  [4:0]              chan2_curr_size;
+  reg  [15:0]             chan2_curr_level;
+
 // channel 3
 
   reg  [13:0]             chan3_count;
@@ -233,6 +247,9 @@ module adc_app (
   wire [127:0]            chan3_d0;
   wire [127:0]            chan3_d1;
   wire [127:0]            chan3_d2;
+
+  reg  [4:0]              chan3_curr_size;
+  reg  [15:0]             chan3_curr_level;
 
 // channel 4
 
@@ -245,6 +262,9 @@ module adc_app (
   wire [127:0]            chan4_d1;
   wire [127:0]            chan4_d2;
 
+  reg  [4:0]              chan4_curr_size;
+  reg  [15:0]             chan4_curr_level;
+
 // channel 5
 
   reg  [13:0]             chan5_count;
@@ -255,6 +275,9 @@ module adc_app (
   wire [127:0]            chan5_d0;
   wire [127:0]            chan5_d1;
   wire [127:0]            chan5_d2;
+
+  reg  [4:0]              chan5_curr_size;
+  reg  [15:0]             chan5_curr_level;
 
 // channel 6
 
@@ -267,6 +290,9 @@ module adc_app (
   wire [127:0]            chan6_d1;
   wire [127:0]            chan6_d2;
 
+  reg  [4:0]              chan6_curr_size;
+  reg  [15:0]             chan6_curr_level;
+
 // channel 7
 
   reg  [13:0]             chan7_count;
@@ -277,6 +303,9 @@ module adc_app (
   wire [127:0]            chan7_d0;
   wire [127:0]            chan7_d1;
   wire [127:0]            chan7_d2;
+
+  reg  [4:0]              chan7_curr_size;
+  reg  [15:0]             chan7_curr_level;
 
 // channel 8
 
@@ -289,6 +318,9 @@ module adc_app (
   wire [127:0]            chan8_d1;
   wire [127:0]            chan8_d2;
 
+  reg  [4:0]              chan8_curr_size;
+  reg  [15:0]             chan8_curr_level;
+
 // channel 9
 
   reg  [13:0]             chan9_count;
@@ -299,6 +331,9 @@ module adc_app (
   wire [127:0]            chan9_d0;
   wire [127:0]            chan9_d1;
   wire [127:0]            chan9_d2;
+
+  reg  [4:0]              chan9_curr_size;
+  reg  [15:0]             chan9_curr_level;
 
 // channel 10
 
@@ -311,20 +346,8 @@ module adc_app (
   wire [127:0]            chan10_d1;
   wire [127:0]            chan10_d2;
 
-
-// pci domain
-
-  reg  [15:0]             pci_clear;
-  wire [15:0]             pci_req;
-
-  wire [15:0]             pos_req;
-  reg  [15:0]             pos_mask;
-
-  reg                     pci_abort;
-  reg                     pci_adc_start;
-  reg                     pci_adc_stop;
-  reg                     pci_adc_on;
-  reg                     pci_active;
+  reg  [4:0]              chan10_curr_size;
+  reg  [15:0]             chan10_curr_level;
 
 
 // clock domain crossings
@@ -400,7 +423,7 @@ adc_ana ana_0 (
     .in_B3(adc_B3),
     
     .notify(notify[0]),
-    .freeze(freeze[0]),
+    .freeze(freeze),
     .completed(completed[0]),
     .size(chan0_size),
     .level(chan0_level),
@@ -433,7 +456,7 @@ adc_ana ana_1 (
     .in_B3(adc_B3),
 
     .notify(notify[1]),
-    .freeze(freeze[1]),
+    .freeze(freeze),
     .completed(completed[1]),
     .size(chan1_size),
     .level(chan1_level),
@@ -466,7 +489,7 @@ adc_ana ana_2 (
     .in_B3(adc_B3),
     
     .notify(notify[2]),
-    .freeze(freeze[2]),
+    .freeze(freeze),
     .completed(completed[2]),
     .size(chan2_size),
     .level(chan2_level),
@@ -499,7 +522,7 @@ adc_ana ana_3 (
     .in_B3(adc_B3),
         
     .notify(notify[3]),
-    .freeze(freeze[3]),
+    .freeze(freeze),
     .completed(completed[3]),
     .size(chan3_size),
     .level(chan3_level),
@@ -532,7 +555,7 @@ adc_ana ana_4 (
     .in_B3(adc_B3),
         
     .notify(notify[4]),
-    .freeze(freeze[4]),
+    .freeze(freeze),
     .completed(completed[4]),
     .size(chan4_size),
     .level(chan4_level),
@@ -565,7 +588,7 @@ adc_ana ana_5 (
     .in_B3(adc_B3),
         
     .notify(notify[5]),
-    .freeze(freeze[5]),
+    .freeze(freeze),
     .completed(completed[5]),
     .size(chan5_size),
     .level(chan5_level),
@@ -598,7 +621,7 @@ adc_ana ana_6 (
     .in_B3(adc_B3),
     
     .notify(notify[6]),
-    .freeze(freeze[6]),
+    .freeze(freeze),
     .completed(completed[6]),
     .size(chan6_size),
     .level(chan6_level),
@@ -631,7 +654,7 @@ adc_ana ana_7 (
     .in_B3(adc_B3),
         
     .notify(notify[7]),
-    .freeze(freeze[7]),
+    .freeze(freeze),
     .completed(completed[7]),
     .size(chan7_size),
     .level(chan7_level),
@@ -664,7 +687,7 @@ adc_ana ana_8 (
     .in_B3(adc_B3),
         
     .notify(notify[8]),
-    .freeze(freeze[8]),
+    .freeze(freeze),
     .completed(completed[8]),
     .size(chan8_size),
     .level(chan8_level),
@@ -697,7 +720,7 @@ adc_ana ana_9 (
     .in_B3(adc_B3),
         
     .notify(notify[9]),
-    .freeze(freeze[9]),
+    .freeze(freeze),
     .completed(completed[9]),
     .size(chan9_size),
     .level(chan9_level),
@@ -730,7 +753,7 @@ adc_ana ana_10 (
     .in_B3(adc_B3),
         
     .notify(notify[10]),
-    .freeze(freeze[10]),
+    .freeze(freeze),
     .completed(completed[10]),
     .size(chan10_size),
     .level(chan10_level),
@@ -1459,6 +1482,19 @@ begin : adc_app
     rx_active_1 <= pci_active;
     rx_active_2 <= rx_active_1;
     rx_active <= rx_active_2;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (rx_reset)
+      time_counter <= 0;
+    else
+    begin
+      if (rx_active)
+        time_counter <= time_counter + 1;
+      else
+        time_counter <= 0;
+    end
   end
 
   always @ ( posedge rx_clk ) 
