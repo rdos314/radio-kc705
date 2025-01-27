@@ -191,6 +191,8 @@ module adc_app (
   wire [15:0]             available;
   wire [15:0]             done;
 
+  reg  [8:0]              curr_pos;
+
   wire [127:0]            fifo_in;
   reg                     fifo_wr;
   wire                    fifo_full;
@@ -1850,6 +1852,31 @@ begin : adc_app
         rx_conf[10] <= 0;
     end
   end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (rx_reset)
+    begin
+      curr_pos <= 24;
+      freeze <= 0;
+    else
+    begin
+      if (rx_active)
+      begin
+        if (curr_pos >= 9'h1D7)
+        begin
+          freeze <= 1;
+          curr_pos <= 24;
+        end
+        else
+        begin
+          freeze <= 0;
+          curr_pos <= curr_pos + notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
+        end
+    end
+  end
+
+notify[0]
 
 endgenerate
 
