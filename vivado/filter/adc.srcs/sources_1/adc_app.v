@@ -191,7 +191,11 @@ module adc_app (
   wire [15:0]             available;
   wire [15:0]             done;
 
-  reg  [8:0]              curr_pos;
+  reg  [8:0]              poll_pos;
+  reg                     read_out;
+  reg                     data_done;
+  reg  [6:0]              data_pos;
+  reg  [15:0]             level_ok;
 
   wire [127:0]            fifo_in;
   reg                     fifo_wr;
@@ -1857,16 +1861,16 @@ begin : adc_app
   begin
     if (rx_reset)
     begin
-      curr_pos <= 24;
+      poll_pos <= 24;
       freeze <= 0;
     else
     begin
       if (rx_active)
       begin
-        if (curr_pos >= 9'h1D7)
+        if (poll_pos >= 9'h1D7)
         begin
           freeze <= 1;
-          curr_pos <= 24;
+          poll_pos <= 24;
 
           chan0_curr_size <= chan0_size;
           chan1_curr_size <= chan1_size;
@@ -1883,13 +1887,195 @@ begin : adc_app
         else
         begin
           freeze <= 0;
-          curr_pos <= curr_pos + notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
+          poll_pos <= poll_pos + notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
         end
       end
       else
       begin
         freeze <= 0;
-        curr_pos <= 24;
+        poll_pos <= 24;
+      end
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[0])
+      begin
+        chan0_curr_level <= chan0_level;
+        level_ok[0] <= 1;
+      end
+    end
+    else
+      level_ok[0] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[1])
+      begin
+        chan1_curr_level <= chan1_level;
+        level_ok[1] <= 1;
+      end
+    end
+    else
+      level_ok[1] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[2])
+      begin
+        chan2_curr_level <= chan2_level;
+        level_ok[2] <= 1;
+      end
+    end
+    else
+      level_ok[2] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[3])
+      begin
+        chan3_curr_level <= chan3_level;
+        level_ok[3] <= 1;
+      end
+    end
+    else
+      level_ok[3] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[4])
+      begin
+        chan4_curr_level <= chan4_level;
+        level_ok[4] <= 1;
+      end
+    end
+    else
+      level_ok[4] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[5])
+      begin
+        chan5_curr_level <= chan5_level;
+        level_ok[5] <= 1;
+      end
+    end
+    else
+      level_ok[5] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[6])
+      begin
+        chan6_curr_level <= chan6_level;
+        level_ok[6] <= 1;
+      end
+    end
+    else
+      level_ok[6] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[7])
+      begin
+        chan7_curr_level <= chan7_level;
+        level_ok[7] <= 1;
+      end
+    end
+    else
+      level_ok[7] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[8])
+      begin
+        chan8_curr_level <= chan8_level;
+        level_ok[8] <= 1;
+      end
+    end
+    else
+      level_ok[8] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[9])
+      begin
+        chan9_curr_level <= chan9_level;
+        level_ok[9] <= 1;
+      end
+    end
+    else
+      level_ok[9] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_out)
+    begin
+      if (completed[10])
+      begin
+        chan10_curr_level <= chan10_level;
+        level_ok[10] <= 1;
+      end
+    end
+    else
+      level_ok[10] <= 0;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (rx_reset)
+    begin
+      read_out <= 0;
+    end
+    begin
+      if (freeze)
+      begin
+        read_out <= 1;
+        data_pos <= 0;
+      end
+      else
+      begin
+        if (read_out)
+        begin
+          if (fifo_wr)
+            data_pos <= data_pos + 1;
+          else
+          begin
+            if (data_done)
+              read_out <= 0;
+          end
+        end
       end
     end
   end
@@ -1897,90 +2083,97 @@ begin : adc_app
 
   always @ ( posedge rx_clk ) 
   begin
-    if (completed[0])
+    if (read_out)
     begin
-      chan0_curr_level <= chan0_level;
-    end
-  end
+      case (data_pos)
+        0 :
+          begin
+            fifo_in[63:0] <= time_counter;
+            fifo_in[68:64] <= chan0_curr_size;
+            fifo_in[79:69] <= 0;
+            fifo_in[84:80] <= chan1_curr_size;
+            fifo_in[95:85] <= 0;
+            fifo_in[100:96] <= chan2_curr_size;
+            fifo_in[111:101] <= 0;
+            fifo_in[116:112] <= chan3_curr_size;
+            fifo_in[127:117] <= 0;
+            fifo_wr <= 1;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[1])
-    begin
-      chan1_curr_level <= chan1_level;
-    end
-  end
+        1 :
+          begin
+            if (level_ok[0])
+            begin
+              fifo_in[4:0] <= chan4_curr_size;
+              fifo_in[15:5] <= 0;
+              fifo_in[20:16] <= chan5_curr_size;
+              fifo_in[31:21] <= 0;
+              fifo_in[36:32] <= chan6_curr_size;
+              fifo_in[47:37] <= 0;
+              fifo_in[52:48] <= chan7_curr_size;
+              fifo_in[63:53] <= 0;
+              fifo_in[68:64] <= chan8_curr_size;
+              fifo_in[79:69] <= 0;
+              fifo_in[84:80] <= chan9_curr_size;
+              fifo_in[95:85] <= 0;
+              fifo_in[100:96] <= chan10_curr_size;
+              fifo_in[111:101] <= 0;
+              fifo_in[127:112] <= chan0_curr_level;
+              fifo_wr <= 1;
+            end
+            else
+              fifo_wr <= 0;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[2])
-    begin
-      chan2_curr_level <= chan2_level;
-    end
-  end
+        2 :
+          begin
+            if (level_ok[8:1] == 8'b11111111)
+            begin
+              fifo_in[15:0] <= chan1_curr_level;
+              fifo_in[31:16] <= chan2_curr_level;
+              fifo_in[47:32] <= chan3_curr_level;
+              fifo_in[63:48] <= chan4_curr_level;
+              fifo_in[79:64] <= chan5_curr_level;
+              fifo_in[95:80] <= chan6_curr_level;
+              fifo_in[111:96] <= chan7_curr_level;
+              fifo_in[127:112] <= chan8_curr_level;
+              fifo_wr <= 1;
+            end
+            else
+              fifo_wr <= 0;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[3])
-    begin
-      chan3_curr_level <= chan3_level;
-    end
-  end
+        3 :
+          begin
+            if (level_ok[10:9] == 2'b11)
+            begin
+              fifo_in[15:0] <= chan9_curr_level;
+              fifo_in[31:16] <= chan10_curr_level;
+              fifo_in[127:32] <= 0;
+              fifo_wr <= 1;
+            end
+            fifo_wr <= 0;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[4])
-    begin
-      chan4_curr_level <= chan4_level;
-    end
-  end
+        4 :
+          begin
+            fifo_in[127:0] <= 0;
+            fifo_wr <= 1;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[5])
-    begin
-      chan5_curr_level <= chan5_level;
-    end
-  end
+        5 :
+          begin
+            fifo_in[127:0] <= 0;
+            fifo_wr <= 1;
+          end
 
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[6])
-    begin
-      chan6_curr_level <= chan6_level;
+        default:
+          begin
+          end
+      endcase
     end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[7])
-    begin
-      chan7_curr_level <= chan7_level;
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[8])
-    begin
-      chan8_curr_level <= chan8_level;
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[9])
-    begin
-      chan9_curr_level <= chan9_level;
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (completed[10])
-    begin
-      chan10_curr_level <= chan10_level;
-    end
+    else
+      fifo_wr <= 0;
   end
 
 endgenerate
