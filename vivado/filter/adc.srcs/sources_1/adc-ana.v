@@ -50,11 +50,7 @@ module adc_ana (
   output reg [15:0]       level,
 
   input wire              read,
-  output reg              available,
-  output reg              done,
-  output reg [127:0]      d_0,
-  output reg [127:0]      d_1,
-  output reg [127:0]      d_2
+  output wire [95:0]      data
 );
 
   reg                     config_div_wnd;
@@ -317,14 +313,6 @@ module adc_ana (
   reg                     fifo_wr;
   reg  [95:0]             fifo_in;
 
-  wire [95:0]             fifo_out;
-  wire                    fifo_empty;
-  reg                     fifo_rd;
-
-  reg                     d_pend;
-  reg  [1:0]              d_adr;
-  reg  [4:0]              d_size;
-
 ana_synt ana_synt_inst (
   .aclk(clk),                             // input wire aclk
   .s_axis_phase_tvalid(synt_start),       // input wire s_axis_phase_tvalid
@@ -364,10 +352,10 @@ fifo_signal signal_inst (
   .clk(clk),                // input wire wr_clk
   .din(fifo_in),            // input wire [95 : 0] din
   .wr_en(fifo_wr),          // input wire wr_en
-  .rd_en(fifo_rd),          // input wire rd_en
-  .dout(fifo_out),          // output wire [95 : 0] dout
+  .rd_en(read),             // input wire rd_en
+  .dout(data),              // output wire [95 : 0] dout
   .full(),                  // output wire full
-  .empty(fifo_empty)        // output wire empty
+  .empty()                  // output wire empty
 );
 
 ana_freq base (
@@ -1225,126 +1213,6 @@ begin : adc_ana_gen
 
         notify <= 0;
         fifo_wr <= 0;
-      end
-    end
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    if (reset)
-    begin
-      d_size <= 0;
-    end
-    else
-    begin
-      if (freeze)
-        d_size <= size;
-      else
-      begin
-        if (fifo_rd | read)
-          d_size <= d_size - 1;
-      end
-    end
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    if (reset)
-      fifo_rd <= 0;
-    else
-    begin
-      if (read)
-        fifo_rd <= 1;
-      else
-      begin
-        if (d_size == 0)
-          fifo_rd <= 0;
-      end
-    end
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    if (fifo_rd)
-      d_pend <= 1;
-    else
-      d_pend <= 0;
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    if (reset)
-    begin
-      available <= 0;
-      done <= 0;
-      d_adr <= 0;
-    end
-    else
-    begin
-      if (d_pend)
-      begin
-        done <= 0;
-        case (d_adr)
-          0: 
-            begin
-              d_0[95:0] <= fifo_out;
-              available <= 0;
-              d_adr <= d_adr + 1;
-            end
-          1: 
-            begin
-              d_0[127:96] <= fifo_out[31:0];
-              d_1[63:0] <= fifo_out[95:32];
-              available <= 0;
-              d_adr <= d_adr + 1;
-            end
-          2: 
-            begin
-              d_1[127:64] <= fifo_out[63:0];
-              d_2[31:0] <= fifo_out[95:64];
-              available <= 0;
-              d_adr <= d_adr + 1;
-            end
-          3: 
-            begin
-              d_2[127:32] <= fifo_out;
-              available <= 1;
-              d_adr <= 0;
-            end
-        endcase
-      end
-      else
-      begin
-        case (d_adr)
-          0: 
-            begin
-              if (available)
-                done <= 1;
-              else
-                done <= 0;                             
-              available <= 0;
-            end
-          1: 
-            begin
-              d_0[127:96] <= 0;
-              d_1 <= 0;
-              d_2 <= 0;
-              available <= 1;
-            end
-          2: 
-            begin
-              d_1[127:64] <= 0;
-              d_2 <= 0;
-              available <= 1;
-            end
-          3:
-            begin
-              d_2[127:32] <= 0;
-              available <= 1;
-            end
-        endcase
-
-        d_adr <= 0;
       end
     end
   end

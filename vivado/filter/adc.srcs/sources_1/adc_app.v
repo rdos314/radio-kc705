@@ -188,8 +188,6 @@ module adc_app (
   reg                     freeze;
   wire [15:0]             completed;
   reg  [15:0]             read;
-  wire [15:0]             available;
-  wire [15:0]             done;
 
   reg  [8:0]              poll_pos;
   reg                     read_out;
@@ -208,9 +206,7 @@ module adc_app (
 
   wire [4:0]              chan0_size;
   wire [15:0]             chan0_level;
-  wire [127:0]            chan0_d0;
-  wire [127:0]            chan0_d1;
-  wire [127:0]            chan0_d2;
+  wire [95:0]             chan0_data;
 
   reg  [4:0]              chan0_curr_size;
   reg  [15:0]             chan0_curr_level;
@@ -222,9 +218,7 @@ module adc_app (
 
   wire [4:0]              chan1_size;
   wire [15:0]             chan1_level;
-  wire [127:0]            chan1_d0;
-  wire [127:0]            chan1_d1;
-  wire [127:0]            chan1_d2;
+  wire [95:0]             chan1_data;
 
   reg  [4:0]              chan1_curr_size;
   reg  [15:0]             chan1_curr_level;
@@ -236,9 +230,7 @@ module adc_app (
 
   wire [4:0]              chan2_size;
   wire [15:0]             chan2_level;
-  wire [127:0]            chan2_d0;
-  wire [127:0]            chan2_d1;
-  wire [127:0]            chan2_d2;
+  wire [95:0]             chan2_data;
 
   reg  [4:0]              chan2_curr_size;
   reg  [15:0]             chan2_curr_level;
@@ -250,9 +242,7 @@ module adc_app (
 
   wire [4:0]              chan3_size;
   wire [15:0]             chan3_level;
-  wire [127:0]            chan3_d0;
-  wire [127:0]            chan3_d1;
-  wire [127:0]            chan3_d2;
+  wire [95:0]             chan3_data;
 
   reg  [4:0]              chan3_curr_size;
   reg  [15:0]             chan3_curr_level;
@@ -264,9 +254,7 @@ module adc_app (
 
   wire [4:0]              chan4_size;
   wire [15:0]             chan4_level;
-  wire [127:0]            chan4_d0;
-  wire [127:0]            chan4_d1;
-  wire [127:0]            chan4_d2;
+  wire [95:0]             chan4_data;
 
   reg  [4:0]              chan4_curr_size;
   reg  [15:0]             chan4_curr_level;
@@ -278,9 +266,7 @@ module adc_app (
 
   wire [4:0]              chan5_size;
   wire [15:0]             chan5_level;
-  wire [127:0]            chan5_d0;
-  wire [127:0]            chan5_d1;
-  wire [127:0]            chan5_d2;
+  wire [95:0]             chan5_data;
 
   reg  [4:0]              chan5_curr_size;
   reg  [15:0]             chan5_curr_level;
@@ -292,9 +278,7 @@ module adc_app (
 
   wire [4:0]              chan6_size;
   wire [15:0]             chan6_level;
-  wire [127:0]            chan6_d0;
-  wire [127:0]            chan6_d1;
-  wire [127:0]            chan6_d2;
+  wire [95:0]             chan6_data;
 
   reg  [4:0]              chan6_curr_size;
   reg  [15:0]             chan6_curr_level;
@@ -306,9 +290,7 @@ module adc_app (
 
   wire [4:0]              chan7_size;
   wire [15:0]             chan7_level;
-  wire [127:0]            chan7_d0;
-  wire [127:0]            chan7_d1;
-  wire [127:0]            chan7_d2;
+  wire [95:0]             chan7_data;
 
   reg  [4:0]              chan7_curr_size;
   reg  [15:0]             chan7_curr_level;
@@ -320,9 +302,7 @@ module adc_app (
 
   wire [4:0]              chan8_size;
   wire [15:0]             chan8_level;
-  wire [127:0]            chan8_d0;
-  wire [127:0]            chan8_d1;
-  wire [127:0]            chan8_d2;
+  wire [95:0]             chan8_data;
 
   reg  [4:0]              chan8_curr_size;
   reg  [15:0]             chan8_curr_level;
@@ -334,9 +314,7 @@ module adc_app (
 
   wire [4:0]              chan9_size;
   wire [15:0]             chan9_level;
-  wire [127:0]            chan9_d0;
-  wire [127:0]            chan9_d1;
-  wire [127:0]            chan9_d2;
+  wire [95:0]             chan9_data;
 
   reg  [4:0]              chan9_curr_size;
   reg  [15:0]             chan9_curr_level;
@@ -348,9 +326,7 @@ module adc_app (
 
   wire [4:0]              chan10_size;
   wire [15:0]             chan10_level;
-  wire [127:0]            chan10_d0;
-  wire [127:0]            chan10_d1;
-  wire [127:0]            chan10_d2;
+  wire [95:0]             chan10_data;
 
   reg  [4:0]              chan10_curr_size;
   reg  [15:0]             chan10_curr_level;
@@ -435,12 +411,7 @@ adc_ana ana_0 (
     .level(chan0_level),
 
     .read(read[0]),
-    .available(available[0]),
-    .done(done[0]),
-
-    .d_0(chan0_d0),
-    .d_1(chan0_d1),
-    .d_2(chan0_d2)
+    .data(chan0_data)
 );
 
 adc_ana ana_1 (
@@ -468,12 +439,7 @@ adc_ana ana_1 (
     .level(chan1_level),
 
     .read(read[1]),
-    .available(available[1]),
-    .done(done[1]),
-
-    .d_0(chan1_d0),
-    .d_1(chan1_d1),
-    .d_2(chan1_d2)
+    .data(chan1_data)
 );
 
 adc_ana ana_2 (
@@ -501,12 +467,7 @@ adc_ana ana_2 (
     .level(chan2_level),
 
     .read(read[2]),
-    .available(available[2]),
-    .done(done[2]),
-
-    .d_0(chan2_d0),
-    .d_1(chan2_d1),
-    .d_2(chan2_d2)
+    .data(chan2_data)
 );
 
 adc_ana ana_3 (
@@ -534,12 +495,7 @@ adc_ana ana_3 (
     .level(chan3_level),
 
     .read(read[3]),
-    .available(available[3]),
-    .done(done[3]),
-
-    .d_0(chan3_d0),
-    .d_1(chan3_d1),
-    .d_2(chan3_d2)
+    .data(chan3_data)
 );
 
 adc_ana ana_4 (
@@ -567,12 +523,7 @@ adc_ana ana_4 (
     .level(chan4_level),
 
     .read(read[4]),
-    .available(available[4]),
-    .done(done[4]),
-
-    .d_0(chan4_d0),
-    .d_1(chan4_d1),
-    .d_2(chan4_d2)
+    .data(chan4_data)
 );
 
 adc_ana ana_5 (
@@ -600,12 +551,7 @@ adc_ana ana_5 (
     .level(chan5_level),
 
     .read(read[5]),
-    .available(available[5]),
-    .done(done[5]),
-
-    .d_0(chan5_d0),
-    .d_1(chan5_d1),
-    .d_2(chan5_d2)
+    .data(chan5_data)
 );
 
 adc_ana ana_6 (
@@ -633,12 +579,7 @@ adc_ana ana_6 (
     .level(chan6_level),
 
     .read(read[6]),
-    .available(available[6]),
-    .done(done[6]),
-
-    .d_0(chan6_d0),
-    .d_1(chan6_d1),
-    .d_2(chan6_d2)
+    .data(chan6_data)
 );
 
 adc_ana ana_7 (
@@ -666,12 +607,7 @@ adc_ana ana_7 (
     .level(chan7_level),
 
     .read(read[7]),
-    .available(available[7]),
-    .done(done[7]),
-
-    .d_0(chan7_d0),
-    .d_1(chan7_d1),
-    .d_2(chan7_d2)
+    .data(chan7_data)
 );
 
 adc_ana ana_8 (
@@ -699,12 +635,7 @@ adc_ana ana_8 (
     .level(chan8_level),
 
     .read(read[8]),
-    .available(available[8]),
-    .done(done[8]),
-
-    .d_0(chan8_d0),
-    .d_1(chan8_d1),
-    .d_2(chan8_d2)
+    .data(chan8_data)
 );
 
 adc_ana ana_9 (
@@ -732,12 +663,7 @@ adc_ana ana_9 (
     .level(chan9_level),
 
     .read(read[9]),
-    .available(available[9]),
-    .done(done[9]),
-
-    .d_0(chan9_d0),
-    .d_1(chan9_d1),
-    .d_2(chan9_d2)
+    .data(chan9_data)
 );
 
 adc_ana ana_10 (
@@ -765,12 +691,7 @@ adc_ana ana_10 (
     .level(chan10_level),
 
     .read(read[10]),
-    .available(available[10]),
-    .done(done[10]),
-
-    .d_0(chan10_d0),
-    .d_1(chan10_d1),
-    .d_2(chan10_d2)
+    .data(chan10_data)
 );
 
 /*
