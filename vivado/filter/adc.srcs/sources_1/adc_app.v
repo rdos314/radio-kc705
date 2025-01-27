@@ -187,7 +187,13 @@ module adc_app (
   wire [15:0]             notify;
   reg                     freeze;
   wire [15:0]             completed;
+
   reg  [15:0]             read;
+  reg  [95:0]             chan_data;
+  reg  [63:0]             q_data;
+  reg                     chan_read;
+  reg  [3:0]              curr_chan;
+  reg  [4:0]              chan_size;
 
   reg  [8:0]              poll_pos;
   reg                     read_out;
@@ -1976,29 +1982,19 @@ begin : adc_app
 
   always @ ( posedge rx_clk ) 
   begin
-    if (rx_reset)
+    if (freeze | rx_reset)
     begin
-      read_out <= 0;
-    end
-    begin
+      data_done <= 0;
+      data_pos <= 0;
+      read <= 0;
+      curr_chan <= 0;
+      chan_size <= 0;
+      fifo_wr <= 0;
+
       if (freeze)
         read_out <= 1;
       else
-      begin
-        if (read_out)
-        begin
-          if (data_done)
-            read_out <= 0;
-        end
-      end
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (freeze | rx_reset)
-    begin
-      data_pos <= 0;
+        read_out <= 0;
     end
     else
     begin
@@ -2006,95 +2002,262 @@ begin : adc_app
       begin
         case (data_pos[8:2])
           0 :
-          begin
-            fifo_in[63:0] <= time_counter;
-            fifo_in[68:64] <= chan0_curr_size;
-            fifo_in[79:69] <= 0;
-            fifo_in[84:80] <= chan1_curr_size;
-            fifo_in[95:85] <= 0;
-            fifo_in[100:96] <= chan2_curr_size;
-            fifo_in[111:101] <= 0;
-            fifo_in[116:112] <= chan3_curr_size;
-            fifo_in[127:117] <= 0;
-            data_pos <= 4;
-            fifo_wr <= 1;
-          end
+            begin
+              fifo_in[63:0] <= time_counter;
+              fifo_in[68:64] <= chan0_curr_size;
+              fifo_in[79:69] <= 0;
+              fifo_in[84:80] <= chan1_curr_size;
+              fifo_in[95:85] <= 0;
+              fifo_in[100:96] <= chan2_curr_size;
+              fifo_in[111:101] <= 0;
+              fifo_in[116:112] <= chan3_curr_size;
+              fifo_in[127:117] <= 0;
+              data_pos <= 4;
+              fifo_wr <= 1;
+              read <= 0;
+            end
 
           1 :
-          begin
-            if (level_ok[0])
             begin
-              fifo_in[4:0] <= chan4_curr_size;
-              fifo_in[15:5] <= 0;
-              fifo_in[20:16] <= chan5_curr_size;
-              fifo_in[31:21] <= 0;
-              fifo_in[36:32] <= chan6_curr_size;
-              fifo_in[47:37] <= 0;
-              fifo_in[52:48] <= chan7_curr_size;
-              fifo_in[63:53] <= 0;
-              fifo_in[68:64] <= chan8_curr_size;
-              fifo_in[79:69] <= 0;
-              fifo_in[84:80] <= chan9_curr_size;
-              fifo_in[95:85] <= 0;
-              fifo_in[100:96] <= chan10_curr_size;
-              fifo_in[111:101] <= 0;
-              fifo_in[127:112] <= chan0_curr_level;
-              data_pos <= 8;
-              fifo_wr <= 1;
+              if (level_ok[0])
+              begin
+                fifo_in[4:0] <= chan4_curr_size;
+                fifo_in[15:5] <= 0;
+                fifo_in[20:16] <= chan5_curr_size;
+                fifo_in[31:21] <= 0;
+                fifo_in[36:32] <= chan6_curr_size;
+                fifo_in[47:37] <= 0;
+                fifo_in[52:48] <= chan7_curr_size;
+                fifo_in[63:53] <= 0;
+                fifo_in[68:64] <= chan8_curr_size;
+                fifo_in[79:69] <= 0;
+                fifo_in[84:80] <= chan9_curr_size;
+                fifo_in[95:85] <= 0;
+                fifo_in[100:96] <= chan10_curr_size;
+                fifo_in[111:101] <= 0;
+                fifo_in[127:112] <= chan0_curr_level;
+                data_pos <= 8;
+                fifo_wr <= 1;
+              end
+              else
+                fifo_wr <= 0;
             end
-            else
-              fifo_wr <= 0;
-          end
 
           2 :
-          begin
-            if (level_ok[8:1] == 8'b11111111)
             begin
-              fifo_in[15:0] <= chan1_curr_level;
-              fifo_in[31:16] <= chan2_curr_level;
-              fifo_in[47:32] <= chan3_curr_level;
-              fifo_in[63:48] <= chan4_curr_level;
-              fifo_in[79:64] <= chan5_curr_level;
-              fifo_in[95:80] <= chan6_curr_level;
-              fifo_in[111:96] <= chan7_curr_level;
-              fifo_in[127:112] <= chan8_curr_level;
-              data_pos <= 12;
-              fifo_wr <= 1;
+              if (level_ok[8:1] == 8'b11111111)
+              begin
+                fifo_in[15:0] <= chan1_curr_level;
+                fifo_in[31:16] <= chan2_curr_level;
+                fifo_in[47:32] <= chan3_curr_level;
+                fifo_in[63:48] <= chan4_curr_level;
+                fifo_in[79:64] <= chan5_curr_level;
+                fifo_in[95:80] <= chan6_curr_level;
+                fifo_in[111:96] <= chan7_curr_level;
+                fifo_in[127:112] <= chan8_curr_level;
+                data_pos <= 12;
+                fifo_wr <= 1;
+              end
+              else
+                fifo_wr <= 0;
             end
-            else
-              fifo_wr <= 0;
-          end
 
           3 :
-          begin
-            if (level_ok[10:9] == 2'b11)
             begin
-              fifo_in[15:0] <= chan9_curr_level;
-              fifo_in[31:16] <= chan10_curr_level;
-              fifo_in[127:32] <= 0;
-              data_pos <= 16;
-              fifo_wr <= 1;
+              if (level_ok[10:9] == 2'b11)
+              begin
+                fifo_in[15:0] <= chan9_curr_level;
+                fifo_in[31:16] <= chan10_curr_level;
+                fifo_in[127:32] <= 0;
+                data_pos <= 16;
+                fifo_wr <= 1;
+              end
+              else
+                fifo_wr <= 0;
             end
-            fifo_wr <= 0;
-          end
 
           4 :
-          begin
-            fifo_in[127:0] <= 0;
-            data_pos <= 20;
-            fifo_wr <= 1;
-          end
+            begin
+              fifo_in[127:0] <= 0;
+              data_pos <= 20;
+              fifo_wr <= 1;
+            end
 
           5 :
-          begin
-            fifo_in[127:0] <= 0;
-            data_pos <= 24;
-            fifo_wr <= 1;
-          end
-
+            begin
+              fifo_in[127:0] <= 0;
+              data_pos <= 24;
+              fifo_wr <= 1;
+              chan_size <= chan0_size;
+              chan_data <= chan0_data;
+            end
+          
           default:
-          begin
-          end
+            begin
+              if (data_done)
+              begin
+                read <= 0;
+                fifo_wr <= 1;
+
+                if (data_pos[8:2] == 7'b1111111)
+                  read_out <= 0;
+
+                case (data_pos[1:0])
+                  0: 
+                    begin
+                      fifo_in <= 0;
+                      data_pos <= data_pos + 4;
+                    end
+                  1:
+                    begin
+                      fifo_in[31:0] <= q_data[31:0];
+                      fifo_in[127:32] <= 0;
+                      data_pos <= data_pos + 3;
+                    end
+                  2:
+                    begin
+                      fifo_in[63:0] <= q_data[63:0];
+                      fifo_in[127:64] <= 0;
+                      data_pos <= data_pos + 2;
+                    end
+                  3:
+                    begin
+                      fifo_in[127:96] <= 0;
+                      data_pos <= data_pos + 1;
+                    end
+                endcase
+              end
+              else
+              begin
+                if (chan_size)
+                begin
+                  read <= 1 << curr_chan;
+
+                  if (chan_size >= 3)
+                  begin
+                    data_pos <= data_pos + 3;
+                    chan_size <= chan_size - 3;
+
+                    case (curr_chan)
+                      0 : chan_data <= chan0_data;
+                      1 : chan_data <= chan1_data;
+                      2 : chan_data <= chan2_data;
+                      3 : chan_data <= chan3_data;
+                      4 : chan_data <= chan4_data;
+                      5 : chan_data <= chan5_data;
+                      6 : chan_data <= chan6_data;
+                      7 : chan_data <= chan7_data;
+                      8 : chan_data <= chan8_data;
+                      9 : chan_data <= chan9_data;
+                      10 : chan_data <= chan10_data;
+                    endcase
+                  end
+                  else
+                  begin
+                    data_pos <= data_pos + chan_size;
+                    chan_size <= 0;
+                  end
+                end
+                else
+                begin
+                  read <= 0;
+
+                  curr_chan <= curr_chan + 1;
+                  case (curr_chan)
+                    0 : 
+                      begin
+                        chan_size <= chan1_size;
+                        chan_data <= chan1_data;
+                      end
+                    1 : 
+                      begin
+                        chan_size <= chan2_size;
+                        chan_data <= chan2_data;
+                      end
+                    2 : 
+                      begin
+                        chan_size <= chan3_size;
+                        chan_data <= chan3_data;
+                      end
+                    3 : 
+                      begin
+                        chan_size <= chan4_size;
+                        chan_data <= chan4_data;
+                      end
+                    4 : 
+                      begin
+                        chan_size <= chan5_size;
+                        chan_data <= chan5_data;
+                      end
+                    5 : 
+                      begin
+                        chan_size <= chan6_size;
+                        chan_data <= chan6_data;
+                      end
+                    6 : 
+                      begin
+                        chan_size <= chan7_size;
+                        chan_data <= chan7_data;
+                      end
+                    7 : 
+                      begin
+                        chan_size <= chan8_size;
+                        chan_data <= chan8_data;
+                      end
+                    8 : 
+                      begin
+                        chan_size <= chan9_size;
+                        chan_data <= chan9_data;
+                      end
+                    9 : 
+                      begin
+                        chan_size <= chan10_size;
+                        chan_data <= chan10_data;
+                      end
+                    default: 
+                      begin
+                        data_done <= 1;
+                      end
+                  endcase
+                end
+                
+                case (data_pos[1:0])
+                  0: 
+                    begin
+                      fifo_in[95:0] <= chan_data;
+                      fifo_wr <= 0;
+                    end
+                  1:
+                    begin
+                      fifo_in[31:0] <= q_data[31:0];
+                      fifo_in[127:32] <= chan_data;
+                      if (chan_size >= 3)
+                        fifo_wr <= 1;
+                      else
+                        fifo_wr <= 0;
+                    end
+                  2:
+                    begin
+                      fifo_in[63:0] <= q_data[63:0];
+                      fifo_in[127:64] <= chan_data[63:0];
+                      q_data[31:0] <= chan_data[95:64];
+                      if (chan_size >= 2)
+                        fifo_wr <= 1;
+                      else
+                        fifo_wr <= 0;
+                    end
+                  3:
+                    begin
+                      fifo_in[127:96] <= chan_data[31:0];
+                      q_data[63:0] <= chan_data[95:32];
+                      if (chan_size >= 1)
+                        fifo_wr <= 1;
+                      else
+                        fifo_wr <= 0;
+                    end
+                endcase
+              end
+            end
         endcase
       end
       else
