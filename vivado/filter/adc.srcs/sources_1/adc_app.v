@@ -1867,16 +1867,121 @@ begin : adc_app
         begin
           freeze <= 1;
           curr_pos <= 24;
+
+          chan0_curr_size <= chan0_size;
+          chan1_curr_size <= chan1_size;
+          chan2_curr_size <= chan2_size;
+          chan3_curr_size <= chan3_size;
+          chan4_curr_size <= chan4_size;
+          chan5_curr_size <= chan5_size;
+          chan6_curr_size <= chan6_size;
+          chan7_curr_size <= chan7_size;
+          chan8_curr_size <= chan8_size;
+          chan9_curr_size <= chan9_size;
+          chan10_curr_size <= chan10_size;
         end
         else
         begin
           freeze <= 0;
           curr_pos <= curr_pos + notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
         end
+      end
+      else
+      begin
+        freeze <= 0;
+        curr_pos <= 24;
+      end
     end
   end
 
-notify[0]
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[0])
+    begin
+      chan0_curr_level <= chan0_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[1])
+    begin
+      chan1_curr_level <= chan1_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[2])
+    begin
+      chan2_curr_level <= chan2_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[3])
+    begin
+      chan3_curr_level <= chan3_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[4])
+    begin
+      chan4_curr_level <= chan4_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[5])
+    begin
+      chan5_curr_level <= chan5_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[6])
+    begin
+      chan6_curr_level <= chan6_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[7])
+    begin
+      chan7_curr_level <= chan7_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[8])
+    begin
+      chan8_curr_level <= chan8_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[9])
+    begin
+      chan9_curr_level <= chan9_level;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (completed[10])
+    begin
+      chan10_curr_level <= chan10_level;
+    end
+  end
 
 endgenerate
 
