@@ -320,7 +320,7 @@ module adc_app (
   wire [15:0]             pos_req;
   reg  [15:0]             pos_mask;
 
-  wire [15:0]             pci_stop;
+  reg                     pci_abort;
   reg                     pci_adc_start;
   reg                     pci_adc_stop;
   reg                     pci_adc_on;
@@ -1343,7 +1343,7 @@ begin : adc_app
         pci_adc_on <= 1;
       else
       begin
-        if (pci_adc_stop)
+        if (pci_adc_stop | pci_abort)
           pci_adc_on <= 0;
       end
     end
@@ -1356,7 +1356,7 @@ begin : adc_app
     else
     begin
       if (pci_adc_en)
-        pci_active <= pci_adc_on;
+         pci_active <= pci_adc_on;
       else
         pci_active <= 0;
     end
@@ -1365,13 +1365,24 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
+    begin
       pci_out_pos <= 0;
+      pci_abort <= 0;
+    end
     else
     begin
       if (filt_next_address)
       begin
-        pci_out_pos <= pci_out_pos + 1;
+        if (pci_out_pos + 1 == pci_in_pos)
+          pci_abort <= 1;
+        else
+        begin
+          pci_out_pos <= pci_out_pos + 1;
+          pci_abort <= 0;
+        end
       end
+      else
+        pci_abort <= 0;
     end
   end
 
