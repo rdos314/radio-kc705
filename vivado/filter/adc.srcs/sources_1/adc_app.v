@@ -164,6 +164,8 @@ module adc_app (
   reg                     pci_adc_stop;
   reg                     pci_adc_on;
   reg                     pci_active;
+  reg                     pos_bar_changed;
+  reg                     pos_active_changed;
 
 // rx domain
 
@@ -1063,6 +1065,7 @@ begin : adc_app
       pci_in_pos <= 0;
       pci_adc_start <= 0;
       pci_adc_stop <= 0;
+      pos_bar_changed <= 0;
     end
     else
     begin
@@ -1100,9 +1103,14 @@ begin : adc_app
             case (bar1_rd_address[5:2])
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
-              2 : pci_pos_phys[19:0] <= bar1_wr_data[31:12];
+              2 : 
+                begin
+                  pci_pos_phys[19:0] <= bar1_wr_data[31:12];
+                  pos_bar_changed <= 1;
+                end
               3 : pci_in_pos <= bar1_wr_data[20:7];
               4 : 
+                pos_bar_changed <= 1;
                 if (bar1_wr_data[0])
                   pci_adc_start <= 1;
                 else
@@ -1115,6 +1123,7 @@ begin : adc_app
       begin
         pci_adc_start <= 0;
         pci_adc_stop <= 0;
+        pos_bar_changed <= 0;
 
         if (bar1_rd)
         begin
@@ -1308,13 +1317,32 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
+    begin
       pci_active <= 0;
+      pos_active_changed <= 0;
+    end
     else
     begin
       if (pci_adc_en)
-         pci_active <= pci_adc_on;
+      begin
+         if (pci_active != pci_adc_on)
+         begin
+           pci_active <= pci_adc_on;
+           pos_active_changed <= 1;
+         end
+         else
+           pos_active_changed <= 0;
+      end
       else
-        pci_active <= 0;
+      begin
+        if (pci_active)
+        begin
+          pci_active <= 0;
+           pos_active_changed <= 1;
+         end
+         else
+           pos_active_changed <= 0;
+      end
     end
   end
 
@@ -1353,7 +1381,7 @@ begin : adc_app
         if (pci_out_pos[6:0] == 0)
         begin
           pos_adr[31:12] <= pci_pos_phys;
-          pos_adr[11:0] <= 0;
+          pos_adr[11:0] <= 4;
           pos_data[31:21] <= 0;
           pos_data[20:7] <= pci_out_pos;
           pos_data[6:0] <= 0;
@@ -1363,7 +1391,33 @@ begin : adc_app
           pos_issue <= 0;
       end
       else
-        pos_issue <= 0;
+      begin
+        if (pos_bar_changed | pos_active_changed)
+        begin
+          pos_adr[31:12] <= pci_pos_phys;
+          pos_adr[11:0] <= 0;
+          pos_data[31:2] <= 0;
+
+          if (pci_adc_start)
+             pos_data[1:0] <= 1;
+          else
+          begin
+            if (pci_adc_stop)
+              pos_data[1:0] <= 3;
+            else
+            begin
+              if (pci_active)
+                pos_data[1:0] <= 2;
+              else
+                pos_data[1:0] <= 0;
+            end
+          end
+
+          pos_issue <= 1;
+        end
+        else
+          pos_issue <= 0;
+      end
     end
   end
  
