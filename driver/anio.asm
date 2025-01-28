@@ -39,7 +39,7 @@ include \rdos\kernel\wait.inc
 
 CHANNEL_COUNT   = 11
 
-control_bar     STRUC
+control_bar       STRUC
 
 cb_adc_control    DB ?          ; 0
 cb_adc_progr      DB ?          ; 0
@@ -50,57 +50,45 @@ cb_spi_adc        DD ?          ; 2
 cb_spi_dac        DD ?          ; 3
 cb_timestamp      DD ?          ; 4
 
-control_bar     ENDS
+control_bar       ENDS
 
 ; this should be at most 16 bytes (4 DD)
 
-signal_bar_entry     STRUC
+signal_bar_entry  STRUC
 
 sbe_size          DD ?
 sbe_phase_incr    DD ?
-sbe_send_pos      DD ?    ; driver ACK pos
-sbe_run           DD ?
+sbe_resv          DD ?
+sbe_config        DD ?
 
-signal_bar_entry     ENDS
+signal_bar_entry  ENDS
 
-signal_bar     STRUC
+signal_bar        STRUC
 
-sb_signal_arr     DB 16 * 16 DUP(?)
+sb_chan_arr       DB 16 * 16 DUP(?)
 sb_buf_phys       DD ?,?
 sb_pos_phys       DD ?
-sb_start          DD ?
+sb_rd_pos         DD ?
+sb_run            DD ?
 
-signal_bar     ENDS
+signal_bar        ENDS
 
-chan_seg         STRUC
+status_entry      STRUC
 
-ss_phys           DD ?,?
-ss_linear         DD ?
-ss_bar_offset     DD ?
-ss_ints           DW ?
-ss_thread         DW ?
-ss_curr_pos       DD ?
-ss_int_pos        DD ?
-ss_curr_time      DD ?,?
-ss_id             DB ?
-ss_irq            DB ?
-ss_delay          DB ?
-ss_bus            DB ?
-ss_device         DB ?
-ss_function       DB ?
-ss_init           DB ?
+se_state          DD ?
+se_wr_pos         DD ?
+se_rd_pos         DD ?
 
-ss_time_arr       DD 200h DUP(?)
+status_entry      ENDS
 
-chan_seg         ENDS
+ana_entry         STRUC
 
-chan_handle_seg           STRUC
+ae_time           DD ?,?
+ae_size_arr       DW 11 DUP(?)
+ae_level_arr      DW 11 DUP(?)
+ae_ptr_arr        DD 11 DUP(?)
 
-ch_handle_base      handle_header <>
-
-ch_sel              DW ?
-
-chan_handle_seg           ENDS
+ana_entry        ENDS
 
 data    SEGMENT byte public 'DATA'
 
@@ -113,8 +101,6 @@ adc_pages       DW ?
 start_thread    DW ?
 
 dev_id          DW ?
-
-chan_sel_arr    DW CHANNEL_COUNT DUP(?)
 
 data    ENDS
 
@@ -1287,68 +1273,36 @@ map_adc_block  Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;       NAME:           OpenAdcChannel
+;       NAME:           ConfigAdcChannel
 ;
-;       Description:    Open an ADC channel
+;       Description:    Config ADC channel
 ;
-;       PARAMETERS:     BX       Channel
+;       PARAMETERS:     EBX      Channel
 ;                       EAX      Frequency i Hz
 ;                       ECX      Periods
 ;
-;       RETURNS:        BX          ADC handle
-;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-open_adc_chan_name DB 'Open Adc Channel',0
+config_adc_chan_name DB 'Config Adc Channel',0
 
 c_freq DD 750000000
 
-open_adc_chan    Proc far
+config_adc_chan    Proc far
     push ds
-    push es
-    push eax
-    push ecx
-    push edx
-    push edi
+    pushad
 ;
-    cmp bx,CHANNEL_COUNT
-    jae oacFail
+    movzx ebx,bx
+    cmp ebx,CHANNEL_COUNT
+    jae cafDone
 ;
-    mov edi,SEG data
-    mov ds,edi
-    movzx edi,bx
-    mov bx,ds:[2*edi].chan_sel_arr
-    or bx,bx
-    jnz oacOk
-
-oacFail:
-    xor bx,bx
-    stc
-    jmp oacDone
-
-oacOk:
     push ecx
 ;
-    push eax
-    push edi
-    mov es,bx
-    mov edi,OFFSET ss_time_arr
-    xor eax,eax
-    mov ecx,200h
-    rep stosd
-    pop edi
-    pop eax
+    mov edi,ebx
+    shl edi,4
+    add edi,OFFSET sb_chan_arr
 ;
     mov ecx,anio_signal_sel
     mov ds,ecx
-;
-    shl edi,5
-    add edi,OFFSET sb_signal_arr
-    mov es:ss_bar_offset,edi
-    mov es:ss_curr_pos,0
-    mov es:ss_int_pos,0
-    mov es:ss_curr_time,0
-    mov es:ss_curr_time+4,0
 ;
     mov edx,eax
     xor eax,eax
@@ -1357,11 +1311,11 @@ oacOk:
 ;
     shr ecx,1
     cmp edx,ecx
-    jb oacIncrOk
+    jb cafIncrOk
 ;
     inc eax
 
-oacIncrOk:
+cafIncrOk:
     pop ecx
 ;
     mov ds:[edi].sbe_phase_incr,eax
@@ -1374,429 +1328,63 @@ oacIncrOk:
 ;
     shr ebx,1
     cmp edx,ebx
-    jb oacCountOk
+    jb cafCountOk
 ;
     inc eax
 
-oacCountOk:
+cafCountOk:
     cmp eax,8192
-    jb oacCountHighOk
+    jb cafCountHighOk
 ;
     mov eax,8191
 
-oacCountHighOk:
+cafCountHighOk:
     cmp eax,100
-    jae oacCountLowOk
+    jae cafCountLowOk
 ;
     mov eax,100
 
-oacCountLowOk:
+cafCountLowOk:
     mov ds:[edi].sbe_size,eax
-;
-    mov eax,es:ss_phys
-    mov ds:[edi].sbe_phys,eax
-    mov eax,es:ss_phys+4
-    mov ds:[edi].sbe_phys+4,eax
-;
-    xor eax,eax
-    mov ds:[edi].sbe_send_pos,eax
-;
-    mov eax,200000h
-    AllocateLocalLinear
-    mov es:ss_linear,edx
-;
-    mov ecx,200h
-    mov eax,es:ss_phys
-    mov ebx,es:ss_phys+4
-    or ax,865h
+    mov ds:[edi].sbe_config,1
 
-oacMapLoop:
-    SetPageEntry
-    add edx,1000h
-    add eax,1000h
-    adc ebx,0
-    loop oacMapLoop
-;
-    mov bh,es:ss_bus
-    mov bl,es:ss_device
-    mov ch,es:ss_function
-    mov dl,es:ss_id
-    mov al,es:ss_irq
-    SetupPciMsiXEntry
-;
-    mov dl,es:ss_irq
-    GetThread
-    mov es,eax
-    mov al,dl
-    SetThreadIrq
-    clc
-
-oacDone:
-    pop edi
-    pop edx
-    pop ecx
-    pop eax
-    pop es
+cafDone:
+    popad
     pop ds
     ret
-open_adc_chan    Endp
+config_adc_chan    Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           CloseAdcChannel
+;           NAME:           StartAdcFreq
 ;
-;           description:    Close ADC chan
-;
-;           PARAMETERS:     BX          ADC handle
+;           description:    Start ADC
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-close_adc_chan_name DB 'Close Adc Channel',0
+start_adc_freq_name DB 'Start Adc',0
 
-close_adc_chan       Proc far
-    push ds
-    push es
-    push eax
-;
-    cmp bx,CHANNEL_COUNT
-    jae cacDone
-;
-    mov eax,SEG data
-    mov ds,eax
-    movzx eax,bx
-    mov ax,ds:[2*eax].chan_sel_arr
-    or ax,ax
-    jz cacDone
-;
-    mov es,eax
-    mov eax,anio_signal_sel
-    mov ds,eax
-    movzx eax,es:ss_id
-    shl eax,5
-    mov ds:[eax].sbe_run,0
-
-cacDone:
-    pop eax
-    pop es
-    pop ds
+start_adc_freq       Proc far
     ret
-close_adc_chan       Endp
+start_adc_freq       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           StartAdc
+;           NAME:           ReadAdcFreq
 ;
-;           description:    Start ADC channel
+;           description:    Read ADC
 ;
-;           PARAMETERS:     BX          ADC handle
+;           RETURNS:        EDI         2k filter buffer
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-start_adc_chan_name DB 'Start Adc Channel',0
+read_adc_freq_name DB 'Read Adc',0
 
-start_adc_chan       Proc far
-    push ds
-    push es
-    push eax
-;
-    cmp bx,CHANNEL_COUNT
-    jae sacDone
-;
-    mov eax,SEG data
-    mov ds,eax
-    movzx eax,bx
-    mov ax,ds:[2*eax].chan_sel_arr
-    or ax,ax
-    jz sacDone
-;
-    mov es,eax
-    mov eax,anio_signal_sel
-    mov ds,eax
-    movzx eax,es:ss_id
-    shl eax,5
-    mov ds:[eax].sbe_run,1
-
-sacDone:
-    pop eax
-    pop es
-    pop ds
+read_adc_freq       Proc far
     ret
-start_adc_chan       Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;
-;
-;           NAME:           AdjustAdcChanTime
-;
-;           description:    Adjust ADC channel time
-;
-;           PARAMETERS:     BX          ADC handle
-;                           EAX         Relative adjustment in high dword
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-adjust_adc_chan_time_name DB 'Adjust Adc Channel Time',0
-
-adjust_adc_chan_time       Proc far
-    push ds
-    push ebx
-    push ecx
-;
-    cmp bx,CHANNEL_COUNT
-    jae aactDone
-;
-    mov ecx,SEG data
-    mov ds,ecx
-    movzx ecx,bx
-    mov cx,ds:[2*ecx].chan_sel_arr
-    or cx,cx
-    jz aactDone
-;
-    mov ds,ecx
-    add ds:ss_curr_time+4,eax
-    clc
-
-aactDone:
-    pop ecx
-    pop ebx
-    pop ds
-    ret
-adjust_adc_chan_time       Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;
-;
-;           NAME:           ReadAdcChannel
-;
-;           description:    Read ADC chan
-;
-;           PARAMETERS:     BX          ADC handle
-;
-;           RETURNS:        EDX:EAX     Position at end of sample
-;                           EDI         4k sample buffer
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-read_adc_chan_name DB 'Read Adc Channel',0
-
-read_adc_chan       Proc far
-    push ds
-    push fs
-    push ebx
-    push ecx
-;
-    xor edi,edi
-    xor eax,eax
-    xor edx,edx
-;
-    cmp bx,CHANNEL_COUNT
-    jae racDone
-;
-    mov eax,SEG data
-    mov ds,eax
-    movzx eax,bx
-    mov ax,ds:[2*eax].chan_sel_arr
-    or ax,ax
-    jz racDone
-;
-    mov ds,eax
-    mov eax,anio_signal_sel
-    mov fs,eax
-    ClearSignal
-
-racRetry:
-    mov edi,ds:ss_curr_pos
-    mov ecx,ds:ss_int_pos
-    cmp edi,ecx
-    jne racAvail
-;
-    mov ds:ss_delay,40h
-    GetThread
-    mov ds:ss_thread,ax
-    WaitForSignal
-    jmp racRetry
-
-racAvail:
-    mov edi,ds:ss_linear
-    add edi,ds:ss_curr_pos
-;
-    mov eax,ds:ss_curr_pos
-    mov ebx,ds:ss_bar_offset
-    mov fs:[ebx].sbe_send_pos,eax
-;
-    add eax,1000h
-    and eax,1FFFFFh
-    mov ds:ss_curr_pos,eax
-;
-    shr eax,12
-    shl eax,2
-    mov eax,ds:[eax].ss_time_arr
-    mov edx,ds:ss_curr_time+4
-;
-    mov ebx,eax
-    sub ebx,ds:ss_curr_time
-    test ebx,80000000h
-    jz racCheck
-;
-    mov eax,ds:ss_curr_time
-    jmp racDone
-
-racCheck:
-    mov ebx,ds:ss_curr_time
-    cmp eax,ebx
-    jae racSave
-;
-    xor ebx,eax
-    test ebx,80000000h
-    jz racSave
-;
-    inc edx
-    mov ds:ss_curr_time+4,edx
-
-racSave:
-    mov ds:ss_curr_time,eax   
-    clc
-
-racDone:
-    pop ecx
-    pop ebx
-    pop fs
-    pop ds
-    ret
-read_adc_chan       Endp
-    
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           FreqInt
-;
-;           DESCRIPTION:    Freq interrupt
-;
-;           PARAMETERS:     DS    Channel
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-FreqInt Proc far
-    mov eax,anio_signal_sel
-    mov es,eax
-    mov ebx,ds:ss_bar_offset
-;
-    mov eax,es:[ebx].sbe_timestamp
-    mov edi,es:[ebx].sbe_rec_pos
-    shr edi,12
-    and edi,01FFh
-    shl edi,2
-    mov ds:[edi].ss_time_arr,eax
-    shl edi,10
-    mov ds:ss_int_pos,edi
-;
-    lock inc ds:ss_ints
-;
-    mov bl,ds:ss_init
-    or bl,bl
-    jnz fiSignal
-;
-    mov ds:ss_curr_time,eax
-    inc ds:ss_init
-
-fiSignal:
-    mov bx,ds:ss_thread
-    or bx,bx
-    jz fiDone
-;
-    sub ds:ss_delay,1
-    jnz fiDone
-;
-    mov ds:ss_thread,0
-    Signal
-
-fiDone:
-    ret
-FreqInt       Endp
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;       
-;
-;           NAME:           AddChannel
-;
-;           DESCRIPTION:    Add channel
-;
-;           PARAMETERS:     DS    Data sel
-;                           BH    Bus
-;                           BL    Device
-;                           CH    Function
-;                           ES    Selector for message entries
-;                           DL    Channel #
-;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-AddChannel Proc near
-    push ds
-    push esi
-    push edi
-;
-    movzx si,dl
-    add si,si
-;
-    push es
-    push ebx
-    push ecx
-;
-    mov cx,1
-    mov al,10h
-    AllocateInts
-    jnc acOk
-;
-    mov ds:[si].chan_sel_arr,0
-;
-    pop ecx
-    pop ebx
-    pop es
-    jmp acDone
-
-acOk:
-    push eax
-;
-    mov eax,SIZE chan_seg
-    AllocateSmallGlobalMem
-    mov ds:[si].chan_sel_arr,es
-;
-    mov es:ss_init,0
-    mov es:ss_delay,0
-    mov es:ss_bus,bh
-    mov es:ss_device,bl
-    mov es:ss_function,ch
-    mov es:ss_id,dl
-    mov es:ss_ints,0
-    mov es:ss_thread,0
-;
-    Allocate2MPhysical64
-    mov es:ss_phys,eax
-    mov es:ss_phys+4,ebx
-;
-    pop eax
-    mov es:ss_irq,al
-;
-    mov di,es
-    mov ds,di
-    mov di,cs
-    mov es,di
-    mov edi,OFFSET FreqInt
-    RequestMsiHandler
-;
-    pop ecx
-    pop ebx
-    pop es
-    InitPciMsiXEntry
-
-acDone:
-    pop edi
-    pop esi
-    pop ds
-    ret
-AddChannel Endp
+read_adc_freq       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1853,19 +1441,6 @@ InitPciFound:
     je InitPciRaw
 
 InitPciFreq:
-    GetPciMsiX
-    jc InitPciDone
-;
-    EnablePciMsiX
-;
-    movzx cx,dl
-    xor dl,dl
-
-InitPciMsiXLoop:
-    call AddChannel
-    inc dl
-    loop InitPciMsiXLoop
-;
     clc
     jmp InitPciDone
 
@@ -1929,34 +1504,22 @@ init_pci    PROC far
     mov ds,eax
     mov es,eax
 ;
-    mov esi,OFFSET open_adc_chan
-    mov edi,OFFSET open_adc_chan_name
+    mov esi,OFFSET config_adc_chan
+    mov edi,OFFSET config_adc_chan_name
     xor dx,dx
-    mov ax,open_adc_chan_nr
+    mov ax,config_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET close_adc_chan
-    mov edi,OFFSET close_adc_chan_name
+    mov esi,OFFSET start_adc_freq
+    mov edi,OFFSET start_adc_freq_name
     xor dx,dx
-    mov ax,close_adc_chan_nr
+    mov ax,start_adc_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET start_adc_chan
-    mov edi,OFFSET start_adc_chan_name
+    mov esi,OFFSET read_adc_freq
+    mov edi,OFFSET read_adc_freq_name
     xor dx,dx
-    mov ax,start_adc_chan_nr
-    RegisterBimodalUserGate
-;
-    mov esi,OFFSET adjust_adc_chan_time
-    mov edi,OFFSET adjust_adc_chan_time_name
-    xor dx,dx
-    mov ax,adjust_adc_chan_time_nr
-    RegisterBimodalUserGate
-;
-    mov esi,OFFSET read_adc_chan
-    mov edi,OFFSET read_adc_chan_name
-    xor dx,dx
-    mov ax,read_adc_chan_nr
+    mov ax,read_adc_freq_nr
     RegisterBimodalUserGate
     jmp ipDone
 
