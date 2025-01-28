@@ -1277,7 +1277,8 @@ map_adc_block  Endp
 ;
 ;       Description:    Config ADC channel
 ;
-;       PARAMETERS:     EBX      Channel
+;       PARAMETERS:     EBX      Device
+;                       EDX      Channel
 ;                       EAX      Frequency i Hz
 ;                       ECX      Periods
 ;
@@ -1291,13 +1292,12 @@ config_adc_chan    Proc far
     push ds
     pushad
 ;
-    movzx ebx,bx
-    cmp ebx,CHANNEL_COUNT
+    cmp edx,CHANNEL_COUNT
     jae cafDone
 ;
     push ecx
 ;
-    mov edi,ebx
+    mov edi,edx
     shl edi,4
     add edi,OFFSET sb_chan_arr
 ;
@@ -1357,9 +1357,11 @@ config_adc_chan    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           StartAdcFreq
+;       NAME:           StartAdcFreq
 ;
-;           description:    Start ADC
+;       Description:    Start ADC
+;
+;       PARAMETERS:     EBX      Device
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1372,11 +1374,13 @@ start_adc_freq       Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;           NAME:           ReadAdcFreq
+;       NAME:           ReadAdcFreq
 ;
-;           description:    Read ADC
+;       Description:    Read ADC
 ;
-;           RETURNS:        EDI         2k filter buffer
+;       PARAMETERS:     EBX      Device
+;
+;       RETURNS:        EDI         2k filter buffer
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1513,7 +1517,7 @@ init_pci    PROC far
     mov esi,OFFSET start_adc_freq
     mov edi,OFFSET start_adc_freq_name
     xor dx,dx
-    mov ax,start_adc_nr
+    mov ax,start_adc_freq_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET read_adc_freq
