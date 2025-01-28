@@ -285,7 +285,7 @@ InitSignalBar      proc near
     AllocateBigLinear
     pop eax
 ;
-    mov bx,anio_signal_sel
+    mov bx,anio_adc_sel
     mov ecx,1000h
     CreateDataSelector32
     mov es,bx
@@ -1301,7 +1301,7 @@ config_adc_chan    Proc far
     shl edi,4
     add edi,OFFSET sb_chan_arr
 ;
-    mov ecx,anio_signal_sel
+    mov ecx,anio_adc_sel
     mov ds,ecx
 ;
     mov edx,eax
