@@ -78,6 +78,8 @@ status_entry      STRUC
 se_state          DD ?
 se_wr_pos         DD ?
 se_rd_pos         DD ?
+se_buf_linear     DD ?
+se_pos_phys       DD ?
 
 status_entry      ENDS
 
@@ -286,26 +288,34 @@ InitSignalBar      proc near
     pop eax
 ;
     mov bx,anio_adc_sel
-    mov ecx,1000h
+    mov ecx,SIZE signal_bar
     CreateDataSelector32
     mov es,bx
 ;
     or ax,813h
     xor ebx,ebx
-    mov ecx,1
-
-isbaLoop:
     SetPageEntry
-    add eax,1000h
-    add edx,1000h
-    loop isbaLoop
+;
+    mov eax,1000h
+    AllocateBigLinear
+;
+    mov ebx,anio_status_sel
+    mov ecx,SIZE status_entry
+    CreateDataSelector32
+;
+    AllocatePhysical32
+    or ax,813h
+    xor ebx,ebx
+    SetPageEntry
+;
+    mov es,ebx
+    and ax,0F000h
+    mov es:se_pos_phys,eax
+    mov es:se_state,0
+    mov es:se_wr_pos,0
+    mov es:se_rd_pos,0
 
 isbaDone:
-    xor edi,edi
-    mov ecx,SIZE signal_bar
-    xor al,al
-;    rep stos byte ptr es:[edi]
-;
     popad
     pop es
     ret
@@ -348,12 +358,10 @@ iabLoop:
     add eax,1000h
     add edx,1000h
     loop iabLoop
-
 iabDone:
     popad
     ret
 InitAdcBar      Endp
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1368,6 +1376,43 @@ config_adc_chan    Endp
 start_adc_freq_name DB 'Start Adc',0
 
 start_adc_freq       Proc far
+    push ds
+    push es
+    pushad
+;
+    mov eax,anio_adc_sel
+    mov ds,eax
+;
+    mov eax,anio_status_sel
+    mov es,eax
+;
+    mov eax,es:se_pos_phys
+    mov ds:sb_pos_phys,eax
+    mov ds:sb_rd_pos,0
+;
+    mov eax,200000h
+    AllocateLocalLinear
+    mov es:se_buf_linear,edx
+;
+    Allocate2MPhysical64
+    mov ds:sb_buf_phys,eax
+    mov ds:sb_buf_phys+4,ebx
+;
+    mov ecx,200h
+    or ax,865h
+
+safLoop:
+    SetPageEntry
+    add edx,1000h
+    add eax,1000h
+    adc ebx,0
+    loop safLoop
+;
+    mov ds:sb_run,1
+;
+    popad
+    pop es
+    pop ds
     ret
 start_adc_freq       Endp
 
