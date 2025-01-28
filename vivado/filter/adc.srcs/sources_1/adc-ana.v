@@ -278,12 +278,6 @@ module adc_ana (
   wire [15:0]             d_phase_A;
   wire [15:0]             d_phase_B;
 
-  reg                     has_data;  
-  reg  [15:0]             amp_A;
-  reg  [15:0]             amp_B;
-  reg  [15:0]             phase_A;
-  reg  [15:0]             phase_B;
-
   reg                     base_start;
   reg  [9:0]              curr_count;
   reg                     delay_start;
@@ -1277,7 +1271,6 @@ begin : adc_ana_gen
       base_update <= 0;
       delay_update <= 0;
       adc_active <= 0;
-      has_data <= 0;
     end
     else
     begin
@@ -1285,7 +1278,6 @@ begin : adc_ana_gen
       begin
         adc_active <= 0;
         adc_delay <= 0;
-        has_data <= 0;
       end
       else
       begin
@@ -1305,12 +1297,6 @@ begin : adc_ana_gen
           end
           else
           begin
-            has_data <= 1;
-            amp_A <= b_amp_A;
-            amp_B <= b_amp_B;
-            phase_A <= b_phase_A - base_curr_phase;
-            phase_B <= b_phase_B - base_curr_phase;
-
             if (adc_run)
             begin
               if (adc_delay == 3)
@@ -1343,12 +1329,6 @@ begin : adc_ana_gen
             end
             else
             begin
-              has_data <= 1;
-              amp_A <= d_amp_A;
-              amp_B <= d_amp_B;
-              phase_A <= d_phase_A - delay_curr_phase;
-              phase_B <= d_phase_B - delay_curr_phase;
-
               if (adc_run)
               begin
                 if (adc_delay == 3)
@@ -1365,7 +1345,6 @@ begin : adc_ana_gen
           end
           else
           begin
-            has_data <= 0;
             p_report <= 0;
             base_update <= 0;
             delay_update <= 0;

@@ -141,7 +141,7 @@ module adc_app (
   reg                     pci_ana_req;
   reg  [3:0]              pci_ana_chan;
 
-  reg  [15:0]             pci_pend;
+  reg  [10:0]             pci_pend;
   reg  [1:0]              pci_count;
 
   reg                     pci_adc_en;
@@ -173,9 +173,9 @@ module adc_app (
  
   reg  [10:0]             rx_req;
   reg  [10:0]             rx_init;
-  reg  [15:0]             rx_conf;
-  reg  [15:0]             rx_pend;
-  reg  [15:0]             rx_pend_2;
+  reg  [10:0]             rx_conf;
+  reg  [10:0]             rx_pend;
+  reg  [10:0]             rx_pend_2;
 
   reg                     rx_active;
   reg                     rx_active_2;
@@ -201,7 +201,7 @@ module adc_app (
   reg                     read_out;
   reg                     data_done;
   reg  [8:0]              data_pos;
-  reg  [15:0]             level_ok;
+  reg  [10:0]             level_ok;
 
   reg [127:0]             fifo_in;
   reg                     fifo_wr;
@@ -1110,11 +1110,13 @@ begin : adc_app
                 end
               3 : pci_in_pos <= bar1_wr_data[20:7];
               4 : 
-                pos_bar_changed <= 1;
-                if (bar1_wr_data[0])
-                  pci_adc_start <= 1;
-                else
-                  pci_adc_stop <= 1;
+                begin
+                  pos_bar_changed <= 1;
+                  if (bar1_wr_data[0])
+                    pci_adc_start <= 1;
+                  else
+                    pci_adc_stop <= 1;
+                end
             endcase
           end
         end
@@ -1275,11 +1277,6 @@ begin : adc_app
           4'h8: pci_pend[8] <= 1;
           4'h9: pci_pend[9] <= 1;
           4'hA: pci_pend[10] <= 1;
-          4'hB: pci_pend[11] <= 1;
-          4'hC: pci_pend[12] <= 1;
-          4'hD: pci_pend[13] <= 1;
-          4'hE: pci_pend[14] <= 1;
-          4'hF: pci_pend[15] <= 1;
         endcase     
       end
       else
