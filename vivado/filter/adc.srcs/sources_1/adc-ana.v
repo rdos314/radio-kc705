@@ -306,10 +306,10 @@ module adc_ana (
   reg [15:0]              p_curr_phase_B;
 
   reg                     calc_level;
-  reg [21:0]              level_sum;
+  reg [20:0]              level_sum;
   reg [15:0]              level_mask;
-  reg [21:0]              level_divend;
-  reg [21:0]              level_curr;
+  reg [20:0]              level_divend;
+  reg [20:0]              level_curr;
 
   reg  [95:0]             fifo_in;
 
@@ -1233,8 +1233,8 @@ begin : adc_ana_gen
         level_mask[14:0] <= 0;
         level_divend <= level_sum;
 
-        level_curr[21:17] <= count;
-        level_curr[16:0] <= 0;
+        level_curr[20:15] <= count;
+        level_curr[14:0] <= 0;
 
         calc_level <= 1;
       end
