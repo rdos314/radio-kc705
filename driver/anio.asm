@@ -1432,6 +1432,56 @@ start_adc_freq       Endp
 read_adc_freq_name DB 'Read Adc',0
 
 read_adc_freq       Proc far
+    push ds
+    push eax
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push ebp
+;
+    mov eax,anio_status_sel
+    mov ds,eax
+
+rafRetry:
+    mov eax,ds:se_rd_pos
+    cmp eax,ds:se_wr_pos
+    jne rafOk
+;
+    mov eax,100
+    WaitMicroSec
+    jmp rafRetry
+
+rafOk:
+    mov ebx,ds:se_buf_linear
+    add ebx,eax
+    mov ebp,ebx
+    mov esi,ebx
+    mov edi,ebx
+;
+    mov ecx,11
+    add ebx,OFFSET ae_size_arr
+    add esi,OFFSET ae_ptr_arr
+    add ebp,SIZE ana_entry
+
+rafLoop:
+    mov es:[esi],ebp
+    movzx eax,word ptr es:[ebx]
+    shl eax,2
+    add ebp,eax
+    shl eax,1
+    add ebp,eax
+;
+    add ebx,2
+    add esi,4
+    loop rafLoop
+;
+    pop ebp
+    pop esi
+    pop ecx
+    pop ebx
+    pop eax
+    pop ds
     ret
 read_adc_freq       Endp
 
