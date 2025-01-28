@@ -1799,18 +1799,6 @@ begin : adc_app
         begin
           freeze <= 1;
           poll_pos <= 24;
-
-          chan0_curr_size <= chan0_size;
-          chan1_curr_size <= chan1_size;
-          chan2_curr_size <= chan2_size;
-          chan3_curr_size <= chan3_size;
-          chan4_curr_size <= chan4_size;
-          chan5_curr_size <= chan5_size;
-          chan6_curr_size <= chan6_size;
-          chan7_curr_size <= chan7_size;
-          chan8_curr_size <= chan8_size;
-          chan9_curr_size <= chan9_size;
-          chan10_curr_size <= chan10_size;
         end
         else
         begin
@@ -1982,6 +1970,24 @@ begin : adc_app
 
   always @ ( posedge rx_clk ) 
   begin
+    if (freeze)
+    begin
+      chan0_curr_size <= chan0_size;
+      chan1_curr_size <= chan1_size;
+      chan2_curr_size <= chan2_size;
+      chan3_curr_size <= chan3_size;
+      chan4_curr_size <= chan4_size;
+      chan5_curr_size <= chan5_size;
+      chan6_curr_size <= chan6_size;
+      chan7_curr_size <= chan7_size;
+      chan8_curr_size <= chan8_size;
+      chan9_curr_size <= chan9_size;
+      chan10_curr_size <= chan10_size;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
     if (freeze | rx_reset)
     begin
       data_done <= 0;
@@ -2088,7 +2094,7 @@ begin : adc_app
               fifo_in[127:0] <= 0;
               data_pos <= 24;
               fifo_wr <= 1;
-              chan_size <= chan0_size;
+              chan_size <= chan0_curr_size;
               chan_data <= chan0_data;
             end
           
@@ -2166,52 +2172,52 @@ begin : adc_app
                   case (curr_chan)
                     0 : 
                       begin
-                        chan_size <= chan1_size;
+                        chan_size <= chan1_curr_size;
                         chan_data <= chan1_data;
                       end
                     1 : 
                       begin
-                        chan_size <= chan2_size;
+                        chan_size <= chan2_curr_size;
                         chan_data <= chan2_data;
                       end
                     2 : 
                       begin
-                        chan_size <= chan3_size;
+                        chan_size <= chan3_curr_size;
                         chan_data <= chan3_data;
                       end
                     3 : 
                       begin
-                        chan_size <= chan4_size;
+                        chan_size <= chan4_curr_size;
                         chan_data <= chan4_data;
                       end
                     4 : 
                       begin
-                        chan_size <= chan5_size;
+                        chan_size <= chan5_curr_size;
                         chan_data <= chan5_data;
                       end
                     5 : 
                       begin
-                        chan_size <= chan6_size;
+                        chan_size <= chan6_curr_size;
                         chan_data <= chan6_data;
                       end
                     6 : 
                       begin
-                        chan_size <= chan7_size;
+                        chan_size <= chan7_curr_size;
                         chan_data <= chan7_data;
                       end
                     7 : 
                       begin
-                        chan_size <= chan8_size;
+                        chan_size <= chan8_curr_size;
                         chan_data <= chan8_data;
                       end
                     8 : 
                       begin
-                        chan_size <= chan9_size;
+                        chan_size <= chan9_curr_size;
                         chan_data <= chan9_data;
                       end
                     9 : 
                       begin
-                        chan_size <= chan10_size;
+                        chan_size <= chan10_curr_size;
                         chan_data <= chan10_data;
                       end
                     default: 

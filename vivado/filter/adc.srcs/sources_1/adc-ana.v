@@ -305,12 +305,12 @@ module adc_ana (
   reg [15:0]              p_curr_phase_A;
   reg [15:0]              p_curr_phase_B;
 
+  reg                     calc_level;
   reg [21:0]              level_sum;
   reg [15:0]              level_mask;
   reg [21:0]              level_divend;
   reg [21:0]              level_curr;
 
-  reg                     fifo_wr;
   reg  [95:0]             fifo_in;
 
 ana_synt ana_synt_inst (
@@ -351,7 +351,7 @@ fifo_signal signal_inst (
   .rst(reset),              // input wire rst
   .clk(clk),                // input wire wr_clk
   .din(fifo_in),            // input wire [95 : 0] din
-  .wr_en(fifo_wr),          // input wire wr_en
+  .wr_en(notify),           // input wire wr_en
   .rd_en(read),             // input wire rd_en
   .dout(data),              // output wire [95 : 0] dout
   .full(),                  // output wire full
@@ -1178,7 +1178,6 @@ begin : adc_ana_gen
   begin
     if (reset)
     begin
-      fifo_wr <= 0;
       p_curr_phase_A <= 0;
       p_curr_phase_B <= 0;
       size <= 0;
@@ -1189,7 +1188,6 @@ begin : adc_ana_gen
     begin
       if (p_report)
       begin
-        fifo_wr <= 1;
         fifo_in[15:0] <= p_amp_A;        
         fifo_in[31:16] <= p_amp_B;        
         fifo_in[47:32] <= p_phase_A - p_curr_phase_A;
@@ -1199,8 +1197,17 @@ begin : adc_ana_gen
         p_curr_phase_A <= p_phase_A;
         p_curr_phase_B <= p_phase_B;
 
-        size <= size + 1;
-        level_sum <= level_sum + p_amp;
+        if (freeze)
+        begin
+          size <= 1;
+          level_sum <= p_amp;
+        end
+        else
+        begin
+          size <= size + 1;
+          level_sum <= level_sum + p_amp;
+        end
+
         notify <= 1;
       end
       else
@@ -1212,28 +1219,34 @@ begin : adc_ana_gen
         end
 
         notify <= 0;
-        fifo_wr <= 0;
       end
     end
   end
 
   always @ ( posedge clk ) 
   begin
-    if (reset)
+    if (reset | freeze)
     begin
-      level_mask[15] <= 1;
-      level_mask[14:0] <= 0;
-      level_divend <= level_sum;
+      if (freeze)
+      begin
+        level_mask[15] <= 1;
+        level_mask[14:0] <= 0;
+        level_divend <= level_sum;
 
-      level_curr[21:17] <= count;
-      level_curr[16:0] <= 0;
+        level_curr[21:17] <= count;
+        level_curr[16:0] <= 0;
+
+        calc_level <= 1;
+      end
+      else
+        calc_level <= 0;
 
       level  <= 0;
       completed <= 0;
     end
     else
     begin
-      if (freeze)
+      if (calc_level)
       begin
         if (level_mask)
         begin
@@ -1248,7 +1261,10 @@ begin : adc_ana_gen
           completed <= 0;
         end
         else
+        begin
           completed <= 1;
+          calc_level <= 0;
+        end
       end
     end
   end
