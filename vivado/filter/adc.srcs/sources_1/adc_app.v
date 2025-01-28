@@ -171,8 +171,8 @@ module adc_app (
 
   reg  [63:0]             time_counter;
  
-  reg  [15:0]             rx_req;
-  reg  [15:0]             rx_init;
+  reg  [10:0]             rx_req;
+  reg  [10:0]             rx_init;
   reg  [15:0]             rx_conf;
   reg  [15:0]             rx_pend;
   reg  [15:0]             rx_pend_2;
@@ -186,11 +186,11 @@ module adc_app (
   reg  [31:0]             rx_in;
   wire [31:0]             rx_out;
 
-  wire [15:0]             notify;
+  wire [10:0]             notify;
   reg                     freeze;
-  wire [15:0]             completed;
+  wire [10:0]             completed;
 
-  reg  [15:0]             read;
+  reg  [10:0]             read;
   reg  [95:0]             chan_data;
   reg  [63:0]             q_data;
   reg                     chan_read;
@@ -1506,123 +1506,89 @@ begin : adc_app
       else
       begin
         casex (rx_req)
-          16'b0000000000000000 : 
+          11'b00000000000 : 
             begin
               rx_en <= 0;
               rx_init <= 0;
             end
 
-          16'bxxxxxxxxxxxxxxx1 :
+          11'bxxxxxxxxxx1 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h00;
               rx_init[0] <= 1;
             end
 
-          16'bxxxxxxxxxxxxxx10 :
+          11'bxxxxxxxxx10 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h04;
               rx_init[1] <= 1;
             end
 
-          16'bxxxxxxxxxxxxx100 :
+          11'bxxxxxxxx100 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h08;
               rx_init[2] <= 1;
             end
 
-          16'bxxxxxxxxxxxx1000 :
+          11'bxxxxxxx1000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h0C;
               rx_init[3] <= 1;
             end
 
-            16'bxxxxxxxxxxx10000 :
+          11'bxxxxxx10000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h10;
               rx_init[4] <= 1;
             end
 
-            16'bxxxxxxxxxx100000 :
+          11'bxxxxx100000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h14;
               rx_init[5] <= 1;
             end
 
-            16'bxxxxxxxxx1000000 :
+          11'bxxxx1000000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h18;
               rx_init[6] <= 1;
             end
 
-            16'bxxxxxxxx10000000 :
+          11'bxxx10000000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h1C;
               rx_init[7] <= 1;
             end
 
-            16'bxxxxxxx100000000 :
+          11'bxx100000000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h20;
               rx_init[8] <= 1;
             end
 
-            16'bxxxxxx1000000000 :
+          11'bx1000000000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h24;
               rx_init[9] <= 1;
             end
 
-            16'bxxxxx10000000000 :
+          11'b10000000000 :
             begin
               rx_en <= 1;
               rx_adr <= 6'h28;
               rx_init[10] <= 1;
             end
 
-            16'bxxxx100000000000 :
-            begin
-              rx_en <= 1;
-              rx_adr <= 6'h2C;
-              rx_init[11] <= 1;
-            end
-
-            16'bxxx1000000000000 :
-            begin
-              rx_en <= 1;
-              rx_adr <= 6'h30;
-              rx_init[12] <= 1;
-            end
-
-            16'bxx10000000000000 :
-            begin
-              rx_en <= 1;
-              rx_adr <= 6'h34;
-              rx_init[13] <= 1;
-            end
-
-            16'bx100000000000000 :
-            begin
-              rx_en <= 1;
-              rx_adr <= 6'h38;
-              rx_init[14] <= 1;
-            end
-
-            16'b1000000000000000 :
-            begin
-              rx_en <= 1;
-              rx_adr <= 6'h3C;
-              rx_init[15] <= 1;
-            end
           endcase
         end
       end
