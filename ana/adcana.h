@@ -30,10 +30,6 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "adcrawm.h"
-#include "adcfreq.h"
-
-class TAdcRawChan;
 
 class TAdcAna : public TThread
 {
@@ -44,16 +40,10 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    void Add(int chan, int freq);
     virtual void Execute();
-
-    TAdcRawMerge FRawMerge;
 
     int FFreqArr[11];
     int FPeriods;
-
-    TAdcFreq *FFreqAna;
-    TAdcRawChan *FRawChanArr[11];
 };
 
 #endif
