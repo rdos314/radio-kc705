@@ -82,7 +82,7 @@ module adc_app (
   output reg [31:0]       pos_adr,
   output reg [31:0]       pos_data,
 
-  output reg              irq;
+  output reg              irq,
 
   input wire [7:0]        bar1_rd_address,
   input wire              bar1_rd,
@@ -441,7 +441,7 @@ adc_ana ana_0 (
     .data(chan0_data)
 );
 
-adc_avg avg_0 (
+ana_avg avg_0 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -478,7 +478,7 @@ adc_ana ana_1 (
     .data(chan1_data)
 );
 
-adc_avg avg_1 (
+ana_avg avg_1 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -514,7 +514,7 @@ adc_ana ana_2 (
     .data(chan2_data)
 );
 
-adc_avg avg_2 (
+ana_avg avg_2 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -550,7 +550,7 @@ adc_ana ana_3 (
     .data(chan3_data)
 );
 
-adc_avg avg_3 (
+ana_avg avg_3 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -586,7 +586,7 @@ adc_ana ana_4 (
     .data(chan4_data)
 );
 
-adc_avg avg_4 (
+ana_avg avg_4 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -622,7 +622,7 @@ adc_ana ana_5 (
     .data(chan5_data)
 );
 
-adc_avg avg_5 (
+ana_avg avg_5 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -658,7 +658,7 @@ adc_ana ana_6 (
     .data(chan6_data)
 );
 
-adc_avg avg_6 (
+ana_avg avg_6 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -694,7 +694,7 @@ adc_ana ana_7 (
     .data(chan7_data)
 );
 
-adc_avg avg_7 (
+ana_avg avg_7 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -730,7 +730,7 @@ adc_ana ana_8 (
     .data(chan8_data)
 );
 
-adc_avg avg_8 (
+ana_avg avg_8 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -766,7 +766,7 @@ adc_ana ana_9 (
     .data(chan9_data)
 );
 
-adc_avg avg_9 (
+ana_avg avg_9 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -802,7 +802,7 @@ adc_ana ana_10 (
     .data(chan10_data)
 );
 
-adc_avg avg_10 (
+ana_avg avg_10 (
     .clk (rx_clk),
     .reset (rx_reset),
 
@@ -1491,25 +1491,71 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
+    begin
       pos_issue <= 0;
+      pci_irq_delay <= 0;
+      irq <= 0;
+    end
     else
     begin
       if (filt_next_address)
       begin
-        if (pci_out_pos[6:0] == 0)
+        if (pci_out_pos[2:0] == 0)
         begin
-          pos_adr[31:12] <= pci_pos_phys;
-          pos_adr[11:0] <= 4;
-          pos_data[31:21] <= 0;
-          pos_data[20:7] <= pci_out_pos;
-          pos_data[6:0] <= 0;
-          pos_issue <= 1;
+          case (pci_irq_delay)
+            0 : 
+              begin
+                if (pci_req_irq)
+                  pci_irq_delay <= pci_req_irq;
+
+                irq <= 0;
+
+                if (pci_out_pos[6:3] == 0)
+                begin
+                  pos_adr[31:12] <= pci_pos_phys;
+                  pos_adr[11:0] <= 4;
+                  pos_data[31:21] <= 0;
+                  pos_data[20:7] <= pci_out_pos;
+                  pos_data[6:0] <= 0;
+                  pos_issue <= 1;
+                end
+                else
+                  pos_issue <= 0;
+              end
+            1 : 
+              begin
+                irq <= 1;
+                pci_irq_delay <= 0;
+
+                pos_adr[31:12] <= pci_pos_phys;
+                pos_adr[11:0] <= 4;
+                pos_data[31:21] <= 0;
+                pos_data[20:7] <= pci_out_pos;
+                pos_data[6:0] <= 0;
+                pos_issue <= 1;
+             end
+           default:
+              begin
+                pos_issue <= 0;
+                irq <= 0;
+                pci_irq_delay <= pci_irq_delay - 1;
+              end
+          endcase
         end
         else
+        begin
+          if (pci_req_irq)
+            pci_irq_delay <= pci_req_irq;
+
           pos_issue <= 0;
+          irq <= 0;
+        end
       end
       else
       begin
+        if (pci_req_irq)
+          pci_irq_delay <= pci_req_irq;
+
         if (pos_bar_changed | pos_active_changed)
         begin
           pos_adr[31:12] <= pci_pos_phys;
@@ -1532,13 +1578,17 @@ begin : adc_app
           end
 
           pos_issue <= 1;
+          irq <= 1;
         end
         else
+        begin
           pos_issue <= 0;
+          irq <= 0;
+        end
       end
     end
   end
- 
+
   always @ ( posedge rx_clk ) 
   begin
     adc_started_1 <= up_adc_started;
@@ -1948,44 +1998,6 @@ begin : adc_app
       end
       else
         avg <= 0;
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (rx_reset)
-    begin
-      pci_irq_delay <= 0;
-      irq <= 0;
-    end
-    else
-    begin
-      if (pci_req_irq)
-      begin
-        pci_irq_delay <= pci_req_irq;
-        irq <= 0;
-      end
-      else
-      begin
-        if (freeze)
-        begin
-          case (pci_irq_delay)
-            0 : irq <= 0;
-            1 : 
-              begin
-                irq <= 1;
-                pci_irq_delay <= 0;
-              end
-           default:
-              begin
-                irq <= 0;
-                pci_irq_delay <= pci_irq_delay - 1;
-              end
-          endcase
-        end
-        else
-          irq <= 0;
-      end
     end
   end
 

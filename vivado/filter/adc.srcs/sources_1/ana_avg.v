@@ -43,12 +43,14 @@ module ana_avg (
   reg [20:0]              level_divend;
   reg [20:0]              level_curr;
 
+generate
+begin : ana_avg
+
   always @ ( posedge clk ) 
   begin
     if (reset)
     begin
       size <= 0;
-      count <= 0;
       level_sum <= 0;
     end
     else
@@ -121,7 +123,9 @@ module ana_avg (
       end
     end
   end
-
+  
+  
+end
 endgenerate
 
 endmodule
