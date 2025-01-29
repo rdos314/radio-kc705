@@ -189,6 +189,7 @@ module adc_app (
   wire [10:0]             notify;
   reg                     freeze;
   wire [10:0]             completed;
+  reg  [10:0]             avg;
 
   reg  [10:0]             read;
   reg  [95:0]             chan_data;
@@ -212,132 +213,110 @@ module adc_app (
   reg  [13:0]             chan0_count;
   reg  [29:0]             chan0_incr;
 
+  wire [16:0]             chan0_amp;
   wire [4:0]              chan0_size;
   wire [15:0]             chan0_level;
   wire [95:0]             chan0_data;
-
-  reg  [4:0]              chan0_curr_size;
-  reg  [15:0]             chan0_curr_level;
 
 // channel 1
 
   reg  [13:0]             chan1_count;
   reg  [29:0]             chan1_incr;
 
+  wire [16:0]             chan1_amp;
   wire [4:0]              chan1_size;
   wire [15:0]             chan1_level;
   wire [95:0]             chan1_data;
-
-  reg  [4:0]              chan1_curr_size;
-  reg  [15:0]             chan1_curr_level;
 
 // channel 2
 
   reg  [13:0]             chan2_count;
   reg  [29:0]             chan2_incr;
 
+  wire [16:0]             chan2_amp;
   wire [4:0]              chan2_size;
   wire [15:0]             chan2_level;
   wire [95:0]             chan2_data;
-
-  reg  [4:0]              chan2_curr_size;
-  reg  [15:0]             chan2_curr_level;
 
 // channel 3
 
   reg  [13:0]             chan3_count;
   reg  [29:0]             chan3_incr;
 
+  wire [16:0]             chan3_amp;
   wire [4:0]              chan3_size;
   wire [15:0]             chan3_level;
   wire [95:0]             chan3_data;
-
-  reg  [4:0]              chan3_curr_size;
-  reg  [15:0]             chan3_curr_level;
 
 // channel 4
 
   reg  [13:0]             chan4_count;
   reg  [29:0]             chan4_incr;
 
+  wire [16:0]             chan4_amp;
   wire [4:0]              chan4_size;
   wire [15:0]             chan4_level;
   wire [95:0]             chan4_data;
-
-  reg  [4:0]              chan4_curr_size;
-  reg  [15:0]             chan4_curr_level;
 
 // channel 5
 
   reg  [13:0]             chan5_count;
   reg  [29:0]             chan5_incr;
 
+  wire [16:0]             chan5_amp;
   wire [4:0]              chan5_size;
   wire [15:0]             chan5_level;
   wire [95:0]             chan5_data;
-
-  reg  [4:0]              chan5_curr_size;
-  reg  [15:0]             chan5_curr_level;
 
 // channel 6
 
   reg  [13:0]             chan6_count;
   reg  [29:0]             chan6_incr;
 
+  wire [16:0]             chan6_amp;
   wire [4:0]              chan6_size;
   wire [15:0]             chan6_level;
   wire [95:0]             chan6_data;
-
-  reg  [4:0]              chan6_curr_size;
-  reg  [15:0]             chan6_curr_level;
 
 // channel 7
 
   reg  [13:0]             chan7_count;
   reg  [29:0]             chan7_incr;
 
+  wire [16:0]             chan7_amp;
   wire [4:0]              chan7_size;
   wire [15:0]             chan7_level;
   wire [95:0]             chan7_data;
-
-  reg  [4:0]              chan7_curr_size;
-  reg  [15:0]             chan7_curr_level;
 
 // channel 8
 
   reg  [13:0]             chan8_count;
   reg  [29:0]             chan8_incr;
 
+  wire [16:0]             chan8_amp;
   wire [4:0]              chan8_size;
   wire [15:0]             chan8_level;
   wire [95:0]             chan8_data;
-
-  reg  [4:0]              chan8_curr_size;
-  reg  [15:0]             chan8_curr_level;
 
 // channel 9
 
   reg  [13:0]             chan9_count;
   reg  [29:0]             chan9_incr;
 
+  wire [16:0]             chan9_amp;
   wire [4:0]              chan9_size;
   wire [15:0]             chan9_level;
   wire [95:0]             chan9_data;
-
-  reg  [4:0]              chan9_curr_size;
-  reg  [15:0]             chan9_curr_level;
 
 // channel 10
 
   reg  [13:0]             chan10_count;
   reg  [29:0]             chan10_incr;
 
+  wire [16:0]             chan10_amp;
   wire [4:0]              chan10_size;
   wire [15:0]             chan10_level;
   wire [95:0]             chan10_data;
-
-  reg  [4:0]              chan10_curr_size;
-  reg  [15:0]             chan10_curr_level;
 
 
 // clock domain crossings
@@ -412,15 +391,25 @@ adc_ana ana_0 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .notify(notify[0]),
-    .freeze(freeze),
-    .completed(completed[0]),
-    .size(chan0_size),
-    .level(chan0_level),
+    .report(notify[0]),
+    .amp(chan0_amp),
 
     .read(read[0]),
     .data(chan0_data)
 );
+
+adc_avg avg_0 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan0_amp),
+    .add(avg[0]),
+    .clear(freeze),
+    .count(chan0_size),
+    .avg_amp(chan0_level),
+    .completed(completed[0])
+);
+
 
 adc_ana ana_1 (
     .clk (rx_clk),
@@ -440,14 +429,23 @@ adc_ana ana_1 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
 
-    .notify(notify[1]),
-    .freeze(freeze),
-    .completed(completed[1]),
-    .size(chan1_size),
-    .level(chan1_level),
+    .report(notify[1]),
+    .amp(chan1_amp),
 
     .read(read[1]),
     .data(chan1_data)
+);
+
+adc_avg avg_1 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan1_amp),
+    .add(avg[1]),
+    .clear(freeze),
+    .count(chan1_size),
+    .avg_amp(chan1_level),
+    .completed(completed[1])
 );
 
 adc_ana ana_2 (
@@ -468,14 +466,23 @@ adc_ana ana_2 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
     
-    .notify(notify[2]),
-    .freeze(freeze),
-    .completed(completed[2]),
-    .size(chan2_size),
-    .level(chan2_level),
+    .report(notify[2]),
+    .amp(chan2_amp),
 
     .read(read[2]),
     .data(chan2_data)
+);
+
+adc_avg avg_2 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan2_amp),
+    .add(avg[2]),
+    .clear(freeze),
+    .count(chan2_size),
+    .avg_amp(chan2_level),
+    .completed(completed[2])
 );
 
 adc_ana ana_3 (
@@ -495,15 +502,24 @@ adc_ana ana_3 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[3]),
-    .freeze(freeze),
-    .completed(completed[3]),
-    .size(chan3_size),
-    .level(chan3_level),
+            
+    .report(notify[3]),
+    .amp(chan3_amp),
 
     .read(read[3]),
     .data(chan3_data)
+);
+
+adc_avg avg_3 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan3_amp),
+    .add(avg[3]),
+    .clear(freeze),
+    .count(chan3_size),
+    .avg_amp(chan3_level),
+    .completed(completed[3])
 );
 
 adc_ana ana_4 (
@@ -524,14 +540,23 @@ adc_ana ana_4 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
         
-    .notify(notify[4]),
-    .freeze(freeze),
-    .completed(completed[4]),
-    .size(chan4_size),
-    .level(chan4_level),
+    .report(notify[4]),
+    .amp(chan4_amp),
 
     .read(read[4]),
     .data(chan4_data)
+);
+
+adc_avg avg_4 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan4_amp),
+    .add(avg[4]),
+    .clear(freeze),
+    .count(chan4_size),
+    .avg_amp(chan4_level),
+    .completed(completed[4])
 );
 
 adc_ana ana_5 (
@@ -551,15 +576,24 @@ adc_ana ana_5 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[5]),
-    .freeze(freeze),
-    .completed(completed[5]),
-    .size(chan5_size),
-    .level(chan5_level),
+                
+    .report(notify[5]),
+    .amp(chan5_amp),
 
     .read(read[5]),
     .data(chan5_data)
+);
+
+adc_avg avg_5 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan5_amp),
+    .add(avg[5]),
+    .clear(freeze),
+    .count(chan5_size),
+    .avg_amp(chan5_level),
+    .completed(completed[5])
 );
 
 adc_ana ana_6 (
@@ -579,15 +613,24 @@ adc_ana ana_6 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-    
-    .notify(notify[6]),
-    .freeze(freeze),
-    .completed(completed[6]),
-    .size(chan6_size),
-    .level(chan6_level),
+                    
+    .report(notify[6]),
+    .amp(chan6_amp),
 
     .read(read[6]),
     .data(chan6_data)
+);
+
+adc_avg avg_6 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan6_amp),
+    .add(avg[6]),
+    .clear(freeze),
+    .count(chan6_size),
+    .avg_amp(chan6_level),
+    .completed(completed[6])
 );
 
 adc_ana ana_7 (
@@ -607,15 +650,24 @@ adc_ana ana_7 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[7]),
-    .freeze(freeze),
-    .completed(completed[7]),
-    .size(chan7_size),
-    .level(chan7_level),
+                    
+    .report(notify[7]),
+    .amp(chan7_amp),
 
     .read(read[7]),
     .data(chan7_data)
+);
+
+adc_avg avg_7 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan7_amp),
+    .add(avg[7]),
+    .clear(freeze),
+    .count(chan7_size),
+    .avg_amp(chan7_level),
+    .completed(completed[7])
 );
 
 adc_ana ana_8 (
@@ -635,15 +687,24 @@ adc_ana ana_8 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[8]),
-    .freeze(freeze),
-    .completed(completed[8]),
-    .size(chan8_size),
-    .level(chan8_level),
+                            
+    .report(notify[8]),
+    .amp(chan8_amp),
 
     .read(read[8]),
     .data(chan8_data)
+);
+
+adc_avg avg_8 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan8_amp),
+    .add(avg[8]),
+    .clear(freeze),
+    .count(chan8_size),
+    .avg_amp(chan8_level),
+    .completed(completed[8])
 );
 
 adc_ana ana_9 (
@@ -663,15 +724,24 @@ adc_ana ana_9 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[9]),
-    .freeze(freeze),
-    .completed(completed[9]),
-    .size(chan9_size),
-    .level(chan9_level),
+                                    
+    .report(notify[9]),
+    .amp(chan9_amp),
 
     .read(read[9]),
     .data(chan9_data)
+);
+
+adc_avg avg_9 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan9_amp),
+    .add(avg[9]),
+    .clear(freeze),
+    .count(chan9_size),
+    .avg_amp(chan9_level),
+    .completed(completed[9])
 );
 
 adc_ana ana_10 (
@@ -691,15 +761,24 @@ adc_ana ana_10 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
-        
-    .notify(notify[10]),
-    .freeze(freeze),
-    .completed(completed[10]),
-    .size(chan10_size),
-    .level(chan10_level),
+                                            
+    .report(notify[10]),
+    .amp(chan10_amp),
 
     .read(read[10]),
     .data(chan10_data)
+);
+
+adc_avg avg_10 (
+    .clk (rx_clk),
+    .reset (rx_reset),
+
+    .amp(chan10_amp),
+    .add(avg[10]),
+    .clear(freeze),
+    .count(chan10_size),
+    .avg_amp(chan10_level),
+    .completed(completed[10])
 );
 
 /*

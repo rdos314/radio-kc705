@@ -29,7 +29,7 @@ module ana_avg (
   input wire              clk,
   input wire              reset,
 
-  input wire [15:0]       amp,
+  input wire [16:0]       amp,
   input wire              add,
   input wire              clear,
   output reg [4:0]        count,

@@ -43,11 +43,8 @@ module adc_ana (
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
   
-  output reg              notify,
-  input wire              freeze,
-  output reg              completed,
-  output reg [4:0]        size,
-  output reg [15:0]       level,
+  output reg              report,
+  output reg [16:0]       amp,
 
   input wire              read,
   output wire [95:0]      data
@@ -290,22 +287,15 @@ module adc_ana (
   reg  [15:0]             delay_curr_phase;
   wire                    delay_run;
 
-  reg                     p_report;
-  reg [16:0]              p_amp;
-  reg [15:0]              p_amp_A;
-  reg [15:0]              p_amp_B;
-  reg [15:0]              p_phase_A;
-  reg [15:0]              p_phase_B;
-  reg [15:0]              p_curr_phase_A;
-  reg [15:0]              p_curr_phase_B;
-
-  reg                     calc_level;
-  reg [20:0]              level_sum;
-  reg [15:0]              level_mask;
-  reg [20:0]              level_divend;
-  reg [20:0]              level_curr;
+  reg [15:0]              amp_A;
+  reg [15:0]              amp_B;
+  reg [15:0]              phase_A;
+  reg [15:0]              phase_B;
+  reg [15:0]              curr_phase_A;
+  reg [15:0]              curr_phase_B;
 
   reg  [95:0]             fifo_in;
+  reg                     fifo_wr;
 
 ana_synt ana_synt_inst (
   .aclk(clk),                             // input wire aclk
@@ -345,7 +335,7 @@ fifo_signal signal_inst (
   .rst(reset),              // input wire rst
   .clk(clk),                // input wire wr_clk
   .din(fifo_in),            // input wire [95 : 0] din
-  .wr_en(notify),           // input wire wr_en
+  .wr_en(fifo_wr),           // input wire wr_en
   .rd_en(read),             // input wire rd_en
   .dout(data),              // output wire [95 : 0] dout
   .full(),                  // output wire full
@@ -1172,94 +1162,26 @@ begin : adc_ana_gen
   begin
     if (reset)
     begin
-      p_curr_phase_A <= 0;
-      p_curr_phase_B <= 0;
-      size <= 0;
-      level_sum <= 0;
-      notify <= 0;
+      curr_phase_A <= 0;
+      curr_phase_B <= 0;
+      fifo_wr <= 0;
     end
     else
     begin
-      if (p_report)
+      if (report)
       begin
-        fifo_in[15:0] <= p_amp_A;        
-        fifo_in[31:16] <= p_amp_B;        
-        fifo_in[47:32] <= p_phase_A - p_curr_phase_A;
-        fifo_in[63:48] <= p_phase_B - p_curr_phase_B;
-        fifo_in[79:64] <= p_amp[16:1];        
-        fifo_in[95:80] <= p_phase_B - p_phase_A;        
-        p_curr_phase_A <= p_phase_A;
-        p_curr_phase_B <= p_phase_B;
-
-        if (freeze)
-        begin
-          size <= 1;
-          level_sum <= p_amp;
-        end
-        else
-        begin
-          size <= size + 1;
-          level_sum <= level_sum + p_amp;
-        end
-
-        notify <= 1;
+        fifo_in[15:0] <= amp_A;        
+        fifo_in[31:16] <= amp_B;        
+        fifo_in[47:32] <= phase_A - curr_phase_A;
+        fifo_in[63:48] <= phase_B - curr_phase_B;
+        fifo_in[79:64] <= amp[16:1];        
+        fifo_in[95:80] <= phase_B - phase_A;        
+        curr_phase_A <= phase_A;
+        curr_phase_B <= phase_B;
+        fifo_wr <= 1;
       end
       else
-      begin
-        if (freeze)
-        begin
-          size <= 0;
-          level_sum <= 0;
-        end
-
-        notify <= 0;
-      end
-    end
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    if (reset | freeze)
-    begin
-      if (freeze)
-      begin
-        level_mask[15] <= 1;
-        level_mask[14:0] <= 0;
-        level_divend <= level_sum;
-
-        level_curr[20:15] <= count;
-        level_curr[14:0] <= 0;
-
-        calc_level <= 1;
-      end
-      else
-        calc_level <= 0;
-
-      level  <= 0;
-      completed <= 0;
-    end
-    else
-    begin
-      if (calc_level)
-      begin
-        if (level_mask)
-        begin
-          if (level_divend >= level_curr)
-          begin
-            level_divend <= level_divend - level_curr;
-            level <= level | level_mask;
-          end
-
-          level_curr <= level_curr >> 1;
-          level_mask <= level_mask >> 1;
-          completed <= 0;
-        end
-        else
-        begin
-          completed <= 1;
-          calc_level <= 0;
-        end
-      end
+        fifo_wr <= 0;
     end
   end
 
@@ -1267,7 +1189,7 @@ begin : adc_ana_gen
   begin
     if (reset)
     begin
-      p_report <= 0;
+      report <= 0;
       base_update <= 0;
       delay_update <= 0;
       adc_active <= 0;
@@ -1288,12 +1210,12 @@ begin : adc_ana_gen
 
           if (adc_active)
           begin
-            p_report <= 1;
-            p_amp <= b_amp_A + b_amp_B;
-            p_amp_A <= b_amp_A;
-            p_amp_B <= b_amp_B;
-            p_phase_A <= b_phase_A - base_curr_phase;
-            p_phase_B <= b_phase_B - base_curr_phase;
+            report <= 1;
+            amp <= b_amp_A + b_amp_B;
+            amp_A <= b_amp_A;
+            amp_B <= b_amp_B;
+            phase_A <= b_phase_A - base_curr_phase;
+            phase_B <= b_phase_B - base_curr_phase;
           end
           else
           begin
@@ -1320,12 +1242,12 @@ begin : adc_ana_gen
  
             if (adc_active)
             begin
-              p_report <= 1;
-              p_amp <= d_amp_A + d_amp_B;
-              p_amp_A <= d_amp_A;
-              p_amp_B <= d_amp_B;
-              p_phase_A <= d_phase_A - delay_curr_phase;
-              p_phase_B <= d_phase_B - delay_curr_phase;
+              report <= 1;
+              amp <= d_amp_A + d_amp_B;
+              amp_A <= d_amp_A;
+              amp_B <= d_amp_B;
+              phase_A <= d_phase_A - delay_curr_phase;
+              phase_B <= d_phase_B - delay_curr_phase;
             end
             else
             begin
@@ -1345,7 +1267,7 @@ begin : adc_ana_gen
           end
           else
           begin
-            p_report <= 0;
+            report <= 0;
             base_update <= 0;
             delay_update <= 0;
 
