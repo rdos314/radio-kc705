@@ -70,6 +70,7 @@ sb_buf_phys       DD ?,?
 sb_pos_phys       DD ?
 sb_rd_pos         DD ?
 sb_run            DD ?
+sb_irq_delay      DD ?
 
 signal_bar        ENDS
 
@@ -80,6 +81,7 @@ se_wr_pos         DD ?
 se_rd_pos         DD ?
 se_buf_linear     DD ?
 se_pos_phys       DD ?
+se_thread         DW ?
 
 status_entry      ENDS
 
@@ -145,6 +147,23 @@ AdcBlockInt Proc far
     inc ds:adc_index
     ret
 AdcBlockInt     Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;       
+;
+;           NAME:           AdcInt0
+;
+;           DESCRIPTION:    Adc filter IRQ for device 0
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+AdcInt0 Proc far
+    mov bx,anio_status_sel
+    mov ds,ebx
+    mov bx,ds:se_thread
+    Signal
+    ret
+AdcInt0     Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1448,8 +1467,17 @@ rafRetry:
     cmp eax,ds:se_wr_pos
     jne rafOk
 ;
-    mov eax,100
-    WaitMicroSec
+    GetThread
+    mov ds:se_thread,ax
+;
+    push ds
+    mov eax,anio_adc_sel
+    mov ds,eax
+    mov ds:sb_irq_delay,32
+    pop ds
+    WaitForSignal
+;
+    mov ds:se_thread,0
     jmp rafRetry
 
 rafOk:
@@ -1540,6 +1568,22 @@ InitPciFound:
     je InitPciRaw
 
 InitPciFreq:
+    GetPciMsi
+    jc InitPciDone
+;
+    push cx
+    mov cx,1
+    mov al,14h
+    AllocateInts
+    pop cx
+;    
+    mov dl,1
+    SetupPciMsi
+;    
+    mov di,cs
+    mov es,di
+    mov edi,OFFSET AdcInt0
+    RequestMsiHandler
     clc
     jmp InitPciDone
 
