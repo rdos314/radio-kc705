@@ -32,7 +32,6 @@ module ana_avg (
   input wire [16:0]       amp,
   input wire              add,
   input wire              clear,
-  output reg [4:0]        count,
   output reg [15:0]       avg_amp,
   output reg              completed
 );
@@ -56,15 +55,22 @@ module ana_avg (
     begin
       if (add)
       begin
-        size <= size + 1;
-        level_sum <= level_sum + amp;
+        if (clear)
+        begin
+          size <= 1;
+          level_sum <= amp;
+        end
+        else
+        begin
+          size <= size + 1;
+          level_sum <= level_sum + amp;
+        end
       end
       else
       begin
         if (clear)
          begin
           size <= 0;
-          count <= size;
           level_sum <= 0;
         end
       end

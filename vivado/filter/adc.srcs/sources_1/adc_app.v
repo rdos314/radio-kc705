@@ -202,11 +202,16 @@ module adc_app (
   reg                     read_out;
   reg                     data_done;
   reg  [8:0]              data_pos;
-  reg  [10:0]             level_ok;
 
   reg [127:0]             fifo_in;
   reg                     fifo_wr;
   wire                    fifo_full;
+
+  wire [3:0]              curr_size;
+  reg  [7:0]              remain_size;
+
+  assign curr_size = notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
+
 
 // channel 0
 
@@ -214,9 +219,12 @@ module adc_app (
   reg  [29:0]             chan0_incr;
 
   wire [16:0]             chan0_amp;
-  wire [4:0]              chan0_size;
+  reg  [4:0]              chan0_size;
   wire [15:0]             chan0_level;
   wire [95:0]             chan0_data;
+
+  reg  [4:0]              chan0_curr_size;
+  reg  [16:0]             chan0_curr_amp;
 
 // channel 1
 
@@ -224,9 +232,12 @@ module adc_app (
   reg  [29:0]             chan1_incr;
 
   wire [16:0]             chan1_amp;
-  wire [4:0]              chan1_size;
+  reg  [4:0]              chan1_size;
   wire [15:0]             chan1_level;
   wire [95:0]             chan1_data;
+
+  reg  [4:0]              chan1_curr_size;
+  reg  [16:0]             chan1_curr_amp;
 
 // channel 2
 
@@ -234,9 +245,12 @@ module adc_app (
   reg  [29:0]             chan2_incr;
 
   wire [16:0]             chan2_amp;
-  wire [4:0]              chan2_size;
+  reg  [4:0]              chan2_size;
   wire [15:0]             chan2_level;
   wire [95:0]             chan2_data;
+
+  reg  [4:0]              chan2_curr_size;
+  reg  [16:0]             chan2_curr_amp;
 
 // channel 3
 
@@ -244,9 +258,12 @@ module adc_app (
   reg  [29:0]             chan3_incr;
 
   wire [16:0]             chan3_amp;
-  wire [4:0]              chan3_size;
+  reg  [4:0]              chan3_size;
   wire [15:0]             chan3_level;
   wire [95:0]             chan3_data;
+
+  reg  [4:0]              chan3_curr_size;
+  reg  [16:0]             chan3_curr_amp;
 
 // channel 4
 
@@ -254,9 +271,12 @@ module adc_app (
   reg  [29:0]             chan4_incr;
 
   wire [16:0]             chan4_amp;
-  wire [4:0]              chan4_size;
+  reg  [4:0]              chan4_size;
   wire [15:0]             chan4_level;
   wire [95:0]             chan4_data;
+
+  reg  [4:0]              chan4_curr_size;
+  reg  [16:0]             chan4_curr_amp;
 
 // channel 5
 
@@ -264,9 +284,12 @@ module adc_app (
   reg  [29:0]             chan5_incr;
 
   wire [16:0]             chan5_amp;
-  wire [4:0]              chan5_size;
+  reg  [4:0]              chan5_size;
   wire [15:0]             chan5_level;
   wire [95:0]             chan5_data;
+
+  reg  [4:0]              chan5_curr_size;
+  reg  [16:0]             chan5_curr_amp;
 
 // channel 6
 
@@ -274,9 +297,12 @@ module adc_app (
   reg  [29:0]             chan6_incr;
 
   wire [16:0]             chan6_amp;
-  wire [4:0]              chan6_size;
+  reg  [4:0]              chan6_size;
   wire [15:0]             chan6_level;
   wire [95:0]             chan6_data;
+
+  reg  [4:0]              chan6_curr_size;
+  reg  [16:0]             chan6_curr_amp;
 
 // channel 7
 
@@ -284,9 +310,12 @@ module adc_app (
   reg  [29:0]             chan7_incr;
 
   wire [16:0]             chan7_amp;
-  wire [4:0]              chan7_size;
+  reg [4:0]               chan7_size;
   wire [15:0]             chan7_level;
   wire [95:0]             chan7_data;
+
+  reg  [4:0]              chan7_curr_size;
+  reg  [16:0]             chan7_curr_amp;
 
 // channel 8
 
@@ -294,9 +323,12 @@ module adc_app (
   reg  [29:0]             chan8_incr;
 
   wire [16:0]             chan8_amp;
-  wire [4:0]              chan8_size;
+  reg  [4:0]              chan8_size;
   wire [15:0]             chan8_level;
   wire [95:0]             chan8_data;
+
+  reg  [4:0]              chan8_curr_size;
+  reg  [16:0]             chan8_curr_amp;
 
 // channel 9
 
@@ -304,9 +336,12 @@ module adc_app (
   reg  [29:0]             chan9_incr;
 
   wire [16:0]             chan9_amp;
-  wire [4:0]              chan9_size;
+  reg  [4:0]              chan9_size;
   wire [15:0]             chan9_level;
   wire [95:0]             chan9_data;
+
+  reg  [4:0]              chan9_curr_size;
+  reg  [16:0]             chan9_curr_amp;
 
 // channel 10
 
@@ -314,9 +349,12 @@ module adc_app (
   reg  [29:0]             chan10_incr;
 
   wire [16:0]             chan10_amp;
-  wire [4:0]              chan10_size;
+  reg  [4:0]              chan10_size;
   wire [15:0]             chan10_level;
   wire [95:0]             chan10_data;
+
+  reg  [4:0]              chan10_curr_size;
+  reg  [16:0]             chan10_curr_amp;
 
 
 // clock domain crossings
@@ -402,10 +440,9 @@ adc_avg avg_0 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan0_amp),
+    .amp(chan0_curr_amp),
     .add(avg[0]),
     .clear(freeze),
-    .count(chan0_size),
     .avg_amp(chan0_level),
     .completed(completed[0])
 );
@@ -440,10 +477,9 @@ adc_avg avg_1 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan1_amp),
+    .amp(chan1_curr_amp),
     .add(avg[1]),
     .clear(freeze),
-    .count(chan1_size),
     .avg_amp(chan1_level),
     .completed(completed[1])
 );
@@ -477,10 +513,9 @@ adc_avg avg_2 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan2_amp),
+    .amp(chan2_curr_amp),
     .add(avg[2]),
     .clear(freeze),
-    .count(chan2_size),
     .avg_amp(chan2_level),
     .completed(completed[2])
 );
@@ -514,10 +549,9 @@ adc_avg avg_3 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan3_amp),
+    .amp(chan3_curr_amp),
     .add(avg[3]),
     .clear(freeze),
-    .count(chan3_size),
     .avg_amp(chan3_level),
     .completed(completed[3])
 );
@@ -551,10 +585,9 @@ adc_avg avg_4 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan4_amp),
+    .amp(chan4_curr_amp),
     .add(avg[4]),
     .clear(freeze),
-    .count(chan4_size),
     .avg_amp(chan4_level),
     .completed(completed[4])
 );
@@ -588,10 +621,9 @@ adc_avg avg_5 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan5_amp),
+    .amp(chan5_curr_amp),
     .add(avg[5]),
     .clear(freeze),
-    .count(chan5_size),
     .avg_amp(chan5_level),
     .completed(completed[5])
 );
@@ -625,10 +657,9 @@ adc_avg avg_6 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan6_amp),
+    .amp(chan6_curr_amp),
     .add(avg[6]),
     .clear(freeze),
-    .count(chan6_size),
     .avg_amp(chan6_level),
     .completed(completed[6])
 );
@@ -662,10 +693,9 @@ adc_avg avg_7 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan7_amp),
+    .amp(chan7_curr_amp),
     .add(avg[7]),
     .clear(freeze),
-    .count(chan7_size),
     .avg_amp(chan7_level),
     .completed(completed[7])
 );
@@ -699,10 +729,9 @@ adc_avg avg_8 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan8_amp),
+    .amp(chan8_curr_amp),
     .add(avg[8]),
     .clear(freeze),
-    .count(chan8_size),
     .avg_amp(chan8_level),
     .completed(completed[8])
 );
@@ -736,10 +765,9 @@ adc_avg avg_9 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan9_amp),
+    .amp(chan9_curr_amp),
     .add(avg[9]),
     .clear(freeze),
-    .count(chan9_size),
     .avg_amp(chan9_level),
     .completed(completed[9])
 );
@@ -773,10 +801,9 @@ adc_avg avg_10 (
     .clk (rx_clk),
     .reset (rx_reset),
 
-    .amp(chan10_amp),
+    .amp(chan10_curr_amp),
     .add(avg[10]),
     .clear(freeze),
-    .count(chan10_size),
     .avg_amp(chan10_level),
     .completed(completed[10])
 );
@@ -1884,201 +1911,94 @@ begin : adc_app
   begin
     if (rx_reset)
     begin
-      poll_pos <= 24;
+      avg <= 0;
+    end
+    else
+    begin
+      if (rx_active)
+      begin
+        chan0_curr_amp <= chan0_amp;
+        chan1_curr_amp <= chan1_amp;
+        chan2_curr_amp <= chan2_amp;
+        chan3_curr_amp <= chan3_amp;
+        chan4_curr_amp <= chan4_amp;
+        chan5_curr_amp <= chan5_amp;
+        chan6_curr_amp <= chan6_amp;
+        chan7_curr_amp <= chan7_amp;
+        chan8_curr_amp <= chan8_amp;
+        chan9_curr_amp <= chan9_amp;
+        chan10_curr_amp <= chan10_amp;
+
+        avg <= notify;
+      end
+      else
+        avg <= 0;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (rx_reset)
+    begin
+      remain_size = 162;
       freeze <= 0;
     end
     else
     begin
       if (rx_active)
       begin
-        if (poll_pos >= 9'h1D7)
+        if (remain_size < curr_size)
         begin
+          chan0_curr_size <= notify[0];
+          chan1_curr_size <= notify[1];
+          chan2_curr_size <= notify[2];
+          chan3_curr_size <= notify[3];
+          chan4_curr_size <= notify[4];
+          chan5_curr_size <= notify[5];
+          chan6_curr_size <= notify[6];
+          chan7_curr_size <= notify[7];
+          chan8_curr_size <= notify[8];
+          chan9_curr_size <= notify[9];
+          chan10_curr_size <= notify[10];
+
+          chan0_size <= chan0_curr_size;
+          chan1_size <= chan1_curr_size;
+          chan2_size <= chan2_curr_size;
+          chan3_size <= chan3_curr_size;
+          chan4_size <= chan4_curr_size;
+          chan5_size <= chan5_curr_size;
+          chan6_size <= chan6_curr_size;
+          chan7_size <= chan7_curr_size;
+          chan8_size <= chan8_curr_size;
+          chan9_size <= chan9_curr_size;
+          chan10_size <= chan10_curr_size;
+
+          remain_size <= 162 - curr_size;          
           freeze <= 1;
-          poll_pos <= 24;
         end
         else
         begin
+          chan0_curr_size <= chan0_curr_size + notify[0];
+          chan1_curr_size <= chan1_curr_size + notify[1];
+          chan2_curr_size <= chan2_curr_size + notify[2];
+          chan3_curr_size <= chan3_curr_size + notify[3];
+          chan4_curr_size <= chan4_curr_size + notify[4];
+          chan5_curr_size <= chan5_curr_size + notify[5];
+          chan6_curr_size <= chan6_curr_size + notify[6];
+          chan7_curr_size <= chan7_curr_size + notify[7];
+          chan8_curr_size <= chan8_curr_size + notify[8];
+          chan9_curr_size <= chan9_curr_size + notify[9];
+          chan10_curr_size <= chan10_curr_size + notify[10];
+
+          remain_size <= remain_size - curr_size;          
           freeze <= 0;
-          poll_pos <= poll_pos + notify[0] + notify[1] + notify[2] + notify[3] + notify[4] + notify[5] + notify[6] + notify[7] + notify[8] + notify[9] + notify[10];
         end
       end
       else
       begin
+        remain_size = 162;
         freeze <= 0;
-        poll_pos <= 24;
       end
-    end
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[0])
-      begin
-        chan0_curr_level <= chan0_level;
-        level_ok[0] <= 1;
-      end
-    end
-    else
-      level_ok[0] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[1])
-      begin
-        chan1_curr_level <= chan1_level;
-        level_ok[1] <= 1;
-      end
-    end
-    else
-      level_ok[1] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[2])
-      begin
-        chan2_curr_level <= chan2_level;
-        level_ok[2] <= 1;
-      end
-    end
-    else
-      level_ok[2] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[3])
-      begin
-        chan3_curr_level <= chan3_level;
-        level_ok[3] <= 1;
-      end
-    end
-    else
-      level_ok[3] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[4])
-      begin
-        chan4_curr_level <= chan4_level;
-        level_ok[4] <= 1;
-      end
-    end
-    else
-      level_ok[4] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[5])
-      begin
-        chan5_curr_level <= chan5_level;
-        level_ok[5] <= 1;
-      end
-    end
-    else
-      level_ok[5] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[6])
-      begin
-        chan6_curr_level <= chan6_level;
-        level_ok[6] <= 1;
-      end
-    end
-    else
-      level_ok[6] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[7])
-      begin
-        chan7_curr_level <= chan7_level;
-        level_ok[7] <= 1;
-      end
-    end
-    else
-      level_ok[7] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[8])
-      begin
-        chan8_curr_level <= chan8_level;
-        level_ok[8] <= 1;
-      end
-    end
-    else
-      level_ok[8] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[9])
-      begin
-        chan9_curr_level <= chan9_level;
-        level_ok[9] <= 1;
-      end
-    end
-    else
-      level_ok[9] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (read_out)
-    begin
-      if (completed[10])
-      begin
-        chan10_curr_level <= chan10_level;
-        level_ok[10] <= 1;
-      end
-    end
-    else
-      level_ok[10] <= 0;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (freeze)
-    begin
-      chan0_curr_size <= chan0_size;
-      chan1_curr_size <= chan1_size;
-      chan2_curr_size <= chan2_size;
-      chan3_curr_size <= chan3_size;
-      chan4_curr_size <= chan4_size;
-      chan5_curr_size <= chan5_size;
-      chan6_curr_size <= chan6_size;
-      chan7_curr_size <= chan7_size;
-      chan8_curr_size <= chan8_size;
-      chan9_curr_size <= chan9_size;
-      chan10_curr_size <= chan10_size;
     end
   end
 
@@ -2106,13 +2026,13 @@ begin : adc_app
           0 :
             begin
               fifo_in[63:0] <= time_counter;
-              fifo_in[68:64] <= chan0_curr_size;
+              fifo_in[68:64] <= chan0_size;
               fifo_in[79:69] <= 0;
-              fifo_in[84:80] <= chan1_curr_size;
+              fifo_in[84:80] <= chan1_size;
               fifo_in[95:85] <= 0;
-              fifo_in[100:96] <= chan2_curr_size;
+              fifo_in[100:96] <= chan2_size;
               fifo_in[111:101] <= 0;
-              fifo_in[116:112] <= chan3_curr_size;
+              fifo_in[116:112] <= chan3_size;
               fifo_in[127:117] <= 0;
               data_pos <= 4;
               fifo_wr <= 1;
@@ -2121,23 +2041,23 @@ begin : adc_app
 
           1 :
             begin
-              if (level_ok[0])
+              if (completed[0])
               begin
-                fifo_in[4:0] <= chan4_curr_size;
+                fifo_in[4:0] <= chan4_size;
                 fifo_in[15:5] <= 0;
-                fifo_in[20:16] <= chan5_curr_size;
+                fifo_in[20:16] <= chan5_size;
                 fifo_in[31:21] <= 0;
-                fifo_in[36:32] <= chan6_curr_size;
+                fifo_in[36:32] <= chan6_size;
                 fifo_in[47:37] <= 0;
-                fifo_in[52:48] <= chan7_curr_size;
+                fifo_in[52:48] <= chan7_size;
                 fifo_in[63:53] <= 0;
-                fifo_in[68:64] <= chan8_curr_size;
+                fifo_in[68:64] <= chan8_size;
                 fifo_in[79:69] <= 0;
-                fifo_in[84:80] <= chan9_curr_size;
+                fifo_in[84:80] <= chan9_size;
                 fifo_in[95:85] <= 0;
-                fifo_in[100:96] <= chan10_curr_size;
+                fifo_in[100:96] <= chan10_size;
                 fifo_in[111:101] <= 0;
-                fifo_in[127:112] <= chan0_curr_level;
+                fifo_in[127:112] <= chan0_level;
                 data_pos <= 8;
                 fifo_wr <= 1;
               end
@@ -2147,16 +2067,16 @@ begin : adc_app
 
           2 :
             begin
-              if (level_ok[8:1] == 8'b11111111)
+              if (completed[8:1] == 8'b11111111)
               begin
-                fifo_in[15:0] <= chan1_curr_level;
-                fifo_in[31:16] <= chan2_curr_level;
-                fifo_in[47:32] <= chan3_curr_level;
-                fifo_in[63:48] <= chan4_curr_level;
-                fifo_in[79:64] <= chan5_curr_level;
-                fifo_in[95:80] <= chan6_curr_level;
-                fifo_in[111:96] <= chan7_curr_level;
-                fifo_in[127:112] <= chan8_curr_level;
+                fifo_in[15:0] <= chan1_level;
+                fifo_in[31:16] <= chan2_level;
+                fifo_in[47:32] <= chan3_level;
+                fifo_in[63:48] <= chan4_level;
+                fifo_in[79:64] <= chan5_level;
+                fifo_in[95:80] <= chan6_level;
+                fifo_in[111:96] <= chan7_level;
+                fifo_in[127:112] <= chan8_level;
                 data_pos <= 12;
                 fifo_wr <= 1;
               end
@@ -2166,10 +2086,10 @@ begin : adc_app
 
           3 :
             begin
-              if (level_ok[10:9] == 2'b11)
+              if (completed[10:9] == 2'b11)
               begin
-                fifo_in[15:0] <= chan9_curr_level;
-                fifo_in[31:16] <= chan10_curr_level;
+                fifo_in[15:0] <= chan9_level;
+                fifo_in[31:16] <= chan10_level;
                 fifo_in[127:32] <= 0;
                 data_pos <= 16;
                 fifo_wr <= 1;
@@ -2190,7 +2110,7 @@ begin : adc_app
               fifo_in[127:0] <= 0;
               data_pos <= 24;
               fifo_wr <= 1;
-              chan_size <= chan0_curr_size;
+              chan_size <= chan0_size;
               chan_data <= chan0_data;
             end
           
@@ -2268,52 +2188,52 @@ begin : adc_app
                   case (curr_chan)
                     0 : 
                       begin
-                        chan_size <= chan1_curr_size;
+                        chan_size <= chan1_size;
                         chan_data <= chan1_data;
                       end
                     1 : 
                       begin
-                        chan_size <= chan2_curr_size;
+                        chan_size <= chan2_size;
                         chan_data <= chan2_data;
                       end
                     2 : 
                       begin
-                        chan_size <= chan3_curr_size;
+                        chan_size <= chan3_size;
                         chan_data <= chan3_data;
                       end
                     3 : 
                       begin
-                        chan_size <= chan4_curr_size;
+                        chan_size <= chan4_size;
                         chan_data <= chan4_data;
                       end
                     4 : 
                       begin
-                        chan_size <= chan5_curr_size;
+                        chan_size <= chan5_size;
                         chan_data <= chan5_data;
                       end
                     5 : 
                       begin
-                        chan_size <= chan6_curr_size;
+                        chan_size <= chan6_size;
                         chan_data <= chan6_data;
                       end
                     6 : 
                       begin
-                        chan_size <= chan7_curr_size;
+                        chan_size <= chan7_size;
                         chan_data <= chan7_data;
                       end
                     7 : 
                       begin
-                        chan_size <= chan8_curr_size;
+                        chan_size <= chan8_size;
                         chan_data <= chan8_data;
                       end
                     8 : 
                       begin
-                        chan_size <= chan9_curr_size;
+                        chan_size <= chan9_size;
                         chan_data <= chan9_data;
                       end
                     9 : 
                       begin
-                        chan_size <= chan10_curr_size;
+                        chan_size <= chan10_size;
                         chan_data <= chan10_data;
                       end
                     default: 
