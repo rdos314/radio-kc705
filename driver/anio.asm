@@ -321,18 +321,20 @@ InitSignalBar      proc near
     mov ebx,anio_status_sel
     mov ecx,SIZE status_entry
     CreateDataSelector32
+    mov es,ebx
 ;
     AllocatePhysical32
     or ax,813h
     xor ebx,ebx
     SetPageEntry
 ;
-    mov es,ebx
     and ax,0F000h
     mov es:se_pos_phys,eax
     mov es:se_state,0
     mov es:se_wr_pos,0
     mov es:se_rd_pos,0
+    mov es:se_buf_linear,0
+    mov es:se_thread,0
 
 isbaDone:
     popad
@@ -1528,7 +1530,7 @@ DevName DB 'ANIO', 0
 
 PciVendorTab:
 pci00   DW 10EEh, 0AACCh
-pci01   DW 10EEh, 0AACDh
+pci01   DW 10EEh, 0AACEh
 pci07   DW 0,     0
 
 InitPciAdapter   Proc near
@@ -1631,6 +1633,7 @@ init_pci    PROC far
     push es
     pushad
 ;
+    int 3
     call InitPciAdapter
     jc ipDone
 ;
