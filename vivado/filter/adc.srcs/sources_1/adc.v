@@ -134,6 +134,8 @@ module adc (
   wire [31:0]          pos_adr;
   wire [31:0]          pos_data;  
 
+  wire                 irq;
+
 // SPI
 
   wire                 adc_spi_read;
@@ -406,6 +408,8 @@ pci_app pci_app_inst (
     .pos_adr(pos_adr),
     .pos_data(pos_data),
 
+    .adc_irq(irq),
+
     .bar0_rd_address(pci_bar0_rd_address),
     .bar0_rd(pci_bar0_rd),
     .bar0_rp_data(pci_bar0_rp_data),
@@ -538,6 +542,8 @@ adc_app adc_app_inst (
     .pos_issue(pos_issue),
     .pos_adr(pos_adr),
     .pos_data(pos_data),
+
+    .irq(irq),
   
     .bar1_rd_address(pci_bar1_rd_address),
     .bar1_rd(pci_bar1_rd),

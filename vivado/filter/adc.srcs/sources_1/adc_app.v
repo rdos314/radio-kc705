@@ -82,6 +82,8 @@ module adc_app (
   output reg [31:0]       pos_adr,
   output reg [31:0]       pos_data,
 
+  output reg              irq;
+
   input wire [7:0]        bar1_rd_address,
   input wire              bar1_rd,
 
@@ -166,6 +168,9 @@ module adc_app (
   reg                     pci_active;
   reg                     pos_bar_changed;
   reg                     pos_active_changed;
+
+  reg  [15:0]             pci_req_irq;
+  reg  [15:0]             pci_irq_delay;
 
 // rx domain
 
@@ -1172,6 +1177,7 @@ begin : adc_app
       pci_adc_start <= 0;
       pci_adc_stop <= 0;
       pos_bar_changed <= 0;
+      pci_req_irq <= 0;
     end
     else
     begin
@@ -1223,6 +1229,7 @@ begin : adc_app
                   else
                     pci_adc_stop <= 1;
                 end
+              5 : pci_req_irq <= bar1_wr_data[15:0];
             endcase
           end
         end
@@ -1232,6 +1239,7 @@ begin : adc_app
         pci_adc_start <= 0;
         pci_adc_stop <= 0;
         pos_bar_changed <= 0;
+        pci_req_irq <= 0;
 
         if (bar1_rd)
         begin
@@ -1278,6 +1286,13 @@ begin : adc_app
                   begin
                     bar_rp[31:1] <= 0;
                     bar_rp[0] <= pci_active;
+                    bar_reply <= 1;
+                  end                     
+
+                5 :
+                  begin
+                    bar_rp[31:16] <= 0;
+                    bar_rp[15:0] <= pci_irq_delay;
                     bar_reply <= 1;
                   end                     
                 default: 
@@ -1933,6 +1948,44 @@ begin : adc_app
       end
       else
         avg <= 0;
+    end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (rx_reset)
+    begin
+      pci_irq_delay <= 0;
+      irq <= 0;
+    end
+    else
+    begin
+      if (pci_req_irq)
+      begin
+        pci_irq_delay <= pci_req_irq;
+        irq <= 0;
+      end
+      else
+      begin
+        if (freeze)
+        begin
+          case (pci_irq_delay)
+            0 : irq <= 0;
+            1 : 
+              begin
+                irq <= 1;
+                pci_irq_delay <= 0;
+              end
+           default:
+              begin
+                irq <= 0;
+                pci_irq_delay <= pci_irq_delay - 1;
+              end
+          endcase
+        end
+        else
+          irq <= 0;
+      end
     end
   end
 
