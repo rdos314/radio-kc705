@@ -819,100 +819,25 @@ ana_avg avg_10 (
     .completed(completed[10])
 );
 
-/*
-ila_2 ila_2_inst (
+
+ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
-  .probe0(pci_ana_req),          // input wire [0:0]
-  .probe1(pci_ana_chan),         // input wire [3:0]
-  .probe2(pci_pend),             // input wire [15:0]
-  .probe3(pci_count),            // input wire [1:0]
-  .probe4(pci_init),             // input wire [15:0]
-  .probe5(chan0_phys),           // input wire [47:0]
-  .probe6(chan0_adr),            // input wire [47:0]
-  .probe7(chan0_ack_pos),        // input wire [20:0]
-  .probe8(chan1_phys),           // input wire [47:0]
-  .probe9(chan1_adr),            // input wire [47:0]
-  .probe10(chan1_ack_pos),       // input wire [20:0]
-  .probe11(pci_req),             // input wire [15:0]
-  .probe12(pci_clear),           // input wire [15:0]
-  .probe13(pci_adc_en),          // input wire [15:0]
-  .probe14(pci_on),              // input wire [15:0]
-  .probe15(pci_stop),            // input wire [15:0]
-  .probe16(pci_active),          // input wire [15:0]
-  .probe17(pci_adc_on),          // input wire [0:0]
-  .probe18(report),              // input wire [0:0]
-  .probe19(adr),                 // input wire [47:0]
-  .probe20(d_0),                 // input wire [127:0]
-  .probe21(d_1),                 // input wire [127:0]
-  .probe22(d_2),                 // input wire [127:0]
-  .probe23(d_3)                  // input wire [127:0]
+  .probe0(pci_rd_pend),          // input wire [0:0]
+  .probe1(pci_wr_pend),         // input wire [0:0]
+  .probe2(pci_wr),             // input wire [0:0]
+  .probe3(pci_reply),            // input wire [0:0]
+  .probe4(pci_adc_start),             // input wire [0:0]
+  .probe5(pci_adc_stop),           // input wire [0:0]
+  .probe6(pci_bar_changed),            // input wire [0:0]
+  .probe7(pci_req_irq),        // input wire [0:0]
+  .probe8(pci_en),            // input wire [0:0]
+  .probe9(pci_active),            // input wire [0:0]
+  .probe10(pci_active_changed),       // input wire [0:0]
+  .probe11(irq),             // input wire [0:0]
+  .probe12(pos_issue),           // input wire [0:0]
+  .probe13(filt_next_address),          // input wire [0:0]
+  .probe14(req_irq)              // input wire [0:0]
  );
- */
-
-
-/*
-ila_2 ila_2_inst (
-  .clk(rx_clk),                  // input wire clk
-  .probe0(rx_req),               // input wire [15:0]
-  .probe1(rx_init),              // input wire [15:0]
-  .probe2(rx_conf),              // input wire [15:0]
-  .probe3(rx_pend),              // input wire [15:0]
-  .probe4(rx_active_2),          // input wire [15:0]
-  .probe5(rx_active_3),          // input wire [15:0]
-  .probe6(rx_stop),              // input wire [15:0]
-  .probe7(rx_en),                // input wire [0:0]
-  .probe8(rx_adr),               // input wire [7:0]
-  .probe9(rx_out),               // input wire [31:0]
-  .probe10(chan0_incr),          // input wire [29:0]
-  .probe11(chan0_count),         // input wire [13:0]
-  .probe12(chan1_incr),          // input wire [29:0]
-  .probe13(chan1_count),         // input wire [13:0]
-  .probe14(adc_sync_ok),         // input wire [0:0]
-  .probe15(adc_sync_fail)        // input wire [0:0]
-);
-*/
-
-/*
-ila_3 ila_3_inst (
-  .clk(up_clk),                  // input wire clk
-  .probe0(up_req_state),         // input wire [1:0]
-  .probe1(up_curr_state),        // input wire [2:0]
-  .probe2(up_progr),             // input wire [7:0]
-  .probe3(up_curr_progr),        // input wire [7:0]
-  .probe4(up_bar_progr_cnt),     // input wire [3:0]
-  .probe5(up_bar_progr),         // input wire [0:0]
-  .probe6(up_req_start),         // input wire [0:0]
-  .probe7(up_req_stop),          // input wire [0:0]
-  .probe8(up_pend_start),        // input wire [0:0]
-  .probe9(up_adc_started),       // input wire [0:0]
-  .probe10(up_adc_probing),      // input wire [0:0]
-  .probe11(up_adc_running),      // input wire [0:0]
-  .probe12(up_adc_en),           // input wire [0:0]
-  .probe13(up_progr_state),      // input wire [0:0]
-  .probe14(up_adc_sync_ok),      // input wire [0:0]
-  .probe15(up_adc_sync_fail),    // input wire [0:0]
-  .probe16(up_on_1),             // input wire [0:0]
-  .probe17(up_on_2),             // input wire [0:0]
-  .probe18(up_on_3),             // input wire [0:0]
-  .probe19(spi_read),            // input wire [0:0]
-  .probe20(spi_write),           // input wire [0:0]
-  .probe21(spi_adr),             // input wire [11:0]
-  .probe22(spi_in_data),         // input wire [7:0]
-  .probe23(spi_out_data),        // input wire [7:0]
-  .probe24(spi_running),         // input wire [0:0]
-  .probe25(spi_done),            // input wire [0:0]
-  .probe26(up_spi_test_done),    // input wire [0:0]
-  .probe27(up_pll_rst_cnt),      // input wire [3:0]
-  .probe28(adc_pll_locked),      // input wire [3:0]
-  .probe29(up_adc_rst_cnt),      // input wire [3:0]
-  .probe30(up_adc_user_ready_cnt), // input wire [6:0]
-  .probe31(qpll_rst),            // input wire [0:0]
-  .probe32(up_rstn),             // input wire [0:0]
-  .probe33(adc_rst),             // input wire [0:0]
-  .probe34(adc_user_ready),      // input wire [0:0]
-  .probe35(adc_rst_done)         // input wire [3:0]
-);
-*/
 
 generate
 begin : adc_app
