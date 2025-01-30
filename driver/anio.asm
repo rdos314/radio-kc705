@@ -1637,7 +1637,6 @@ init_pci    PROC far
     push es
     pushad
 ;
-    int 3
     call InitPciAdapter
     jc ipDone
 ;

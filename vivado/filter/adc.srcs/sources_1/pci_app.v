@@ -531,30 +531,7 @@ pci_tx pci_tx_inst (
     .pos_adr(pos_adr),
     .pos_data(pos_data)
 );
- 
-
-
-ila_0 ila_0_inst (
-  .clk(user_clk),                 // input wire clk
-  .probe0(pos_issue),          // input wire [0:0]
-  .probe1(adc_irq),         // input wire [0:0]
-  .probe2(bar0_rd),             // input wire [0:0]
-  .probe3(bar0_rp),            // input wire [0:0]
-  .probe4(bar0_wr),             // input wire [0:0]
-  .probe5(bar1_rd),           // input wire [0:0]
-  .probe6(bar1_rp),            // input wire [0:0]
-  .probe7(bar1_wr),        // input wire [0:0]
-  .probe8(rx_bar_sel[0]),            // input wire [0:0]
-  .probe9(rx_bar_sel[1]),            // input wire [0:0]
-  .probe10(q_bar0_send),       // input wire [0:0]
-  .probe11(q_bar1_send),             // input wire [0:0]
-  .probe12(filt_next_address),           // input wire [0:0]
-  .probe13(filt_almost_empty),          // input wire [0:0]
-  .probe14(tx_bar_busy)              // input wire [0:0]
- );
- 
- 
- 
+  
 generate
   begin : pci_app
 
