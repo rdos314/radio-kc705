@@ -1534,6 +1534,7 @@ DevName DB 'ANIO', 0
 PciVendorTab:
 pci00   DW 10EEh, 0AACCh
 pci01   DW 10EEh, 0AACEh
+pci02   DW 10EEh, 0AACDh
 pci07   DW 0,     0
 
 InitPciAdapter   Proc near
@@ -1564,10 +1565,10 @@ InitPciFound:
     mov edi,OFFSET DevName
     PciPowerOn
 ;
-    mov cl,PCI_command_reg
-    ReadPciWord
-    or al,PCI_command_busmstr
-    WritePciWord
+    mov cl,4h
+    ReadPciDword
+    or al,6
+    WritePciDword
 ;
     cmp ds:dev_id,0AACCh
     je InitPciRaw

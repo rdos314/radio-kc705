@@ -819,26 +819,6 @@ ana_avg avg_10 (
     .completed(completed[10])
 );
 
-
-ila_0 ila_0_inst (
-  .clk(pci_clk),                 // input wire clk
-  .probe0(pci_rd_pend),          // input wire [0:0]
-  .probe1(pci_wr_pend),         // input wire [0:0]
-  .probe2(pci_wr),             // input wire [0:0]
-  .probe3(pci_reply),            // input wire [0:0]
-  .probe4(pci_adc_start),             // input wire [0:0]
-  .probe5(pci_adc_stop),           // input wire [0:0]
-  .probe6(pci_bar_changed),            // input wire [0:0]
-  .probe7(pci_req_irq),        // input wire [0:0]
-  .probe8(pci_en),            // input wire [0:0]
-  .probe9(pci_active),            // input wire [0:0]
-  .probe10(pci_active_changed),       // input wire [0:0]
-  .probe11(irq),             // input wire [0:0]
-  .probe12(pos_issue),           // input wire [0:0]
-  .probe13(filt_next_address),          // input wire [0:0]
-  .probe14(req_irq)              // input wire [0:0]
- );
-
 generate
 begin : adc_app
 
