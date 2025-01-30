@@ -172,6 +172,12 @@ module adc_app (
   reg  [15:0]             pci_req_irq;
   reg  [15:0]             pci_irq_delay;
 
+  reg  [3:0]              req_irq;
+  reg  [3:0]              delay_irq;
+
+  reg  [3:0]              pos_req_issue;
+  reg  [3:0]              pos_delay_issue;
+
 // rx domain
 
   reg  [63:0]             time_counter;
@@ -1178,6 +1184,8 @@ begin : adc_app
       pci_adc_stop <= 0;
       pos_bar_changed <= 0;
       pci_req_irq <= 0;
+      pci_phys_adr <= 0;
+      pci_pos_phys <= 0;
     end
     else
     begin
@@ -1456,10 +1464,10 @@ begin : adc_app
         if (pci_active)
         begin
           pci_active <= 0;
-           pos_active_changed <= 1;
-         end
-         else
-           pos_active_changed <= 0;
+          pos_active_changed <= 1;
+        end
+        else
+          pos_active_changed <= 0;
       end
     end
   end
@@ -1492,15 +1500,75 @@ begin : adc_app
   begin
     if (pci_reset)
     begin
-      pos_issue <= 0;
-      pci_irq_delay <= 0;
       irq <= 0;
+      delay_irq <= 0;
+    end
+    else
+    begin
+      if (req_irq)
+        delay_irq <= req_irq;
+      else
+      begin
+        case (delay_irq)
+          0 : irq <= 0;
+          1 : 
+            begin
+              irq <= 1;
+              delay_irq <= 0;
+            end
+          default : 
+            begin
+              irq <= 0;
+              delay_irq <= delay_irq - 1;
+            end
+        endcase
+      end
+    end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+      pos_issue <= 0;
+      pos_delay_issue <= 0;
+    end
+    else
+    begin
+      if (pos_req_issue)
+        pos_delay_issue <= pos_req_issue;
+      else
+      begin
+        case (pos_delay_issue)
+          0 : pos_issue <= 0;
+          1 : 
+            begin
+              pos_issue <= 1;
+              pos_delay_issue <= 0;
+            end
+          default : 
+            begin
+              pos_issue <= 0;
+              pos_delay_issue <= pos_delay_issue - 1;
+            end
+        endcase
+      end
+    end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+      pos_req_issue <= 0;
+      pci_irq_delay <= 0;
+      req_irq <= 0;
     end
     else
     begin
       if (pci_pos_phys)
       begin
-        if (filt_next_address && pci_active)
+        if (filt_next_address)
         begin
           if (pci_out_pos[2:0] == 0)
           begin
@@ -1510,7 +1578,7 @@ begin : adc_app
                   if (pci_req_irq)
                     pci_irq_delay <= pci_req_irq;
 
-                  irq <= 0;
+                  req_irq <= 0;
 
                   if (pci_out_pos[6:3] == 0)
                   begin
@@ -1519,14 +1587,14 @@ begin : adc_app
                     pos_data[31:21] <= 0;
                     pos_data[20:7] <= pci_out_pos;
                     pos_data[6:0] <= 0;
-                    pos_issue <= 1;
+                    pos_req_issue <= 9;
                   end
                   else
-                    pos_issue <= 0;
+                    pos_req_issue <= 0;
                 end
               1 : 
                 begin
-                  irq <= 1;
+                  req_irq <= 12;
                   pci_irq_delay <= 0;
 
                   pos_adr[31:12] <= pci_pos_phys;
@@ -1534,12 +1602,12 @@ begin : adc_app
                   pos_data[31:21] <= 0;
                   pos_data[20:7] <= pci_out_pos;
                   pos_data[6:0] <= 0;
-                  pos_issue <= 1;
+                  pos_req_issue <= 9;
                end
              default:
                 begin
-                  pos_issue <= 0;
-                  irq <= 0;
+                  pos_req_issue <= 0;
+                  req_irq <= 0;
                   pci_irq_delay <= pci_irq_delay - 1;
                 end
             endcase
@@ -1549,8 +1617,8 @@ begin : adc_app
             if (pci_req_irq)
               pci_irq_delay <= pci_req_irq;
   
-            pos_issue <= 0;
-            irq <= 0;
+            pos_req_issue <= 0;
+            req_irq <= 0;
           end
         end
         else
@@ -1579,20 +1647,20 @@ begin : adc_app
               end
             end  
 
-            pos_issue <= 1;
-            irq <= 1;
+            pos_req_issue <= 2;
+            req_irq <= 4;
           end
           else
           begin
-            pos_issue <= 0;
-            irq <= 0;
+            pos_req_issue <= 0;
+            req_irq <= 0;
           end
         end
       end
       else
       begin
-        pos_issue <= 0;
-        irq <= 0;
+        pos_req_issue <= 0;
+        req_irq <= 0;
       end
     end
   end
