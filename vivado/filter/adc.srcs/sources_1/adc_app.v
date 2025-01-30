@@ -1498,93 +1498,101 @@ begin : adc_app
     end
     else
     begin
-      if (filt_next_address)
+      if (pci_pos_phys)
       begin
-        if (pci_out_pos[2:0] == 0)
+        if (filt_next_address && pci_active)
         begin
-          case (pci_irq_delay)
-            0 : 
-              begin
-                if (pci_req_irq)
-                  pci_irq_delay <= pci_req_irq;
-
-                irq <= 0;
-
-                if (pci_out_pos[6:3] == 0)
+          if (pci_out_pos[2:0] == 0)
+          begin
+            case (pci_irq_delay)
+              0 : 
                 begin
+                  if (pci_req_irq)
+                    pci_irq_delay <= pci_req_irq;
+
+                  irq <= 0;
+
+                  if (pci_out_pos[6:3] == 0)
+                  begin
+                    pos_adr[31:12] <= pci_pos_phys;
+                    pos_adr[11:0] <= 4;
+                    pos_data[31:21] <= 0;
+                    pos_data[20:7] <= pci_out_pos;
+                    pos_data[6:0] <= 0;
+                    pos_issue <= 1;
+                  end
+                  else
+                    pos_issue <= 0;
+                end
+              1 : 
+                begin
+                  irq <= 1;
+                  pci_irq_delay <= 0;
+
                   pos_adr[31:12] <= pci_pos_phys;
                   pos_adr[11:0] <= 4;
                   pos_data[31:21] <= 0;
                   pos_data[20:7] <= pci_out_pos;
                   pos_data[6:0] <= 0;
                   pos_issue <= 1;
-                end
-                else
+               end
+             default:
+                begin
                   pos_issue <= 0;
-              end
-            1 : 
-              begin
-                irq <= 1;
-                pci_irq_delay <= 0;
-
-                pos_adr[31:12] <= pci_pos_phys;
-                pos_adr[11:0] <= 4;
-                pos_data[31:21] <= 0;
-                pos_data[20:7] <= pci_out_pos;
-                pos_data[6:0] <= 0;
-                pos_issue <= 1;
-             end
-           default:
-              begin
-                pos_issue <= 0;
-                irq <= 0;
-                pci_irq_delay <= pci_irq_delay - 1;
-              end
-          endcase
+                  irq <= 0;
+                  pci_irq_delay <= pci_irq_delay - 1;
+                end
+            endcase
+          end
+          else
+          begin
+            if (pci_req_irq)
+              pci_irq_delay <= pci_req_irq;
+  
+            pos_issue <= 0;
+            irq <= 0;
+          end
         end
         else
         begin
           if (pci_req_irq)
             pci_irq_delay <= pci_req_irq;
 
-          pos_issue <= 0;
-          irq <= 0;
+          if (pos_bar_changed | pos_active_changed)
+          begin
+            pos_adr[31:12] <= pci_pos_phys;
+            pos_adr[11:0] <= 0;
+            pos_data[31:2] <= 0;
+  
+            if (pci_adc_start)
+               pos_data[1:0] <= 1;
+            else
+            begin
+              if (pci_adc_stop)
+                pos_data[1:0] <= 3;
+              else
+              begin
+                if (pci_active)
+                  pos_data[1:0] <= 2;
+                else
+                  pos_data[1:0] <= 0;
+              end
+            end  
+
+            pos_issue <= 1;
+            irq <= 1;
+          end
+          else
+          begin
+            pos_issue <= 0;
+            irq <= 0;
+          end
         end
       end
       else
       begin
-        if (pci_req_irq)
-          pci_irq_delay <= pci_req_irq;
-
-        if (pos_bar_changed | pos_active_changed)
-        begin
-          pos_adr[31:12] <= pci_pos_phys;
-          pos_adr[11:0] <= 0;
-          pos_data[31:2] <= 0;
-
-          if (pci_adc_start)
-             pos_data[1:0] <= 1;
-          else
-          begin
-            if (pci_adc_stop)
-              pos_data[1:0] <= 3;
-            else
-            begin
-              if (pci_active)
-                pos_data[1:0] <= 2;
-              else
-                pos_data[1:0] <= 0;
-            end
-          end
-
-          pos_issue <= 1;
-          irq <= 1;
-        end
-        else
-        begin
-          pos_issue <= 0;
-          irq <= 0;
-        end
+        pos_issue <= 0;
+        irq <= 0;
       end
     end
   end
