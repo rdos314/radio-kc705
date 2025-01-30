@@ -344,34 +344,7 @@ generate
               end
               else
               begin
-                if (!filt_almost_empty)
-                begin
-                  rd_sent <= 0;
-                  filt_rd <= 1;
-                  filt_count <= 0;
-                  filt_next_address <= 1;
-
-                  s_axis_tx_tvalid <= 1;
-                  s_axis_tx_tkeep[15:0] <= 16'hffff;
-                  s_axis_tx_tlast <= 0;
-
-                  s_axis_tx_tdata[127:96] <= filt_address[31:0];    // address low
-                  s_axis_tx_tdata[79:64] <= filt_address[47:32];    // address high
-                  s_axis_tx_tdata[95:80] <= 0;                      // address high
-                  s_axis_tx_tdata[63:48] <= req_id;                 // Requester ID
-                  s_axis_tx_tdata[47:40] <= 0;                      // tag
-                  s_axis_tx_tdata[39:36] <= 4'b1111;                // last be
-                  s_axis_tx_tdata[35:32] <= 4'b1111;                // 1st be
-                  s_axis_tx_tdata[31:24] <= 8'b011_00000;           // Type + 64-bit FMT
-                  s_axis_tx_tdata[23] <= 1'b0;                      // R
-                  s_axis_tx_tdata[22:20] <= 3'b000;                 // TC
-                  s_axis_tx_tdata[19:16] <= 4'b0000;                // TH, AttrH, R
-                  s_axis_tx_tdata[15:12] <= 4'b0010;                // TD, EP, Attr
-                  s_axis_tx_tdata[11:10] <= 2'b0;                   // AT
-                  s_axis_tx_tdata[9:8] <= 2'b0;                     // len high
-                  s_axis_tx_tdata[7:0] <= 8'h20;                    // 128 byte size
-                end
-                else
+                if (filt_almost_empty)
                 begin
                   if (pos_pend | pos_issue)
                   begin
@@ -446,6 +419,33 @@ generate
                       end
                     end
                   end
+                end
+                else
+                begin
+                  rd_sent <= 0;
+                  filt_rd <= 1;
+                  filt_count <= 0;
+                  filt_next_address <= 1;
+
+                  s_axis_tx_tvalid <= 1;
+                  s_axis_tx_tkeep[15:0] <= 16'hffff;
+                  s_axis_tx_tlast <= 0;
+
+                  s_axis_tx_tdata[127:96] <= filt_address[31:0];    // address low
+                  s_axis_tx_tdata[79:64] <= filt_address[47:32];    // address high
+                  s_axis_tx_tdata[95:80] <= 0;                      // address high
+                  s_axis_tx_tdata[63:48] <= req_id;                 // Requester ID
+                  s_axis_tx_tdata[47:40] <= 0;                      // tag
+                  s_axis_tx_tdata[39:36] <= 4'b1111;                // last be
+                  s_axis_tx_tdata[35:32] <= 4'b1111;                // 1st be
+                  s_axis_tx_tdata[31:24] <= 8'b011_00000;           // Type + 64-bit FMT
+                  s_axis_tx_tdata[23] <= 1'b0;                      // R
+                  s_axis_tx_tdata[22:20] <= 3'b000;                 // TC
+                  s_axis_tx_tdata[19:16] <= 4'b0000;                // TH, AttrH, R
+                  s_axis_tx_tdata[15:12] <= 4'b0010;                // TD, EP, Attr
+                  s_axis_tx_tdata[11:10] <= 2'b0;                   // AT
+                  s_axis_tx_tdata[9:8] <= 2'b0;                     // len high
+                  s_axis_tx_tdata[7:0] <= 8'h20;                    // 128 byte size
                 end
               end
             end
