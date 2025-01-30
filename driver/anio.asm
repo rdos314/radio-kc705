@@ -306,27 +306,30 @@ InitSignalBar      proc near
     AllocateBigLinear
     pop eax
 ;
-    mov bx,anio_adc_sel
+    xor ebx,ebx
+    mov si,ax
+    and ax,0F000h
+    or ax,813h
+    SetPageEntry
+;
+    and si,0FFFh
+    or dx,si
+    mov ebx,anio_adc_sel
     mov ecx,SIZE signal_bar
     CreateDataSelector32
-    mov es,bx
-;
-    or ax,813h
-    xor ebx,ebx
-    SetPageEntry
 ;
     mov eax,1000h
     AllocateBigLinear
-;
-    mov ebx,anio_status_sel
-    mov ecx,SIZE status_entry
-    CreateDataSelector32
-    mov es,ebx
 ;
     AllocatePhysical32
     or ax,813h
     xor ebx,ebx
     SetPageEntry
+;
+    mov ebx,anio_status_sel
+    mov ecx,SIZE status_entry
+    CreateDataSelector32
+    mov es,ebx
 ;
     and ax,0F000h
     mov es:se_pos_phys,eax
