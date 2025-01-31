@@ -110,6 +110,58 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::GetChan
+#
+#   Purpose....: Get best chan
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::GetChan(short int amp[11])
+{
+    int i;
+    short int max_val = 0;
+    int max_ind = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        if (amp[i] > max_val)
+        {
+            max_ind = i;
+            max_val = amp[i];
+        }
+    }
+
+    if (max_val)
+        return max_ind;
+    else
+        return -1;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::HandleData(struct TFilterData *data)
+{
+    short int amp[11];
+    int chan;
+
+    memcpy(amp, data->LevelArr, 2 * 11);
+    chan = GetChan(amp);
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
@@ -130,6 +182,7 @@ void TAdcAna::Execute()
     for (;;)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+        HandleData(data);
     }
 
 }

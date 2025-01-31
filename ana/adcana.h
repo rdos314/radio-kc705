@@ -40,6 +40,9 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
+    int GetChan(short int amp[11]);
+    void HandleData(struct TFilterData *data);
+
     virtual void Execute();
 
     int FDevice;
