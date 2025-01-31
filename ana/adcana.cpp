@@ -80,8 +80,9 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
     int freq;
+    long double sdfact;
 
-    InitBase(Periods);
+    sdfact = GetSdFact(Periods);
 
     FPeriods = Periods;
     FIncr = Incr;

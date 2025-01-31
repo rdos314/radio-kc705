@@ -30,7 +30,6 @@
 _DATA   segment use32 word public 'DATA'
 
 periods     DD ?
-sd_fact     DT ?
 
 _DATA   ends
 
@@ -43,29 +42,30 @@ _TEXT   segment use32 word public 'CODE'
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;       
 ;
-;       NAME:           InitBase
+;       NAME:           GetSdFact
 ;
-;       DESCRIPTION:    Init base
+;       DESCRIPTION:    Get sd fact
 ;
-;       PARAMETERS:     EAX                          Periods
+;       PARAMETERS:     EAX                Periods
+;
+;       RETURNS:        ST(0)              Sd fact
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public InitBase_
+    public GetSdFact_
 
 f4   DD 4
 
-InitBase_    Proc near
+GetSdFact_    Proc near
     mov periods,eax
     fldpi
     fild word ptr f4
     fdivp
-    fild word ptr periods
+    fild dword ptr periods
     fmulp
-    fstp sd_fact
 ;
     ret
-InitBase_    Endp
+GetSdFact_    Endp
 
 _TEXT   ends
 

@@ -32,8 +32,8 @@
 extern "C" {
 #endif
 
-void InitBase(int periods);
-#pragma aux InitBase parm routine [eax]
+long double GetSdFact(int periods);
+#pragma aux GetSdFact parm routine [eax] value [__8087]
 
 #ifdef __cplusplus
 }
