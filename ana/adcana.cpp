@@ -32,6 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "adcana.h"
+#include "base.h"
 
 /*##########################################################################
 #
@@ -79,6 +80,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
     int freq;
+
+    InitBase(Periods);
 
     FPeriods = Periods;
     FIncr = Incr;
