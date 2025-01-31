@@ -64,6 +64,7 @@ public:
 protected:
     int GetPhase(int chan);
     bool GetOptChan();
+    int CompAmp(int amp, int lowf, int f, int highf);
     void HandleData(struct TFilterData *data);
 
     virtual void Execute();
@@ -72,6 +73,7 @@ protected:
     int FIncr;
     int FFreqArr[11];
     int FPeriods;
+    long double FSdFact;
 
     struct TAnaData *FCurrAna;
     short int FCurrAmp[11];

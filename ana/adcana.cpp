@@ -82,7 +82,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int freq;
     long double sdfact;
 
-    sdfact = GetSdFact(Periods);
+    FSdFact = GetSdFact(Periods);
 
     FPeriods = Periods;
     FIncr = Incr;
@@ -123,6 +123,34 @@ int TAdcAna::GetPhase(int chan)
     }
 
     return sum / 2 / count;    
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CompAmp
+#
+#   Purpose....: Comp amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::CompAmp(int amp, int lowf, int f, int highf)
+{
+    int low_diff = lowf - f;
+    int high_diff = highf - f;
+    long double q;
+
+    if (low_diff)
+    {
+        q = (long double)high_diff / (long double)low_diff * FSdFact;
+        q = exp(-q*q);
+        q = (long double)amp * (1 - q) / q;
+        return (int)q;
+    }
+    else
+        return amp;
 }
 
 /*##########################################################################
