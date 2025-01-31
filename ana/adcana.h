@@ -31,6 +31,28 @@
 #include "thread.h"
 #include "sigdev.h"
 
+struct TFilterEntry
+{
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int PhaseDiff;
+};
+
+struct TFilterData
+{
+    long long Time;
+    short int SizeArr[11];
+    short int LevelArr[11];
+    struct TFilterEntry *EntryArr[11];
+};
+
+struct TAnaData
+{
+     long long Time;
+     int Freq;
+};
+
 class TAdcAna : public TThread
 {
 public:
@@ -40,15 +62,23 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    int GetOptChan(short int amp[11]);
-    int GetPhase(struct TFilterEntry *arr, short int count);
+    int GetPhase(int chan);
+    bool GetOptChan();
     void HandleData(struct TFilterData *data);
 
     virtual void Execute();
 
     int FDevice;
+    int FIncr;
     int FFreqArr[11];
     int FPeriods;
+
+    struct TAnaData *FCurrAna;
+    short int FCurrAmp[11];
+    struct TFilterData *FCurrData;
+    int FCurrChan;
+
+
 };
 
 #endif
