@@ -142,6 +142,28 @@ int TAdcAna::GetChan(short int amp[11])
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::GetPhase
+#
+#   Purpose....: Get phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::GetPhase(struct TFilterEntry *arr, short int count)
+{
+    int i;
+    int sum = 0;
+
+    for (i = 0; i < count; i++)
+        sum += arr[i].Phase[0] + arr[i].Phase[1];
+
+    return sum / 2 / count;    
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::HandleData
 #
 #   Purpose....: Handle data
@@ -154,10 +176,16 @@ int TAdcAna::GetChan(short int amp[11])
 void TAdcAna::HandleData(struct TFilterData *data)
 {
     short int amp[11];
+    short int mid_phase;
     int chan;
 
     memcpy(amp, data->LevelArr, 2 * 11);
     chan = GetChan(amp);
+
+    if (chan >= 0)
+    {
+        mid_phase = GetPhase(data->EntryArr[chan], data->SizeArr[chan]);
+    }
 }
 
 /*##########################################################################

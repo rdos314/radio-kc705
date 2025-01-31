@@ -41,6 +41,7 @@ public:
 
 protected:
     int GetChan(short int amp[11]);
+    int GetPhase(struct TFilterEntry *arr, short int count);
     void HandleData(struct TFilterData *data);
 
     virtual void Execute();
