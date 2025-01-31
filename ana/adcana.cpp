@@ -33,6 +33,22 @@
 #include <math.h>
 #include "adcana.h"
 
+struct TFilterEntry
+{
+    short int Amp[2];
+    short int Phase[2];
+    short int Level;
+    short int PhaseDiff;
+};
+
+struct TFilterData
+{
+    long long Time;
+    short int SizeArr[11];
+    short int LevelArr[11];
+    struct TFilterEntry *EntryArr[11];
+};
+
 /*##########################################################################
 #
 #   Name       : TAdcAna::TAdcAna
@@ -44,8 +60,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAna::TAdcAna()
+TAdcAna::TAdcAna(int device)
 {
+    FDevice = device;
 }
 
 /*##########################################################################
@@ -85,7 +102,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     {
         freq = StartFreq + i * Incr;
         FFreqArr[i] = freq;
-        RdosConfigAdcChannel(0, i, freq, Periods);
+        RdosConfigAdcChannel(FDevice, i, freq, Periods);
     }
 
     Start("Adc IRQ", 0x4000);
@@ -104,7 +121,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 ##########################################################################*/
 void TAdcAna::Execute()
 {
-    void *data;
+    struct TFilterData *data;
 
     RdosMoveToNewCore();
 
@@ -112,7 +129,7 @@ void TAdcAna::Execute()
 
     for (;;)
     {
-        data = RdosReadAdcFreq(0);
+        data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
     }
 
 }

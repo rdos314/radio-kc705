@@ -34,7 +34,7 @@
 class TAdcAna : public TThread
 {
 public:
-    TAdcAna();
+    TAdcAna(int device);
     virtual ~TAdcAna();
 
     void StartUp(int Start, int Incr, int Periods);
@@ -42,6 +42,7 @@ public:
 protected:
     virtual void Execute();
 
+    int FDevice;
     int FFreqArr[11];
     int FPeriods;
 };
