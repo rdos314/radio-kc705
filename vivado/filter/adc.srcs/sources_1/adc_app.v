@@ -1147,7 +1147,7 @@ begin : adc_app
         begin
           if (bar1_wr_address[7:6] == 1)
           begin
-            case (bar1_rd_address[5:2])
+            case (bar1_wr_address[5:2])
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
               2 : 
