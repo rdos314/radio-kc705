@@ -110,7 +110,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::GetChan
+#   Name       : TAdcAna::GetOptChan
 #
 #   Purpose....: Get best chan
 #
@@ -119,7 +119,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 #   Returns....: *
 #
 ##########################################################################*/
-int TAdcAna::GetChan(short int amp[11])
+int TAdcAna::GetOptChan(short int amp[11])
 {
     int i;
     short int max_val = amp[0];
@@ -176,15 +176,44 @@ int TAdcAna::GetPhase(struct TFilterEntry *arr, short int count)
 void TAdcAna::HandleData(struct TFilterData *data)
 {
     short int amp[11];
-    short int mid_phase;
+    int phase; 
     int chan;
+    int low_phase;
+    int high_phase;
 
     memcpy(amp, data->LevelArr, 2 * 11);
-    chan = GetChan(amp);
+    chan = GetOptChan(amp);
 
     if (chan >= 0)
     {
-        mid_phase = GetPhase(data->EntryArr[chan], data->SizeArr[chan]);
+        phase = GetPhase(data->EntryArr[chan], data->SizeArr[chan]);
+        switch (chan)
+        {
+            case 0:
+                low_phase = phase;
+                high_phase = GetPhase(data->EntryArr[1], data->SizeArr[1]);
+                break;
+
+            case 10:
+                chan--;
+                high_phase = phase;
+                low_phase = GetPhase(data->EntryArr[9], data->SizeArr[9]);
+                break;
+
+            default:
+                if (phase > 0)
+                {
+                    low_phase = phase;
+                    high_phase = GetPhase(data->EntryArr[chan + 1], data->SizeArr[chan + 1]);
+                }
+                else
+                {
+                    chan--;
+                    high_phase = phase;
+                    low_phase = GetPhase(data->EntryArr[chan], data->SizeArr[chan]);
+                }
+                break;
+        }
     }
 }
 

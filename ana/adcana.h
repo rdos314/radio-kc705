@@ -40,7 +40,7 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    int GetChan(short int amp[11]);
+    int GetOptChan(short int amp[11]);
     int GetPhase(struct TFilterEntry *arr, short int count);
     void HandleData(struct TFilterData *data);
 
