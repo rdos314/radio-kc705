@@ -122,10 +122,10 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 int TAdcAna::GetChan(short int amp[11])
 {
     int i;
-    short int max_val = 0;
+    short int max_val = amp[0];
     int max_ind = 0;
 
-    for (i = 0; i < 11; i++)
+    for (i = 1; i < 11; i++)
     {
         if (amp[i] > max_val)
         {
