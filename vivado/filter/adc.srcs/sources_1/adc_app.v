@@ -823,21 +823,19 @@ ana_avg avg_10 (
 
 ila_0 ila_0_inst (
   .clk(rx_clk),                 // input wire clk
-  .probe0(rx_active),          // input wire [0:0]
-  .probe1(rx_en),         // input wire [0:0]
-  .probe2(rx_wr),             // input wire [0:0]
-  .probe3(freeze),            // input wire [0:0]
-  .probe4(chan_read),             // input wire [0:0]
-  .probe5(read_out),           // input wire [0:0]
-  .probe6(data_done),            // input wire [0:0]
-  .probe7(fifo_wr),        // input wire [0:0]
-  .probe8(fifo_full),            // input wire [0:0]
-  .probe9(notify[0]),            // input wire [0:0]
-  .probe10(completed[0]),       // input wire [0:0]
-  .probe11(avg[0]),             // input wire [0:0]
-  .probe12(read[0]),           // input wire [0:0]
-  .probe13(curr_size[0]),          // input wire [0:0]
-  .probe14(curr_size[1])              // input wire [0:0]
+  .probe0(pci_rd),          // input wire [0:0]
+  .probe1(pci_wr),         // input wire [0:0]
+  .probe2(bar_reply),             // input wire [0:0]
+  .probe3(bar1_rd),            // input wire [0:0]
+  .probe4(bar1_rp),             // input wire [0:0]
+  .probe5(bar1_wr),           // input wire [0:0]
+  .probe6(bar1_rp_data),       // input wire [31:0]
+  .probe7(bar1_wr_data),        // input wire [31:0]
+  .probe8(bar1_rd_address),            // input wire [7:0]
+  .probe9(bar1_wr_address),            // input wire [7:0]
+  .probe10(bar_rp),            // input wire [31:0]
+  .probe11(pci_phys_adr),             // input wire [26:0]
+  .probe12(pci_pos_phys)           // input wire [19:0]
  );
 
 
@@ -1147,7 +1145,7 @@ begin : adc_app
         begin
           if (bar1_wr_address[7:6] == 1)
           begin
-            case (bar1_wr_address[5:2])
+            case (bar1_wr_address[5:0])
               0 : pci_phys_adr[10:0] <= bar1_wr_data[31:21];
               1 : pci_phys_adr[26:11] <= bar1_wr_data[15:0];
               2 : 
@@ -1191,7 +1189,7 @@ begin : adc_app
           begin
             if (bar1_rd_address[7:6] == 1)
             begin
-              case (bar1_rd_address[5:2])
+              case (bar1_rd_address[5:0])
                 0 : 
                   begin
                     bar_rp[31:21] <= pci_phys_adr[10:0];
