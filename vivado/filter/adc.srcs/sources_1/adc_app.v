@@ -822,22 +822,16 @@ ana_avg avg_10 (
 
 
 ila_0 ila_0_inst (
-  .clk(rx_clk),                 // input wire clk
-  .probe0(pci_rd),          // input wire [0:0]
-  .probe1(pci_wr),         // input wire [0:0]
-  .probe2(bar_reply),             // input wire [0:0]
-  .probe3(bar1_rd),            // input wire [0:0]
-  .probe4(bar1_rp),             // input wire [0:0]
-  .probe5(bar1_wr),           // input wire [0:0]
-  .probe6(bar1_rp_data),       // input wire [31:0]
-  .probe7(bar1_wr_data),        // input wire [31:0]
-  .probe8(bar1_rd_address),            // input wire [7:0]
-  .probe9(bar1_wr_address),            // input wire [7:0]
-  .probe10(bar_rp),            // input wire [31:0]
-  .probe11(pci_phys_adr),             // input wire [26:0]
-  .probe12(pci_pos_phys)           // input wire [19:0]
+  .clk(pci_clk),                 // input wire clk
+  .probe0(pci_adc_start),          // input wire [0:0]
+  .probe1(pci_adc_stop),         // input wire [0:0]
+  .probe2(pci_adc_on),             // input wire [0:0]
+  .probe3(pci_abort),            // input wire [0:0]
+  .probe4(pci_adc_en),             // input wire [0:0]
+  .probe5(pci_active),           // input wire [0:0]
+  .probe6(pos_req_issue),            // input wire [3:0]
+  .probe7(pos_delay_issue)        // input wire [3:0]
  );
-
 
 generate
 begin : adc_app

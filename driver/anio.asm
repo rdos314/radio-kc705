@@ -1534,7 +1534,6 @@ DevName DB 'ANIO', 0
 PciVendorTab:
 pci00   DW 10EEh, 0AACCh
 pci01   DW 10EEh, 0AACEh
-pci02   DW 10EEh, 0AACDh
 pci07   DW 0,     0
 
 InitPciAdapter   Proc near
