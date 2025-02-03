@@ -5,7 +5,7 @@
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Fouconfig_channelndation; either version 2 of the License, or
-// (at your option) any later version. The only exception to this rule
+// (at your option) any later version. The only exception to this rulef
 // is for commercial usage in embedded systems. For information on
 // usage in commercial embedded systems, contact embedded@rdos.net
 //
@@ -1558,20 +1558,15 @@ begin : adc_app
           pos_adr[31:12] <= pci_pos_phys;
           pos_adr[11:0] <= 0;
           pos_data[31:2] <= 0;
-  
-          if (pci_adc_start)
-            pos_data[1:0] <= 1;
+
+          if (pci_active)
+            pos_data[1:0] <= 2;
           else
-          begin
-            if (pci_adc_stop)
-              pos_data[1:0] <= 3;
+          begin  
+            if (pci_adc_on)
+              pos_data[1:0] <= 1;
             else
-            begin
-              if (pci_active)
-                pos_data[1:0] <= 2;
-              else
-                pos_data[1:0] <= 0;
-            end
+              pos_data[1:0] <= 0;
           end  
 
           pos_req_issue <= 2;
