@@ -819,8 +819,6 @@ ana_avg avg_10 (
     .completed(completed[10])
 );
 
-
-
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
@@ -831,6 +829,17 @@ ila_0 ila_0_inst (
   .probe5(pci_active),           // input wire [0:0]
   .probe6(pos_req_issue),            // input wire [3:0]
   .probe7(pos_delay_issue)        // input wire [3:0]
+ );
+
+ila_1 ila_1_inst (
+  .clk(rx_clk),                 // input wire clk
+  .probe0(rx_active),          // input wire [0:0]
+  .probe1(curr_size),         // input wire [3:0]
+  .probe2(remain_size),             // input wire [7:0]
+  .probe3(notify),            // input wire [10:0]
+  .probe4(freeze),             // input wire [0:0]
+  .probe5(completed),           // input wire [10:0]
+  .probe6(avg)            // input wire [10:0]
  );
 
 generate
