@@ -207,7 +207,7 @@ module adc_app (
   reg  [63:0]             q_data;
   reg                     chan_read;
   reg  [3:0]              curr_chan;
-  reg  [4:0]              chan_size;
+  reg  [6:0]              chan_size;
 
   reg  [8:0]              poll_pos;
   reg                     read_out;
@@ -834,12 +834,24 @@ ila_0 ila_0_inst (
 ila_1 ila_1_inst (
   .clk(rx_clk),                 // input wire clk
   .probe0(rx_active),          // input wire [0:0]
-  .probe1(curr_size),         // input wire [3:0]
-  .probe2(remain_size),             // input wire [7:0]
-  .probe3(notify),            // input wire [10:0]
-  .probe4(freeze),             // input wire [0:0]
-  .probe5(completed),           // input wire [10:0]
-  .probe6(avg)            // input wire [10:0]
+  .probe1(remain_size),             // input wire [7:0]
+  .probe2(notify),            // input wire [10:0]
+  .probe3(freeze),             // input wire [0:0]
+  .probe4(completed),           // input wire [10:0]
+  .probe5(avg),            // input wire [10:0]
+  .probe6(data_pos),            // input wire [8:0]
+  .probe7(curr_chan),            // input wire [3:0]
+  .probe8(chan_size),            // input wire [6:0]
+  .probe9(chan_data[31:0]),            // input wire [31:0]
+  .probe10(chan_data[63:32]),            // input wire [31:0]
+  .probe11(chan_data[95:64]),            // input wire [31:0]
+  .probe12(fifo_wr),             // input wire [0:0]
+  .probe13(read),             // input wire [10:0]
+  .probe14(data_done),             // input wire [0:0]
+  .probe15(fifo_in[31:0]),        // input wire [31:0]
+  .probe16(fifo_in[63:32]),       // input wire [31:0]
+  .probe17(fifo_in[95:64]),      // input wire [31:0]
+  .probe18(fifo_in[127:96])     // input wire [31:0]
  );
 
 generate
@@ -2061,7 +2073,7 @@ begin : adc_app
       end
     end
   end
-
+   
   always @ ( posedge rx_clk ) 
   begin
     if (freeze | rx_reset)
@@ -2170,7 +2182,7 @@ begin : adc_app
               fifo_in[127:0] <= 0;
               data_pos <= 24;
               fifo_wr <= 1;
-              chan_size <= chan0_size;
+              chan_size <= chan0_size + (chan0_size << 1);
               chan_data <= chan0_data;
             end
           
@@ -2248,52 +2260,52 @@ begin : adc_app
                   case (curr_chan)
                     0 : 
                       begin
-                        chan_size <= chan1_size;
+                        chan_size <= chan1_size + (chan1_size << 1);
                         chan_data <= chan1_data;
                       end
                     1 : 
                       begin
-                        chan_size <= chan2_size;
+                        chan_size <= chan2_size + (chan2_size << 1);
                         chan_data <= chan2_data;
                       end
                     2 : 
                       begin
-                        chan_size <= chan3_size;
+                        chan_size <= chan3_size + (chan3_size << 1);
                         chan_data <= chan3_data;
                       end
                     3 : 
                       begin
-                        chan_size <= chan4_size;
+                        chan_size <= chan4_size + (chan4_size << 1);
                         chan_data <= chan4_data;
                       end
                     4 : 
                       begin
-                        chan_size <= chan5_size;
+                        chan_size <= chan5_size + (chan5_size << 1);
                         chan_data <= chan5_data;
                       end
                     5 : 
                       begin
-                        chan_size <= chan6_size;
+                        chan_size <= chan6_size + (chan6_size << 1);
                         chan_data <= chan6_data;
                       end
                     6 : 
                       begin
-                        chan_size <= chan7_size;
+                        chan_size <= chan7_size + (chan7_size << 1);
                         chan_data <= chan7_data;
                       end
                     7 : 
                       begin
-                        chan_size <= chan8_size;
+                        chan_size <= chan8_size + (chan8_size << 1);
                         chan_data <= chan8_data;
                       end
                     8 : 
                       begin
-                        chan_size <= chan9_size;
+                        chan_size <= chan9_size + (chan9_size << 1);
                         chan_data <= chan9_data;
                       end
                     9 : 
                       begin
-                        chan_size <= chan10_size;
+                        chan_size <= chan10_size + (chan10_size << 1);
                         chan_data <= chan10_data;
                       end
                     default: 
