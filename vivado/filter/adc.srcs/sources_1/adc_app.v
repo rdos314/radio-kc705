@@ -1461,18 +1461,35 @@ begin : adc_app
     end
     else
     begin
-      if (filt_next_address)
+      if (pci_abort)
       begin
-        if (pci_out_pos + 1 == pci_in_pos)
-          pci_abort <= 1;
-        else
-        begin
-          pci_out_pos <= pci_out_pos + 1;
-          pci_abort <= 0;
-        end
+        pci_out_pos <= pci_in_pos - 1;
+        pci_abort <= 0;
       end
       else
-        pci_abort <= 0;
+      begin
+        if (filt_next_address)
+        begin
+          pci_out_pos <= pci_out_pos + 1;
+
+          if (pci_in_pos == 14'h000)
+          begin
+            if (pci_out_pos == 14'h3FFF)
+              pci_abort <= 1;
+            else
+              pci_abort <= 0;
+          end
+          else
+          begin
+            if (pci_out_pos + 1 == pci_in_pos)
+              pci_abort <= 1;
+            else
+              pci_abort <= 0;
+          end
+        end
+        else
+          pci_abort <= 0;
+      end
     end
   end
 

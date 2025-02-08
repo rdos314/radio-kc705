@@ -218,7 +218,6 @@ module adc_ana (
   reg                     w4;
   reg                     w5;
 
-  reg                     check_empty;  
   wire                    fifo_empty;
 
   reg                     sample_en;
@@ -1328,24 +1327,18 @@ begin : adc_ana_gen
   always @ ( posedge clk ) 
   begin
     if (reset)
-    begin
-      check_empty <= 0;
       underrun <= 0;
-    end
     else
     begin
       if (fifo_empty)
       begin
-        if (check_empty)
+        if (read)
           underrun <= 1;
         else
           underrun <= 0;
       end
       else
-      begin
-        check_empty <= 1;
         underrun <= 0;
-      end      
     end
   end
 
