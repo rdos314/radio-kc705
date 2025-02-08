@@ -201,6 +201,8 @@ module adc_app (
   reg                     freeze;
   wire [10:0]             completed;
   reg  [10:0]             avg;
+  wire [10:0]             underrun;
+  wire [10:0]             overrun;
 
   reg  [10:0]             read;
   reg  [95:0]             chan_data;
@@ -439,6 +441,9 @@ adc_ana ana_0 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[0]),
+    .overrun(overrun[0]),
     
     .report(notify[0]),
     .amp(chan0_amp),
@@ -477,6 +482,9 @@ adc_ana ana_1 (
     .in_B2(adc_B2),
     .in_B3(adc_B3),
 
+    .underrun(underrun[1]),
+    .overrun(overrun[1]),
+
     .report(notify[1]),
     .amp(chan1_amp),
 
@@ -512,6 +520,9 @@ adc_ana ana_2 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[2]),
+    .overrun(overrun[2]),
     
     .report(notify[2]),
     .amp(chan2_amp),
@@ -548,6 +559,9 @@ adc_ana ana_3 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[3]),
+    .overrun(overrun[3]),
             
     .report(notify[3]),
     .amp(chan3_amp),
@@ -584,6 +598,9 @@ adc_ana ana_4 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[4]),
+    .overrun(overrun[4]),
         
     .report(notify[4]),
     .amp(chan4_amp),
@@ -620,6 +637,9 @@ adc_ana ana_5 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[5]),
+    .overrun(overrun[5]),
                 
     .report(notify[5]),
     .amp(chan5_amp),
@@ -656,6 +676,9 @@ adc_ana ana_6 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[6]),
+    .overrun(overrun[6]),
                     
     .report(notify[6]),
     .amp(chan6_amp),
@@ -692,6 +715,9 @@ adc_ana ana_7 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[7]),
+    .overrun(overrun[7]),
                     
     .report(notify[7]),
     .amp(chan7_amp),
@@ -728,6 +754,9 @@ adc_ana ana_8 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[8]),
+    .overrun(overrun[8]),
                             
     .report(notify[8]),
     .amp(chan8_amp),
@@ -764,6 +793,9 @@ adc_ana ana_9 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[9]),
+    .overrun(overrun[9]),
                                     
     .report(notify[9]),
     .amp(chan9_amp),
@@ -800,6 +832,9 @@ adc_ana ana_10 (
     .in_B1(adc_B1),
     .in_B2(adc_B2),
     .in_B3(adc_B3),
+
+    .underrun(underrun[10]),
+    .overrun(overrun[10]),
                                             
     .report(notify[10]),
     .amp(chan10_amp),
@@ -828,7 +863,18 @@ ila_0 ila_0_inst (
   .probe4(pci_adc_en),             // input wire [0:0]
   .probe5(pci_active),           // input wire [0:0]
   .probe6(pos_req_issue),            // input wire [3:0]
-  .probe7(pos_delay_issue)        // input wire [3:0]
+  .probe7(pos_delay_issue),        // input wire [3:0]
+  .probe8(filt_rd),            // input wire [0:0]
+  .probe9(filt_almost_empty),            // input wire [0:0]
+  .probe10(filt_next_address),            // input wire [0:0]
+  .probe11(filt_address),                // input wire [47:0]
+  .probe12(filt_data[31:0]),            // input wire [31:0]
+  .probe13(filt_data[63:32]),            // input wire [31:0]
+  .probe14(filt_data[95:64]),            // input wire [31:0]
+  .probe15(filt_data[127:96]),            // input wire [31:0]
+  .probe16(pos_issue),            // input wire [0:0]
+  .probe17(pos_adr),            // input wire [31:0]
+  .probe18(pos_data)            // input wire [31:0]
  );
 
 ila_1 ila_1_inst (
@@ -842,16 +888,11 @@ ila_1 ila_1_inst (
   .probe6(data_pos),            // input wire [8:0]
   .probe7(curr_chan),            // input wire [3:0]
   .probe8(chan_size),            // input wire [6:0]
-  .probe9(chan_data[31:0]),            // input wire [31:0]
-  .probe10(chan_data[63:32]),            // input wire [31:0]
-  .probe11(chan_data[95:64]),            // input wire [31:0]
-  .probe12(fifo_wr),             // input wire [0:0]
-  .probe13(read),             // input wire [10:0]
-  .probe14(data_done),             // input wire [0:0]
-  .probe15(fifo_in[31:0]),        // input wire [31:0]
-  .probe16(fifo_in[63:32]),       // input wire [31:0]
-  .probe17(fifo_in[95:64]),      // input wire [31:0]
-  .probe18(fifo_in[127:96])     // input wire [31:0]
+  .probe9(fifo_wr),             // input wire [0:0]
+  .probe10(read),             // input wire [10:0]
+  .probe11(data_done),             // input wire [0:0]
+  .probe12(underrun),             // input wire [10:0]
+  .probe13(overrun)             // input wire [10:0]
  );
 
 generate

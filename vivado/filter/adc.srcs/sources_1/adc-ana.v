@@ -42,6 +42,9 @@ module adc_ana (
   input wire [13:0]       in_B1,
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
+
+  output reg              underrun,
+  output wire             overrun,
   
   output reg              report,
   output reg [16:0]       amp,
@@ -214,7 +217,9 @@ module adc_ana (
   reg                     w3;
   reg                     w4;
   reg                     w5;
-  
+
+  reg                     check_empty;  
+  wire                    fifo_empty;
 
   reg                     sample_en;
   reg                     sample_req;
@@ -338,8 +343,8 @@ fifo_signal signal_inst (
   .wr_en(fifo_wr),           // input wire wr_en
   .rd_en(read),             // input wire rd_en
   .dout(data),              // output wire [95 : 0] dout
-  .full(),                  // output wire full
-  .empty()                  // output wire empty
+  .full(overrun),           // output wire full
+  .empty(fifo_empty)        // output wire empty
 );
 
 ana_freq base (
@@ -1318,6 +1323,30 @@ begin : adc_ana_gen
       base_start <= 1;
     else
       base_start <= 0;
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (reset)
+    begin
+      check_empty <= 0;
+      underrun <= 0;
+    end
+    else
+    begin
+      if (fifo_empty)
+      begin
+        if (check_empty)
+          underrun <= 1;
+        else
+          underrun <= 0;
+      end
+      else
+      begin
+        check_empty <= 1;
+        underrun <= 0;
+      end      
+    end
   end
 
 end
