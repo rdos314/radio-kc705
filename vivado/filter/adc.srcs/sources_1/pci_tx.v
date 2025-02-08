@@ -354,12 +354,12 @@ generate
 
                     if (pos_issue)
                     begin
-                      s_axis_tx_tdata <= pos_pkt_data;
+                      s_axis_tx_tdata[127:96] <= pos_pkt_data;
                       s_axis_tx_tdata[95:64] <= pos_adr;
                     end
                     else
                     begin
-                      s_axis_tx_tdata <= pos_pend_data;
+                      s_axis_tx_tdata[127:96] <= pos_pend_data;
                       s_axis_tx_tdata[95:64] <= pos_pend_adr;
                     end
 

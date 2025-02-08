@@ -370,8 +370,9 @@
     <Object name="adc_app_inst/msix_clear" gui_info=""/>
     <Object name="adc_app_inst/msix_issue" gui_info=""/>
     <Object name="adc_app_inst/msix_req[15:0]" gui_info="Trigger Setup=0"/>
-    <Object name="adc_app_inst/overrun[10:0]" gui_info="Trigger Setup=0"/>
+    <Object name="adc_app_inst/overrun[10:0]" gui_info="Trigger Setup=1"/>
     <Object name="adc_app_inst/pci_abort" gui_info=""/>
+    <Object name="adc_app_inst/pci_active" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/pci_active[15:0]" gui_info=""/>
     <Object name="adc_app_inst/pci_adc_probing" gui_info=""/>
     <Object name="adc_app_inst/pci_adc_running" gui_info=""/>
@@ -403,7 +404,7 @@
     <Object name="adc_app_inst/state_1[0:0]" gui_info=""/>
     <Object name="adc_app_inst/state_2[1:1]" gui_info=""/>
     <Object name="adc_app_inst/stop" gui_info=""/>
-    <Object name="adc_app_inst/underrun[10:0]" gui_info="Trigger Setup=1"/>
+    <Object name="adc_app_inst/underrun[10:0]" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/up_adc_probing" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/up_adc_sync_ok" gui_info=""/>
     <Object name="adc_app_inst/up_on_3" gui_info=""/>
@@ -4521,7 +4522,7 @@
         <net name="adc_app_inst/adc_app.msix_issue_reg_n_0"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -34974,7 +34975,7 @@
         <net name="adc_app_inst/avg[0]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -36911,7 +36912,7 @@
         <net name="adc_app_inst/completed[0]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -37070,7 +37071,7 @@
         <net name="adc_app_inst/curr_ch1[0]"/>
       </nets>
     </probe>
-    <probe type="ila" busType="bus" source="netlist" spec="ILA_V2_RT">
+    <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="CAPTURE_COMPARE_VALUE" value="eq4&apos;hX"/>
         <Option Id="COMPARE_VALUE.0" value="eq4&apos;hX"/>
@@ -38755,7 +38756,7 @@
         <net name="adc_app_inst/data_p1"/>
       </nets>
     </probe>
-    <probe type="ila" busType="bus" source="netlist" spec="ILA_V2_RT">
+    <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="CAPTURE_COMPARE_VALUE" value="eq9&apos;hXXX"/>
         <Option Id="COMPARE_VALUE.0" value="eq9&apos;hXXX"/>
@@ -39086,7 +39087,41 @@
         <net name="adc_app_inst/fifo_wr"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila" busType="bus" source="netlist" spec="ILA_V2_RT">
+      <probeOptions Id="DebugProbeParams">
+        <Option Id="CAPTURE_COMPARE_VALUE" value="eq14&apos;hXXXX"/>
+        <Option Id="COMPARE_VALUE.0" value="eq14&apos;hXXXX"/>
+        <Option Id="DISPLAY_AS_ENUM" value="1"/>
+        <Option Id="DISPLAY_HINT" value=""/>
+        <Option Id="DISPLAY_RADIX" value="HEX"/>
+        <Option Id="DISPLAY_VISIBILITY" value=""/>
+        <Option Id="HW_ILA" value="hw_ila_1"/>
+        <Option Id="LINK_TO_WAVEFORM" value="1"/>
+        <Option Id="MAP" value="probe17[13:0]"/>
+        <Option Id="NAME.CUSTOM" value=""/>
+        <Option Id="NAME.SELECT" value="Long"/>
+        <Option Id="SOURCE" value="netlist"/>
+        <Option Id="TRIGGER_COMPARE_VALUE" value="eq14&apos;hXXXX"/>
+        <Option Id="WAVEFORM_STYLE" value="Digital"/>
+      </probeOptions>
+      <nets>
+        <net name="adc_app_inst/filt_address[20]"/>
+        <net name="adc_app_inst/filt_address[19]"/>
+        <net name="adc_app_inst/filt_address[18]"/>
+        <net name="adc_app_inst/filt_address[17]"/>
+        <net name="adc_app_inst/filt_address[16]"/>
+        <net name="adc_app_inst/filt_address[15]"/>
+        <net name="adc_app_inst/filt_address[14]"/>
+        <net name="adc_app_inst/filt_address[13]"/>
+        <net name="adc_app_inst/filt_address[12]"/>
+        <net name="adc_app_inst/filt_address[11]"/>
+        <net name="adc_app_inst/filt_address[10]"/>
+        <net name="adc_app_inst/filt_address[9]"/>
+        <net name="adc_app_inst/filt_address[8]"/>
+        <net name="adc_app_inst/filt_address[7]"/>
+      </nets>
+    </probe>
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -39151,6 +39186,71 @@
         <net name="adc_app_inst/filt_address[0]"/>
       </nets>
     </probe>
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+      <probeOptions Id="DebugProbeParams">
+        <Option Id="DISPLAY_AS_ENUM" value="1"/>
+        <Option Id="DISPLAY_HINT" value=""/>
+        <Option Id="DISPLAY_RADIX" value="HEX"/>
+        <Option Id="DISPLAY_VISIBILITY" value=""/>
+        <Option Id="HW_ILA" value="hw_ila_1"/>
+        <Option Id="LINK_TO_WAVEFORM" value="1"/>
+        <Option Id="MAP" value="probe11[47:0]"/>
+        <Option Id="NAME.CUSTOM" value=""/>
+        <Option Id="NAME.SELECT" value="Long"/>
+        <Option Id="SOURCE" value="netlist"/>
+        <Option Id="WAVEFORM_STYLE" value="Digital"/>
+      </probeOptions>
+      <nets>
+        <net name="adc_app_inst/filt_address_1[47]"/>
+        <net name="adc_app_inst/filt_address_1[46]"/>
+        <net name="adc_app_inst/filt_address_1[45]"/>
+        <net name="adc_app_inst/filt_address_1[44]"/>
+        <net name="adc_app_inst/filt_address_1[43]"/>
+        <net name="adc_app_inst/filt_address_1[42]"/>
+        <net name="adc_app_inst/filt_address_1[41]"/>
+        <net name="adc_app_inst/filt_address_1[40]"/>
+        <net name="adc_app_inst/filt_address_1[39]"/>
+        <net name="adc_app_inst/filt_address_1[38]"/>
+        <net name="adc_app_inst/filt_address_1[37]"/>
+        <net name="adc_app_inst/filt_address_1[36]"/>
+        <net name="adc_app_inst/filt_address_1[35]"/>
+        <net name="adc_app_inst/filt_address_1[34]"/>
+        <net name="adc_app_inst/filt_address_1[33]"/>
+        <net name="adc_app_inst/filt_address_1[32]"/>
+        <net name="adc_app_inst/filt_address_1[31]"/>
+        <net name="adc_app_inst/filt_address_1[30]"/>
+        <net name="adc_app_inst/filt_address_1[29]"/>
+        <net name="adc_app_inst/filt_address_1[28]"/>
+        <net name="adc_app_inst/filt_address_1[27]"/>
+        <net name="adc_app_inst/filt_address_1[26]"/>
+        <net name="adc_app_inst/filt_address_1[25]"/>
+        <net name="adc_app_inst/filt_address_1[24]"/>
+        <net name="adc_app_inst/filt_address_1[23]"/>
+        <net name="adc_app_inst/filt_address_1[22]"/>
+        <net name="adc_app_inst/filt_address_1[21]"/>
+        <net name="adc_app_inst/filt_address_1[20]"/>
+        <net name="adc_app_inst/filt_address_1[19]"/>
+        <net name="adc_app_inst/filt_address_1[18]"/>
+        <net name="adc_app_inst/filt_address_1[17]"/>
+        <net name="adc_app_inst/filt_address_1[16]"/>
+        <net name="adc_app_inst/filt_address_1[15]"/>
+        <net name="adc_app_inst/filt_address_1[14]"/>
+        <net name="adc_app_inst/filt_address_1[13]"/>
+        <net name="adc_app_inst/filt_address_1[12]"/>
+        <net name="adc_app_inst/filt_address_1[11]"/>
+        <net name="adc_app_inst/filt_address_1[10]"/>
+        <net name="adc_app_inst/filt_address_1[9]"/>
+        <net name="adc_app_inst/filt_address_1[8]"/>
+        <net name="adc_app_inst/filt_address_1[7]"/>
+        <net name="adc_app_inst/filt_address_1[6]"/>
+        <net name="adc_app_inst/filt_address_1[5]"/>
+        <net name="adc_app_inst/filt_address_1[4]"/>
+        <net name="adc_app_inst/filt_address_1[3]"/>
+        <net name="adc_app_inst/filt_address_1[2]"/>
+        <net name="adc_app_inst/filt_address_1[1]"/>
+        <net name="adc_app_inst/filt_address_1[0]"/>
+      </nets>
+    </probe>
     <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="CAPTURE_COMPARE_VALUE" value="eq1&apos;bX"/>
@@ -39172,7 +39272,7 @@
         <net name="adc_app_inst/filt_almost_empty"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -39221,7 +39321,7 @@
         <net name="adc_app_inst/filt_data[96]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -40355,7 +40455,7 @@
     <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="CAPTURE_COMPARE_VALUE" value="eq1&apos;bX"/>
-        <Option Id="COMPARE_VALUE.0" value="eq1&apos;bX"/>
+        <Option Id="COMPARE_VALUE.0" value="eq1&apos;b1"/>
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
         <Option Id="DISPLAY_RADIX" value="HEX"/>
@@ -40366,7 +40466,7 @@
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
-        <Option Id="TRIGGER_COMPARE_VALUE" value="eq1&apos;bX"/>
+        <Option Id="TRIGGER_COMPARE_VALUE" value="eq1&apos;b1"/>
         <Option Id="WAVEFORM_STYLE" value="Digital"/>
       </probeOptions>
       <nets>
@@ -40779,6 +40879,40 @@
       </probeOptions>
       <nets>
         <net name="adc_app_inst/pci_has_data"/>
+      </nets>
+    </probe>
+    <probe type="ila" busType="bus" source="netlist" spec="ILA_V2_RT">
+      <probeOptions Id="DebugProbeParams">
+        <Option Id="CAPTURE_COMPARE_VALUE" value="eq14&apos;hXXXX"/>
+        <Option Id="COMPARE_VALUE.0" value="eq14&apos;hXXXX"/>
+        <Option Id="DISPLAY_AS_ENUM" value="1"/>
+        <Option Id="DISPLAY_HINT" value=""/>
+        <Option Id="DISPLAY_RADIX" value="HEX"/>
+        <Option Id="DISPLAY_VISIBILITY" value=""/>
+        <Option Id="HW_ILA" value="hw_ila_1"/>
+        <Option Id="LINK_TO_WAVEFORM" value="1"/>
+        <Option Id="MAP" value="probe16[13:0]"/>
+        <Option Id="NAME.CUSTOM" value=""/>
+        <Option Id="NAME.SELECT" value="Long"/>
+        <Option Id="SOURCE" value="netlist"/>
+        <Option Id="TRIGGER_COMPARE_VALUE" value="eq14&apos;hXXXX"/>
+        <Option Id="WAVEFORM_STYLE" value="Digital"/>
+      </probeOptions>
+      <nets>
+        <net name="adc_app_inst/pci_in_pos[13]"/>
+        <net name="adc_app_inst/pci_in_pos[12]"/>
+        <net name="adc_app_inst/pci_in_pos[11]"/>
+        <net name="adc_app_inst/pci_in_pos[10]"/>
+        <net name="adc_app_inst/pci_in_pos[9]"/>
+        <net name="adc_app_inst/pci_in_pos[8]"/>
+        <net name="adc_app_inst/pci_in_pos[7]"/>
+        <net name="adc_app_inst/pci_in_pos[6]"/>
+        <net name="adc_app_inst/pci_in_pos[5]"/>
+        <net name="adc_app_inst/pci_in_pos[4]"/>
+        <net name="adc_app_inst/pci_in_pos[3]"/>
+        <net name="adc_app_inst/pci_in_pos[2]"/>
+        <net name="adc_app_inst/pci_in_pos[1]"/>
+        <net name="adc_app_inst/pci_in_pos[0]"/>
       </nets>
     </probe>
     <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
@@ -41436,7 +41570,7 @@
         <net name="adc_app_inst/pll_rst_cnt[0]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>

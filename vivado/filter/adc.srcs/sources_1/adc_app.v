@@ -872,9 +872,8 @@ ila_0 ila_0_inst (
   .probe13(filt_data[63:32]),            // input wire [31:0]
   .probe14(filt_data[95:64]),            // input wire [31:0]
   .probe15(filt_data[127:96]),            // input wire [31:0]
-  .probe16(pos_issue),            // input wire [0:0]
-  .probe17(pos_adr),            // input wire [31:0]
-  .probe18(pos_data)            // input wire [31:0]
+  .probe16(pci_in_pos),            // input wire [13:0]
+  .probe17(pci_out_pos)            // input wire [13:0]
  );
 
 ila_1 ila_1_inst (
