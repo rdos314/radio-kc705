@@ -1423,7 +1423,7 @@ start_adc_freq       Proc far
     mov ds:sb_buf_phys+4,ebx
 ;
     mov ecx,200h
-    or ax,865h
+    or ax,867h
 
 safLoop:
     SetPageEntry
@@ -1511,6 +1511,7 @@ rafLoop:
 ;
     pop ebp
     pop esi
+    pop edx
     pop ecx
     pop ebx
     pop eax
