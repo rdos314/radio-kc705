@@ -171,6 +171,9 @@ bool TAdcAna::GetOptChan()
     int low_phase;
     int high_phase;
     short int max_val = FCurrAmp[0];
+    int diff;
+    long long temp;
+    int freq;
 
     FCurrChan = 0;
 
@@ -214,7 +217,10 @@ bool TAdcAna::GetOptChan()
                 break;
         }
 
-        FCurrAna->Freq = FFreqArr[FCurrChan] * (1 - FIncr * low_phase / (low_phase - high_phase));
+        diff = low_phase - high_phase;
+        temp = (long long)FIncr * (long long)low_phase / (long long)diff;
+        freq = FFreqArr[FCurrChan] * (1 - (int)temp);
+        FCurrAna->Freq = freq;
         return true;
     }
     else
