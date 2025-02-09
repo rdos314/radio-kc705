@@ -1442,17 +1442,8 @@ safRetry:
     cmp eax,ds:se_wr_pos
     jne safDone
 ;
-    GetThread
-    mov ds:se_thread,ax
-;
-    push ds
-    mov eax,anio_adc_sel
-    mov ds,eax
-    mov ds:sb_irq_delay,32
-    pop ds
-    WaitForSignal
-;
-    mov ds:se_thread,0
+    mov ax,10
+    WaitMicroSec
     jmp safRetry
 
 safDone:
