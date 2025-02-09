@@ -122,7 +122,7 @@ int TAdcAna::GetPhase(int chan)
         e++;
     }
 
-    return sum / 2 / count;    
+    return sum / 2 / count;
 }
 
 /*##########################################################################
@@ -167,7 +167,7 @@ int TAdcAna::CompAmp(int amp, int lowf, int f, int highf)
 bool TAdcAna::GetOptChan()
 {
     int i;
-    int phase; 
+    int phase;
     int low_phase;
     int high_phase;
     short int max_val = FCurrAmp[0];
@@ -214,7 +214,7 @@ bool TAdcAna::GetOptChan()
                 break;
         }
 
-        FCurrAna->Freq = FFreqArr[FCurrChan] * (1 - FIncr * low_phase / (high_phase - low_phase));
+        FCurrAna->Freq = FFreqArr[FCurrChan] * (1 - FIncr * low_phase / (low_phase - high_phase));
         return true;
     }
     else

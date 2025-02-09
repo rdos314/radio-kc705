@@ -1381,6 +1381,9 @@ cafCountLowOk:
     mov ds:[edi].sbe_config,1
 
 cafDone:
+    mov ax,50
+    WaitMilliSec
+;
     popad
     pop ds
     ret
@@ -1433,7 +1436,26 @@ safLoop:
     loop safLoop
 ;
     mov ds:sb_run,1
+
+safRetry:
+    mov eax,ds:se_rd_pos
+    cmp eax,ds:se_wr_pos
+    jne safDone
 ;
+    GetThread
+    mov ds:se_thread,ax
+;
+    push ds
+    mov eax,anio_adc_sel
+    mov ds,eax
+    mov ds:sb_irq_delay,32
+    pop ds
+    WaitForSignal
+;
+    mov ds:se_thread,0
+    jmp safRetry
+
+safDone:
     popad
     pop es
     pop ds
@@ -1457,6 +1479,7 @@ read_adc_freq_name DB 'Read Adc',0
 
 read_adc_freq       Proc far
     push ds
+    push fs
     push eax
     push ebx
     push ecx
@@ -1466,6 +1489,13 @@ read_adc_freq       Proc far
 ;
     mov eax,anio_status_sel
     mov ds,eax
+    mov eax,anio_adc_sel
+    mov fs,eax
+    mov eax,ds:se_rd_pos
+    add eax,800h
+    and eax,1FFFFFh
+    mov ds:se_rd_pos,eax
+    mov fs:sb_rd_pos,eax
 
 rafRetry:
     mov eax,ds:se_rd_pos
@@ -1475,11 +1505,7 @@ rafRetry:
     GetThread
     mov ds:se_thread,ax
 ;
-    push ds
-    mov eax,anio_adc_sel
-    mov ds,eax
-    mov ds:sb_irq_delay,32
-    pop ds
+    mov fs:sb_irq_delay,32
     WaitForSignal
 ;
     mov ds:se_thread,0
@@ -1515,6 +1541,7 @@ rafLoop:
     pop ecx
     pop ebx
     pop eax
+    pop fs
     pop ds
     ret
 read_adc_freq       Endp
