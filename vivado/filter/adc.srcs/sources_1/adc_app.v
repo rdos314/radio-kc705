@@ -862,19 +862,7 @@ ila_0 ila_0_inst (
   .probe2(pci_adc_on),             // input wire [0:0]
   .probe3(pci_abort),            // input wire [0:0]
   .probe4(pci_adc_en),             // input wire [0:0]
-  .probe5(pci_active),           // input wire [0:0]
-  .probe6(pos_req_issue),            // input wire [3:0]
-  .probe7(pos_delay_issue),        // input wire [3:0]
-  .probe8(filt_rd),            // input wire [0:0]
-  .probe9(filt_almost_empty),            // input wire [0:0]
-  .probe10(filt_next_address),            // input wire [0:0]
-  .probe11(filt_address),                // input wire [47:0]
-  .probe12(filt_data[31:0]),            // input wire [31:0]
-  .probe13(filt_data[63:32]),            // input wire [31:0]
-  .probe14(filt_data[95:64]),            // input wire [31:0]
-  .probe15(filt_data[127:96]),            // input wire [31:0]
-  .probe16(pci_in_pos),            // input wire [13:0]
-  .probe17(pci_out_pos)            // input wire [13:0]
+  .probe5(pci_active)           // input wire [0:0]
  );
 
 ila_1 ila_1_inst (
@@ -889,10 +877,13 @@ ila_1 ila_1_inst (
   .probe7(curr_chan),            // input wire [3:0]
   .probe8(chan_size),            // input wire [6:0]
   .probe9(fifo_wr),             // input wire [0:0]
-  .probe10(read),             // input wire [10:0]
-  .probe11(data_done),             // input wire [0:0]
-  .probe12(underrun),             // input wire [10:0]
-  .probe13(overrun)             // input wire [10:0]
+  .probe10(read),               // input wire [10:0]
+  .probe11(chan_data[31:0]),             // input wire [31:0]
+  .probe12(chan_data[63:32]),             // input wire [31:0]
+  .probe13(chan_data[95:64]),             // input wire [31:0]
+  .probe14(chan6_data[31:0]),             // input wire [31:0]
+  .probe15(chan6_data[63:32]),             // input wire [31:0]
+  .probe16(chan6_data[95:64])             // input wire [31:0]
  );
 
 generate
