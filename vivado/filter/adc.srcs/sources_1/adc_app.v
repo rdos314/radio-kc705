@@ -76,7 +76,7 @@ module adc_app (
   output wire  [47:0]     filt_address,
   input wire              filt_rd,
   output wire  [127:0]    filt_data,
-  output wire             filt_almost_empty,
+  output reg              filt_almost_empty,
   
   output reg              pos_issue,
   output reg [31:0]       pos_adr,
@@ -219,6 +219,7 @@ module adc_app (
   reg [127:0]             fifo_in;
   reg                     fifo_wr;
   wire                    fifo_full;
+  wire                    fifo_almost_empty;
 
   wire [3:0]              curr_size;
   reg  [7:0]              remain_size;
@@ -406,7 +407,7 @@ fifo_pci fifo_inst (
   .dout(filt_data),         // output wire [127 : 0] dout
   .full(fifo_full),         // output wire full
   .empty(),                 // output wire empty
-  .prog_empty(filt_almost_empty) // output wire empty
+  .prog_empty(fifo_almost_empty) // output wire empty
 );
 
 bram_signal bram_signal_inst (
@@ -1407,7 +1408,10 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
+    begin
       pci_adc_on <= 0;
+      filt_almost_empty <= 1;
+    end
     else
     begin
       if (pci_adc_start)
@@ -1415,7 +1419,17 @@ begin : adc_app
       else
       begin
         if (pci_adc_stop | pci_abort)
+        begin
           pci_adc_on <= 0;
+          filt_almost_empty <= 1;
+        end
+        else
+        begin
+          if (pci_active)
+            filt_almost_empty <= fifo_almost_empty;
+          else
+            filt_almost_empty <= 1;
+        end        
       end
     end
   end
@@ -1455,40 +1469,45 @@ begin : adc_app
   always @ ( posedge pci_clk ) 
   begin
     if (pci_reset)
-    begin
       pci_out_pos <= 0;
-      pci_abort <= 0;
-    end
     else
     begin
       if (pci_abort)
       begin
         pci_out_pos <= pci_in_pos - 1;
-        pci_abort <= 0;
       end
       else
       begin
         if (filt_next_address)
-        begin
           pci_out_pos <= pci_out_pos + 1;
+      end
+    end
+  end
 
-          if (pci_in_pos == 14'h000)
-          begin
-            if (pci_out_pos == 14'h3FFF)
-              pci_abort <= 1;
-            else
-              pci_abort <= 0;
-          end
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+      pci_abort <= 0;
+    else
+    begin
+      if (pci_abort)
+        pci_abort <= 0;
+      else
+      begin
+        if (pci_in_pos == 14'h000)
+        begin
+          if (pci_out_pos == 14'h3FFF)
+            pci_abort <= 1;
           else
-          begin
-            if (pci_out_pos + 1 == pci_in_pos)
-              pci_abort <= 1;
-            else
-              pci_abort <= 0;
-          end
+            pci_abort <= 0;
         end
         else
-          pci_abort <= 0;
+        begin
+          if (pci_out_pos + 1 == pci_in_pos)
+            pci_abort <= 1;
+          else
+            pci_abort <= 0;
+        end
       end
     end
   end
