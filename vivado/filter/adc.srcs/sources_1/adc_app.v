@@ -205,7 +205,7 @@ module adc_app (
   wire [10:0]             overrun;
 
   reg  [10:0]             read;
-  wire  [95:0]            chan_data;
+  reg  [95:0]             chan_data;
   reg  [63:0]             q_data;
   reg                     chan_read;
   reg  [3:0]              curr_chan;
@@ -387,31 +387,6 @@ module adc_app (
 
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_ok_1;
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_fail_1;
-
-
-
-  function [95:0] get_chan_data;
-    input [3:0] chan;
-
-    begin
-      case (chan)
-        0 : get_chan_data = chan0_data;
-        1 : get_chan_data = chan1_data;
-        2 : get_chan_data = chan2_data;
-        3 : get_chan_data = chan3_data;
-        4 : get_chan_data = chan4_data;
-        5 : get_chan_data = chan5_data;
-        6 : get_chan_data = chan6_data;
-        7 : get_chan_data = chan7_data;
-        8 : get_chan_data = chan8_data;
-        9 : get_chan_data = chan9_data;
-        10 : get_chan_data = chan10_data;
-        default : get_chan_data = 0;
-      endcase
-    end
-  endfunction
-
-  assign chan_data = get_chan_data(curr_chan);
 
 
   assign adc_rst = up_adc_rst_cnt[3];
@@ -2167,6 +2142,24 @@ begin : adc_app
         freeze <= 0;
       end
     end
+  end
+
+  always @ ( curr_chan ) 
+  begin
+    case (curr_chan)
+      0 : chan_data = chan0_data;
+      1 : chan_data = chan1_data;
+      2 : chan_data = chan2_data;
+      3 : chan_data = chan3_data;
+      4 : chan_data = chan4_data;
+      5 : chan_data = chan5_data;
+      6 : chan_data = chan6_data;
+      7 : chan_data = chan7_data;
+      8 : chan_data = chan8_data;
+      9 : chan_data = chan9_data;
+      10 : chan_data = chan10_data;
+      default : chan_data = 0;
+    endcase
   end
    
   always @ ( posedge rx_clk ) 
