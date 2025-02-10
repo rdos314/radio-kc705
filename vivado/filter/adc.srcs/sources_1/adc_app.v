@@ -205,7 +205,7 @@ module adc_app (
   wire [10:0]             overrun;
 
   reg  [10:0]             read;
-  reg  [95:0]             chan_data;
+  wire  [95:0]            chan_data;
   reg  [63:0]             q_data;
   reg                     chan_read;
   reg  [3:0]              curr_chan;
@@ -370,7 +370,6 @@ module adc_app (
   reg  [4:0]              chan10_curr_size;
   reg  [16:0]             chan10_curr_amp;
 
-
 // clock domain crossings
 
 
@@ -388,6 +387,31 @@ module adc_app (
 
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_ok_1;
  (* ASYNC_REG="TRUE" *)  reg                  adc_sync_fail_1;
+
+
+
+  function [95:0] get_chan_data;
+    input [3:0] chan;
+
+    begin
+      case (chan)
+        0 : get_chan_data = chan0_data;
+        1 : get_chan_data = chan1_data;
+        2 : get_chan_data = chan2_data;
+        3 : get_chan_data = chan3_data;
+        4 : get_chan_data = chan4_data;
+        5 : get_chan_data = chan5_data;
+        6 : get_chan_data = chan6_data;
+        7 : get_chan_data = chan7_data;
+        8 : get_chan_data = chan8_data;
+        9 : get_chan_data = chan9_data;
+        10 : get_chan_data = chan10_data;
+        default : get_chan_data = 0;
+      endcase
+    end
+  endfunction
+
+  assign chan_data = get_chan_data(curr_chan);
 
 
   assign adc_rst = up_adc_rst_cnt[3];
@@ -2083,7 +2107,7 @@ begin : adc_app
   begin
     if (rx_reset)
     begin
-      remain_size = 162;
+      remain_size <= 162;
       freeze <= 0;
     end
     else
@@ -2139,7 +2163,7 @@ begin : adc_app
       end
       else
       begin
-        remain_size = 162;
+        remain_size <= 162;
         freeze <= 0;
       end
     end
@@ -2254,7 +2278,6 @@ begin : adc_app
               data_pos <= 24;
               fifo_wr <= 1;
               chan_size <= chan0_size + (chan0_size << 1);
-              chan_data <= chan0_data;
             end
           
           default:
@@ -2302,20 +2325,6 @@ begin : adc_app
                   begin
                     data_pos <= data_pos + 3;
                     chan_size <= chan_size - 3;
-
-                    case (curr_chan)
-                      0 : chan_data <= chan0_data;
-                      1 : chan_data <= chan1_data;
-                      2 : chan_data <= chan2_data;
-                      3 : chan_data <= chan3_data;
-                      4 : chan_data <= chan4_data;
-                      5 : chan_data <= chan5_data;
-                      6 : chan_data <= chan6_data;
-                      7 : chan_data <= chan7_data;
-                      8 : chan_data <= chan8_data;
-                      9 : chan_data <= chan9_data;
-                      10 : chan_data <= chan10_data;
-                    endcase
                   end
                   else
                   begin
@@ -2329,60 +2338,17 @@ begin : adc_app
 
                   curr_chan <= curr_chan + 1;
                   case (curr_chan)
-                    0 : 
-                      begin
-                        chan_size <= chan1_size + (chan1_size << 1);
-                        chan_data <= chan1_data;
-                      end
-                    1 : 
-                      begin
-                        chan_size <= chan2_size + (chan2_size << 1);
-                        chan_data <= chan2_data;
-                      end
-                    2 : 
-                      begin
-                        chan_size <= chan3_size + (chan3_size << 1);
-                        chan_data <= chan3_data;
-                      end
-                    3 : 
-                      begin
-                        chan_size <= chan4_size + (chan4_size << 1);
-                        chan_data <= chan4_data;
-                      end
-                    4 : 
-                      begin
-                        chan_size <= chan5_size + (chan5_size << 1);
-                        chan_data <= chan5_data;
-                      end
-                    5 : 
-                      begin
-                        chan_size <= chan6_size + (chan6_size << 1);
-                        chan_data <= chan6_data;
-                      end
-                    6 : 
-                      begin
-                        chan_size <= chan7_size + (chan7_size << 1);
-                        chan_data <= chan7_data;
-                      end
-                    7 : 
-                      begin
-                        chan_size <= chan8_size + (chan8_size << 1);
-                        chan_data <= chan8_data;
-                      end
-                    8 : 
-                      begin
-                        chan_size <= chan9_size + (chan9_size << 1);
-                        chan_data <= chan9_data;
-                      end
-                    9 : 
-                      begin
-                        chan_size <= chan10_size + (chan10_size << 1);
-                        chan_data <= chan10_data;
-                      end
-                    default: 
-                      begin
-                        data_done <= 1;
-                      end
+                    0 : chan_size <= chan1_size + (chan1_size << 1);
+                    1 : chan_size <= chan2_size + (chan2_size << 1);
+                    2 : chan_size <= chan3_size + (chan3_size << 1);
+                    3 : chan_size <= chan4_size + (chan4_size << 1);
+                    4 : chan_size <= chan5_size + (chan5_size << 1);
+                    5 : chan_size <= chan6_size + (chan6_size << 1);
+                    6 : chan_size <= chan7_size + (chan7_size << 1);
+                    7 : chan_size <= chan8_size + (chan8_size << 1);
+                    8 : chan_size <= chan9_size + (chan9_size << 1);
+                    9 : chan_size <= chan10_size + (chan10_size << 1);
+                    default: data_done <= 1;
                   endcase
                 end
                 
