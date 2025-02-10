@@ -2230,6 +2230,7 @@ begin : adc_app
               end
               else
                 fifo_wr <= 0;
+              read <= 0;
             end
 
           2 :
@@ -2249,6 +2250,7 @@ begin : adc_app
               end
               else
                 fifo_wr <= 0;
+              read <= 0;
             end
 
           3 :
@@ -2263,6 +2265,7 @@ begin : adc_app
               end
               else
                 fifo_wr <= 0;
+              read <= 0;
             end
 
           4 :
@@ -2270,6 +2273,7 @@ begin : adc_app
               fifo_in[127:0] <= 0;
               data_pos <= 20;
               fifo_wr <= 1;
+              read <= 0;
             end
 
           5 :
@@ -2278,6 +2282,7 @@ begin : adc_app
               data_pos <= 24;
               fifo_wr <= 1;
               chan_size <= chan0_size + (chan0_size << 1);
+              read <= 11'b00000000001;
             end
           
           default:
@@ -2319,36 +2324,70 @@ begin : adc_app
               begin
                 if (chan_size)
                 begin
-                  read <= 1 << curr_chan;
-
-                  if (chan_size >= 3)
-                  begin
-                    data_pos <= data_pos + 3;
-                    chan_size <= chan_size - 3;
-                  end
-                  else
-                  begin
-                    data_pos <= data_pos + chan_size;
-                    chan_size <= 0;
-                  end
+                  if (chan_size == 3)
+                    read <= 0;
+                  data_pos <= data_pos + 3;
+                  chan_size <= chan_size - 3;
                 end
                 else
                 begin
-                  read <= 0;
-
                   curr_chan <= curr_chan + 1;
                   case (curr_chan)
-                    0 : chan_size <= chan1_size + (chan1_size << 1);
-                    1 : chan_size <= chan2_size + (chan2_size << 1);
-                    2 : chan_size <= chan3_size + (chan3_size << 1);
-                    3 : chan_size <= chan4_size + (chan4_size << 1);
-                    4 : chan_size <= chan5_size + (chan5_size << 1);
-                    5 : chan_size <= chan6_size + (chan6_size << 1);
-                    6 : chan_size <= chan7_size + (chan7_size << 1);
-                    7 : chan_size <= chan8_size + (chan8_size << 1);
-                    8 : chan_size <= chan9_size + (chan9_size << 1);
-                    9 : chan_size <= chan10_size + (chan10_size << 1);
-                    default: data_done <= 1;
+                    0 : 
+                      begin
+                        chan_size <= chan1_size + (chan1_size << 1);
+                        read <= 11'b00000000010;
+                      end
+                    1 : 
+                      begin
+                        chan_size <= chan2_size + (chan2_size << 1);
+                        read <= 11'b00000000100;
+                      end
+                    2 : 
+                      begin
+                        chan_size <= chan3_size + (chan3_size << 1);
+                        read <= 11'b00000001000;
+                      end
+                    3 : 
+                      begin
+                        chan_size <= chan4_size + (chan4_size << 1);
+                        read <= 11'b00000010000;
+                      end
+                    4 : 
+                      begin
+                        chan_size <= chan5_size + (chan5_size << 1);
+                        read <= 11'b00000100000;
+                      end
+                    5 : 
+                      begin
+                        chan_size <= chan6_size + (chan6_size << 1);
+                        read <= 11'b00001000000;
+                      end
+                    6 : 
+                      begin
+                        chan_size <= chan7_size + (chan7_size << 1);
+                        read <= 11'b00010000000;
+                      end
+                    7 : 
+                      begin
+                        chan_size <= chan8_size + (chan8_size << 1);
+                        read <= 11'b00100000000;
+                      end
+                    8 : 
+                      begin
+                        chan_size <= chan9_size + (chan9_size << 1);
+                        read <= 11'b01000000000;
+                      end
+                    9 : 
+                      begin
+                        chan_size <= chan10_size + (chan10_size << 1);
+                        read <= 11'b10000000000;
+                      end
+                    default:
+                      begin
+                        data_done <= 1;
+                        read <= 0;
+                      end
                   endcase
                 end
                 
