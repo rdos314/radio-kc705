@@ -891,9 +891,14 @@ ila_0 ila_0_inst (
   .probe2(pci_adc_on),             // input wire [0:0]
   .probe3(pci_abort),            // input wire [0:0]
   .probe4(pci_adc_en),             // input wire [0:0]
-  .probe5(pci_active),           // input wire [0:0]
-  .probe6(pos_req_issue),            // input wire [3:0]
-  .probe7(pos_delay_issue)        // input wire [3:0]
+  .probe5(pci_out_pos),           // input wire [13:0]
+  .probe6(pci_in_pos),           // input wire [13:0]
+  .probe7(pci_active),           // input wire [0:0]
+  .probe8(pos_req_issue),            // input wire [3:0]
+  .probe9(pos_delay_issue),        // input wire [3:0]
+  .probe10(pos_issue),             // input wire [0:0]
+  .probe11(pos_adr),             // input wire [31:0]
+  .probe12(pos_data)             // input wire [31:0]
  );
 
 ila_1 ila_1_inst (
