@@ -1617,7 +1617,7 @@ begin : adc_app
     begin
       if (filt_next_address)
       begin
-        if (pci_out_pos[2:0] == 0)
+        if (pci_out_pos[3:0] == 0)
         begin
           case (pci_irq_delay)
             0 : 
@@ -1627,17 +1627,12 @@ begin : adc_app
 
                 req_irq <= 0;
 
-                if (pci_out_pos[6:3] == 0)
-                begin
-                  pos_adr[31:12] <= pci_pos_phys;
-                  pos_adr[11:0] <= 4;
-                  pos_data[31:21] <= 0;
-                  pos_data[20:7] <= pci_out_pos;
-                  pos_data[6:0] <= 0;
-                  pos_req_issue <= 9;
-                end
-                else
-                  pos_req_issue <= 0;
+                pos_adr[31:12] <= pci_pos_phys;
+                pos_adr[11:0] <= 4;
+                pos_data[31:21] <= 0;
+                pos_data[20:11] <= pci_out_pos[13:4] - 1;
+                pos_data[10:0] <= 0;
+                pos_req_issue <= 9;
               end
             1 : 
               begin
@@ -1647,8 +1642,8 @@ begin : adc_app
                 pos_adr[31:12] <= pci_pos_phys;
                 pos_adr[11:0] <= 4;
                 pos_data[31:21] <= 0;
-                pos_data[20:7] <= pci_out_pos;
-                pos_data[6:0] <= 0;
+                pos_data[20:11] <= pci_out_pos[13:4] - 1;
+                pos_data[10:0] <= 0;
                 pos_req_issue <= 9;
               end
             default:
