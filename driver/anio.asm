@@ -1438,8 +1438,9 @@ safLoop:
     mov ds:sb_run,1
 
 safRetry:
-    mov eax,ds:se_rd_pos
-    cmp eax,ds:se_wr_pos
+    mov eax,es:se_rd_pos
+    mov edx,es:se_wr_pos
+    cmp eax,edx
     jne safDone
 ;
     mov ax,10
