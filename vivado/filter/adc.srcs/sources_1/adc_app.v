@@ -205,6 +205,7 @@ module adc_app (
   wire [10:0]             overrun;
 
   reg  [10:0]             read;
+  reg  [10:0]             read_mask;
   wire  [95:0]            chan_data;
   reg  [63:0]             q_data;
   reg                     chan_read;
@@ -218,6 +219,7 @@ module adc_app (
   reg                     proc_data;  
   reg                     read_raw;
   reg                     proc_raw;
+  reg                     has_data;
 
   reg [127:0]             fifo_in;
   reg                     fifo_wr;
@@ -2176,87 +2178,59 @@ begin : adc_app
   begin
     if (read_raw)
     begin      
-      if (chan_size)
-      begin
-        if (chan_size == 1)
-          read <= 0;
-        chan_size <= chan_size - 1;
-      end
-      else
-      begin
-        if (proc_raw)
-        begin
-          curr_chan <= curr_chan + 1;
-          case (curr_chan)
-            0 : 
-              begin
-                chan_size <= chan1_size;
-                read <= 11'b00000000010;
-              end
-            1 : 
-              begin
-                chan_size <= chan2_size;
-                read <= 11'b00000000100;
-              end
-            2 : 
-              begin
-                chan_size <= chan3_size;
-                read <= 11'b00000001000;
-              end
-            3 : 
-              begin
-                chan_size <= chan4_size;
-                read <= 11'b00000010000;
-              end
-            4 : 
-              begin
-                chan_size <= chan5_size;
-                read <= 11'b00000100000;
-              end
-            5 : 
-              begin
-                chan_size <= chan6_size;
-                read <= 11'b00001000000;
-              end
-             6 : 
-               begin
-                chan_size <= chan7_size;
-                read <= 11'b00010000000;
-              end
-            7 : 
-              begin
-                chan_size <= chan8_size;
-                read <= 11'b00100000000;
-              end
-            8 : 
-              begin
-                chan_size <= chan9_size;
-                read <= 11'b01000000000;
-              end 
-            9 : 
-              begin
-                chan_size <= chan10_size;
-                read <= 11'b10000000000;
-              end
-            default:
-              begin
-                read <= 0;
-              end
-            endcase
-        end
-        else
-        begin
-          curr_chan <= 0;
-          chan_size <= chan0_size;
-          read <= 11'b00000000001;
-        end
-      end
+      case (chan_size)
+        0:
+          begin
+            has_data <= 1;
+            read <= read_mask;
+
+            if (proc_raw)
+            begin
+              curr_chan <= curr_chan + 1;
+              case (curr_chan)
+                0 : chan_size <= chan1_size;
+                1 : chan_size <= chan2_size;
+                2 : chan_size <= chan3_size;
+                3 : chan_size <= chan4_size;
+                4 : chan_size <= chan5_size;
+                5 : chan_size <= chan6_size;
+                6 : chan_size <= chan7_size;
+                7 : chan_size <= chan8_size;
+                8 : chan_size <= chan9_size;
+                9 : chan_size <= chan10_size;
+                default: chan_size <= 0;
+              endcase
+            end
+            else
+            begin
+              curr_chan <= 0;
+              chan_size <= chan0_size;
+            end
+          end
+
+        1:
+          begin
+            has_data <= 0;
+            read <= 0;
+            read_mask <= read_mask << 1;
+            chan_size <= 0;
+          end
+
+        default:
+          begin
+            has_data <= 1;
+            read <= read_mask;
+            chan_size <= chan_size - 1;
+          end
+      endcase
     end
     else
     begin
+      has_data <= 0;
       curr_chan <= 0;
       chan_size <= 0;
       read <= 0;
+      read_mask <= 1;
     end
   end
    
@@ -2279,40 +2253,53 @@ begin : adc_app
     begin
       if (proc_raw)
       begin
-        if (chan_size)
+        if (has_data)
+        begin
           data_pos <= data_pos + 3;
                 
-        case (data_pos[1:0])
-          0: 
-            begin
-              fifo_in[95:0] <= chan_data;
-              fifo_wr <= 0;
-            end
-          1:
-            begin
-              fifo_in[31:0] <= q_data[31:0];
-              fifo_in[127:32] <= chan_data;
-              fifo_wr <= 1;
-            end
-          2:
-            begin
-              fifo_in[63:0] <= q_data[63:0];
-              fifo_in[127:64] <= chan_data[63:0];
-              q_data[31:0] <= chan_data[95:64];
-              fifo_wr <= 1;
-            end
-          3:
-            begin
-              fifo_in[127:96] <= chan_data[31:0];
-              q_data[63:0] <= chan_data[95:32];
-              fifo_wr <= 1;
-            end
-        endcase
+          case (data_pos[1:0])
+            0: 
+              begin
+                fifo_in[95:0] <= chan_data;
+                fifo_wr <= 0;
+              end
+            1:
+              begin
+                fifo_in[31:0] <= q_data[31:0];
+                fifo_in[127:32] <= chan_data;
+                fifo_wr <= 1;
+              end
+            2:
+              begin
+                fifo_in[63:0] <= q_data[63:0];
+                fifo_in[127:64] <= chan_data[63:0];
+                q_data[31:0] <= chan_data[95:64];
+                fifo_wr <= 1;
+              end
+            3:
+              begin
+                fifo_in[127:96] <= chan_data[31:0];
+                q_data[63:0] <= chan_data[95:32];
+                fifo_wr <= 1;
+              end
+          endcase
+        end
+        else
+        begin
+          fifo_wr <= 0;
+          if (curr_chan == 11)
+          begin
+            read_raw <= 0;
+            proc_raw <= 0;
+          end
+        end
       end
       else
       begin
         if (proc_data)
         begin
+          fifo_wr <= 1;
+
           case (data_pos[8:2])
             0 :
               begin
@@ -2325,8 +2312,7 @@ begin : adc_app
                 fifo_in[111:101] <= 0;
                 fifo_in[116:112] <= chan3_size;
                 fifo_in[127:117] <= 0;
-                data_pos <= 4;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
               end
 
             1 :
@@ -2346,8 +2332,7 @@ begin : adc_app
                 fifo_in[100:96] <= chan10_size;
                 fifo_in[111:101] <= 0;
                 fifo_in[127:112] <= chan0_level;
-                data_pos <= 8;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
               end
 
             2 :
@@ -2360,8 +2345,7 @@ begin : adc_app
                 fifo_in[95:80] <= chan6_level;
                 fifo_in[111:96] <= chan7_level;
                 fifo_in[127:112] <= chan8_level;
-                data_pos <= 12;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
               end
 
             3 :
@@ -2369,32 +2353,25 @@ begin : adc_app
                 fifo_in[15:0] <= chan9_level;
                 fifo_in[31:16] <= chan10_level;
                 fifo_in[127:32] <= 0;
-                data_pos <= 16;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
               end
 
             4 :
               begin
                 fifo_in[127:0] <= 0;
-                data_pos <= 20;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
                 read_raw <= 1;
               end
 
             5 :
               begin
                 fifo_in[127:0] <= 0;
-                data_pos <= 24;
-                fifo_wr <= 1;
+                data_pos <= data_pos + 4;
                 proc_raw <= 1;
               end
           
             default:
               begin
-                fifo_wr <= 1;
-                read_raw <= 0;
-                proc_raw <= 0;
-
                 if (data_pos[8:2] == 7'b1111111)
                   proc_data <= 0;
 
