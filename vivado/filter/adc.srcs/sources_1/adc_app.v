@@ -2293,7 +2293,7 @@ begin : adc_app
         else
         begin
           fifo_wr <= 0;
-          if (curr_chan == 11)
+          if (curr_chan == 10)
           begin
             read_raw <= 0;
             proc_raw <= 0;
