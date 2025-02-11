@@ -212,9 +212,12 @@ module adc_app (
   reg  [4:0]              chan_size;
 
   reg  [8:0]              poll_pos;
-  reg                     read_out;
-  reg                     data_done;
   reg  [8:0]              data_pos;
+
+  reg                     wait_avg;
+  reg                     proc_data;  
+  reg                     read_raw;
+  reg                     proc_raw;
 
   reg [127:0]             fifo_in;
   reg                     fifo_wr;
@@ -2168,47 +2171,165 @@ begin : adc_app
       end
     end
   end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    if (read_raw)
+    begin      
+      if (chan_size)
+      begin
+        if (chan_size == 1)
+          read <= 0;
+        chan_size <= chan_size - 1;
+      end
+      else
+      begin
+        if (proc_raw)
+        begin
+          curr_chan <= curr_chan + 1;
+          case (curr_chan)
+            0 : 
+              begin
+                chan_size <= chan1_size;
+                read <= 11'b00000000010;
+              end
+            1 : 
+              begin
+                chan_size <= chan2_size;
+                read <= 11'b00000000100;
+              end
+            2 : 
+              begin
+                chan_size <= chan3_size;
+                read <= 11'b00000001000;
+              end
+            3 : 
+              begin
+                chan_size <= chan4_size;
+                read <= 11'b00000010000;
+              end
+            4 : 
+              begin
+                chan_size <= chan5_size;
+                read <= 11'b00000100000;
+              end
+            5 : 
+              begin
+                chan_size <= chan6_size;
+                read <= 11'b00001000000;
+              end
+             6 : 
+               begin
+                chan_size <= chan7_size;
+                read <= 11'b00010000000;
+              end
+            7 : 
+              begin
+                chan_size <= chan8_size;
+                read <= 11'b00100000000;
+              end
+            8 : 
+              begin
+                chan_size <= chan9_size;
+                read <= 11'b01000000000;
+              end 
+            9 : 
+              begin
+                chan_size <= chan10_size;
+                read <= 11'b10000000000;
+              end
+            default:
+              begin
+                read <= 0;
+              end
+            endcase
+        end
+        else
+        begin
+          curr_chan <= 0;
+          chan_size <= chan0_size;
+          read <= 11'b00000000001;
+        end
+      end
+    end
+    else
+    begin
+      curr_chan <= 0;
+      chan_size <= 0;
+      read <= 0;
+    end
+  end
    
   always @ ( posedge rx_clk ) 
   begin
     if (freeze | rx_reset)
     begin
-      data_done <= 0;
       data_pos <= 0;
-      read <= 0;
-      curr_chan <= 0;
-      chan_size <= 0;
       fifo_wr <= 0;
+      read_raw <= 0;
+      proc_raw <= 0;
+      proc_data <= 0;
 
       if (freeze)
-        read_out <= 1;
+        wait_avg <= 1;
       else
-        read_out <= 0;
+        wait_avg <= 0;
     end
     else
     begin
-      if (read_out)
+      if (proc_raw)
       begin
-        case (data_pos[8:2])
-          0 :
+        if (chan_size)
+          data_pos <= data_pos + 3;
+                
+        case (data_pos[1:0])
+          0: 
             begin
-              fifo_in[63:0] <= time_counter;
-              fifo_in[68:64] <= chan0_size;
-              fifo_in[79:69] <= 0;
-              fifo_in[84:80] <= chan1_size;
-              fifo_in[95:85] <= 0;
-              fifo_in[100:96] <= chan2_size;
-              fifo_in[111:101] <= 0;
-              fifo_in[116:112] <= chan3_size;
-              fifo_in[127:117] <= 0;
-              data_pos <= 4;
-              fifo_wr <= 1;
-              read <= 0;
+              fifo_in[95:0] <= chan_data;
+              fifo_wr <= 0;
             end
-
-          1 :
+          1:
             begin
-              if (completed[0])
+              fifo_in[31:0] <= q_data[31:0];
+              fifo_in[127:32] <= chan_data;
+              fifo_wr <= 1;
+            end
+          2:
+            begin
+              fifo_in[63:0] <= q_data[63:0];
+              fifo_in[127:64] <= chan_data[63:0];
+              q_data[31:0] <= chan_data[95:64];
+              fifo_wr <= 1;
+            end
+          3:
+            begin
+              fifo_in[127:96] <= chan_data[31:0];
+              q_data[63:0] <= chan_data[95:32];
+              fifo_wr <= 1;
+            end
+        endcase
+      end
+      else
+      begin
+        if (proc_data)
+        begin
+          case (data_pos[8:2])
+            0 :
+              begin
+                fifo_in[63:0] <= time_counter;
+                fifo_in[68:64] <= chan0_size;
+                fifo_in[79:69] <= 0;
+                fifo_in[84:80] <= chan1_size;
+                fifo_in[95:85] <= 0;
+                fifo_in[100:96] <= chan2_size;
+                fifo_in[111:101] <= 0;
+                fifo_in[116:112] <= chan3_size;
+                fifo_in[127:117] <= 0;
+                data_pos <= 4;
+                fifo_wr <= 1;
+              end
+
+            1 :
               begin
                 fifo_in[4:0] <= chan4_size;
                 fifo_in[15:5] <= 0;
@@ -2228,14 +2349,8 @@ begin : adc_app
                 data_pos <= 8;
                 fifo_wr <= 1;
               end
-              else
-                fifo_wr <= 0;
-              read <= 0;
-            end
 
-          2 :
-            begin
-              if (completed[8:1] == 8'b11111111)
+            2 :
               begin
                 fifo_in[15:0] <= chan1_level;
                 fifo_in[31:16] <= chan2_level;
@@ -2248,14 +2363,8 @@ begin : adc_app
                 data_pos <= 12;
                 fifo_wr <= 1;
               end
-              else
-                fifo_wr <= 0;
-              read <= 0;
-            end
 
-          3 :
-            begin
-              if (completed[10:9] == 2'b11)
+            3 :
               begin
                 fifo_in[15:0] <= chan9_level;
                 fifo_in[31:16] <= chan10_level;
@@ -2263,37 +2372,31 @@ begin : adc_app
                 data_pos <= 16;
                 fifo_wr <= 1;
               end
-              else
-                fifo_wr <= 0;
-              read <= 0;
-            end
 
-          4 :
-            begin
-              fifo_in[127:0] <= 0;
-              data_pos <= 20;
-              fifo_wr <= 1;
-              read <= 0;
-            end
-
-          5 :
-            begin
-              fifo_in[127:0] <= 0;
-              data_pos <= 24;
-              fifo_wr <= 1;
-              chan_size <= chan0_size;
-              read <= 11'b00000000001;
-            end
-          
-          default:
-            begin
-              if (data_done)
+            4 :
               begin
-                read <= 0;
+                fifo_in[127:0] <= 0;
+                data_pos <= 20;
                 fifo_wr <= 1;
+                read_raw <= 1;
+              end
+
+            5 :
+              begin
+                fifo_in[127:0] <= 0;
+                data_pos <= 24;
+                fifo_wr <= 1;
+                proc_raw <= 1;
+              end
+          
+            default:
+              begin
+                fifo_wr <= 1;
+                read_raw <= 0;
+                proc_raw <= 0;
 
                 if (data_pos[8:2] == 7'b1111111)
-                  read_out <= 0;
+                  proc_data <= 0;
 
                 case (data_pos[1:0])
                   0: 
@@ -2320,109 +2423,22 @@ begin : adc_app
                     end
                 endcase
               end
-              else
-              begin
-                if (chan_size)
-                begin
-                  if (chan_size == 1)
-                    read <= 0;
-                  data_pos <= data_pos + 3;
-                  chan_size <= chan_size - 1;
-                end
-                else
-                begin
-                  curr_chan <= curr_chan + 1;
-                  case (curr_chan)
-                    0 : 
-                      begin
-                        chan_size <= chan1_size;
-                        read <= 11'b00000000010;
-                      end
-                    1 : 
-                      begin
-                        chan_size <= chan2_size;
-                        read <= 11'b00000000100;
-                      end
-                    2 : 
-                      begin
-                        chan_size <= chan3_size;
-                        read <= 11'b00000001000;
-                      end
-                    3 : 
-                      begin
-                        chan_size <= chan4_size;
-                        read <= 11'b00000010000;
-                      end
-                    4 : 
-                      begin
-                        chan_size <= chan5_size;
-                        read <= 11'b00000100000;
-                      end
-                    5 : 
-                      begin
-                        chan_size <= chan6_size;
-                        read <= 11'b00001000000;
-                      end
-                    6 : 
-                      begin
-                        chan_size <= chan7_size;
-                        read <= 11'b00010000000;
-                      end
-                    7 : 
-                      begin
-                        chan_size <= chan8_size;
-                        read <= 11'b00100000000;
-                      end
-                    8 : 
-                      begin
-                        chan_size <= chan9_size;
-                        read <= 11'b01000000000;
-                      end
-                    9 : 
-                      begin
-                        chan_size <= chan10_size;
-                        read <= 11'b10000000000;
-                      end
-                    default:
-                      begin
-                        data_done <= 1;
-                        read <= 0;
-                      end
-                  endcase
-                end
-                
-                case (data_pos[1:0])
-                  0: 
-                    begin
-                      fifo_in[95:0] <= chan_data;
-                      fifo_wr <= 0;
-                    end
-                  1:
-                    begin
-                      fifo_in[31:0] <= q_data[31:0];
-                      fifo_in[127:32] <= chan_data;
-                      fifo_wr <= 1;
-                    end
-                  2:
-                    begin
-                      fifo_in[63:0] <= q_data[63:0];
-                      fifo_in[127:64] <= chan_data[63:0];
-                      q_data[31:0] <= chan_data[95:64];
-                      fifo_wr <= 1;
-                    end
-                  3:
-                    begin
-                      fifo_in[127:96] <= chan_data[31:0];
-                      q_data[63:0] <= chan_data[95:32];
-                      fifo_wr <= 1;
-                    end
-                endcase
-              end
+          endcase
+        end
+        else
+        begin          
+          fifo_wr <= 0;
+
+          if (wait_avg)
+          begin
+            if (completed == 11'b11111111111)
+            begin
+              wait_avg <= 0;
+              proc_data <= 1;
             end
-        endcase
+          end
+        end
       end
-      else
-        fifo_wr <= 0;
     end
   end
 
