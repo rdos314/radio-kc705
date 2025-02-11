@@ -2170,6 +2170,17 @@ begin : adc_app
       begin
         remain_size <= 162;
         freeze <= 0;
+        chan0_curr_size <= 0;
+        chan1_curr_size <= 0;
+        chan2_curr_size <= 0;
+        chan3_curr_size <= 0;
+        chan4_curr_size <= 0;
+        chan5_curr_size <= 0;
+        chan6_curr_size <= 0;
+        chan7_curr_size <= 0;
+        chan8_curr_size <= 0;
+        chan9_curr_size <= 0;
+        chan10_curr_size <= 0;
       end
     end
   end
