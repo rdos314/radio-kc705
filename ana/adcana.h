@@ -67,6 +67,8 @@ protected:
     int CompAmp(int amp, int lowf, int f, int highf);
     void HandleData(struct TFilterData *data);
 
+    void CheckData(struct TFilterData *data);
+
     virtual void Execute();
 
     int FDevice;

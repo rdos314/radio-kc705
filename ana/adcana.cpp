@@ -253,6 +253,51 @@ void TAdcAna::HandleData(struct TFilterData *data)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::CheckData
+#
+#   Purpose....: Check data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::CheckData(struct TFilterData *data)
+{
+    int chan;
+    int i;
+    int count;
+    struct TFilterEntry *e;
+    int sum;
+    int level;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        count = data->SizeArr[chan];
+        e = data->EntryArr[chan];
+        sum = 0;
+
+        for (i = 0; i < count; i++)
+        {
+           level = e->Amp[0] + e->Amp[1];
+           sum += level;
+
+           level = level / 2;
+
+           if (level != e->Level)
+               printf("Exp level: %d, FoundLevel: %d\r\n", level, (int)e->Level);
+
+           e++;
+        }
+
+        level = sum / count;
+        if (level != data->LevelArr[chan])
+            printf("Exp level: %d, FoundLevel: %d\r\n", level, (int)data->LevelArr[chan]);
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
@@ -265,6 +310,7 @@ void TAdcAna::HandleData(struct TFilterData *data)
 void TAdcAna::Execute()
 {
     struct TFilterData *data;
+    int count = 0;
 
     RdosMoveToNewCore();
 
@@ -272,8 +318,9 @@ void TAdcAna::Execute()
 
     for (;;)
     {
+        count++;
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        HandleData(data);
+        CheckData(data);
     }
 
 }
