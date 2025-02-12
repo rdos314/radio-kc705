@@ -1497,7 +1497,7 @@ rafRetry:
     GetThread
     mov ds:se_thread,ax
 ;
-    mov fs:sb_irq_delay,32
+    mov fs:sb_irq_delay,4
     WaitForSignal
 ;
     mov ds:se_thread,0
