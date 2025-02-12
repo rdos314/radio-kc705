@@ -219,7 +219,7 @@ bool TAdcAna::GetOptChan()
 
         diff = low_phase - high_phase;
         temp = (long long)FIncr * (long long)low_phase / (long long)diff;
-        freq = FFreqArr[FCurrChan] * (1 - (int)temp);
+        freq = FFreqArr[FCurrChan] + temp;
         FCurrAna->Freq = freq;
         return true;
     }
