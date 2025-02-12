@@ -884,6 +884,7 @@ ana_avg avg_10 (
     .completed(completed[10])
 );
 
+/*
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
@@ -900,6 +901,9 @@ ila_0 ila_0_inst (
   .probe11(pos_adr),             // input wire [31:0]
   .probe12(pos_data)             // input wire [31:0]
  );
+ */
+ 
+ /*
 
 ila_1 ila_1_inst (
   .clk(rx_clk),                 // input wire clk
@@ -923,6 +927,7 @@ ila_1 ila_1_inst (
   .probe17(read),             // input wire [10:0]
   .probe18(read_mask)             // input wire [10:0]
  );
+ */
 
 generate
 begin : adc_app
