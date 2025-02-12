@@ -161,6 +161,9 @@ module adc_app (
   assign filt_address[20:7] = pci_out_pos;
   assign filt_address[6:0] = 0;
 
+  reg  [3:0]              pci_wr_delay;
+  reg                     pci_block_done;
+
   reg                     pci_abort;
   reg                     pci_adc_start;
   reg                     pci_adc_stop;
@@ -1604,6 +1607,46 @@ begin : adc_app
       end
     end
   end
+
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+      pci_wr_delay <= 0;
+      pci_block_done <= 0;
+    end
+    else
+    begin
+      if (filt_next_address)
+      begin
+        pci_block_done <= 0;
+        if (pci_out_pos[3:0] == 4'b1111)
+          pci_wr_delay <= 15;
+        else
+          pci_wr_delay <= 0;
+      end
+      else
+      begin
+        case (pci_wr_delay)
+            0 : pci_block_done <= 0;
+
+            1 : 
+              begin
+                pci_wr_delay <= 0;
+                pci_block_done <= 1;
+              end
+
+            default : 
+              begin
+                pci_wr_delay <= pci_wr_delay - 1;
+                pci_block_done <= 0;
+              end
+        endcase      
+      end
+    end
+  end
+
 
   always @ ( posedge pci_clk ) 
   begin
