@@ -86,6 +86,8 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     FPeriods = Periods;
     FIncr = Incr;
+    FStartFreq = (long double)FStartFreq;
+    FChanDiff = (long double)Incr;
 
     for (i = 0; i < 11; i++)
     {
@@ -171,9 +173,7 @@ bool TAdcAna::GetOptChan()
     int low_phase;
     int high_phase;
     short int max_val = FCurrAmp[0];
-    int diff;
-    long long temp;
-    int freq;
+    long double temp;
 
     FCurrChan = 0;
 
@@ -217,13 +217,37 @@ bool TAdcAna::GetOptChan()
                 break;
         }
 
-        diff = low_phase - high_phase;
-        temp = (long long)FIncr * (long long)low_phase / (long long)diff;
-        FCurrFreq = FFreqArr[FCurrChan] + temp;
-        return true;
+        if (low_phase != high_phase)
+        {
+            FCurrCenter = (long double)low_phase / (long double)(low_phase - high_phase) + (long double)FCurrChan;
+            FCurrFreq = FCurrCenter * FChanDiff + FStartFreq;
+            return true;
+        }
+        else
+            return false;
     }
     else
         return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CalcRelAmp
+#
+#   Purpose....: Calc rel amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+long double TAdcAna::CalcRelAmp(int chan)
+{
+    long double q;
+
+    q = FChanDiff * ((long double)chan - FCurrCenter) / FCurrFreq * FSdFact;
+    q = exp(-q*q);
+    return q;
 }
 
 /*##########################################################################

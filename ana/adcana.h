@@ -59,6 +59,7 @@ protected:
     int GetPhase(int chan);
     bool GetOptChan();
     int CompAmp(int amp, int lowf, int f, int highf);
+    long double CalcRelAmp(int chan);
     void HandleData(struct TFilterData *data);
 
     void CheckData(struct TFilterData *data);
@@ -70,11 +71,14 @@ protected:
     int FFreqArr[11];
     int FPeriods;
     long double FSdFact;
+    long double FChanDiff;
+    long double FStartFreq;
 
     short int FCurrAmp[11];
     struct TFilterData *FCurrData;
     int FCurrChan;
-    int FCurrFreq;
+    long double FCurrFreq;
+    long double FCurrCenter;
 
 
 };
