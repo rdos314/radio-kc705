@@ -85,6 +85,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     FPeriods = Periods;
     FIncr = Incr;
+    FDrift = 1.0 / (long double)Periods / 32768.0;
     FStartFreq = (long double)StartFreq;
     FChanDiff = (long double)Incr;
 
@@ -143,6 +144,11 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
     int phase;
     int low_phase;
     int high_phase;
+    long double center;
+    long double low_val;
+    long double high_val;
+    long double base_freq;
+    int chan;
     short int *amp_ptr = data->LevelArr;
     short int max_val = *amp_ptr;
 
@@ -192,14 +198,15 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
                 break;
         }
 
-        if (low_phase != high_phase)
-        {
-            FCurrCenter = (long double)low_phase / (long double)(low_phase - high_phase) + (long double)FCurrChan;
-            FCurrFreq = FCurrCenter * FChanDiff + FStartFreq;
-            return true;
-        }
-        else
-            return false;
+        base_freq = (long double)FFreqArr[FCurrChan];
+        low_val = (long double)low_phase * FDrift;
+        low_val = low_val * base_freq;
+
+        high_val = (long double)high_phase * FDrift;
+        high_val = FChanDiff + high_val * (base_freq + FChanDiff);
+
+        FCurrFreq = base_freq + (low_val + high_val) / 2.0;
+        return true;
     }
     else
         return false;

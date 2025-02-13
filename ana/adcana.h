@@ -70,13 +70,13 @@ protected:
     int FIncr;
     int FFreqArr[11];
     int FPeriods;
+    long double FDrift;
     long double FSdFact;
     long double FChanDiff;
     long double FStartFreq;
 
     int FCurrChan;
     long double FCurrFreq;
-    long double FCurrCenter;
     long double FCurrAmp;
 
 
