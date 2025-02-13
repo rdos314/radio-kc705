@@ -85,7 +85,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     FPeriods = Periods;
     FIncr = Incr;
-    FStartFreq = (long double)FStartFreq;
+    FStartFreq = (long double)StartFreq;
     FChanDiff = (long double)Incr;
 
     for (i = 0; i < 11; i++)
