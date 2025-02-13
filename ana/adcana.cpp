@@ -80,7 +80,6 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 {
     int i;
     int freq;
-    long double sdfact;
 
     FSdFact = GetSdFact(Periods);
 
@@ -110,12 +109,12 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 #   Returns....: *
 #
 ##########################################################################*/
-int TAdcAna::GetPhase(int chan)
+int TAdcAna::GetPhase(int chan, struct TFilterData *data)
 {
     int i;
     int sum = 0;
-    int count = FCurrData->SizeArr[chan];
-    struct TFilterEntry *e = FCurrData->EntryArr[chan];
+    int count = data->SizeArr[chan];
+    struct TFilterEntry *e = data->EntryArr[chan];
 
 
     for (i = 0; i < count; i++)
@@ -138,23 +137,25 @@ int TAdcAna::GetPhase(int chan)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAna::GetOptChan()
+bool TAdcAna::GetOptChan(struct TFilterData *data)
 {
     int i;
     int phase;
     int low_phase;
     int high_phase;
-    short int max_val = FCurrAmp[0];
-    long double temp;
+    short int *amp_ptr = data->LevelArr;
+    short int max_val = *amp_ptr;
 
     FCurrChan = 0;
 
     for (i = 1; i < 11; i++)
     {
-        if (FCurrAmp[i] > max_val)
+        amp_ptr++;
+
+        if (*amp_ptr > max_val)
         {
             FCurrChan = i;
-            max_val = FCurrAmp[i];
+            max_val = *amp_ptr;
         }
     }
 
@@ -163,28 +164,28 @@ bool TAdcAna::GetOptChan()
         switch (FCurrChan)
         {
             case 0:
-                low_phase = GetPhase(0);
-                high_phase = GetPhase(1);
+                low_phase = GetPhase(0, data);
+                high_phase = GetPhase(1, data);
                 break;
 
             case 10:
                 FCurrChan = 9;
-                low_phase = GetPhase(9);
-                high_phase = GetPhase(10);
+                low_phase = GetPhase(9, data);
+                high_phase = GetPhase(10, data);
                 break;
 
             default:
-                phase = GetPhase(FCurrChan);
+                phase = GetPhase(FCurrChan, data);
                 if (phase > 0)
                 {
                     low_phase = phase;
-                    high_phase = GetPhase(FCurrChan + 1);
+                    high_phase = GetPhase(FCurrChan + 1, data);
                 }
                 else
                 {
                     FCurrChan--;
                     high_phase = phase;
-                    low_phase = GetPhase(FCurrChan);
+                    low_phase = GetPhase(FCurrChan, data);
                 }
                 break;
         }
@@ -233,22 +234,22 @@ long double TAdcAna::CalcRelAmp(int chan)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAna::CalcAmp()
+bool TAdcAna::CalcAmp(struct TFilterData *data)
 {
     int chan;
     int amp;
     int sum = 0;
     long double low = CalcRelAmp(FCurrChan);
     long double high = CalcRelAmp(FCurrChan + 1);
-    long double flow = (long double)FCurrAmp[FCurrChan] / low;
-    long double fhigh = (long double)FCurrAmp[FCurrChan + 1] / high;
+    long double flow = (long double)data->LevelArr[FCurrChan] / low;
+    long double fhigh = (long double)data->LevelArr[FCurrChan + 1] / high;
 
     FCurrAmpCorr = (flow + fhigh) / 2.0;
 
     for (chan = 0; chan < 11; chan++)
     {
         amp = (int)(FCurrAmpCorr * CalcRelAmp(chan));
-        FCurrAmp[chan] -= (short int)amp;
+        data->LevelArr[chan] -= (short int)amp;
         sum += amp * amp;
     }
 
@@ -274,12 +275,10 @@ bool TAdcAna::CalcAmp()
 void TAdcAna::HandleData(struct TFilterData *data)
 {
     bool ok;
-    FCurrData = data;
-    memcpy(FCurrAmp, data->LevelArr, 2 * 11);
 
-    ok = GetOptChan();
+    ok = GetOptChan(data);
     if (ok)
-        ok = CalcAmp();
+        ok = CalcAmp(data);
 }
 
 /*##########################################################################

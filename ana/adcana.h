@@ -56,10 +56,10 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    int GetPhase(int chan);
-    bool GetOptChan();
+    int GetPhase(int chan, struct TFilterData *data);
+    bool GetOptChan(struct TFilterData *data);
     long double CalcRelAmp(int chan);
-    bool CalcAmp();
+    bool CalcAmp(struct TFilterData *data);
     void HandleData(struct TFilterData *data);
 
     void CheckData(struct TFilterData *data);
@@ -74,8 +74,6 @@ protected:
     long double FChanDiff;
     long double FStartFreq;
 
-    short int FCurrAmp[11];
-    struct TFilterData *FCurrData;
     int FCurrChan;
     long double FCurrFreq;
     long double FCurrCenter;
