@@ -273,12 +273,13 @@ bool TAdcAna::CalcAmp()
 ##########################################################################*/
 void TAdcAna::HandleData(struct TFilterData *data)
 {
+    bool ok;
     FCurrData = data;
     memcpy(FCurrAmp, data->LevelArr, 2 * 11);
 
-    if (GetOptChan())
-    {
-    }
+    ok = GetOptChan();
+    if (ok)
+        ok = CalcAmp();
 }
 
 /*##########################################################################
@@ -340,7 +341,6 @@ void TAdcAna::CheckData(struct TFilterData *data)
 void TAdcAna::Execute()
 {
     struct TFilterData *data;
-    int count = 0;
 
     RdosMoveToNewCore();
 
@@ -348,9 +348,8 @@ void TAdcAna::Execute()
 
     for (;;)
     {
-        count++;
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        CheckData(data);
+        HandleData(data);
     }
 
 }
