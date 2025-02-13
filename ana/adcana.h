@@ -77,8 +77,7 @@ protected:
     int FCurrChan;
     long double FCurrFreq;
     long double FCurrCenter;
-    long double FCurrAmpCorr;
-    int FCurrAmpError;
+    long double FCurrAmp;
 
 
 };

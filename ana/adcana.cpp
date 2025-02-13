@@ -159,6 +159,8 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
         }
     }
 
+    FCurrAmp = (long double)max_val;
+
     if (max_val)
     {
         switch (FCurrChan)
@@ -239,30 +241,39 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 {
     int chan;
     int amp;
-    int sum = 0;
     int diff;
-    long double low = CalcRelAmp(FCurrChan);
-    long double high = CalcRelAmp(FCurrChan + 1);
-    long double flow = (long double)data->LevelArr[FCurrChan] / low;
-    long double fhigh = (long double)data->LevelArr[FCurrChan + 1] / high;
+    long double arr[11];
+    long double fact = 100000.0;
+    long double val;
+    short int *level_ptr;
 
-    FCurrAmpCorr = (flow + fhigh) / 2.0;
+    for (chan = 0; chan < 11; chan++)
+        arr[chan] = CalcRelAmp(chan);
+
+    chan = FCurrChan;
+    fact = (long double)data->LevelArr[chan] / arr[chan];
+
+    chan++;
+    val = (long double)data->LevelArr[chan] / arr[chan];
+
+    fact = (fact + val) / 2.0;
+    FCurrAmp = fact;
+    level_ptr = data->LevelArr;
 
     for (chan = 0; chan < 11; chan++)
     {
-        amp = (int)(FCurrAmpCorr * CalcRelAmp(chan));
-        diff = data->LevelArr[chan] - (short int)amp;
-        data->LevelArr[chan] = diff;
-        sum += diff * diff;
+        amp = (int)(fact * arr[chan]);
+        diff = *level_ptr - (short int)amp;
+        if (diff > 0)
+            *level_ptr = diff;
+        else
+            *level_ptr = 0;
+
+        level_ptr++;
     }
-
-    sum = sum / 11;
-
-    FCurrAmpError = (int)sqrt((long double)sum);
 
     return true;
 }
-
 
 /*##########################################################################
 #
