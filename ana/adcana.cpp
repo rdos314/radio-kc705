@@ -129,34 +129,6 @@ int TAdcAna::GetPhase(int chan)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::CompAmp
-#
-#   Purpose....: Comp amp
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcAna::CompAmp(int amp, int lowf, int f, int highf)
-{
-    int low_diff = lowf - f;
-    int high_diff = highf - f;
-    long double q;
-
-    if (low_diff)
-    {
-        q = (long double)high_diff / (long double)low_diff * FSdFact;
-        q = exp(-q*q);
-        q = (long double)amp * (1 - q) / q;
-        return (int)q;
-    }
-    else
-        return amp;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcAna::GetOptChan
 #
 #   Purpose....: Get best chan
@@ -249,6 +221,44 @@ long double TAdcAna::CalcRelAmp(int chan)
     q = exp(-q*q);
     return q;
 }
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CalcAmp
+#
+#   Purpose....: Calc amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAna::CalcAmp()
+{
+    int chan;
+    int amp;
+    int sum = 0;
+    long double low = CalcRelAmp(FCurrChan);
+    long double high = CalcRelAmp(FCurrChan + 1);
+    long double flow = (long double)FCurrAmp[FCurrChan] / low;
+    long double fhigh = (long double)FCurrAmp[FCurrChan + 1] / high;
+
+    FCurrAmpCorr = (flow + fhigh) / 2.0;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        amp = (int)(FCurrAmpCorr * CalcRelAmp(chan));
+        FCurrAmp[chan] -= (short int)amp;
+        sum += amp * amp;
+    }
+
+    sum = sum / 11;
+
+    FCurrAmpError = (int)sqrt((long double)sum);
+
+    return true;
+}
+
 
 /*##########################################################################
 #
