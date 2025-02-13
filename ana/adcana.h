@@ -76,8 +76,11 @@ protected:
     long double FStartFreq;
 
     int FCurrChan;
-    long double FCurrFreq;
-    long double FCurrAmp;
+    int FOptChan;
+    int FCurrFreq;
+    long double FCurrAmpComp;
+    short int FCurrAmp;
+    int FLevelError;
 
 
 };

@@ -144,10 +144,11 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
     int phase;
     int low_phase;
     int high_phase;
-    long double center;
+    long double val;
     long double low_val;
     long double high_val;
     long double base_freq;
+    long double freq;
     int chan;
     short int *amp_ptr = data->LevelArr;
     short int max_val = *amp_ptr;
@@ -164,8 +165,6 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
             max_val = *amp_ptr;
         }
     }
-
-    FCurrAmp = (long double)max_val;
 
     if (max_val)
     {
@@ -205,8 +204,17 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
         high_val = (long double)high_phase * FDrift;
         high_val = FChanDiff + high_val * (base_freq + FChanDiff);
 
-        FCurrFreq = base_freq + (low_val + high_val) / 2.0;
-        return true;
+        freq = base_freq + (low_val + high_val) / 2.0;
+
+        val = (freq - FStartFreq) / FChanDiff;
+        FOptChan = (int)(val + 0.5);
+
+        FCurrFreq = (int)freq;
+
+        if (FOptChan >= 0 && FOptChan <= 10)
+            return true;
+        else
+            return false;
     }
     else
         return false;
@@ -228,7 +236,7 @@ long double TAdcAna::CalcRelAmp(int chan)
     long double q;
     long double f = (long double)chan * FChanDiff + FStartFreq;
 
-    q = FSdFact * (f - FCurrFreq) / f;
+    q = FSdFact * (f - (long double)FCurrFreq) / f;
     q = exp(-q*q);
     return q;
 }
@@ -249,35 +257,39 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     int chan;
     int amp;
     int diff;
+    int sum = 0;
     long double arr[11];
-    long double fact = 100000.0;
-    long double val;
+    long double conv;
+    long double level;
     short int *level_ptr;
 
     for (chan = 0; chan < 11; chan++)
         arr[chan] = CalcRelAmp(chan);
 
-    chan = FCurrChan;
-    fact = (long double)data->LevelArr[chan] / arr[chan];
-
-    chan++;
-    val = (long double)data->LevelArr[chan] / arr[chan];
-
-    fact = (fact + val) / 2.0;
-    FCurrAmp = fact;
+    chan = FOptChan;
+    level = (long double)data->LevelArr[chan];
+    conv = 1.0 / arr[chan];
+    FCurrAmpComp = conv;
+    conv = level * conv;
+    FCurrAmp = (short int)(conv / 2.0);
     level_ptr = data->LevelArr;
 
     for (chan = 0; chan < 11; chan++)
     {
-        amp = (int)(fact * arr[chan]);
+        amp = (int)(conv * arr[chan]);
         diff = *level_ptr - (short int)amp;
         if (diff > 0)
             *level_ptr = diff;
         else
             *level_ptr = 0;
 
+        sum += diff * diff;
+
         level_ptr++;
     }
+
+    sum = sum / 11;
+    FLevelError = (int)sqrt(sum);
 
     return true;
 }
