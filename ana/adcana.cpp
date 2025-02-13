@@ -153,7 +153,7 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
     short int *amp_ptr = data->LevelArr;
     short int max_val = *amp_ptr;
 
-    FCurrChan = 0;
+    chan = 0;
 
     for (i = 1; i < 11; i++)
     {
@@ -161,14 +161,14 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
 
         if (*amp_ptr > max_val)
         {
-            FCurrChan = i;
+            chan = i;
             max_val = *amp_ptr;
         }
     }
 
     if (max_val)
     {
-        switch (FCurrChan)
+        switch (chan)
         {
             case 0:
                 low_phase = GetPhase(0, data);
@@ -176,28 +176,28 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
                 break;
 
             case 10:
-                FCurrChan = 9;
+                chan = 9;
                 low_phase = GetPhase(9, data);
                 high_phase = GetPhase(10, data);
                 break;
 
             default:
-                phase = GetPhase(FCurrChan, data);
+                phase = GetPhase(chan, data);
                 if (phase > 0)
                 {
                     low_phase = phase;
-                    high_phase = GetPhase(FCurrChan + 1, data);
+                    high_phase = GetPhase(chan + 1, data);
                 }
                 else
                 {
-                    FCurrChan--;
+                    chan--;
                     high_phase = phase;
-                    low_phase = GetPhase(FCurrChan, data);
+                    low_phase = GetPhase(chan, data);
                 }
                 break;
         }
 
-        base_freq = (long double)FFreqArr[FCurrChan];
+        base_freq = (long double)FFreqArr[chan];
         low_val = (long double)low_phase * FDrift;
         low_val = low_val * base_freq;
 

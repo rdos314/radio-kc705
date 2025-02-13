@@ -75,7 +75,6 @@ protected:
     long double FChanDiff;
     long double FStartFreq;
 
-    int FCurrChan;
     int FOptChan;
     int FCurrFreq;
     long double FCurrAmpComp;
