@@ -81,7 +81,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int i;
     int freq;
 
-    FSdFact = GetSdFact(Periods);
+    FSdFact = 0.9 * (long double)Periods;
 
     FPeriods = Periods;
     FIncr = Incr;
@@ -217,8 +217,9 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
 long double TAdcAna::CalcRelAmp(int chan)
 {
     long double q;
+    long double f = (long double)chan * FChanDiff + FStartFreq;
 
-    q = FChanDiff * ((long double)chan - FCurrCenter) / FCurrFreq * FSdFact;
+    q = FSdFact * (f - FCurrFreq) / f;
     q = exp(-q*q);
     return q;
 }
@@ -239,6 +240,7 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     int chan;
     int amp;
     int sum = 0;
+    int diff;
     long double low = CalcRelAmp(FCurrChan);
     long double high = CalcRelAmp(FCurrChan + 1);
     long double flow = (long double)data->LevelArr[FCurrChan] / low;
@@ -249,8 +251,9 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     for (chan = 0; chan < 11; chan++)
     {
         amp = (int)(FCurrAmpCorr * CalcRelAmp(chan));
-        data->LevelArr[chan] -= (short int)amp;
-        sum += amp * amp;
+        diff = data->LevelArr[chan] - (short int)amp;
+        data->LevelArr[chan] = diff;
+        sum += diff * diff;
     }
 
     sum = sum / 11;
