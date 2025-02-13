@@ -219,8 +219,7 @@ bool TAdcAna::GetOptChan()
 
         diff = low_phase - high_phase;
         temp = (long long)FIncr * (long long)low_phase / (long long)diff;
-        freq = FFreqArr[FCurrChan] + temp;
-        FCurrAna->Freq = freq;
+        FCurrFreq = FFreqArr[FCurrChan] + temp;
         return true;
     }
     else
@@ -240,9 +239,6 @@ bool TAdcAna::GetOptChan()
 ##########################################################################*/
 void TAdcAna::HandleData(struct TFilterData *data)
 {
-    struct TAnaData ana;
-
-    FCurrAna = &ana;
     FCurrData = data;
     memcpy(FCurrAmp, data->LevelArr, 2 * 11);
 

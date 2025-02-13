@@ -47,12 +47,6 @@ struct TFilterData
     struct TFilterEntry *EntryArr[11];
 };
 
-struct TAnaData
-{
-     long long Time;
-     int Freq;
-};
-
 class TAdcAna : public TThread
 {
 public:
@@ -77,10 +71,10 @@ protected:
     int FPeriods;
     long double FSdFact;
 
-    struct TAnaData *FCurrAna;
     short int FCurrAmp[11];
     struct TFilterData *FCurrData;
     int FCurrChan;
+    int FCurrFreq;
 
 
 };
