@@ -131,6 +131,55 @@ int TAdcAna::GetPhase(int chan, struct TFilterData *data)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::GetMultiPhase
+#
+#   Purpose....: Get phase, multiperiod compensation
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::GetMultiPhase(int chan, struct TFilterData *data)
+{
+    int i;
+    int sum = 0;
+    int count = data->SizeArr[chan];
+    struct TFilterEntry *e = data->EntryArr[chan];
+    int rphase = e->Phase[0];
+    int phase;
+    int diff;
+
+    for (i = 0; i < count; i++)
+    {
+        phase = e->Phase[0];
+        diff = phase - rphase;
+        if (diff > 32768)
+            phase -= 65536;
+
+        if (diff < -32768)
+            phase += 65536;
+
+        sum += phase;
+
+        phase = e->Phase[1];
+        diff = phase - rphase;
+        if (diff > 32768)
+            phase -= 65536;
+
+        if (diff < -32768)
+            phase += 65536;
+
+        sum += phase;
+
+        e++;
+    }
+
+    return sum / 2 / count;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::GetOptChan
 #
 #   Purpose....: Get best chan
@@ -215,6 +264,118 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
 
         if (FOptChan >= 0 && FOptChan <= 10)
             return true;
+        else
+            return false;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::GetMultiOptChan
+#
+#   Purpose....: Get best chan, multiperiod compensation
+
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
+{
+    int i;
+    int j;
+    bool done;
+    int phase;
+    int low_phase;
+    int high_phase;
+    long double val;
+    long double low_val;
+    long double high_val;
+    long double v1, v2;
+    long double base_freq;
+    long double freq;
+    int chan;
+    short int *amp_ptr = data->LevelArr;
+    short int max_val = *amp_ptr;
+
+    chan = 0;
+
+    for (i = 1; i < 11; i++)
+    {
+        amp_ptr++;
+
+        if (*amp_ptr > max_val)
+        {
+            chan = i;
+            max_val = *amp_ptr;
+        }
+    }
+
+    if (max_val)
+    {
+        switch (chan)
+        {
+            case 0:
+                low_phase = GetMultiPhase(0, data);
+                high_phase = GetMultiPhase(1, data);
+                break;
+
+            case 10:
+                chan = 9;
+                low_phase = GetMultiPhase(9, data);
+                high_phase = GetMultiPhase(10, data);
+                break;
+
+            default:
+                if (data->LevelArr[chan + 1] < data->LevelArr[chan - 1])
+                    chan--;
+
+                low_phase = GetMultiPhase(chan, data);
+                high_phase = GetMultiPhase(chan + 1, data);
+                break;
+        }
+
+        base_freq = (long double)FFreqArr[chan];
+        low_val = (long double)low_phase * FDrift;
+        high_val = (long double)high_phase * FDrift;
+
+        done = false;
+        for (i = 0; i <= 10 && !done; i++)
+        {
+            for (j = 0; j <= 10 && !done; j++)
+            {
+                v1 = low_val + (long double)(i << 16) * FDrift;
+                v1 = v1 * base_freq;
+                v2 = high_val + (long double)(j << 16) * FDrift;
+                v2 = FChanDiff + v2 * (base_freq + FChanDiff);
+
+                if (v2 > v1)
+                    val = v2 - v1;
+                else
+                    val = v1 - v2;
+
+                if (val < FChanDiff)
+                    done = true;
+            }
+        }
+
+        if (done)
+        {
+            freq = base_freq + (v1 + v2) / 2.0;
+
+            val = (freq - FStartFreq) / FChanDiff;
+            FOptChan = (int)(val + 0.5);
+
+            FCurrFreq = (int)freq;
+
+            if (FOptChan >= 0 && FOptChan <= 10)
+                return true;
+            else
+                return false;
+        }
         else
             return false;
     }
@@ -376,7 +537,11 @@ void TAdcAna::HandleData(struct TFilterData *data)
     bool ok;
     struct TAnaData outdata;
 
-    ok = GetOptChan(data);
+    if (FPeriods >= 25)
+        ok = GetMultiOptChan(data);
+    else
+        ok = GetOptChan(data);
+
     if (ok)
         ok = CalcAmp(data);
     if (ok)

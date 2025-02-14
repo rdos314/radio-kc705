@@ -76,9 +76,12 @@ public:
 
 protected:
     int GetPhase(int chan, struct TFilterData *data);
+    int GetMultiPhase(int chan, struct TFilterData *data);
     bool GetOptChan(struct TFilterData *data);
+    bool GetMultiOptChan(struct TFilterData *data);
     long double CalcRelAmp(int chan);
     bool CalcAmp(struct TFilterData *data);
+
     void FillUpData(struct TFilterData *indata, struct TAnaData *outdata);
     void HandleData(struct TFilterData *data);
 
