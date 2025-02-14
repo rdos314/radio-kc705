@@ -474,6 +474,7 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
     struct TAnaEntry *eout;
     int i;
     int count;
+    long double freq;
     long double base_freq;
     long double val;
     int phase;
@@ -504,16 +505,15 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
         phase += ein->Phase[1];
         phase = phase / 2;
 
-        val = (long double)phase * FDrift;
-        val *= base_freq;
-        val += base_freq;
-        eout->Freq = (int)val;
+        freq = (long double)phase * FDrift;
+        freq *= base_freq;
+        freq += base_freq;
+        eout->Freq = (int)freq;
 
         phase = ein->PhaseDiff;
-        val = (long double)phase * FDrift;
-        val *= base_freq;
-        val += base_freq;
-        val = SPEED_OF_LIGHT / val * 1000.0;
+        val = (long double)phase / 65536.0;
+        val = val / freq;
+        val = SPEED_OF_LIGHT * val * 1000.0;
         eout->Distance = (int)val;
 
         ein++;
