@@ -34,6 +34,8 @@
 #include "adcana.h"
 #include "base.h"
 
+#define SPEED_OF_LIGHT  299792458
+
 /*##########################################################################
 #
 #   Name       : TAdcAna::TAdcAna
@@ -296,6 +298,70 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::FillUpData
+#
+#   Purpose....: Fill up data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
+{
+    struct TFilterEntry *ein;
+    struct TAnaEntry *eout;
+    int i;
+    int count;
+    long double base_freq;
+    long double val;
+    int phase;
+
+    outdata->Ns = indata->Time * 16 / 3;
+    outdata->Freq = FCurrFreq;
+    outdata->Amp = FCurrAmp;
+    outdata->LevelError = FLevelError;
+
+    count = indata->SizeArr[FOptChan];
+    ein = indata->EntryArr[FOptChan];
+    eout = outdata->EntryArr;
+    base_freq = (long double)FFreqArr[FOptChan];
+
+    outdata->Count = count;
+
+    for (i = 0; i < count; i++)
+    {
+        val = (long double)ein->Amp[0] * FCurrAmpComp;
+        eout->Amp[0] = (short int)val;
+
+        val = (long double)ein->Amp[1] * FCurrAmpComp;
+        eout->Amp[1] = (short int)val;
+
+        eout->PhaseError = ein->Phase[1] - ein->Phase[0];
+
+        phase = ein->Phase[0];
+        phase += ein->Phase[1];
+        phase = phase / 2;
+
+        val = (long double)phase * FDrift;
+        val *= base_freq;
+        val += base_freq;
+        eout->Freq = (int)val;
+
+        phase = ein->PhaseDiff;
+        val = (long double)phase * FDrift;
+        val *= base_freq;
+        val += base_freq;
+        val = SPEED_OF_LIGHT / val * 1000.0;
+        eout->Distance = (int)val;
+
+        ein++;
+        eout++;
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::HandleData
 #
 #   Purpose....: Handle data
@@ -308,10 +374,13 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 void TAdcAna::HandleData(struct TFilterData *data)
 {
     bool ok;
+    struct TAnaData outdata;
 
     ok = GetOptChan(data);
     if (ok)
         ok = CalcAmp(data);
+    if (ok)
+        FillUpData(data, &outdata);
 }
 
 /*##########################################################################

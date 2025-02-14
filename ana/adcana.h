@@ -30,7 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-
+    
 struct TFilterEntry
 {
     short int Amp[2];
@@ -47,6 +47,25 @@ struct TFilterData
     struct TFilterEntry *EntryArr[11];
 };
 
+struct TAnaEntry
+{
+    short int Amp[2];
+    short int PhaseError;
+    int Freq;
+    int Distance;
+};
+        
+struct TAnaData
+{
+    long long Ns;
+    int Duration;
+    int Freq;
+    int Amp;
+    int LevelError;
+    int Count;
+    struct TAnaEntry EntryArr[32];
+};
+
 class TAdcAna : public TThread
 {
 public:
@@ -60,6 +79,7 @@ protected:
     bool GetOptChan(struct TFilterData *data);
     long double CalcRelAmp(int chan);
     bool CalcAmp(struct TFilterData *data);
+    void FillUpData(struct TFilterData *indata, struct TAnaData *outdata);
     void HandleData(struct TFilterData *data);
 
     void CheckData(struct TFilterData *data);
