@@ -30,7 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-    
+
 struct TFilterEntry
 {
     short int Amp[2];
@@ -49,18 +49,19 @@ struct TFilterData
 
 struct TAnaEntry
 {
-    short int Amp[2];
+    short int Amp;
+    short int AmpError;
     short int PhaseError;
+    short int Distance;
     int Freq;
-    int Distance;
 };
-        
+
 struct TAnaData
 {
     long long Ns;
     int Duration;
     int Freq;
-    int Amp;
+    int Amp[2];
     int LevelError;
     int Count;
     struct TAnaEntry EntryArr[32];
@@ -101,7 +102,7 @@ protected:
     int FOptChan;
     int FCurrFreq;
     long double FCurrAmpComp;
-    short int FCurrAmp;
+    int FCurrAmp[2];
     int FLevelError;
 
 

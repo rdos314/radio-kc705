@@ -421,6 +421,11 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     int amp;
     int diff;
     int sum = 0;
+    int i;
+    int count;
+    struct TFilterEntry *e;
+    int a_sum = 0;
+    int b_sum = 0;
     long double arr[11];
     long double conv;
     long double level;
@@ -434,13 +439,12 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     conv = 1.0 / arr[chan];
     FCurrAmpComp = conv;
     conv = level * conv;
-    FCurrAmp = (short int)(conv / 2.0);
     level_ptr = data->LevelArr;
 
     for (chan = 0; chan < 11; chan++)
     {
         amp = (int)(conv * arr[chan]);
-        diff = *level_ptr - (short int)amp;
+        diff = *level_ptr - (short int)(amp + 0.5);
         if (diff > 0)
             *level_ptr = diff;
         else
@@ -454,7 +458,23 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     sum = sum / 11;
     FLevelError = (int)sqrt(sum);
 
-    return true;
+    count = data->SizeArr[FOptChan];
+    e = data->EntryArr[FOptChan];
+
+    for (i = 0; i < count; i++)
+    {
+        a_sum += e->Amp[0];
+        b_sum += e->Amp[1];
+        e++;
+    }
+
+    FCurrAmp[0] = a_sum / count;
+    FCurrAmp[1] = b_sum / count;
+
+    if (a_sum > 10 * b_sum || b_sum > 10 * a_sum)
+        return false;
+    else
+        return true;
 }
 
 /*##########################################################################
@@ -477,12 +497,21 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
     long double freq;
     long double base_freq;
     long double val;
-    int phase;
+    long double rel;
+    long double comp;
+    long double amp_fact;
+    long double phase_fact;
+    bool a_top;
 
     outdata->Ns = indata->Time * 16 / 3;
     outdata->Freq = FCurrFreq;
-    outdata->Amp = FCurrAmp;
     outdata->LevelError = FLevelError;
+
+    val = (long double)FCurrAmp[0] * FCurrAmpComp;
+    outdata->Amp[0] = (short int)(val + 0.5);
+
+    val = (long double)FCurrAmp[1] * FCurrAmpComp;
+    outdata->Amp[1] = (short int)(val + 0.5);
 
     count = indata->SizeArr[FOptChan];
     ein = indata->EntryArr[FOptChan];
@@ -491,30 +520,48 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
 
     outdata->Count = count;
 
+    if (FCurrAmp[0] > FCurrAmp[1])
+    {
+        rel = (long double)FCurrAmp[1] / (long double)FCurrAmp[0];
+        a_top = true;
+    }
+    else
+    {
+        rel = (long double)FCurrAmp[0] / (long double)FCurrAmp[1];
+        a_top = false;
+    }
+
+    comp = 1.0 / (1.0 + rel);
+    amp_fact = comp * FCurrAmpComp;
+    phase_fact = comp * FDrift * base_freq;
+
     for (i = 0; i < count; i++)
     {
-        val = (long double)ein->Amp[0] * FCurrAmpComp;
-        eout->Amp[0] = (short int)val;
+        val = (long double)(ein->Amp[0] + ein->Amp[1]) * amp_fact;
+        eout->Amp = (short int)(val + 0.5);
 
-        val = (long double)ein->Amp[1] * FCurrAmpComp;
-        eout->Amp[1] = (short int)val;
-
+        eout->AmpError = ein->Amp[1] - ein->Amp[0];
         eout->PhaseError = ein->Phase[1] - ein->Phase[0];
 
-        phase = ein->Phase[0];
-        phase += ein->Phase[1];
-        phase = phase / 2;
+        if (a_top)
+        {
+            val = (long double)ein->Phase[1] * rel;
+            val += (long double)ein->Phase[0];
+        }
+        else
+        {
+            val = (long double)ein->Phase[0] * rel;
+            val += (long double)ein->Phase[1];
+        }
 
-        freq = (long double)phase * FDrift;
-        freq *= base_freq;
+        freq = val * phase_fact;
         freq += base_freq;
-        eout->Freq = (int)freq;
+        eout->Freq = (int)(freq + 0.5);
 
-        phase = ein->PhaseDiff;
-        val = (long double)phase / 65536.0;
+        val = (long double)ein->PhaseDiff / 65536.0;
         val = val / freq;
         val = SPEED_OF_LIGHT * val * 1000.0;
-        eout->Distance = (int)val;
+        eout->Distance = (short int)(val + 0.5);
 
         ein++;
         eout++;
