@@ -30,6 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "file.h"
 
 struct TFilterEntry
 {
@@ -104,6 +105,7 @@ protected:
     long double FCurrAmpComp;
     int FCurrAmp[2];
     int FLevelError;
+    TFile FLogFile;
 
 
 };

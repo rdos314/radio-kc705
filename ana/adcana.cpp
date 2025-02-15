@@ -31,6 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "str.h"
 #include "adcana.h"
 #include "base.h"
 
@@ -48,6 +49,7 @@
 #
 ##########################################################################*/
 TAdcAna::TAdcAna(int device)
+ : FLogFile("c:/ana/log.txt", 0)
 {
     FDevice = device;
 }
@@ -471,6 +473,11 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     FCurrAmp[0] = a_sum / count;
     FCurrAmp[1] = b_sum / count;
 
+    sum = (a_sum + b_sum) / 2 / count;
+
+    if (sum / FLevelError < 2)
+        return false;
+
     if (a_sum > 10 * b_sum || b_sum > 10 * a_sum)
         return false;
     else
@@ -502,6 +509,9 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
     long double amp_fact;
     long double phase_fact;
     bool a_top;
+    long long sec;
+    int us;
+    TString str;
 
     outdata->Ns = indata->Time * 16 / 3;
     outdata->Freq = FCurrFreq;
@@ -563,6 +573,15 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
         val = SPEED_OF_LIGHT * val * 1000.0;
         eout->Distance = (short int)(val + 0.5);
 
+        if (i == 7)
+        {
+            sec = outdata->Ns / 1000000000;
+            us = (int)(outdata->Ns % 1000000000);
+            str.printf("%lld.%09d: %d.%06d %d\r\n", sec, us, FCurrFreq / 1000000, FCurrFreq % 1000000, eout->Distance);
+ //           printf(str.GetData());
+            FLogFile.Write(str.GetData(), str.GetSize());
+        }
+
         ein++;
         eout++;
     }
@@ -584,7 +603,7 @@ void TAdcAna::HandleData(struct TFilterData *data)
     bool ok;
     struct TAnaData outdata;
 
-    if (FPeriods >= 25)
+    if (FPeriods >= 50)
         ok = GetMultiOptChan(data);
     else
         ok = GetOptChan(data);
