@@ -475,7 +475,7 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 
     sum = (a_sum + b_sum) / 2 / count;
 
-    if (sum / FLevelError < 2)
+    if (sum / FLevelError < 3)
         return false;
 
     if (a_sum > 10 * b_sum || b_sum > 10 * a_sum)
@@ -577,7 +577,7 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
         {
             sec = outdata->Ns / 1000000000;
             us = (int)(outdata->Ns % 1000000000);
-            str.printf("%lld.%09d: %d.%06d %d\r\n", sec, us, FCurrFreq / 1000000, FCurrFreq % 1000000, eout->Distance);
+            str.printf("%lld.%09d: %d.%06d %d/%d %d\r\n", sec, us, FCurrFreq / 1000000, FCurrFreq % 1000000, outdata->Amp[0], outdata->Amp[1], eout->Distance);
  //           printf(str.GetData());
             FLogFile.Write(str.GetData(), str.GetSize());
         }
