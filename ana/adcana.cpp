@@ -48,9 +48,10 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAna::TAdcAna(int device)
+TAdcAna::TAdcAna(int device, TAdcProc *proc)
 {
     FDevice = device;
+    FProc = proc;
 }
 
 /*##########################################################################

@@ -51,7 +51,7 @@ struct TFilterData
 class TAdcAna : public TThread
 {
 public:
-    TAdcAna(int device);
+    TAdcAna(int device, TAdcProc *proc);
     virtual ~TAdcAna();
 
     void StartUp(int Start, int Incr, int Periods);
@@ -79,6 +79,8 @@ protected:
     long double FSdFact;
     long double FChanDiff;
     long double FStartFreq;
+
+    TAdcProc *FProc;
 
     int FOptChan;
     int FCurrFreq;
