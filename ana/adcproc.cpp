@@ -82,6 +82,47 @@ TAdcProc::~TAdcProc()
 
 /*##########################################################################
 #
+#   Name       : TAdcProc::Get
+#
+#   Purpose....: Get data entry
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+struct TAnaData *TAdcProc::Get()
+{
+    int next = (FWriteIndex + 1) % ANA_COUNT;
+
+    if (next == FReadIndex)
+        return 0;
+    else
+        return FDataArr[FWriteIndex];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcProc::Post
+#
+#   Purpose....: Post data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcProc::Post()
+{
+    int next = (FWriteIndex + 1) % ANA_COUNT;
+
+    FWriteIndex = next;
+    if (FReadIndex == FWriteIndex)
+        FSigDev.Signal();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcProc::HandleData
 #
 #   Purpose....: Handle data

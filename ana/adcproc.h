@@ -61,6 +61,9 @@ public:
     TAdcProc();
     virtual ~TAdcProc();
 
+    struct TAnaData *Get();
+    void Post();
+
 protected:
     void HandleData(struct TAnaData *data);
     virtual void Execute();

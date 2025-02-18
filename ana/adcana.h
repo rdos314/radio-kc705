@@ -63,9 +63,8 @@ protected:
     bool GetMultiOptChan(struct TFilterData *data);
     long double CalcRelAmp(int chan);
     bool CalcAmp(struct TFilterData *data);
-
-    void FillUpData(struct TFilterData *indata, struct TAnaData *outdata);
-    void HandleData(struct TFilterData *data);
+    void FillUpData(struct TFilterData *data);
+    bool HandleData(struct TFilterData *data);
 
     void CheckData(struct TFilterData *data);
 
@@ -87,6 +86,8 @@ protected:
     long double FCurrAmpComp;
     int FCurrAmp[2];
     int FLevelError;
+    TAnaData *FCurrAna;
+    TAnaData *FPendAna;
 
 };
 

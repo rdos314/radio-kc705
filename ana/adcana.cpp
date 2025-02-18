@@ -52,6 +52,8 @@ TAdcAna::TAdcAna(int device, TAdcProc *proc)
 {
     FDevice = device;
     FProc = proc;
+    FCurrAna = 0;
+    FPendAna = 0;
 }
 
 /*##########################################################################
@@ -495,8 +497,9 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
+void TAdcAna::FillUpData(struct TFilterData *indata)
 {
+    struct TAnaData *outdata = FCurrAna;
     struct TFilterEntry *ein;
     struct TAnaEntry *eout;
     int i;
@@ -576,6 +579,9 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
         ein++;
         eout++;
     }
+
+    FPendAna = outdata;
+    FCurrAna = 0;
 }
 
 /*##########################################################################
@@ -589,10 +595,25 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::HandleData(struct TFilterData *data)
+bool TAdcAna::HandleData(struct TFilterData *data)
 {
     bool ok;
-    struct TAnaData outdata;
+    long long diff;
+
+    if (FPendAna)
+    {
+       diff = FPendAna->Ns - data->Time * 16 / 3;
+       FPendAna->Duration = (int)diff;
+       FProc->Post();
+       FPendAna = 0;
+    }
+
+    if (!FCurrAna)
+    {
+        FCurrAna = FProc->Get();
+        if (!FCurrAna)
+            return false;
+    }
 
     if (FPeriods >= 50)
         ok = GetMultiOptChan(data);
@@ -602,7 +623,9 @@ void TAdcAna::HandleData(struct TFilterData *data)
     if (ok)
         ok = CalcAmp(data);
     if (ok)
-        FillUpData(data, &outdata);
+        FillUpData(data);
+
+    return true;
 }
 
 /*##########################################################################
@@ -672,7 +695,8 @@ void TAdcAna::Execute()
     for (;;)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        HandleData(data);
+        if (HandleData(data))
+            break;
     }
 
 }
