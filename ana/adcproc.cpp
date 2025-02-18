@@ -158,7 +158,7 @@ void TAdcProc::HandleData(struct TAnaData *data)
 
     for (i = 0; i < data->Count; i++)
     {
-        str.printf("  %d: %d.%06d MHz %d ", i, e->Freq / 1000000, e->Freq % 1000000, e->PhaseError);
+        str.printf("  %d: %d.%06d/%d.%06d MHz ", i, e->Freq[0] / 1000000, e->Freq[0] % 1000000, e->Freq[1] / 1000000, e->Freq[1] % 1000000);
         FLogFile.Write(str.GetData(), str.GetSize());
 
         str.printf("%d (%d) %d mm\r\n", e->Amp, e->AmpError, e->Distance);

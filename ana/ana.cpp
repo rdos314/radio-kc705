@@ -50,8 +50,8 @@ int main(int argc, char **argv)
 {
     TAdcProc proc;
     TAdcAna ana(0, &proc);
-    int Start = 39000000;
-    int Incr =   1250000;
+    int Start = 41000000;
+    int Incr =    800000;
 
     ana.StartUp(Start, Incr, 30);
 

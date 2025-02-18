@@ -554,22 +554,14 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
         eout->Amp = (short int)(val + 0.5);
 
         eout->AmpError = ein->Amp[1] - ein->Amp[0];
-        eout->PhaseError = ein->Phase[1] - ein->Phase[0];
 
-        if (a_top)
-        {
-            val = (long double)ein->Phase[1] * rel;
-            val += (long double)ein->Phase[0];
-        }
-        else
-        {
-            val = (long double)ein->Phase[0] * rel;
-            val += (long double)ein->Phase[1];
-        }
-
-        freq = val * phase_fact;
+        freq = (long double)ein->Phase[0] * phase_fact;
         freq += base_freq;
-        eout->Freq = (int)(freq + 0.5);
+        eout->Freq[0] = (int)(freq + 0.5);
+
+        freq = (long double)ein->Phase[1] * phase_fact;
+        freq += base_freq;
+        eout->Freq[1] = (int)(freq + 0.5);
 
         val = (long double)ein->PhaseDiff / 65536.0;
         val = val / freq;

@@ -33,15 +33,14 @@
 #include "section.h"
 #include "file.h"
 
-#define ANA_COUNT	512
+#define ANA_COUNT       512
 
 struct TAnaEntry
 {
     short int Amp;
     short int AmpError;
-    short int PhaseError;
     short int Distance;
-    int Freq;
+    int Freq[2];
 };
 
 struct TAnaData
