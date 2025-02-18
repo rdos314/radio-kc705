@@ -477,7 +477,7 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 
     sum = (a_sum + b_sum) / 2 / count;
 
-    if (sum / FLevelError < 3)
+    if (sum / FLevelError < 2)
         return false;
 
     if (a_sum > 10 * b_sum || b_sum > 10 * a_sum)
@@ -602,7 +602,7 @@ bool TAdcAna::HandleData(struct TFilterData *data)
 
     if (FPendAna)
     {
-       diff = FPendAna->Ns - data->Time * 16 / 3;
+       diff = data->Time * 16 / 3 - FPendAna->Ns;
        FPendAna->Duration = (int)diff;
        FProc->Post();
        FPendAna = 0;
@@ -695,7 +695,7 @@ void TAdcAna::Execute()
     for (;;)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        if (HandleData(data))
+        if (!HandleData(data))
             break;
     }
 

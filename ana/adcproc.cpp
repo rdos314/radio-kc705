@@ -116,9 +116,13 @@ void TAdcProc::Post()
 {
     int next = (FWriteIndex + 1) % ANA_COUNT;
 
-    FWriteIndex = next;
     if (FReadIndex == FWriteIndex)
+    {
+        FWriteIndex = next;
         FSigDev.Signal();
+    }
+    else
+        FWriteIndex = next;
 }
 
 /*##########################################################################
@@ -154,10 +158,10 @@ void TAdcProc::HandleData(struct TAnaData *data)
 
     for (i = 0; i < data->Count; i++)
     {
-        str.printf("  %d: %d.%06d MHz %d ", i, e->Freq / 1000000, e->Freq % 1000000, e->PhaseError); 
+        str.printf("  %d: %d.%06d MHz %d ", i, e->Freq / 1000000, e->Freq % 1000000, e->PhaseError);
         FLogFile.Write(str.GetData(), str.GetSize());
 
-        str.printf("%d (%d) %d mm\r\n", e->Amp, e->AmpError, e->Distance); 
+        str.printf("%d (%d) %d mm\r\n", e->Amp, e->AmpError, e->Distance);
         FLogFile.Write(str.GetData(), str.GetSize());
 
         e++;
