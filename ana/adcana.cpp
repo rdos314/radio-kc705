@@ -49,7 +49,6 @@
 #
 ##########################################################################*/
 TAdcAna::TAdcAna(int device)
- : FLogFile("c:/ana/log.txt", 0)
 {
     FDevice = device;
 }
@@ -572,15 +571,6 @@ void TAdcAna::FillUpData(struct TFilterData *indata, struct TAnaData *outdata)
         val = val / freq;
         val = SPEED_OF_LIGHT * val * 1000.0;
         eout->Distance = (short int)(val + 0.5);
-
-        if (i == 7)
-        {
-            sec = outdata->Ns / 1000000000;
-            us = (int)(outdata->Ns % 1000000000);
-            str.printf("%lld.%09d: %d.%06d %d/%d %d\r\n", sec, us, FCurrFreq / 1000000, FCurrFreq % 1000000, outdata->Amp[0], outdata->Amp[1], eout->Distance);
- //           printf(str.GetData());
-            FLogFile.Write(str.GetData(), str.GetSize());
-        }
 
         ein++;
         eout++;

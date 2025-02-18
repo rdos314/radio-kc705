@@ -30,7 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "file.h"
+#include "adcproc.h"
 
 struct TFilterEntry
 {
@@ -46,26 +46,6 @@ struct TFilterData
     short int SizeArr[11];
     short int LevelArr[11];
     struct TFilterEntry *EntryArr[11];
-};
-
-struct TAnaEntry
-{
-    short int Amp;
-    short int AmpError;
-    short int PhaseError;
-    short int Distance;
-    int Freq;
-};
-
-struct TAnaData
-{
-    long long Ns;
-    int Duration;
-    int Freq;
-    int Amp[2];
-    int LevelError;
-    int Count;
-    struct TAnaEntry EntryArr[40];
 };
 
 class TAdcAna : public TThread
@@ -105,8 +85,6 @@ protected:
     long double FCurrAmpComp;
     int FCurrAmp[2];
     int FLevelError;
-    TFile FLogFile;
-
 
 };
 
