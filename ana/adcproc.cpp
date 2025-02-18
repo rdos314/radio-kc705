@@ -134,6 +134,34 @@ void TAdcProc::Post()
 ##########################################################################*/
 void TAdcProc::HandleData(struct TAnaData *data)
 {
+    TString str;
+    long long sec = data->Ns / 1000000000;
+    int ns = (data->Ns % 1000000000);
+    int us = ns / 1000;
+    int i;
+    struct TAnaEntry *e;
+
+    str.printf("%lld.%06d (%d): ", sec, us, data->Duration / 1000);
+    FLogFile.Write(str.GetData(), str.GetSize());
+
+    str.printf("%d.%06d MHz ", data->Freq / 1000000, data->Freq % 1000000);
+    FLogFile.Write(str.GetData(), str.GetSize());
+
+    str.printf("%d/%d (%d)\r\n", data->Amp[0], data->Amp[1], data->LevelError);
+    FLogFile.Write(str.GetData(), str.GetSize());
+
+    e = data->EntryArr;
+
+    for (i = 0; i < data->Count; i++)
+    {
+        str.printf("  %d: %d.%06d MHz %d ", i, e->Freq / 1000000, e->Freq % 1000000, e->PhaseError); 
+        FLogFile.Write(str.GetData(), str.GetSize());
+
+        str.printf("%d (%d) %d mm\r\n", e->Amp, e->AmpError, e->Distance); 
+        FLogFile.Write(str.GetData(), str.GetSize());
+
+        e++;
+    }
 }
 
 /*##########################################################################
