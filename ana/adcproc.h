@@ -30,7 +30,10 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "section.h"
 #include "file.h"
+
+#define ANA_COUNT	512
 
 struct TAnaEntry
 {
@@ -49,7 +52,7 @@ struct TAnaData
     int Amp[2];
     int LevelError;
     int Count;
-    struct TAnaEntry EntryArr[40];
+    struct TAnaEntry EntryArr[32];
 };
 
 class TAdcProc : public TThread
@@ -59,7 +62,17 @@ public:
     virtual ~TAdcProc();
 
 protected:
+    void HandleData(struct TAnaData *data);
+    virtual void Execute();
+
     TFile FLogFile;
+
+    int FReadIndex;
+    int FWriteIndex;
+    struct TAnaData *FDataArr[ANA_COUNT];
+
+    TSection FSection;
+    TSignalDevice FSigDev;
 
 };
 

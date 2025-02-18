@@ -47,8 +47,18 @@
 #
 ##########################################################################*/
 TAdcProc::TAdcProc()
- : FLogFile("c:/ana/log.txt", 0)
+ : FLogFile("c:/ana/log.txt", 0),
+   FSection("Proc")
 {
+    int i;
+
+    FReadIndex = 0;
+    FWriteIndex = 0;
+
+    for (i = 0; i < ANA_COUNT; i++)
+        FDataArr[i] = (struct TAnaData *)malloc(sizeof(struct TAnaData));
+
+    Start("Adc Proc", 0x4000);
 }
 
 /*##########################################################################
@@ -64,4 +74,54 @@ TAdcProc::TAdcProc()
 ##########################################################################*/
 TAdcProc::~TAdcProc()
 {
+    int i;
+
+    for (i = 0; i < ANA_COUNT; i++)
+        free(FDataArr[i]);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcProc::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcProc::HandleData(struct TAnaData *data)
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcProc::Execute
+#
+#   Purpose....: Execute
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcProc::Execute()
+{
+    struct TAnaData *data;
+
+    RdosMoveToNewCore();
+
+    for (;;)
+    {
+        if (FReadIndex == FWriteIndex)
+            FSigDev.WaitForever();
+        else
+        {
+            data = FDataArr[FReadIndex];
+            HandleData(data);
+            FReadIndex = (FReadIndex + 1) % ANA_COUNT;
+        }
+    }
+
 }
