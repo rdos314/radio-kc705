@@ -65,7 +65,7 @@ struct TAnaData
     int Amp[2];
     int LevelError;
     int Count;
-    struct TAnaEntry EntryArr[32];
+    struct TAnaEntry EntryArr[40];
 };
 
 class TAdcAna : public TThread
