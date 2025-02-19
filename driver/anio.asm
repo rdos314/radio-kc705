@@ -1314,6 +1314,8 @@ map_adc_block  Endp
 ;                       EAX      Frequency i Hz
 ;                       ECX      Periods
 ;
+;       RETURNS:        EAX      Sample count in filter
+;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 config_adc_chan_name DB 'Config Adc Channel',0
@@ -1322,7 +1324,10 @@ c_freq DD 750000000
 
 config_adc_chan    Proc far
     push ds
-    pushad
+    push ebx
+    push ecx
+    push edx
+    push edi
 ;
     cmp edx,CHANNEL_COUNT
     jae cafDone
@@ -1381,10 +1386,15 @@ cafCountLowOk:
     mov ds:[edi].sbe_config,1
 
 cafDone:
+    push eax
     mov ax,50
     WaitMilliSec
+    pop eax
 ;
-    popad
+    pop edi
+    pop edx
+    pop ecx
+    pop ebx
     pop ds
     ret
 config_adc_chan    Endp
