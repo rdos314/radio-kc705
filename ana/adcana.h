@@ -44,7 +44,7 @@ struct TFilterData
 {
     long long Time;
     short int SizeArr[11];
-    short int LevelArr[11];
+    short int TimeArr[11];
     struct TFilterEntry *EntryArr[11];
 };
 
@@ -66,13 +66,12 @@ protected:
     void FillUpData(struct TFilterData *data);
     bool HandleData(struct TFilterData *data);
 
-    void CheckData(struct TFilterData *data);
-
     virtual void Execute();
 
     int FDevice;
     int FIncr;
     int FFreqArr[11];
+    int FTimeArr[11];
     int FPeriods;
     long double FDrift;
     long double FSdFact;

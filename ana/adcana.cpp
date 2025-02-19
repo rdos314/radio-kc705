@@ -99,7 +99,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     {
         freq = StartFreq + i * Incr;
         FFreqArr[i] = freq;
-        RdosConfigAdcChannel(FDevice, i, freq, Periods);
+        FTimeArr[i] = RdosConfigAdcChannel(FDevice, i, freq, Periods);
     }
 
     Start("Adc IRQ", 0x4000);
@@ -195,6 +195,8 @@ int TAdcAna::GetMultiPhase(int chan, struct TFilterData *data)
 ##########################################################################*/
 bool TAdcAna::GetOptChan(struct TFilterData *data)
 {
+/*
+
     int i;
     int phase;
     int low_phase;
@@ -272,6 +274,9 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
             return false;
     }
     else
+
+*/
+
         return false;
 }
 
@@ -289,6 +294,7 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
 ##########################################################################*/
 bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
 {
+/*
     int i;
     int j;
     bool done;
@@ -384,6 +390,8 @@ bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
             return false;
     }
     else
+
+*/
         return false;
 }
 
@@ -421,6 +429,7 @@ long double TAdcAna::CalcRelAmp(int chan)
 ##########################################################################*/
 bool TAdcAna::CalcAmp(struct TFilterData *data)
 {
+/*
     int chan;
     int amp;
     int diff;
@@ -483,6 +492,8 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
     if (a_sum > 10 * b_sum || b_sum > 10 * a_sum)
         return false;
     else
+
+*/
         return true;
 }
 
@@ -618,51 +629,6 @@ bool TAdcAna::HandleData(struct TFilterData *data)
         FillUpData(data);
 
     return true;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::CheckData
-#
-#   Purpose....: Check data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::CheckData(struct TFilterData *data)
-{
-    int chan;
-    int i;
-    int count;
-    struct TFilterEntry *e;
-    int sum;
-    int level;
-
-    for (chan = 0; chan < 11; chan++)
-    {
-        count = data->SizeArr[chan];
-        e = data->EntryArr[chan];
-        sum = 0;
-
-        for (i = 0; i < count; i++)
-        {
-           level = e->Amp[0] + e->Amp[1];
-           sum += level;
-
-           level = level / 2;
-
-           if (level != e->Level)
-               printf("Exp level: %d, FoundLevel: %d\r\n", level, (int)e->Level);
-
-           e++;
-        }
-
-        level = sum / count;
-        if (level != data->LevelArr[chan])
-            printf("Exp level: %d, FoundLevel: %d\r\n", level, (int)data->LevelArr[chan]);
-    }
 }
 
 /*##########################################################################
