@@ -54,6 +54,7 @@ public:
     TAdcAna(int device, TAdcProc *proc);
     virtual ~TAdcAna();
 
+    void SetCutoff(int val);
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
@@ -73,6 +74,7 @@ protected:
     int FFreqArr[11];
     int FTimeArr[11];
     int FPeriods;
+    int FCutOff;
     long double FDrift;
     long double FSdFact;
     long double FChanDiff;

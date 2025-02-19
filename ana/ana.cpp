@@ -53,6 +53,8 @@ int main(int argc, char **argv)
     int Start = 41000000;
     int Incr =    800000;
 
+    ana.SetCutoff(250);
+
     ana.StartUp(Start, Incr, 30);
 
     for(;;)

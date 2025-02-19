@@ -73,6 +73,22 @@ TAdcAna::~TAdcAna()
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::SetCutoff
+#
+#   Purpose....: Set cutoff
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::SetCutoff(int val)
+{
+    FCutOff = val;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::StartUp
 #
 #   Purpose....: Start channel
