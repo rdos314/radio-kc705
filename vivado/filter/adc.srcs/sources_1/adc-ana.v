@@ -31,7 +31,7 @@ module adc_ana (
 
   input wire              conf,
   input wire [29:0]       incr,
-  input wire [13:0]       count,
+  input wire [12:0]       count,
   input wire              active,
 
   input wire [13:0]       in_A0,
@@ -47,7 +47,6 @@ module adc_ana (
   output wire             overrun,
   
   output reg              report,
-  output reg [16:0]       amp,
 
   input wire              read,
   output wire [95:0]      data
@@ -456,7 +455,7 @@ begin : adc_ana_gen
     begin
       if (conf)
       begin
-        config_count <= count[12:0];
+        config_count <= count;
 
         config_div_wnd <= 1;
         config_init <= 0;
@@ -1215,7 +1214,6 @@ begin : adc_ana_gen
           if (adc_active)
           begin
             report <= 1;
-            amp <= b_amp_A + b_amp_B;
             amp_A <= b_amp_A;
             amp_B <= b_amp_B;
             phase_A <= b_phase_A - base_curr_phase;
@@ -1247,7 +1245,6 @@ begin : adc_ana_gen
             if (adc_active)
             begin
               report <= 1;
-              amp <= d_amp_A + d_amp_B;
               amp_A <= d_amp_A;
               amp_B <= d_amp_B;
               phase_A <= d_phase_A - delay_curr_phase;
