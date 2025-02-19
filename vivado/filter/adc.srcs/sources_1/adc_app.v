@@ -2152,17 +2152,17 @@ begin : adc_app
         freeze <= 0;
         time_req <= 11'b11111111111;
 
-        chan0_curr_time <= 0;
-        chan1_curr_time <= 0;
-        chan2_curr_time <= 0;
-        chan3_curr_time <= 0;
-        chan4_curr_time <= 0;
-        chan5_curr_time <= 0;
-        chan6_curr_time <= 0;
-        chan7_curr_time <= 0;
-        chan8_curr_time <= 0;
-        chan9_curr_time <= 0;
-        chan10_curr_time <= 0;
+        chan0_curr_time <= chan0_base;
+        chan1_curr_time <= chan1_base;
+        chan2_curr_time <= chan2_base;
+        chan3_curr_time <= chan3_base;
+        chan4_curr_time <= chan4_base;
+        chan5_curr_time <= chan5_base;
+        chan6_curr_time <= chan6_base;
+        chan7_curr_time <= chan7_base;
+        chan8_curr_time <= chan8_base;
+        chan9_curr_time <= chan9_base;
+        chan10_curr_time <= chan10_base;
 
         chan0_curr_size <= 0;
         chan1_curr_size <= 0;
