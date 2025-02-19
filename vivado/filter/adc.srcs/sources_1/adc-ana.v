@@ -266,6 +266,8 @@ module adc_ana (
   reg  [13:0]             out_B2;
   reg  [13:0]             out_B3;
 
+  reg  [16:0]             amp;
+
   wire                    b_report;
   wire [15:0]             b_amp_A;
   wire [15:0]             b_amp_B;
@@ -1214,6 +1216,7 @@ begin : adc_ana_gen
           if (adc_active)
           begin
             report <= 1;
+            amp <= b_amp_A + b_amp_B;
             amp_A <= b_amp_A;
             amp_B <= b_amp_B;
             phase_A <= b_phase_A - base_curr_phase;
@@ -1245,6 +1248,7 @@ begin : adc_ana_gen
             if (adc_active)
             begin
               report <= 1;
+              amp <= d_amp_A + d_amp_B;
               amp_A <= d_amp_A;
               amp_B <= d_amp_B;
               phase_A <= d_phase_A - delay_curr_phase;
