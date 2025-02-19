@@ -539,9 +539,6 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
     long double amp_fact;
     long double phase_fact;
     bool a_top;
-    long long sec;
-    int us;
-    TString str;
 
     outdata->Ns = indata->Time * 16 / 3;
     outdata->Freq = FCurrFreq;
@@ -605,6 +602,75 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::GetEntries
+#
+#   Purpose....: Get entries above the cutoff
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::GetEntries(struct TFilterData *data)
+{
+    int chan;
+    int count;
+    int size = 0;
+    int i;
+    long long time;
+    struct TFilterEntry *e;
+    struct TAdcAnaEntry *d = FCurrEntryArr;
+    struct TAdcAnaEntry *l;
+    struct TAdcAnaEntry *p;
+
+    FCurrEntryList = 0;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        time = data->Time + data->TimeArr[chan];
+        count = data->SizeArr[chan];
+        e = data->EntryArr[chan];
+
+        for (i = 0; i < count; i++)
+        {
+            if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
+            {
+                memcpy(&d->Data, e, sizeof(struct TFilterData));
+                d->Channel = chan;
+                d->Time = time + (i * FTimeArr[chan]) / 2;
+
+                l = FCurrEntryList;
+                p = 0;
+                while (l)
+                {
+                    if (l->Time > d->Time)
+                        break;
+                    else
+                    {
+                        p = l;
+                        l = l->List;
+                    }                            
+                }
+
+                if (p)
+                    p->List = d;
+                else
+                    FCurrEntryList = d;
+
+                d->List = l;
+
+                d++;                
+                size++;
+            }
+            e++;
+        }
+    }
+
+    return size;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::HandleData
 #
 #   Purpose....: Handle data
@@ -616,6 +682,8 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
 ##########################################################################*/
 bool TAdcAna::HandleData(struct TFilterData *data)
 {
+
+/*
     bool ok;
     long long diff;
 
@@ -644,7 +712,15 @@ bool TAdcAna::HandleData(struct TFilterData *data)
     if (ok)
         FillUpData(data);
 
-    return true;
+*/
+
+
+    FCurrEntryCount = GetEntries(data);
+
+    if (FCurrEntryCount)
+        return true;
+    else
+        return false;
 }
 
 /*##########################################################################

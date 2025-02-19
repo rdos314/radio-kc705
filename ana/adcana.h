@@ -48,6 +48,14 @@ struct TFilterData
     struct TFilterEntry *EntryArr[11];
 };
 
+struct TAdcAnaEntry
+{
+    long long Time;
+    int Channel;
+    struct TAdcAnaEntry *List;
+    struct TFilterData Data;
+};
+
 class TAdcAna : public TThread
 {
 public:
@@ -65,6 +73,9 @@ protected:
     long double CalcRelAmp(int chan);
     bool CalcAmp(struct TFilterData *data);
     void FillUpData(struct TFilterData *data);
+
+    int GetEntries(struct TFilterData *data);
+
     bool HandleData(struct TFilterData *data);
 
     virtual void Execute();
@@ -81,6 +92,10 @@ protected:
     long double FStartFreq;
 
     TAdcProc *FProc;
+
+    int FCurrEntryCount;
+    struct TAdcAnaEntry *FCurrEntryList;
+    struct TAdcAnaEntry FCurrEntryArr[512];
 
     int FOptChan;
     int FCurrFreq;
