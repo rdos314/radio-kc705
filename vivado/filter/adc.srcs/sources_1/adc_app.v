@@ -181,6 +181,7 @@ module adc_app (
 // rx domain
 
   reg  [63:0]             time_counter;
+  reg  [63:0]             curr_counter;
  
   reg  [10:0]             rx_req;
   reg  [10:0]             rx_init;
@@ -240,6 +241,13 @@ module adc_app (
   wire [95:0]             chan0_data;
 
   reg  [4:0]              chan0_curr_size;
+  reg  [15:0]             chan0_curr_time;
+
+  wire [15:0]             chan0_base
+
+  assign chan0_base[15:12] = 4'b1111;
+  assign chan0_base[11:0] = ~chan0_count[12:1];
+  
 
 // channel 1
 
@@ -251,6 +259,12 @@ module adc_app (
   wire [95:0]             chan1_data;
 
   reg  [4:0]              chan1_curr_size;
+  reg  [15:0]             chan1_curr_time;
+
+  wire [15:0]             chan1_base
+
+  assign chan1_base[15:12] = 4'b1111;
+  assign chan1_base[11:0] = ~chan1_count[12:1];
 
 // channel 2
 
@@ -262,6 +276,12 @@ module adc_app (
   wire [95:0]             chan2_data;
 
   reg  [4:0]              chan2_curr_size;
+  reg  [15:0]             chan2_curr_time;
+
+  wire [15:0]             chan2_base
+
+  assign chan2_base[15:12] = 4'b1111;
+  assign chan2_base[11:0] = ~chan2_count[12:1];
 
 // channel 3
 
@@ -273,6 +293,12 @@ module adc_app (
   wire [95:0]             chan3_data;
 
   reg  [4:0]              chan3_curr_size;
+  reg  [15:0]             chan3_curr_time;
+
+  wire [15:0]             chan3_base
+
+  assign chan3_base[15:12] = 4'b1111;
+  assign chan3_base[11:0] = ~chan3_count[12:1];
 
 // channel 4
 
@@ -284,6 +310,12 @@ module adc_app (
   wire [95:0]             chan4_data;
 
   reg  [4:0]              chan4_curr_size;
+  reg  [15:0]             chan4_curr_time;
+
+  wire [15:0]             chan4_base
+
+  assign chan4_base[15:12] = 4'b1111;
+  assign chan4_base[11:0] = ~chan4_count[12:1];
 
 // channel 5
 
@@ -295,6 +327,12 @@ module adc_app (
   wire [95:0]             chan5_data;
 
   reg  [4:0]              chan5_curr_size;
+  reg  [15:0]             chan0_curr_time;
+
+  wire [15:0]             chan5_base
+
+  assign chan5_base[15:12] = 4'b1111;
+  assign chan5_base[11:0] = ~chan5_count[12:1];
 
 // channel 6
 
@@ -306,6 +344,12 @@ module adc_app (
   wire [95:0]             chan6_data;
 
   reg  [4:0]              chan6_curr_size;
+  reg  [15:0]             chan6_curr_time;
+
+  wire [15:0]             chan6_base
+
+  assign chan6_base[15:12] = 4'b1111;
+  assign chan6_base[11:0] = ~chan6_count[12:1];
 
 // channel 7
 
@@ -317,6 +361,12 @@ module adc_app (
   wire [95:0]             chan7_data;
 
   reg  [4:0]              chan7_curr_size;
+  reg  [15:0]             chan7_curr_time;
+
+  wire [15:0]             chan7_base
+
+  assign chan7_base[15:12] = 4'b1111;
+  assign chan7_base[11:0] = ~chan7_count[12:1];
 
 // channel 8
 
@@ -328,6 +378,12 @@ module adc_app (
   wire [95:0]             chan8_data;
 
   reg  [4:0]              chan8_curr_size;
+  reg  [15:0]             chan8_curr_time;
+
+  wire [15:0]             chan8_base
+
+  assign chan8_base[15:12] = 4'b1111;
+  assign chan8_base[11:0] = ~chan8_count[12:1];
 
 // channel 9
 
@@ -339,6 +395,12 @@ module adc_app (
   wire [95:0]             chan9_data;
 
   reg  [4:0]              chan9_curr_size;
+  reg  [15:0]             chan9_curr_time;
+
+  wire [15:0]             chan9_base
+
+  assign chan9_base[15:12] = 4'b1111;
+  assign chan9_base[11:0] = ~chan9_count[12:1];
 
 // channel 10
 
@@ -350,6 +412,12 @@ module adc_app (
   wire [95:0]             chan10_data;
 
   reg  [4:0]              chan10_curr_size;
+  reg  [15:0]             chan10_curr_time;
+
+  wire [15:0]             chan10_base
+
+  assign chan10_base[15:12] = 4'b1111;
+  assign chan10_base[11:0] = ~chan10_count[12:1];
 
 // clock domain crossings
 
@@ -1930,6 +1998,8 @@ begin : adc_app
       begin
         if (remain_size < curr_size)
         begin
+          time_req <= ~notify;
+
           chan0_curr_size <= notify[0];
           chan1_curr_size <= notify[1];
           chan2_curr_size <= notify[2];
@@ -1942,60 +2012,17 @@ begin : adc_app
           chan9_curr_size <= notify[9];
           chan10_curr_size <= notify[10];
 
-          if (notify[0])
-            chan0_time <= time_counter[15:0];
-          else
-            time_req[0] <= 1;
-
-          if (notify[1])
-            chan1_time <= time_counter[15:0];
-          else
-            time_req[1] <= 1;
-
-          if (notify[2])
-            chan2_time <= time_counter[15:0];
-          else
-            time_req[2] <= 1;
-
-          if (notify[3])
-            chan3_time <= time_counter[15:0];
-          else
-            time_req[3] <= 1;
-
-          if (notify[4])
-            chan4_time <= time_counter[15:0];
-          else
-            time_req[4] <= 1;
-
-          if (notify[5])
-            chan5_time <= time_counter[15:0];
-          else
-            time_req[5] <= 1;
-
-          if (notify[6])
-            chan6_time <= time_counter[15:0];
-          else
-            time_req[6] <= 1;
-
-          if (notify[7])
-            chan7_time <= time_counter[15:0];
-          else
-            time_req[7] <= 1;
-
-          if (notify[8])
-            chan8_time <= time_counter[15:0];
-          else
-            time_req[8] <= 1;
-
-          if (notify[9])
-            chan9_time <= time_counter[15:0];
-          else
-            time_req[9] <= 1;
-
-          if (notify[10])
-            chan10_time <= time_counter[15:0];
-          else
-            time_req[10] <= 1;
+          chan0_curr_time <= chan0_base;
+          chan1_curr_time <= chan1_base;
+          chan2_curr_time <= chan2_base;
+          chan3_curr_time <= chan3_base;
+          chan4_curr_time <= chan4_base;
+          chan5_curr_time <= chan5_base;
+          chan6_curr_time <= chan6_base;
+          chan7_curr_time <= chan7_base;
+          chan8_curr_time <= chan8_base;
+          chan9_curr_time <= chan9_base;
+          chan10_curr_time <= chan10_base;
 
           chan0_size <= chan0_curr_size;
           chan1_size <= chan1_curr_size;
@@ -2008,6 +2035,18 @@ begin : adc_app
           chan8_size <= chan8_curr_size;
           chan9_size <= chan9_curr_size;
           chan10_size <= chan10_curr_size;
+
+          chan0_time <= chan0_curr_time;
+          chan1_time <= chan1_curr_time;
+          chan2_time <= chan2_curr_time;
+          chan3_time <= chan3_curr_time;
+          chan4_time <= chan4_curr_time;
+          chan5_time <= chan5_curr_time;
+          chan6_time <= chan6_curr_time;
+          chan7_time <= chan7_curr_time;
+          chan8_time <= chan8_curr_time;
+          chan9_time <= chan9_curr_time;
+          chan10_time <= chan10_curr_time;
 
           remain_size <= 162 - curr_size;          
           freeze <= 1;
@@ -2026,70 +2065,81 @@ begin : adc_app
           chan9_curr_size <= chan9_curr_size + notify[9];
           chan10_curr_size <= chan10_curr_size + notify[10];
 
-          if (time_req[0] & notify[0])
+          if (time_req[0])
           begin
-            chan0_time <= time_counter[15:0];
-            time_req[0] <= 0;
-          end
-    
-          if (time_req[1] & notify[1])
-          begin
-            chan1_time <= time_counter[15:0];
-            time_req[1] <= 0;
+            chan0_curr_time <= chan0_curr_time + 1;
+            if (notify[0])
+              time_req[0] <= 0;
           end
 
-          if (time_req[2] & notify[2])
+          if (time_req[1])
           begin
-            chan2_time <= time_counter[15:0];
-            time_req[2] <= 0;
+            chan1_curr_time <= chan1_curr_time + 1;
+            if (notify[1])
+              time_req[1] <= 0;
           end
 
-          if (time_req[3] & notify[3])
+          if (time_req[2])
           begin
-            chan3_time <= time_counter[15:0];
-            time_req[3] <= 0;
+            chan2_curr_time <= chan2_curr_time + 1;
+            if (notify[2])
+              time_req[2] <= 0;
           end
 
-          if (time_req[4] & notify[4])
+          if (time_req[3])
           begin
-            chan4_time <= time_counter[15:0];
-            time_req[4] <= 0;
+            chan3_curr_time <= chan3_curr_time + 1;
+            if (notify[3])
+              time_req[3] <= 0;
           end
 
-          if (time_req[5] & notify[5])
+          if (time_req[4])
           begin
-            chan5_time <= time_counter[15:0];
-            time_req[5] <= 0;
+            chan4_curr_time <= chan4_curr_time + 1;
+            if (notify[4])
+              time_req[4] <= 0;
           end
 
-          if (time_req[6] & notify[6])
+          if (time_req[5])
           begin
-            chan6_time <= time_counter[15:0];
-            time_req[6] <= 0;
+            chan5_curr_time <= chan5_curr_time + 1;
+            if (notify[5])
+              time_req[5] <= 0;
           end
 
-          if (time_req[7] & notify[7])
+          if (time_req[6])
           begin
-            chan7_time <= time_counter[15:0];
-            time_req[7] <= 0;
+            chan6_curr_time <= chan6_curr_time + 1;
+            if (notify[6])
+              time_req[6] <= 0;
           end
 
-          if (time_req[8] & notify[8])
+          if (time_req[7])
           begin
-            chan8_time <= time_counter[15:0];
-            time_req[8] <= 0;
+            chan7_curr_time <= chan7_curr_time + 1;
+            if (notify[7])
+              time_req[7] <= 0;
           end
 
-          if (time_req[9] & notify[9])
+          if (time_req[8])
           begin
-            chan9_time <= time_counter[15:0];
-            time_req[9] <= 0;
+            chan8_curr_time <= chan8_curr_time + 1;
+            if (notify[8])
+              time_req[8] <= 0;
           end
 
-          if (time_req[10] & notify[10])
+          if (time_req[9])
           begin
-            chan10_time <= time_counter[15:0];
-            time_req[10] <= 0;
+            chan9_curr_time <= chan9_curr_time + 1;
+            if (notify[9])
+              time_req[9] <= 0;
+          end
+
+          if (time_req[10])
+          begin
+            chan10_curr_time <= chan10_curr_time + 1;
+            if (notify[10])
+              time_req[10] <= 0;
           end
 
           remain_size <= remain_size - curr_size;          
@@ -2101,6 +2151,19 @@ begin : adc_app
         remain_size <= 162;
         freeze <= 0;
         time_req <= 11'b11111111111;
+
+        chan0_curr_time <= 0;
+        chan1_curr_time <= 0;
+        chan2_curr_time <= 0;
+        chan3_curr_time <= 0;
+        chan4_curr_time <= 0;
+        chan5_curr_time <= 0;
+        chan6_curr_time <= 0;
+        chan7_curr_time <= 0;
+        chan8_curr_time <= 0;
+        chan9_curr_time <= 0;
+        chan10_curr_time <= 0;
+
         chan0_curr_size <= 0;
         chan1_curr_size <= 0;
         chan2_curr_size <= 0;
@@ -2184,11 +2247,13 @@ begin : adc_app
       fifo_wr <= 0;
       read_raw <= 0;
       proc_raw <= 0;
+      curr_counter <= time_counter;
 
       if (freeze)
         proc_data <= 1;
       else
         proc_data <= 0;
+
     end
     else
     begin
@@ -2244,7 +2309,7 @@ begin : adc_app
           case (data_pos[8:2])
             0 :
               begin
-                fifo_in[63:0] <= time_counter;
+                fifo_in[63:0] <= curr_counter;
                 fifo_in[68:64] <= chan0_size;
                 fifo_in[79:69] <= 0;
                 fifo_in[84:80] <= chan1_size;
