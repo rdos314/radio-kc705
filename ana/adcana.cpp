@@ -637,7 +637,7 @@ int TAdcAna::GetEntries(struct TFilterData *data)
             {
                 memcpy(&d->Data, e, sizeof(struct TFilterData));
                 d->Channel = chan;
-                d->Time = time + (i * FTimeArr[chan]) / 2;
+                d->Time = time + (i * FTimeArr[chan]) / 8;
 
                 l = FCurrEntryList;
                 p = 0;
@@ -649,7 +649,7 @@ int TAdcAna::GetEntries(struct TFilterData *data)
                     {
                         p = l;
                         l = l->List;
-                    }                            
+                    }
                 }
 
                 if (p)
@@ -659,7 +659,7 @@ int TAdcAna::GetEntries(struct TFilterData *data)
 
                 d->List = l;
 
-                d++;                
+                d++;
                 size++;
             }
             e++;

@@ -245,8 +245,8 @@ module adc_app (
 
   wire [15:0]             chan0_base;
 
-  assign chan0_base[15:12] = 4'b1111;
-  assign chan0_base[11:0] = ~chan0_count[12:1];
+  assign chan0_base[15:10] = 6'b111111;
+  assign chan0_base[9:0] = ~chan0_count[12:3];
   
 
 // channel 1
@@ -263,8 +263,8 @@ module adc_app (
 
   wire [15:0]             chan1_base;
 
-  assign chan1_base[15:12] = 4'b1111;
-  assign chan1_base[11:0] = ~chan1_count[12:1];
+  assign chan1_base[15:10] = 6'b111111;
+  assign chan1_base[9:0] = ~chan1_count[12:3];
 
 // channel 2
 
@@ -280,8 +280,8 @@ module adc_app (
 
   wire [15:0]             chan2_base;
 
-  assign chan2_base[15:12] = 4'b1111;
-  assign chan2_base[11:0] = ~chan2_count[12:1];
+  assign chan2_base[15:10] = 6'b111111;
+  assign chan2_base[9:0] = ~chan2_count[12:3];
 
 // channel 3
 
@@ -297,8 +297,8 @@ module adc_app (
 
   wire [15:0]             chan3_base;
 
-  assign chan3_base[15:12] = 4'b1111;
-  assign chan3_base[11:0] = ~chan3_count[12:1];
+  assign chan3_base[15:10] = 6'b111111;
+  assign chan3_base[9:0] = ~chan3_count[12:3];
 
 // channel 4
 
@@ -314,8 +314,8 @@ module adc_app (
 
   wire [15:0]             chan4_base;
 
-  assign chan4_base[15:12] = 4'b1111;
-  assign chan4_base[11:0] = ~chan4_count[12:1];
+  assign chan4_base[15:10] = 6'b111111;
+  assign chan4_base[9:0] = ~chan4_count[12:3];
 
 // channel 5
 
@@ -327,12 +327,12 @@ module adc_app (
   wire [95:0]             chan5_data;
 
   reg  [4:0]              chan5_curr_size;
-  reg  [15:0]             chan0_curr_time;
+  reg  [15:0]             chan5_curr_time;
 
   wire [15:0]             chan5_base;
 
-  assign chan5_base[15:12] = 4'b1111;
-  assign chan5_base[11:0] = ~chan5_count[12:1];
+  assign chan5_base[15:10] = 6'b111111;
+  assign chan5_base[9:0] = ~chan5_count[12:3];
 
 // channel 6
 
@@ -348,8 +348,8 @@ module adc_app (
 
   wire [15:0]             chan6_base;
 
-  assign chan6_base[15:12] = 4'b1111;
-  assign chan6_base[11:0] = ~chan6_count[12:1];
+  assign chan6_base[15:10] = 6'b111111;
+  assign chan6_base[9:0] = ~chan6_count[12:3];
 
 // channel 7
 
@@ -365,8 +365,8 @@ module adc_app (
 
   wire [15:0]             chan7_base;
 
-  assign chan7_base[15:12] = 4'b1111;
-  assign chan7_base[11:0] = ~chan7_count[12:1];
+  assign chan7_base[15:10] = 6'b111111;
+  assign chan7_base[9:0] = ~chan7_count[12:3];
 
 // channel 8
 
@@ -382,8 +382,8 @@ module adc_app (
 
   wire [15:0]             chan8_base;
 
-  assign chan8_base[15:12] = 4'b1111;
-  assign chan8_base[11:0] = ~chan8_count[12:1];
+  assign chan8_base[15:10] = 6'b111111;
+  assign chan8_base[9:0] = ~chan8_count[12:3];
 
 // channel 9
 
@@ -399,8 +399,8 @@ module adc_app (
 
   wire [15:0]             chan9_base;
 
-  assign chan9_base[15:12] = 4'b1111;
-  assign chan9_base[11:0] = ~chan9_count[12:1];
+  assign chan9_base[15:10] = 6'b111111;
+  assign chan9_base[9:0] = ~chan9_count[12:3];
 
 // channel 10
 
@@ -416,8 +416,8 @@ module adc_app (
 
   wire [15:0]             chan10_base;
 
-  assign chan10_base[15:12] = 4'b1111;
-  assign chan10_base[11:0] = ~chan10_count[12:1];
+  assign chan10_base[15:10] = 6'b111111;
+  assign chan10_base[9:0] = ~chan10_count[12:3];
 
 // clock domain crossings
 
