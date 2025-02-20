@@ -49,8 +49,8 @@ int main(int argc, char **argv)
 {
     TAdcRaw raw;
     TAdcAna ana(0, &raw);
-    int Start = 41000000;
-    int Incr =    800000;
+    int Start = 40000000;
+    int Incr =   1000000;
 
     ana.SetCutoff(250);
 

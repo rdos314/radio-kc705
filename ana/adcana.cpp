@@ -159,7 +159,7 @@ void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata
             rel_time = base_time + (i * FTimeArr[chan]) / 8;
 
             if (rel_time >= 0)
-            {        
+            {
                 if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
                 {
                     memcpy(&d->Data, e, sizeof(struct TFilterEntry));
@@ -193,11 +193,8 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
     int count;
     int base_time;
     int diff_time;
-    int rel_time;
     struct TFilterEntry *e;
     struct TAdcRawEntry *d;
-
-    outdata->Time = indata->Time;
 
     for (chan = 0; chan < 11; chan++)
     {
@@ -207,16 +204,17 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
         if (count)
         {
             if (base_time < 0)
-            {        
+            {
+                e = indata->EntryArr[chan];
+
                 if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
                 {
-                    e = indata->EntryArr[chan];
                     d = outdata->EntryPtr[chan];
                     d += outdata->SizeArr[chan];
 
                     memcpy(&d->Data, e, sizeof(struct TFilterEntry));
                     diff_time = (int)(indata->Time - outdata->Time);
-                    d->DiffTime = diff_time + rel_time;
+                    d->DiffTime = diff_time + base_time;
                     outdata->SizeArr[chan]++;
                 }
             }
@@ -244,7 +242,7 @@ struct TAdcRawData *TAdcAna::CheckPost(struct TAdcRawData *outdata)
     for (i = 0; i < 11; i++)
         count += outdata->SizeArr[i];
 
-    if (count)
+    if (count >= 3)
     {
        FRaw->Post();
        res = FRaw->Get();
