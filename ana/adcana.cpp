@@ -32,6 +32,7 @@
 #include <string.h>
 #include <math.h>
 #include "str.h"
+#include "adcraw.h"
 #include "adcana.h"
 #include "base.h"
 
@@ -48,12 +49,11 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAna::TAdcAna(int device, TAdcProc *proc)
+TAdcAna::TAdcAna(int device, TAdcRaw *raw)
 {
     FDevice = device;
-    FProc = proc;
+    FRaw = raw;
     FCurrAna = 0;
-    FPendAna = 0;
 }
 
 /*##########################################################################
@@ -120,6 +120,166 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     Start("Adc IRQ", 0x4000);
 }
+
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::GetData
+#
+#   Purpose....: Get data entries
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcAna::GetData(struct TFilterData *indata1, struct TFilterData *indata2, struct TAdcRawData *outdata)
+{
+    int chan;
+    int count;
+    int size;
+    int entries = 0;
+    int i;
+    int base_time;
+    int diff_time;
+    int rel_time;
+    struct TFilterEntry *e;
+    struct TAdcRawEntry *d = outdata->EntryArr;
+
+    outdata->Time = indata1->Time;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        base_time = indata1->TimeArr[chan];
+        count = indata1->SizeArr[chan];
+        e = indata1->EntryArr[chan];
+        size = 0;
+
+        outdata->EntryPtr[chan] = d;
+
+        for (i = 0; i < count; i++)
+        {
+            rel_time = base_time + (i * FTimeArr[chan]) / 8;
+
+            if (rel_time >= 0)
+            {        
+                if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
+                {
+                    memcpy(&d->Data, e, sizeof(struct TFilterEntry));
+                    d->DiffTime = rel_time;
+                    d++;
+                    size++;
+                    entries++;
+                }
+            }
+            e++;
+        }
+
+        diff_time = (int)(indata2->Time - indata1->Time);
+        base_time = indata2->TimeArr[chan];
+        count = indata2->SizeArr[chan];
+        e = indata2->EntryArr[chan];
+        size = 0;
+
+        for (i = 0; i < count; i++)
+        {
+            rel_time = base_time + (i * FTimeArr[chan]) / 8;
+
+            if (rel_time < 0)
+            {        
+                if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
+                {
+                    memcpy(&d->Data, e, sizeof(struct TFilterEntry));
+                    d->DiffTime = diff_time + rel_time;
+                    d++;
+                    size++;
+                    entries++;
+                }
+                e++;
+            }
+            else
+                break;
+
+        }
+
+        outdata->SizeArr[chan] = size;
+
+    }
+
+    return entries;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcAna::HandleData(struct TFilterData *data1, struct TFilterData *data2)
+{
+    int count;
+
+    if (!FCurrAna)
+    {
+        FCurrAna = FRaw->Get();
+        if (!FCurrAna)
+            return false;
+    }
+
+    count = GetData(data1, data2, FCurrAna);
+
+    if (count)
+    {
+       FRaw->Post();
+       FCurrAna = 0;
+    }
+
+    return true;
+
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Execute
+#
+#   Purpose....: Execute
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Execute()
+{
+    struct TFilterData *pdata = 0;
+    struct TFilterData *cdata;
+
+    RdosMoveToNewCore();
+
+    RdosStartAdcFreq(0);
+
+    for (;;)
+    {
+        cdata = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+
+        if (pdata)
+            if (!HandleData(pdata, cdata))
+                break;
+
+        pdata = cdata;
+    }
+}
+
+
+// this is only here for reference!
+
+
+
 
 /*##########################################################################
 #
@@ -424,12 +584,18 @@ bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
 ##########################################################################*/
 long double TAdcAna::CalcRelAmp(int chan)
 {
+/*
+
     long double q;
     long double f = (long double)chan * FChanDiff + FStartFreq;
 
     q = FSdFact * (f - (long double)FCurrFreq) / f;
     q = exp(-q*q);
     return q;
+
+*/
+
+    return 0;
 }
 
 /*##########################################################################
@@ -526,6 +692,8 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 ##########################################################################*/
 void TAdcAna::FillUpData(struct TFilterData *indata)
 {
+/*
+
     struct TAnaData *outdata = FCurrAna;
     struct TFilterEntry *ein;
     struct TAnaEntry *eout;
@@ -598,155 +766,6 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
 
     FPendAna = outdata;
     FCurrAna = 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::GetEntries
-#
-#   Purpose....: Get entries above the cutoff
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TAdcAna::GetEntries(struct TFilterData *data)
-{
-    int chan;
-    int count;
-    int size = 0;
-    int i;
-    long long time;
-    struct TFilterEntry *e;
-    struct TAdcAnaEntry *d = FCurrEntryArr;
-    struct TAdcAnaEntry *l;
-    struct TAdcAnaEntry *p;
-
-    FCurrEntryList = 0;
-
-    for (chan = 0; chan < 11; chan++)
-    {
-        time = data->Time + data->TimeArr[chan];
-        count = data->SizeArr[chan];
-        e = data->EntryArr[chan];
-
-        for (i = 0; i < count; i++)
-        {
-            if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
-            {
-                memcpy(&d->Data, e, sizeof(struct TFilterData));
-                d->Channel = chan;
-                d->Time = time + (i * FTimeArr[chan]) / 8;
-
-                l = FCurrEntryList;
-                p = 0;
-                while (l)
-                {
-                    if (l->Time > d->Time)
-                        break;
-                    else
-                    {
-                        p = l;
-                        l = l->List;
-                    }
-                }
-
-                if (p)
-                    p->List = d;
-                else
-                    FCurrEntryList = d;
-
-                d->List = l;
-
-                d++;
-                size++;
-            }
-            e++;
-        }
-    }
-
-    return size;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::HandleData
-#
-#   Purpose....: Handle data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TAdcAna::HandleData(struct TFilterData *data)
-{
-
-/*
-    bool ok;
-    long long diff;
-
-    if (FPendAna)
-    {
-       diff = data->Time * 16 / 3 - FPendAna->Ns;
-       FPendAna->Duration = (int)diff;
-       FProc->Post();
-       FPendAna = 0;
-    }
-
-    if (!FCurrAna)
-    {
-        FCurrAna = FProc->Get();
-        if (!FCurrAna)
-            return false;
-    }
-
-    if (FPeriods >= 50)
-        ok = GetMultiOptChan(data);
-    else
-        ok = GetOptChan(data);
-
-    if (ok)
-        ok = CalcAmp(data);
-    if (ok)
-        FillUpData(data);
 
 */
-
-
-    FCurrEntryCount = GetEntries(data);
-
-    if (FCurrEntryCount)
-        return true;
-    else
-        return false;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcAna::Execute
-#
-#   Purpose....: Execute
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::Execute()
-{
-    struct TFilterData *data;
-
-    RdosMoveToNewCore();
-
-    RdosStartAdcFreq(0);
-
-    for (;;)
-    {
-        data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        if (!HandleData(data))
-            break;
-    }
-
 }

@@ -33,25 +33,20 @@
 #include "section.h"
 #include "file.h"
 
-#define ANA_COUNT       512
+#define ANA_COUNT       1024
 
-struct TAnaEntry
+struct TAdcRawEntry
 {
-    short int Amp;
-    short int AmpError;
-    short int Distance;
-    int Freq[2];
+    int DiffTime;
+    struct TFilterEntry Data;
 };
 
-struct TAnaData
+struct TAdcRawData
 {
-    long long Ns;
-    int Duration;
-    int Freq;
-    int Amp[2];
-    int LevelError;
-    int Count;
-    struct TAnaEntry EntryArr[32];
+    long long Time;
+    int SizeArr[11];
+    struct TAdcRawEntry *EntryPtr[11];
+    struct TAdcRawEntry EntryArr[200];
 };
 
 class TAdcProc : public TThread

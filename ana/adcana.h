@@ -30,7 +30,8 @@
 
 #include "thread.h"
 #include "sigdev.h"
-#include "adcproc.h"
+
+struct TAdcRaw;
 
 struct TFilterEntry
 {
@@ -48,35 +49,18 @@ struct TFilterData
     struct TFilterEntry *EntryArr[11];
 };
 
-struct TAdcAnaEntry
-{
-    long long Time;
-    int Channel;
-    struct TAdcAnaEntry *List;
-    struct TFilterData Data;
-};
-
 class TAdcAna : public TThread
 {
 public:
-    TAdcAna(int device, TAdcProc *proc);
+    TAdcAna(int device, struct TAdcRaw *raw);
     virtual ~TAdcAna();
 
     void SetCutoff(int val);
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    int GetPhase(int chan, struct TFilterData *data);
-    int GetMultiPhase(int chan, struct TFilterData *data);
-    bool GetOptChan(struct TFilterData *data);
-    bool GetMultiOptChan(struct TFilterData *data);
-    long double CalcRelAmp(int chan);
-    bool CalcAmp(struct TFilterData *data);
-    void FillUpData(struct TFilterData *data);
-
-    int GetEntries(struct TFilterData *data);
-
-    bool HandleData(struct TFilterData *data);
+    int GetData(struct TFilterData *data1, struct TFilterData *data2, struct TAdcRawData *outdata);
+    bool HandleData(struct TFilterData *data1, struct TFilterData *data2);
 
     virtual void Execute();
 
@@ -91,19 +75,22 @@ protected:
     long double FChanDiff;
     long double FStartFreq;
 
-    TAdcProc *FProc;
+    TAdcRaw *FRaw;
+    struct TAdcRawData *FCurrAna;
 
-    int FCurrEntryCount;
-    struct TAdcAnaEntry *FCurrEntryList;
-    struct TAdcAnaEntry FCurrEntryArr[512];
 
-    int FOptChan;
-    int FCurrFreq;
-    long double FCurrAmpComp;
-    int FCurrAmp[2];
-    int FLevelError;
-    TAnaData *FCurrAna;
-    TAnaData *FPendAna;
+private:
+// only for reference!
+
+    int GetPhase(int chan, struct TFilterData *data);
+    int GetMultiPhase(int chan, struct TFilterData *data);
+    bool GetOptChan(struct TFilterData *data);
+    bool GetMultiOptChan(struct TFilterData *data);
+    long double CalcRelAmp(int chan);
+    bool CalcAmp(struct TFilterData *data);
+    void FillUpData(struct TFilterData *data);
+
+
 
 };
 

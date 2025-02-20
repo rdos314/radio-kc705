@@ -31,13 +31,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "str.h"
 #include "adcraw.h"
-#include "adcfreq.h"
-#include "adcana.h"
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::TAdcRawChan
+#   Name       : TAdcRaw::TAdcRaw
 #
 #   Purpose....: Constructor
 #
@@ -46,25 +45,23 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
+TAdcRaw::TAdcRaw()
+ : FLogFile("c:/ana/log.txt", 0)
 {
-    char str[40];
+    int i;
 
-    Freq = freq;
-    Periods = periods;
+    FReadIndex = 0;
+    FWriteIndex = 0;
 
-    FStarted = false;
-    FSynced = false;
+    for (i = 0; i < ANA_COUNT; i++)
+        FDataArr[i] = (struct TAdcRawData *)malloc(sizeof(struct TAdcRawData));
 
-    FChan = chan;
-
-    sprintf(str, "Adc Raw %d", chan);
-    Start(str, 0x4000);
+    Start("Adc Raw", 0x4000);
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::~TAdcRawChan
+#   Name       : TAdcRaw::~TAdcRaw
 #
 #   Purpose....: Destructor
 #
@@ -73,105 +70,103 @@ TAdcRawChan::TAdcRawChan(int chan, int freq, int periods)
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcRawChan::~TAdcRawChan()
-{
-    while (IsRunning())
-        RdosWaitMilli(25);
-
-    if (FChan >= 0)
-        RdosCloseAdcChannel(FChan);
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::StartUp
-#
-#   Purpose....: Startup data collection
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::StartUp(long long pos)
-{
-    FStartTime = pos;
-    FStarted = true;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::PeekTime
-#
-#   Purpose....: Peek current time
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-long long TAdcRawChan::PeekTime()
-{
-    return FCurrTime;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcRawChan::GetTimebase
-#
-#   Purpose....: Get time-base
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcRawChan::GetTimebase()
+TAdcRaw::~TAdcRaw()
 {
     int i;
-    long long prev = FCurrTime;
-    long long curr;
-    int diff;
-    int sum;
 
-    sum = 0;
-
-    for (i = 0; i < 256; i++)
-    {
-        RdosReadAdcChannel(FChan, &FCurrTime);
-        diff = (int)(FCurrTime - prev);
-        sum += diff;
-        prev = FCurrTime;
-    }
-
-    FTimeIncr = sum / 65536;
-    FTimeRest = sum % 65536;
-
-    sum = 0;
-    FCurrRest = 0;
-
-    for (i = 0; i < 256; i++)
-    {
-        RdosReadAdcChannel(FChan, &curr);
-
-        FCurrTime += 256 * FTimeIncr;
-        FCurrRest += 256 * FTimeRest;
-        while (FCurrRest >= 65536)
-        {
-            FCurrTime++;
-            FCurrRest -= 65536;
-        }
-
-        diff = (int)(curr - FCurrTime);
-        sum += diff;
-    }
-
-    FCurrTime += sum / 256;
+    for (i = 0; i < ANA_COUNT; i++)
+        free(FDataArr[i]);
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcRawChan::Execute
+#   Name       : TAdcRaw::Get
+#
+#   Purpose....: Get data entry
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+struct TAdcRawData *TAdcRaw::Get()
+{
+    int next = (FWriteIndex + 1) % ANA_COUNT;
+
+    if (next == FReadIndex)
+        return 0;
+    else
+        return FDataArr[FWriteIndex];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRaw::Post
+#
+#   Purpose....: Post data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRaw::Post()
+{
+    int next = (FWriteIndex + 1) % ANA_COUNT;
+
+    if (FReadIndex == FWriteIndex)
+    {
+        FWriteIndex = next;
+        FSigDev.Signal();
+    }
+    else
+        FWriteIndex = next;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRaw::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcRaw::HandleData(struct TAdcRawData *data)
+{
+    TString str;
+    int i;
+    int count;
+    int chan;
+    struct TAdcRawEntry *e;
+
+    str.printf("%lld: \r\n", data->Time);
+    FLogFile.Write(str.GetData(), str.GetSize());
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        count = data->SizeArr[chan];
+
+        if (count)
+        {
+            e = data->EntryPtr[chan];
+
+            for (i = 0; i < count; i++)
+            {
+                str.printf("  %d: %d %d/%d\r\n", chan, e->DiffTime, e->Data.Amp[0], e->Data.Amp[1]);
+                FLogFile.Write(str.GetData(), str.GetSize());
+
+                e++;
+            }
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcRaw::Execute
 #
 #   Purpose....: Execute
 #
@@ -180,72 +175,22 @@ void TAdcRawChan::GetTimebase()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRawChan::Execute()
+void TAdcRaw::Execute()
 {
-    bool ok = true;
-    int i, j;
-    long long curr;
-    int diff;
-    int sum;
-    struct TAdcData *data;
-    long long count = 0;
+    struct TAdcRawData *data;
 
     RdosMoveToNewCore();
 
-    if (!RdosOpenAdcChannel(FChan, Freq, Periods))
+    for (;;)
     {
-        FChan = -1;
-        return;
-    }
-
-    RdosStartAdcChannel(FChan);
-
-    while (!FStarted)
-        RdosReadAdcChannel(FChan, &FCurrTime);
-
-    GetTimebase();
-
-    while (FStarted)
-    {
-        sum = 0;
-
-        for (i = 0; i < 256 && FStarted; i++)
+        if (FReadIndex == FWriteIndex)
+            FSigDev.WaitForever();
+        else
         {
-            data = (struct TAdcData *)RdosReadAdcChannel(FChan, &curr);
-
-            for (j = 0; j < 256 && FStarted; j++)
-            {
-                if (FSynced)
-                {
-                    FStarted = WriteRaw(FChan, FCurrTime, data);
-                }
-                else
-                {
-                    if (FCurrTime > FStartTime)
-                        FSynced = true;
-                }
-
-                FCurrTime += FTimeIncr;
-                FCurrRest += FTimeRest;
-                if (FCurrRest >= 65536)
-                {
-                    FCurrTime++;
-                    FCurrRest -= 65536;
-                }
-
-                data++;
-                count++;
-            }
-
-            diff = (int)(curr - FCurrTime);
-            sum += diff;
+            data = FDataArr[FReadIndex];
+            HandleData(data);
+            FReadIndex = (FReadIndex + 1) % ANA_COUNT;
         }
-
-        diff = sum / 256;
-        if (diff < 0)
-            FCurrTime--;
-
-        if (diff > 0)
-            FCurrTime++;
     }
+
 }

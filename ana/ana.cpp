@@ -33,7 +33,6 @@
 #include "rdos.h"
 #include "adcraw.h"
 #include "adcana.h"
-#include "adcproc.h"
 
 /*##########################################################################
 #
@@ -48,8 +47,8 @@
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    TAdcProc proc;
-    TAdcAna ana(0, &proc);
+    TAdcRaw raw;
+    TAdcAna ana(0, &raw);
     int Start = 41000000;
     int Incr =    800000;
 

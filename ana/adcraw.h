@@ -30,33 +30,45 @@
 
 #include "thread.h"
 #include "sigdev.h"
+#include "adcana.h"
 
-class TAdcRawChan : public TThread
+#define ANA_COUNT       1024
+
+struct TAdcRawEntry
+{
+    int DiffTime;
+    struct TFilterEntry Data;
+};
+
+struct TAdcRawData
+{
+    long long Time;
+    int SizeArr[11];
+    struct TAdcRawEntry *EntryPtr[11];
+    struct TAdcRawEntry EntryArr[200];
+};
+
+class TAdcRaw : public TThread
 {
 public:
-    TAdcRawChan(int chan, int freq, int periods);
-    virtual ~TAdcRawChan();
+    TAdcRaw();
+    virtual ~TAdcRaw();
 
-    long long PeekTime();
-    void StartUp(long long pos);
-
-    int Freq;
-    int Periods;
+    struct TAdcRawData *Get();
+    void Post();
 
 protected:
+    void HandleData(struct TAdcRawData *data);
     virtual void Execute();
 
-    void GetTimebase();
+    TFile FLogFile;
 
-    int FChan;
-    bool FStarted;
-    bool FSynced;
+    int FReadIndex;
+    int FWriteIndex;
+    struct TAdcRawData *FDataArr[ANA_COUNT];
 
-    long long FStartTime;
-    long long FCurrTime;
-    int FCurrRest;
-    int FTimeIncr;
-    int FTimeRest;
+    TSignalDevice FSigDev;
+
 };
 
 #endif
