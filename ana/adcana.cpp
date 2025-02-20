@@ -53,7 +53,6 @@ TAdcAna::TAdcAna(int device, TAdcRaw *raw)
 {
     FDevice = device;
     FRaw = raw;
-    FCurrAna = 0;
 }
 
 /*##########################################################################
@@ -124,35 +123,33 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::GetData
+#   Name       : TAdcAna::HandleBase
 #
-#   Purpose....: Get data entries
+#   Purpose....: Handle base data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TAdcAna::GetData(struct TFilterData *indata1, struct TFilterData *indata2, struct TAdcRawData *outdata)
+void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata)
 {
     int chan;
     int count;
     int size;
-    int entries = 0;
     int i;
     int base_time;
-    int diff_time;
     int rel_time;
     struct TFilterEntry *e;
     struct TAdcRawEntry *d = outdata->EntryArr;
 
-    outdata->Time = indata1->Time;
+    outdata->Time = indata->Time;
 
     for (chan = 0; chan < 11; chan++)
     {
-        base_time = indata1->TimeArr[chan];
-        count = indata1->SizeArr[chan];
-        e = indata1->EntryArr[chan];
+        base_time = indata->TimeArr[chan];
+        count = indata->SizeArr[chan];
+        e = indata->EntryArr[chan];
         size = 0;
 
         outdata->EntryPtr[chan] = d;
@@ -169,78 +166,91 @@ int TAdcAna::GetData(struct TFilterData *indata1, struct TFilterData *indata2, s
                     d->DiffTime = rel_time;
                     d++;
                     size++;
-                    entries++;
                 }
             }
             e++;
         }
 
-        diff_time = (int)(indata2->Time - indata1->Time);
-        base_time = indata2->TimeArr[chan];
-        count = indata2->SizeArr[chan];
-        e = indata2->EntryArr[chan];
-        size = 0;
-
-        for (i = 0; i < count; i++)
-        {
-            rel_time = base_time + (i * FTimeArr[chan]) / 8;
-
-            if (rel_time < 0)
-            {        
-                if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
-                {
-                    memcpy(&d->Data, e, sizeof(struct TFilterEntry));
-                    d->DiffTime = diff_time + rel_time;
-                    d++;
-                    size++;
-                    entries++;
-                }
-                e++;
-            }
-            else
-                break;
-
-        }
-
+        d++;
         outdata->SizeArr[chan] = size;
-
     }
-
-    return entries;
 }
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::HandleData
+#   Name       : TAdcAna::HandleExt
 #
-#   Purpose....: Handle data
+#   Purpose....: Handle ext data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-bool TAdcAna::HandleData(struct TFilterData *data1, struct TFilterData *data2)
+void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
 {
+    int chan;
     int count;
+    int base_time;
+    int diff_time;
+    int rel_time;
+    struct TFilterEntry *e;
+    struct TAdcRawEntry *d;
 
-    if (!FCurrAna)
+    outdata->Time = indata->Time;
+
+    for (chan = 0; chan < 11; chan++)
     {
-        FCurrAna = FRaw->Get();
-        if (!FCurrAna)
-            return false;
-    }
+        base_time = indata->TimeArr[chan];
+        count = indata->SizeArr[chan];
 
-    count = GetData(data1, data2, FCurrAna);
+        if (count)
+        {
+            if (base_time < 0)
+            {        
+                if (e->Amp[0] >= FCutOff || e->Amp[1] >= FCutOff)
+                {
+                    e = indata->EntryArr[chan];
+                    d = outdata->EntryPtr[chan];
+                    d += outdata->SizeArr[chan];
+
+                    memcpy(&d->Data, e, sizeof(struct TFilterEntry));
+                    diff_time = (int)(indata->Time - outdata->Time);
+                    d->DiffTime = diff_time + rel_time;
+                    outdata->SizeArr[chan]++;
+                }
+            }
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::CheckPost
+#
+#   Purpose....: Check for post
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+struct TAdcRawData *TAdcAna::CheckPost(struct TAdcRawData *outdata)
+{
+    int i;
+    int count = 0;
+    struct TAdcRawData *res = outdata;
+
+    for (i = 0; i < 11; i++)
+        count += outdata->SizeArr[i];
 
     if (count)
     {
        FRaw->Post();
-       FCurrAna = 0;
+       res = FRaw->Get();
     }
 
-    return true;
-
+    return res;
 }
 
 /*##########################################################################
@@ -256,22 +266,24 @@ bool TAdcAna::HandleData(struct TFilterData *data1, struct TFilterData *data2)
 ##########################################################################*/
 void TAdcAna::Execute()
 {
-    struct TFilterData *pdata = 0;
-    struct TFilterData *cdata;
+    struct TFilterData *data;
+    struct TAdcRawData *out = FRaw->Get();
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    for (;;)
+    data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+    if (out)
+        HandleBase(data, out);
+
+    while (out)
     {
-        cdata = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-
-        if (pdata)
-            if (!HandleData(pdata, cdata))
-                break;
-
-        pdata = cdata;
+        data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+        HandleExt(data, out);
+        out = CheckPost(out);
+        if (out)
+            HandleBase(data, out);
     }
 }
 

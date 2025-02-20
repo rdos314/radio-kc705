@@ -59,8 +59,9 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    int GetData(struct TFilterData *data1, struct TFilterData *data2, struct TAdcRawData *outdata);
-    bool HandleData(struct TFilterData *data1, struct TFilterData *data2);
+    void HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata);
+    void HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata);
+    struct TAdcRawData *CheckPost(struct TAdcRawData *outdata);
 
     virtual void Execute();
 
@@ -76,8 +77,6 @@ protected:
     long double FStartFreq;
 
     TAdcRaw *FRaw;
-    struct TAdcRawData *FCurrAna;
-
 
 private:
 // only for reference!
