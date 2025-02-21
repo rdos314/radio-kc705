@@ -143,11 +143,11 @@ void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata
     struct TFilterEntry *e;
     struct TAdcRawEntry *d = outdata->EntryArr;
 
-    outdata->Time = indata->Time;
+    outdata->Ns = indata->Time * 16 / 3;
 
     for (chan = 0; chan < 11; chan++)
     {
-        base_time = indata->TimeArr[chan];
+        base_time = indata->TimeArr[chan] * 16 / 3;
         count = indata->SizeArr[chan];
         e = indata->EntryArr[chan];
         size = 0;
@@ -156,7 +156,7 @@ void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata
 
         for (i = 0; i < count; i++)
         {
-            rel_time = base_time + (i * FTimeArr[chan]) / 8;
+            rel_time = base_time + (2 * i * FTimeArr[chan]) / 3;
 
             if (rel_time >= 0)
             {
@@ -198,7 +198,7 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
 
     for (chan = 0; chan < 11; chan++)
     {
-        base_time = indata->TimeArr[chan];
+        base_time = indata->TimeArr[chan] * 16 / 3;
         count = indata->SizeArr[chan];
 
         if (count)
@@ -213,7 +213,7 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
                     d += outdata->SizeArr[chan];
 
                     memcpy(&d->Data, e, sizeof(struct TFilterEntry));
-                    diff_time = (int)(indata->Time - outdata->Time);
+                    diff_time = (int)(indata->Time * 16 / 3 - outdata->Ns);
                     d->DiffTime = diff_time + base_time;
                     outdata->SizeArr[chan]++;
                 }

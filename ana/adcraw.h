@@ -42,7 +42,7 @@ struct TAdcRawEntry
 
 struct TAdcRawData
 {
-    long long Time;
+    long long Ns;
     int SizeArr[11];
     struct TAdcRawEntry *EntryPtr[11];
     struct TAdcRawEntry EntryArr[200];

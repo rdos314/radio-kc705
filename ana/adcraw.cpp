@@ -141,8 +141,11 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
     int count;
     int chan;
     struct TAdcRawEntry *e;
+    long long sec = data->Ns / 1000000000;
+    int ns = (int)(data->Ns % 1000000000);
+    int us = ns / 1000;
 
-    str.printf("%lld: \r\n", data->Time);
+    str.printf("%lld.%06d: \r\n", sec, us);
     FLogFile.Write(str.GetData(), str.GetSize());
 
     for (chan = 0; chan < 11; chan++)
