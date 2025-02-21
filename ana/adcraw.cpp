@@ -169,6 +169,7 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
 {
     TString str;
     int i;
+    int j;
     int count;
     int chan;
     struct TAdcRawEntry *e;
@@ -181,6 +182,7 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
     long double freq;
     long double fact;
     long double dval;
+    long double period;
     int cdiff;
     int diff;
     int f;
@@ -196,6 +198,8 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
         {
             base_freq = (long double)FFreqArr[chan];
             fact = FDrift * base_freq;
+            period = fact * 65536.0;
+
             e = data->EntryPtr[chan];
 
             for (i = 0; i < count; i++)
@@ -213,15 +217,41 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
                 cdiff = (int)(dval + 0.5);
 
                 diff = e->DiffTime;
-                f = (int)(freq1 + 0.5);
 
-                str.printf("  A.%d: %d %d %d.%06d MHz %d.%01d ns\r\n", chan, diff, e->Data.Amp[0], f / 1000000, f % 1000000, cdiff / 10, cdiff % 10);
+                str.printf("  A.%d: %d %d ", chan, diff, e->Data.Amp[0]);
                 FLogFile.Write(str.GetData(), str.GetSize());
-          
-                diff = e->DiffTime + (cdiff + 5) / 10;
-                f = (int)(freq2 + 0.5);
 
-                str.printf("  B.%d: %d %d %d.%06d MHz\r\n", chan, diff, e->Data.Amp[1], f / 1000000, f % 1000000);
+                for (j = -1; j <= 1; j++)
+                {
+                    f = (int)(freq1 + (long double)j * period + 0.5);
+                    str.printf("%d.%06d ", f / 1000000, f % 1000000);
+                    FLogFile.Write(str.GetData(), str.GetSize());
+                }
+
+                if (cdiff >= 0)
+                    str.printf("%d.%01d ns\r\n", cdiff / 10, cdiff % 10);
+                else
+                    str.printf("\r\n");
+                FLogFile.Write(str.GetData(), str.GetSize());
+
+                diff = e->DiffTime + (cdiff + 5) / 10;
+
+                str.printf("  B.%d: %d %d ", chan, diff, e->Data.Amp[1]);
+                FLogFile.Write(str.GetData(), str.GetSize());
+
+                for (j = -1; j <= 1; j++)
+                {
+                    f = (int)(freq2 + (long double)j * period + 0.5);
+                    str.printf("%d.%06d ", f / 1000000, f % 1000000);
+                    FLogFile.Write(str.GetData(), str.GetSize());
+                }
+                if (cdiff < 0)
+                {
+                    cdiff = -cdiff;
+                    str.printf("%d.%01d ns\r\n", cdiff / 10, cdiff % 10);
+                }
+                else
+                    str.printf("\r\n");
                 FLogFile.Write(str.GetData(), str.GetSize());
 
                 e++;
