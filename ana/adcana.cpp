@@ -240,7 +240,8 @@ struct TAdcRawData *TAdcAna::CheckPost(struct TAdcRawData *outdata)
     struct TAdcRawData *res = outdata;
 
     for (i = 0; i < 11; i++)
-        count += outdata->SizeArr[i];
+        if (outdata->SizeArr[i])
+            count++;
 
     if (count >= 3)
     {
