@@ -102,24 +102,16 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int i;
     int freq;
 
-    FSdFact = 0.9 * (long double)Periods;
-
-    FPeriods = Periods;
-    FIncr = Incr;
-    FDrift = 1.0 / (long double)Periods / 32768.0;
-    FStartFreq = (long double)StartFreq;
-    FChanDiff = (long double)Incr;
+    FRaw->Setup(StartFreq, Incr, Periods);
 
     for (i = 0; i < 11; i++)
     {
         freq = StartFreq + i * Incr;
-        FFreqArr[i] = freq;
         FTimeArr[i] = RdosConfigAdcChannel(FDevice, i, freq, Periods);
     }
 
     Start("Adc IRQ", 0x4000);
 }
-
 
 /*##########################################################################
 #

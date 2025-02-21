@@ -54,6 +54,8 @@ public:
     TAdcRaw();
     virtual ~TAdcRaw();
 
+    void Setup(int Start, int Incr, int Periods);
+
     struct TAdcRawData *Get();
     void Post();
 
@@ -62,6 +64,14 @@ protected:
     virtual void Execute();
 
     TFile FLogFile;
+
+    int FIncr;
+    int FFreqArr[11];
+    int FPeriods;
+    long double FDrift;
+    long double FSdFact;
+    long double FChanDiff;
+    long double FStartFreq;
 
     int FReadIndex;
     int FWriteIndex;

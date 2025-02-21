@@ -66,15 +66,8 @@ protected:
     virtual void Execute();
 
     int FDevice;
-    int FIncr;
-    int FFreqArr[11];
     int FTimeArr[11];
-    int FPeriods;
     int FCutOff;
-    long double FDrift;
-    long double FSdFact;
-    long double FChanDiff;
-    long double FStartFreq;
 
     TAdcRaw *FRaw;
 
