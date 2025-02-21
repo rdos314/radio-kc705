@@ -215,13 +215,13 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
                 diff = e->DiffTime;
                 f = (int)(freq1 + 0.5);
 
-                str.printf("  %d.A: %d %d %d.%06d MHz %d.%01d ns\r\n", chan, diff, e->Data.Amp[0], f / 1000000, f % 1000000, cdiff / 10, cdiff % 10);
+                str.printf("  A.%d: %d %d %d.%06d MHz %d.%01d ns\r\n", chan, diff, e->Data.Amp[0], f / 1000000, f % 1000000, cdiff / 10, cdiff % 10);
                 FLogFile.Write(str.GetData(), str.GetSize());
           
-                diff = e->DiffTime + cdiff;
+                diff = e->DiffTime + (cdiff + 5) / 10;
                 f = (int)(freq2 + 0.5);
 
-                str.printf("  %d.B: %d %d %d.%06d MHz\r\n", chan, diff, e->Data.Amp[1], f / 1000000, f % 1000000);
+                str.printf("  B.%d: %d %d %d.%06d MHz\r\n", chan, diff, e->Data.Amp[1], f / 1000000, f % 1000000);
                 FLogFile.Write(str.GetData(), str.GetSize());
 
                 e++;
