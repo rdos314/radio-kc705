@@ -73,6 +73,7 @@ public:
 
 protected:
     int GetParams(struct TAdcRawData *data, int start_diff);
+    bool UpdateFreq();
     void HandleData(struct TAdcRawData *data);
     virtual void Execute();
 

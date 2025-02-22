@@ -339,6 +339,76 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
 
 /*##########################################################################
 #
+#   Name       : TAdcRaw::UpdateFreq
+#
+#   Purpose....: Update frequencies
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAdcRaw::UpdateFreq()
+{
+    int i;
+    int sum = 0;
+    long long wsum = 0;
+    int freq;
+    int cfreq;
+    int cperiod;
+    struct TAdcFreqEntry *d;
+    int count = FCurrCount;
+    bool changed = false;
+
+    d = FCurrArr;
+
+    for (i = 0; i < count; i++)
+    {
+        sum += d->Amp;
+        wsum += (long long)d->Freq *(long long)d->Amp;
+        d++;
+    }
+
+    freq = (int)(wsum / sum);
+    FCurrFreq = freq;
+
+    d = FCurrArr;
+
+    for (i = 0; i < count; i++)
+    {
+        cfreq = d->Freq;
+        cperiod = d->FreqPeriod;
+
+        if (cfreq > FCurrFreq)
+        {
+            while (cfreq - cperiod >= FCurrFreq)
+                cfreq -= cperiod;
+
+            if (cfreq - FCurrFreq > cperiod / 2)
+                cfreq -= cperiod;
+        }
+        else
+        {
+            while (cfreq + cperiod <= FCurrFreq)
+                cfreq += cperiod;
+
+            if (FCurrFreq - cfreq > cperiod / 2)
+                cfreq += cperiod;
+        }
+
+        if (d->Freq != cfreq)
+        {
+            d->Freq = cfreq;
+            changed = true;
+        }
+        d++;
+    }
+
+    return changed;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRaw::HandleData
 #
 #   Purpose....: Handle data
@@ -376,6 +446,10 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
     diff = GetParams(data, 0);
     while (diff)
     {
+        for (i = 0; i < 10; i++)
+            if (!UpdateFreq())
+                break;
+
         if (FCurrUseA)
             str.printf("  A: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
         else
