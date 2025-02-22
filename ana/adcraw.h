@@ -57,6 +57,7 @@ struct TAdcFreqEntry
     int Amp;
     int Freq;
     int FreqPeriod;
+    int PhaseDiff;
     int Diff;
 };
 
@@ -74,6 +75,7 @@ public:
 protected:
     int GetParams(struct TAdcRawData *data, int start_diff);
     bool UpdateFreq();
+    void UpdateDiff();
     void HandleData(struct TAdcRawData *data);
     virtual void Execute();
 
