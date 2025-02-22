@@ -191,6 +191,8 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
     int SumB = 0;
     int WSumA = 0;
     int WSumB = 0;
+    int cfreq;
+    int cperiod;
 
     for (chan = 0; chan < 11; chan++)
     {
@@ -296,8 +298,29 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
                         }
 
                         freq = base_freq + phase * fact;
-                        d->Freq = (int)(freq + 0.5);
-                        d->FreqPeriod = (int)(period + 0.5);
+
+                        cfreq = (int)(freq + 0.5);
+                        cperiod = (int)(period + 0.5);
+
+                        if (cfreq > FCurrFreq)
+                        {
+                            while (cfreq - cperiod >= FCurrFreq)
+                                cfreq -= cperiod;
+
+                            if (cfreq - FCurrFreq > cperiod / 2)
+                                cfreq -= cperiod;
+                        }
+                        else
+                        {
+                            while (cfreq + cperiod <= FCurrFreq)
+                                cfreq += cperiod;
+
+                            if (FCurrFreq - cfreq > cperiod / 2)
+                                cfreq += cperiod;
+                        }
+
+                        d->Freq = cfreq;
+                        d->FreqPeriod = cperiod;
 
                         FCurrCount++;
                         d++;
