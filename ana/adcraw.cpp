@@ -432,7 +432,7 @@ void TAdcRaw::UpdateDiff()
     for (i = 0; i < count; i++)
     {
         dval = (long double)d->PhaseDiff / 65536.0;
-        dval = 10000000000.0 * dval / FCurrFreq;
+        dval = 10000000000.0 * dval / FFreqArr[d->Chan];
         d->Diff = (int)(dval + 0.5);
         d++;
     }
