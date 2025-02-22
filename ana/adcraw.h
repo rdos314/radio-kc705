@@ -60,6 +60,7 @@ public:
     void Post();
 
 protected:
+    int GetParams(struct TAdcRawData *data, int start_diff);
     void HandleData(struct TAdcRawData *data);
     virtual void Execute();
 
@@ -72,6 +73,10 @@ protected:
     long double FSdFact;
     long double FChanDiff;
     long double FStartFreq;
+    int FScanNs;
+
+    bool FCurrUseA;
+    int FCurrFreq;
 
     int FReadIndex;
     int FWriteIndex;

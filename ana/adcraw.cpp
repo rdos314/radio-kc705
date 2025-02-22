@@ -93,6 +93,7 @@ void TAdcRaw::Setup(int StartFreq, int Incr, int Periods)
 {
     int i;
     int freq;
+    long double dval;
 
     FSdFact = 0.9 * (long double)Periods;
 
@@ -107,6 +108,9 @@ void TAdcRaw::Setup(int StartFreq, int Incr, int Periods)
         freq = StartFreq + i * Incr;
         FFreqArr[i] = freq;
     }
+
+    dval = 1000000000.0 / (long double)FFreqArr[5] * (long double)FPeriods;
+    FScanNs = (int)(dval + 0.5);
 }
 
 /*##########################################################################
@@ -156,6 +160,100 @@ void TAdcRaw::Post()
 
 /*##########################################################################
 #
+#   Name       : TAdcRaw::GetParams
+#
+#   Purpose....: Get params
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
+{
+    int chan;
+    int count;
+    int i;
+    struct TAdcRawEntry *e;
+    int used_diff;
+    int diff;
+    long double dval;
+    bool has_data = false;
+    int UsedCount = 0;
+    int SumA = 0;
+    int SumB = 0;
+    int WSumA = 0;
+    int WSumB = 0;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        e = data->EntryPtr[chan];
+        count = data->SizeArr[chan];
+        for (i = 0; i < count; i++)
+        {
+            if (e->DiffTime >= start_diff)
+            {
+                if (has_data)
+                {
+                    if (used_diff > e->DiffTime)
+                        used_diff = e->DiffTime;
+                }
+                else
+                {
+                    used_diff = e->DiffTime;
+                    has_data = true;
+                }
+                break;
+            }
+        }
+    }
+
+    if (!has_data)
+        return 0;
+
+    for (chan = 0; chan < 11; chan++)
+    {
+        e = data->EntryPtr[chan];
+        count = data->SizeArr[chan];
+        for (i = 0; i < count; i++)
+        {
+            diff = e->DiffTime - used_diff;
+            if (diff >= 0 && diff <= FScanNs)
+            {
+                UsedCount++;
+                SumA += e->Data.Amp[0];
+                SumB += e->Data.Amp[1];
+                WSumA += chan * e->Data.Amp[0];
+                WSumB += chan * e->Data.Amp[1];
+            }
+        }
+    }
+
+    if (UsedCount >= 3)
+    {
+        if (SumA >= SumB)
+        {
+            FCurrUseA = true;
+            dval = (long double)WSumA / (long double)SumA;
+        }
+        else
+        {
+            FCurrUseA = false;
+            dval = (long double)WSumB / (long double)SumB;
+        }
+
+        dval = FStartFreq + FChanDiff * dval;
+        FCurrFreq = (int)(dval + 0.5);
+
+        return used_diff;
+    }
+    else
+        return 0;
+
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcRaw::HandleData
 #
 #   Purpose....: Handle data
@@ -189,6 +287,19 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
 
     str.printf("%lld.%06d: \r\n", sec, us);
     FLogFile.Write(str.GetData(), str.GetSize());
+
+    diff = GetParams(data, 0);
+    while (diff)
+    {
+        if (FCurrUseA)
+            str.printf("  A: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
+        else
+            str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
+        FLogFile.Write(str.GetData(), str.GetSize());
+
+        diff = GetParams(data, diff);
+    }
+
 
     for (chan = 0; chan < 11; chan++)
     {
