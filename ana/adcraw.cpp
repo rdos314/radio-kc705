@@ -175,10 +175,17 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
     int count;
     int i;
     struct TAdcRawEntry *e;
+    struct TAdcFreqEntry *d;
     int used_diff;
     int diff;
     long double dval;
+    long double phase;
+    long double base_freq;
+    long double freq;
+    long double fact;
+    long double period;
     bool has_data = false;
+    int use_a;
     int UsedCount = 0;
     int SumA = 0;
     int SumB = 0;
@@ -226,6 +233,7 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
                 WSumA += chan * e->Data.Amp[0];
                 WSumB += chan * e->Data.Amp[1];
             }
+            e++;
         }
     }
 
@@ -233,12 +241,12 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
     {
         if (SumA >= SumB)
         {
-            FCurrUseA = true;
+            use_a = true;
             dval = (long double)WSumA / (long double)SumA;
         }
         else
         {
-            FCurrUseA = false;
+            use_a = false;
             dval = (long double)WSumB / (long double)SumB;
         }
 
@@ -249,6 +257,55 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
 
         dval = 1000000000.0 / 2.0 / (long double)FFreqArr[chan] * (long double)FPeriods;
         FCurrNs = (int)(dval + 0.5);
+
+        FCurrUseA = use_a;
+
+        FCurrCount = 0;
+        d = FCurrArr;
+
+        for (chan = 0; chan < 11; chan++)
+        {
+            e = data->EntryPtr[chan];
+            count = data->SizeArr[chan];
+
+            if (count)
+            {
+                base_freq = (long double)FFreqArr[chan];
+                fact = FDrift * base_freq;
+                period = fact * 65536.0;
+
+                for (i = 0; i < count; i++)
+                {
+                    diff = e->DiffTime - used_diff;
+                    if (diff >= 0 && diff <= FCurrNs)
+                    {
+                        d->Used = true;
+                        d->DiffNs = e->DiffTime;
+                        d->Chan = chan;
+                        if (use_a)
+                        {
+                            d->UseA = true;
+                            d->Amp = e->Data.Amp[0];
+                            phase = (long double)e->Data.Phase[0];
+                        }
+                        else
+                        {
+                            d->UseA = false;
+                            d->Amp = e->Data.Amp[1];
+                            phase = (long double)e->Data.Phase[1];
+                        }
+
+                        freq = base_freq + phase * fact;
+                        d->Freq = (int)(freq + 0.5);
+                        d->FreqPeriod = (int)(period + 0.5);
+
+                        FCurrCount++;
+                        d++;
+                    }
+                    e++;
+                }
+            }
+        }
 
         return used_diff;
     }
@@ -302,6 +359,11 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
             str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
         FLogFile.Write(str.GetData(), str.GetSize());
 
+        for (i = 0; i < FCurrCount; i++)
+        {
+            str.printf("    %d: %d %d %d.%06d MHz %d.%06d MHz \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, FCurrArr[i].FreqPeriod / 1000000, FCurrArr[i].FreqPeriod % 1000000);
+            FLogFile.Write(str.GetData(), str.GetSize());
+        }
         diff = GetParams(data, diff + FCurrNs);
     }
 

@@ -48,6 +48,18 @@ struct TAdcRawData
     struct TAdcRawEntry EntryArr[200];
 };
 
+struct TAdcFreqEntry
+{
+    bool Used;
+    int DiffNs;
+    int Chan;
+    bool UseA;
+    int Amp;
+    int Freq;
+    int FreqPeriod;
+    int Diff;
+};
+
 class TAdcRaw : public TThread
 {
 public:
@@ -78,6 +90,8 @@ protected:
     bool FCurrUseA;
     int FCurrNs;
     int FCurrFreq;
+    int FCurrCount;
+    struct TAdcFreqEntry FCurrArr[32];
 
     int FReadIndex;
     int FWriteIndex;
