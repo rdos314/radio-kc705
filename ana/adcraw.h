@@ -76,6 +76,7 @@ protected:
     int FScanNs;
 
     bool FCurrUseA;
+    int FCurrNs;
     int FCurrFreq;
 
     int FReadIndex;

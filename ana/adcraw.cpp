@@ -242,8 +242,13 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
             dval = (long double)WSumB / (long double)SumB;
         }
 
+        chan = (int)(dval + 0.5);
+
         dval = FStartFreq + FChanDiff * dval;
         FCurrFreq = (int)(dval + 0.5);
+
+        dval = 1000000000.0 / 2.0 / (long double)FFreqArr[chan] * (long double)FPeriods;
+        FCurrNs = (int)(dval + 0.5);
 
         return used_diff;
     }
@@ -297,7 +302,7 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
             str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
         FLogFile.Write(str.GetData(), str.GetSize());
 
-        diff = GetParams(data, diff);
+        diff = GetParams(data, diff + FCurrNs);
     }
 
 
