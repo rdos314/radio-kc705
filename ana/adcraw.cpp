@@ -432,11 +432,18 @@ bool TAdcRaw::UpdateDiff()
 {
     int i;
     struct TAdcFreqEntry *d;
-    int count = FCurrCount;
+    int count;
     bool changed = false;
     long double dval;
+    int val;
+    int sum;
+    int wsum;
+    int diff;
 
     d = FCurrArr;
+    count = FCurrCount;
+    sum = 0;
+    wsum = 0;
 
     for (i = 0; i < count; i++)
     {
@@ -444,10 +451,17 @@ bool TAdcRaw::UpdateDiff()
         {
             dval = (long double)d->PhaseDiff / 65536.0;
             dval = 10000000000.0 * dval / FCurrFreq;
-            d->Diff = (int)(dval + 0.5);
+            val = (int)(dval + 0.5);
+            d->Diff = val;
+            sum += d->Amp;
+            wsum += d->Amp * val;
         }
         d++;
     }
+
+    diff = wsum / sum;
+    FCurrDiff = diff;
+
     return changed;
 }
 
@@ -496,10 +510,28 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
 
         if (FCurrUsed >= 3)
         {
+            pdiff = FCurrDiff;
+
             if (FCurrUseA)
-                str.printf("  A: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
+            {
+                if (pdiff >= 0)
+                    str.printf("  A: %d %d.%06d MHz %d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                else
+                {
+                    pdiff = -pdiff;
+                    str.printf("  A: %d %d.%06d MHz -%d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                }
+            }
             else
-                str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
+            {
+                if (pdiff >= 0)
+                    str.printf("  B: %d %d.%06d MHz %d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                else
+                {
+                    pdiff = -pdiff;
+                    str.printf("  B: %d %d.%06d MHz -%d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                }
+            }
             FLogFile.Write(str.GetData(), str.GetSize());
 
             for (i = 0; i < FCurrCount; i++)

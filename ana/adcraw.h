@@ -93,6 +93,7 @@ protected:
     bool FCurrUseA;
     int FCurrNs;
     int FCurrFreq;
+    int FCurrDiff;
     int FCurrCount;
     int FCurrUsed;
     struct TAdcFreqEntry FCurrArr[32];
