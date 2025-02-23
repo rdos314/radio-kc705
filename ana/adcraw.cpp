@@ -433,12 +433,13 @@ bool TAdcRaw::UpdateDiff()
     int i;
     struct TAdcFreqEntry *d;
     int count;
-    bool changed = false;
     long double dval;
     int val;
     int sum;
     int wsum;
     int diff;
+    int max_diff;
+    int max_index;
 
     d = FCurrArr;
     count = FCurrCount;
@@ -462,7 +463,44 @@ bool TAdcRaw::UpdateDiff()
     diff = wsum / sum;
     FCurrDiff = diff;
 
-    return changed;
+    d = FCurrArr;
+    max_diff = 0;
+    max_index = -1;
+
+    for (i = 0; i < count; i++)
+    {
+        if (d->Used)
+        {
+            val = d->Diff - diff;
+            if (val > 0)
+            {
+                if (val > max_diff)
+                {
+                    max_diff = val;
+                    max_index = i;
+                }
+            }
+            else
+            {
+                val = -val;
+                if (val > max_diff)
+                {
+                    max_diff = val;
+                    max_index = i;
+                }
+            }
+        }
+        d++;
+    }
+
+    if (max_diff > 10)
+    {
+        FCurrArr[max_index].Used = false;
+        FCurrUsed--;
+        return true;
+    }
+    else
+        return false;
 }
 
 /*##########################################################################
@@ -482,12 +520,10 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
     int i;
     long long sec = data->Ns / 1000000000;
     int ns = (int)(data->Ns % 1000000000);
-    int us = ns / 1000;
     int diff;
     int pdiff;
-
-    str.printf("%lld.%06d: \r\n", sec, us);
-    FLogFile.Write(str.GetData(), str.GetSize());
+    struct TAdcFreqEntry *d;
+    int count;
 
     diff = GetParams(data, 0);
     while (diff)
@@ -510,42 +546,56 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
 
         if (FCurrUsed >= 3)
         {
+            str.printf("%lld.%09d ", sec, ns + diff);
+            FLogFile.Write(str.GetData(), str.GetSize());
+
             pdiff = FCurrDiff;
 
             if (FCurrUseA)
             {
                 if (pdiff >= 0)
-                    str.printf("  A: %d %d.%06d MHz %d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                    str.printf("0 %d.%06d %d.%01d\r\n", FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
                 else
                 {
                     pdiff = -pdiff;
-                    str.printf("  A: %d %d.%06d MHz -%d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                    str.printf("0 %d.%06d -%d.%01d\r\n", FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
                 }
             }
             else
             {
                 if (pdiff >= 0)
-                    str.printf("  B: %d %d.%06d MHz %d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                    str.printf("1 %d.%06d %d.%01d\r\n", FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
                 else
                 {
                     pdiff = -pdiff;
-                    str.printf("  B: %d %d.%06d MHz -%d.%01d ns\r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
+                    str.printf("1 %d.%06d -%d.%01d\r\n", FCurrFreq / 1000000, FCurrFreq % 1000000, pdiff / 10, pdiff % 10);
                 }
             }
             FLogFile.Write(str.GetData(), str.GetSize());
 
-            for (i = 0; i < FCurrCount; i++)
+/*
+
+            d = FCurrArr;
+            count = FCurrCount;
+
+            for (i = 0; i < count; i++)
             {
-                pdiff = FCurrArr[i].Diff;
-                if (pdiff >= 0)
-                    str.printf("    %d: %d %d %d.%06d MHz %d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
-                else
+                if (d->Used)
                 {
-                    pdiff = -pdiff;
-                    str.printf("    %d: %d %d %d.%06d MHz -%d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
+                    pdiff = d->Diff;
+                    if (pdiff >= 0)
+                        str.printf("    %d: %d %d %d.%06d MHz %d.%01d ns \r\n", d->Chan, d->DiffNs, d->Amp, d->Freq / 1000000, d->Freq % 1000000, pdiff / 10, pdiff % 10);
+                    else
+                    {
+                        pdiff = -pdiff;
+                        str.printf("    %d: %d %d %d.%06d MHz -%d.%01d ns \r\n", d->Chan, d->DiffNs, d->Amp, d->Freq / 1000000, d->Freq % 1000000, pdiff / 10, pdiff % 10);
+                    }
+                    FLogFile.Write(str.GetData(), str.GetSize());
                 }
-                FLogFile.Write(str.GetData(), str.GetSize());
+                d++;
             }
+*/
+
         }
         diff = GetParams(data, diff + FCurrNs);
     }
