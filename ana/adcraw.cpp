@@ -214,6 +214,7 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
                 }
                 break;
             }
+            e++;
         }
     }
 
@@ -331,6 +332,8 @@ int TAdcRaw::GetParams(struct TAdcRawData *data, int start_diff)
             }
         }
 
+        FCurrUsed = FCurrCount;
+
         return used_diff;
     }
     else
@@ -365,8 +368,11 @@ bool TAdcRaw::UpdateFreq()
 
     for (i = 0; i < count; i++)
     {
-        sum += d->Amp;
-        wsum += (long long)d->Freq *(long long)d->Amp;
+        if (d->Used)
+        {
+            sum += d->Amp;
+            wsum += (long long)d->Freq *(long long)d->Amp;
+        }
         d++;
     }
 
@@ -377,30 +383,33 @@ bool TAdcRaw::UpdateFreq()
 
     for (i = 0; i < count; i++)
     {
-        cfreq = d->Freq;
-        cperiod = d->FreqPeriod;
-
-        if (cfreq > FCurrFreq)
+        if (d->Used)
         {
-            while (cfreq - cperiod >= FCurrFreq)
-                cfreq -= cperiod;
+            cfreq = d->Freq;
+            cperiod = d->FreqPeriod;
 
-            if (cfreq - FCurrFreq > cperiod / 2)
-                cfreq -= cperiod;
-        }
-        else
-        {
-            while (cfreq + cperiod <= FCurrFreq)
-                cfreq += cperiod;
+            if (cfreq > FCurrFreq)
+            {
+                while (cfreq - cperiod >= FCurrFreq)
+                    cfreq -= cperiod;
 
-            if (FCurrFreq - cfreq > cperiod / 2)
-                cfreq += cperiod;
-        }
+                if (cfreq - FCurrFreq > cperiod / 2)
+                    cfreq -= cperiod;
+            }
+            else
+            {
+                while (cfreq + cperiod <= FCurrFreq)
+                    cfreq += cperiod;
 
-        if (d->Freq != cfreq)
-        {
-            d->Freq = cfreq;
-            changed = true;
+                if (FCurrFreq - cfreq > cperiod / 2)
+                    cfreq += cperiod;
+            }
+
+            if (d->Freq != cfreq)
+            {
+                d->Freq = cfreq;
+                changed = true;
+            }
         }
         d++;
     }
@@ -419,7 +428,7 @@ bool TAdcRaw::UpdateFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcRaw::UpdateDiff()
+bool TAdcRaw::UpdateDiff()
 {
     int i;
     struct TAdcFreqEntry *d;
@@ -431,11 +440,15 @@ void TAdcRaw::UpdateDiff()
 
     for (i = 0; i < count; i++)
     {
-        dval = (long double)d->PhaseDiff / 65536.0;
-        dval = 10000000000.0 * dval / FFreqArr[d->Chan];
-        d->Diff = (int)(dval + 0.5);
+        if (d->Used)
+        {
+            dval = (long double)d->PhaseDiff / 65536.0;
+            dval = 10000000000.0 * dval / FCurrFreq;
+            d->Diff = (int)(dval + 0.5);
+        }
         d++;
     }
+    return changed;
 }
 
 /*##########################################################################
@@ -469,25 +482,38 @@ void TAdcRaw::HandleData(struct TAdcRawData *data)
             if (!UpdateFreq())
                 break;
 
-        UpdateDiff();
-
-        if (FCurrUseA)
-            str.printf("  A: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
-        else
-            str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
-        FLogFile.Write(str.GetData(), str.GetSize());
-
-        for (i = 0; i < FCurrCount; i++)
+        while (FCurrUsed >= 3)
         {
-            pdiff = FCurrArr[i].Diff;
-            if (pdiff >= 0)
-                str.printf("    %d: %d %d %d.%06d MHz %d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
-            else
+            if (UpdateDiff())
             {
-                pdiff = -pdiff;
-                str.printf("    %d: %d %d %d.%06d MHz -%d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
+                for (i = 0; i < 10; i++)
+                    if (!UpdateFreq())
+                        break;
             }
+            else
+                break;
+        }
+
+        if (FCurrUsed >= 3)
+        {
+            if (FCurrUseA)
+                str.printf("  A: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
+            else
+                str.printf("  B: %d %d.%06d MHz \r\n", diff, FCurrFreq / 1000000, FCurrFreq % 1000000);
             FLogFile.Write(str.GetData(), str.GetSize());
+
+            for (i = 0; i < FCurrCount; i++)
+            {
+                pdiff = FCurrArr[i].Diff;
+                if (pdiff >= 0)
+                    str.printf("    %d: %d %d %d.%06d MHz %d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
+                else
+                {
+                    pdiff = -pdiff;
+                    str.printf("    %d: %d %d %d.%06d MHz -%d.%01d ns \r\n", FCurrArr[i].Chan, FCurrArr[i].DiffNs, FCurrArr[i].Amp, FCurrArr[i].Freq / 1000000, FCurrArr[i].Freq % 1000000, pdiff / 10, pdiff % 10);
+                }
+                FLogFile.Write(str.GetData(), str.GetSize());
+            }
         }
         diff = GetParams(data, diff + FCurrNs);
     }

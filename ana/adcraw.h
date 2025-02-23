@@ -75,7 +75,7 @@ public:
 protected:
     int GetParams(struct TAdcRawData *data, int start_diff);
     bool UpdateFreq();
-    void UpdateDiff();
+    bool UpdateDiff();
     void HandleData(struct TAdcRawData *data);
     virtual void Execute();
 
@@ -94,6 +94,7 @@ protected:
     int FCurrNs;
     int FCurrFreq;
     int FCurrCount;
+    int FCurrUsed;
     struct TAdcFreqEntry FCurrArr[32];
 
     int FReadIndex;
