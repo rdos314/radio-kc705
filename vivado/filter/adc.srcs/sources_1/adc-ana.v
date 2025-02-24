@@ -43,13 +43,13 @@ module adc_ana (
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
 
-  output reg              underrun,
-  output wire             overrun,
-  
+  intput wire             ack,    
   output reg              report,
-
-  input wire              read,
-  output wire [95:0]      data
+  output reg [15:0]       amp_A,
+  output reg [15:0]       amp_B,
+  output reg [15:0]       phase_A,
+  output reg [15:0]       phase_B,
+  output reg [15:0]       phase_diff
 );
 
   reg                     config_div_wnd;
@@ -217,8 +217,6 @@ module adc_ana (
   reg                     w4;
   reg                     w5;
 
-  wire                    fifo_empty;
-
   reg                     sample_en;
   reg                     sample_req;
   reg  [13:0]             sample_in_0;
@@ -266,8 +264,6 @@ module adc_ana (
   reg  [13:0]             out_B2;
   reg  [13:0]             out_B3;
 
-  reg  [16:0]             amp;
-
   wire                    b_report;
   wire [15:0]             b_amp_A;
   wire [15:0]             b_amp_B;
@@ -292,15 +288,13 @@ module adc_ana (
   reg  [15:0]             delay_curr_phase;
   wire                    delay_run;
 
-  reg [15:0]              amp_A;
-  reg [15:0]              amp_B;
-  reg [15:0]              phase_A;
-  reg [15:0]              phase_B;
+  reg                     t_report;
+  reg [15:0]              t_amp_A;
+  reg [15:0]              t_amp_B;
+  reg [15:0]              t_phase_A;
+  reg [15:0]              t_phase_B;
   reg [15:0]              curr_phase_A;
   reg [15:0]              curr_phase_B;
-
-  reg  [95:0]             fifo_in;
-  reg                     fifo_wr;
 
 ana_synt ana_synt_inst (
   .aclk(clk),                             // input wire aclk
@@ -334,17 +328,6 @@ bram_sample sample (
   .addra(sample_adr),         // input wire [11 : 0] addra
   .dina(sample_in),           // input wire [55 : 0] dina
   .douta(sample_out)          // output wire [55 : 0] douta
-);
-
-fifo_signal signal_inst (
-  .rst(reset),              // input wire rst
-  .clk(clk),                // input wire wr_clk
-  .din(fifo_in),            // input wire [95 : 0] din
-  .wr_en(fifo_wr),           // input wire wr_en
-  .rd_en(read),             // input wire rd_en
-  .dout(data),              // output wire [95 : 0] dout
-  .full(overrun),           // output wire full
-  .empty(fifo_empty)        // output wire empty
 );
 
 ana_freq base (
@@ -1169,24 +1152,24 @@ begin : adc_ana_gen
     begin
       curr_phase_A <= 0;
       curr_phase_B <= 0;
-      fifo_wr <= 0;
+      report <= 0;
     end
     else
     begin
-      if (report)
+      if (t_report)
       begin
-        fifo_in[15:0] <= amp_A;        
-        fifo_in[31:16] <= amp_B;        
-        fifo_in[47:32] <= phase_A - curr_phase_A;
-        fifo_in[63:48] <= phase_B - curr_phase_B;
-        fifo_in[79:64] <= amp[16:1];        
-        fifo_in[95:80] <= phase_B - phase_A;        
-        curr_phase_A <= phase_A;
-        curr_phase_B <= phase_B;
-        fifo_wr <= 1;
+        amp_A <= t_amp_A;        
+        amp_B <= t_amp_B;        
+        phase_A <= t_phase_A - curr_phase_A;
+        phase_B <= t_phase_B - curr_phase_B;
+        phase_diff <= t_phase_B - t_phase_A;        
+        curr_phase_A <= t_phase_A;
+        curr_phase_B <= t_phase_B;
+        report <= 1;
       end
       else
-        fifo_wr <= 0;
+        if (ack)
+          report <= 0;
     end
   end
 
@@ -1194,7 +1177,7 @@ begin : adc_ana_gen
   begin
     if (reset)
     begin
-      report <= 0;
+      t_report <= 0;
       base_update <= 0;
       delay_update <= 0;
       adc_active <= 0;
@@ -1215,12 +1198,11 @@ begin : adc_ana_gen
 
           if (adc_active)
           begin
-            report <= 1;
-            amp <= b_amp_A + b_amp_B;
-            amp_A <= b_amp_A;
-            amp_B <= b_amp_B;
-            phase_A <= b_phase_A - base_curr_phase;
-            phase_B <= b_phase_B - base_curr_phase;
+            t_report <= 1;
+            t_amp_A <= b_amp_A;
+            t_amp_B <= b_amp_B;
+            t_phase_A <= b_phase_A - base_curr_phase;
+            t_phase_B <= b_phase_B - base_curr_phase;
           end
           else
           begin
@@ -1247,12 +1229,11 @@ begin : adc_ana_gen
  
             if (adc_active)
             begin
-              report <= 1;
-              amp <= d_amp_A + d_amp_B;
-              amp_A <= d_amp_A;
-              amp_B <= d_amp_B;
-              phase_A <= d_phase_A - delay_curr_phase;
-              phase_B <= d_phase_B - delay_curr_phase;
+              t_report <= 1;
+              t_amp_A <= d_amp_A;
+              t_amp_B <= d_amp_B;
+              t_phase_A <= d_phase_A - delay_curr_phase;
+              t_phase_B <= d_phase_B - delay_curr_phase;
             end
             else
             begin
@@ -1272,7 +1253,7 @@ begin : adc_ana_gen
           end
           else
           begin
-            report <= 0;
+            t_report <= 0;
             base_update <= 0;
             delay_update <= 0;
 
@@ -1324,26 +1305,6 @@ begin : adc_ana_gen
     else
       base_start <= 0;
   end
-
-  always @ ( posedge clk ) 
-  begin
-    if (reset)
-      underrun <= 0;
-    else
-    begin
-      if (fifo_empty)
-      begin
-        if (read)
-          underrun <= 1;
-        else
-          underrun <= 0;
-      end
-      else
-        underrun <= 0;
-    end
-  end
-
-end
 
 endgenerate
 
