@@ -364,7 +364,7 @@ module adc_app (
   assign state[1] = up_adc_probing;
   assign state[2] = up_adc_running;
 
-filt_fifo fifo_inst (
+fifo_pci fifo_inst (
   .rst(pci_reset),          // input wire rst
   .wr_clk(rx_clk),          // input wire wr_clk
   .rd_clk(pci_clk),         // input wire rd_clk

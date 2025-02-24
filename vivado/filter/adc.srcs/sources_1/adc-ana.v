@@ -43,7 +43,7 @@ module adc_ana (
   input wire [13:0]       in_B2,
   input wire [13:0]       in_B3,
 
-  intput wire             ack,    
+  input wire              ack,    
   output reg              report,
   output reg [15:0]       amp_A,
   output reg [15:0]       amp_B,
@@ -1305,6 +1305,8 @@ begin : adc_ana_gen
     else
       base_start <= 0;
   end
+
+end
 
 endgenerate
 

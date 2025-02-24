@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Sun Jan 26 19:18:39 2025
+// Date        : Mon Feb 24 20:33:39 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim C:/radio/vivado/filter/adc.runs/fifo_pci_synth_1/fifo_pci_sim_netlist.v
 // Design      : fifo_pci
@@ -22,24 +22,21 @@ module fifo_pci
     rd_en,
     dout,
     full,
-    empty,
-    prog_empty);
+    empty);
   input rst;
   (* x_interface_info = "xilinx.com:signal:clock:1.0 write_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME write_clk, FREQ_HZ 188000000, PHASE 0.000, INSERT_VIP 0" *) input wr_clk;
   (* x_interface_info = "xilinx.com:signal:clock:1.0 read_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME read_clk, FREQ_HZ 250000000, PHASE 0.000, INSERT_VIP 0" *) input rd_clk;
-  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [127:0]din;
+  (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [83:0]din;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_EN" *) input wr_en;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_EN" *) input rd_en;
-  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [127:0]dout;
+  (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [83:0]dout;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE FULL" *) output full;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ EMPTY" *) output empty;
-  output prog_empty;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire empty;
   wire full;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire rst;
@@ -93,6 +90,7 @@ module fifo_pci
   wire NLW_U0_m_axis_tlast_UNCONNECTED;
   wire NLW_U0_m_axis_tvalid_UNCONNECTED;
   wire NLW_U0_overflow_UNCONNECTED;
+  wire NLW_U0_prog_empty_UNCONNECTED;
   wire NLW_U0_prog_full_UNCONNECTED;
   wire NLW_U0_rd_rst_busy_UNCONNECTED;
   wire NLW_U0_s_axi_arready_UNCONNECTED;
@@ -197,7 +195,7 @@ module fifo_pci
   (* C_COUNT_TYPE = "0" *) 
   (* C_DATA_COUNT_WIDTH = "9" *) 
   (* C_DEFAULT_VALUE = "BlankString" *) 
-  (* C_DIN_WIDTH = "128" *) 
+  (* C_DIN_WIDTH = "84" *) 
   (* C_DIN_WIDTH_AXIS = "1" *) 
   (* C_DIN_WIDTH_RACH = "32" *) 
   (* C_DIN_WIDTH_RDCH = "64" *) 
@@ -205,7 +203,7 @@ module fifo_pci
   (* C_DIN_WIDTH_WDCH = "64" *) 
   (* C_DIN_WIDTH_WRCH = "2" *) 
   (* C_DOUT_RST_VAL = "0" *) 
-  (* C_DOUT_WIDTH = "128" *) 
+  (* C_DOUT_WIDTH = "84" *) 
   (* C_ENABLE_RLOCS = "0" *) 
   (* C_ENABLE_RST_SYNC = "1" *) 
   (* C_EN_SAFETY_CKT = "0" *) 
@@ -288,15 +286,15 @@ module fifo_pci
   (* C_PRIM_FIFO_TYPE_WACH = "512x36" *) 
   (* C_PRIM_FIFO_TYPE_WDCH = "1kx36" *) 
   (* C_PRIM_FIFO_TYPE_WRCH = "512x36" *) 
-  (* C_PROG_EMPTY_THRESH_ASSERT_VAL = "7" *) 
+  (* C_PROG_EMPTY_THRESH_ASSERT_VAL = "6" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RDCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WACH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) 
-  (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "8" *) 
-  (* C_PROG_EMPTY_TYPE = "1" *) 
+  (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "7" *) 
+  (* C_PROG_EMPTY_TYPE = "0" *) 
   (* C_PROG_EMPTY_TYPE_AXIS = "0" *) 
   (* C_PROG_EMPTY_TYPE_RACH = "0" *) 
   (* C_PROG_EMPTY_TYPE_RDCH = "0" *) 
@@ -520,7 +518,7 @@ module fifo_pci
         .m_axis_tuser(NLW_U0_m_axis_tuser_UNCONNECTED[3:0]),
         .m_axis_tvalid(NLW_U0_m_axis_tvalid_UNCONNECTED),
         .overflow(NLW_U0_overflow_UNCONNECTED),
-        .prog_empty(prog_empty),
+        .prog_empty(NLW_U0_prog_empty_UNCONNECTED),
         .prog_empty_thresh({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .prog_empty_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .prog_empty_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
@@ -606,13 +604,11 @@ endmodule
 
 (* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
 module fifo_pci_builtin_extdepth_v6
-   (prog_empty,
-    empty,
+   (empty,
     EMPTY,
     full,
     FULL,
     dout,
-    PROG_EMPTY,
     empty_0,
     full_0,
     rd_clk,
@@ -621,13 +617,11 @@ module fifo_pci_builtin_extdepth_v6
     wr_clk,
     WR_EN,
     din);
-  output prog_empty;
   output empty;
   output EMPTY;
   output full;
   output FULL;
   output [71:0]dout;
-  input PROG_EMPTY;
   input empty_0;
   input full_0;
   input rd_clk;
@@ -639,7 +633,6 @@ module fifo_pci_builtin_extdepth_v6
 
   wire EMPTY;
   wire FULL;
-  wire PROG_EMPTY;
   wire RD_EN;
   wire RST;
   wire WR_EN;
@@ -651,7 +644,6 @@ module fifo_pci_builtin_extdepth_v6
   wire empty_0;
   wire full;
   wire full_0;
-  wire prog_empty;
   wire rd_clk;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
@@ -660,7 +652,6 @@ module fifo_pci_builtin_extdepth_v6
   fifo_pci_builtin_prim_v6_1 \gonep.inst_prim 
        (.EMPTY(EMPTY),
         .FULL(FULL),
-        .PROG_EMPTY(PROG_EMPTY),
         .RD_EN(RD_EN),
         .RST(RST),
         .WR_EN(WR_EN),
@@ -670,7 +661,6 @@ module fifo_pci_builtin_extdepth_v6
         .empty_0(empty_0),
         .full(full),
         .full_0(full_0),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .wr_clk(wr_clk));
   LUT1 #(
@@ -701,12 +691,11 @@ module fifo_pci_builtin_extdepth_v6_0
     EMPTY,
     WR_EN,
     FULL,
-    PROG_EMPTY,
     dout,
     rd_en,
-    \dout[127] ,
+    \dout[83] ,
     wr_en,
-    \dout[127]_0 ,
+    \dout[83]_0 ,
     rd_clk,
     RST,
     wr_clk,
@@ -715,29 +704,27 @@ module fifo_pci_builtin_extdepth_v6_0
   output EMPTY;
   output WR_EN;
   output FULL;
-  output PROG_EMPTY;
-  output [55:0]dout;
+  output [11:0]dout;
   input rd_en;
-  input \dout[127] ;
+  input \dout[83] ;
   input wr_en;
-  input \dout[127]_0 ;
+  input \dout[83]_0 ;
   input rd_clk;
   input RST;
   input wr_clk;
-  input [55:0]din;
+  input [11:0]din;
 
   wire EMPTY;
   wire FULL;
-  wire PROG_EMPTY;
   wire RD_EN;
   wire RST;
   wire WR_EN;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
   (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
-  wire [55:0]din;
-  wire [55:0]dout;
-  wire \dout[127] ;
-  wire \dout[127]_0 ;
+  wire [11:0]din;
+  wire [11:0]dout;
+  wire \dout[83] ;
+  wire \dout[83]_0 ;
   wire rd_clk;
   wire rd_en;
   (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
@@ -748,14 +735,13 @@ module fifo_pci_builtin_extdepth_v6_0
   fifo_pci_builtin_prim_v6 \gonep.inst_prim 
        (.EMPTY(EMPTY),
         .FULL(FULL),
-        .PROG_EMPTY(PROG_EMPTY),
         .RD_EN(RD_EN),
         .RST(RST),
         .WR_EN(WR_EN),
         .din(din),
         .dout(dout),
-        .\dout[127] (\dout[127] ),
-        .\dout[127]_0 (\dout[127]_0 ),
+        .\dout[83] (\dout[83] ),
+        .\dout[83]_0 (\dout[83]_0 ),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .wr_clk(wr_clk),
@@ -784,8 +770,7 @@ endmodule
 
 (* ORIG_REF_NAME = "builtin_prim_v6" *) 
 module fifo_pci_builtin_prim_v6
-   (PROG_EMPTY,
-    EMPTY,
+   (EMPTY,
     FULL,
     dout,
     RD_EN,
@@ -795,39 +780,41 @@ module fifo_pci_builtin_prim_v6
     wr_clk,
     din,
     rd_en,
-    \dout[127] ,
+    \dout[83] ,
     wr_en,
-    \dout[127]_0 );
-  output PROG_EMPTY;
+    \dout[83]_0 );
   output EMPTY;
   output FULL;
-  output [55:0]dout;
+  output [11:0]dout;
   output RD_EN;
   output WR_EN;
   input rd_clk;
   input RST;
   input wr_clk;
-  input [55:0]din;
+  input [11:0]din;
   input rd_en;
-  input \dout[127] ;
+  input \dout[83] ;
   input wr_en;
-  input \dout[127]_0 ;
+  input \dout[83]_0 ;
 
   wire EMPTY;
   wire FULL;
-  wire PROG_EMPTY;
   wire [12:9]RDCOUNT;
   wire RD_EN;
   wire RST;
   wire [12:9]WRCOUNT;
   wire WR_EN;
   wire [2:2]dbiterr_col;
-  wire [55:0]din;
-  wire [55:0]dout;
-  wire \dout[127] ;
-  wire \dout[127]_0 ;
+  wire [11:0]din;
+  wire [11:0]dout;
+  wire \dout[83] ;
+  wire \dout[83]_0 ;
   wire \gf36e1_inst.sngfifo36e1_n_100 ;
   wire \gf36e1_inst.sngfifo36e1_n_101 ;
+  wire \gf36e1_inst.sngfifo36e1_n_102 ;
+  wire \gf36e1_inst.sngfifo36e1_n_103 ;
+  wire \gf36e1_inst.sngfifo36e1_n_104 ;
+  wire \gf36e1_inst.sngfifo36e1_n_105 ;
   wire \gf36e1_inst.sngfifo36e1_n_12 ;
   wire \gf36e1_inst.sngfifo36e1_n_13 ;
   wire \gf36e1_inst.sngfifo36e1_n_14 ;
@@ -858,10 +845,51 @@ module fifo_pci_builtin_prim_v6
   wire \gf36e1_inst.sngfifo36e1_n_43 ;
   wire \gf36e1_inst.sngfifo36e1_n_44 ;
   wire \gf36e1_inst.sngfifo36e1_n_45 ;
+  wire \gf36e1_inst.sngfifo36e1_n_46 ;
+  wire \gf36e1_inst.sngfifo36e1_n_47 ;
+  wire \gf36e1_inst.sngfifo36e1_n_48 ;
+  wire \gf36e1_inst.sngfifo36e1_n_49 ;
   wire \gf36e1_inst.sngfifo36e1_n_5 ;
+  wire \gf36e1_inst.sngfifo36e1_n_50 ;
+  wire \gf36e1_inst.sngfifo36e1_n_51 ;
+  wire \gf36e1_inst.sngfifo36e1_n_52 ;
+  wire \gf36e1_inst.sngfifo36e1_n_53 ;
+  wire \gf36e1_inst.sngfifo36e1_n_54 ;
+  wire \gf36e1_inst.sngfifo36e1_n_55 ;
+  wire \gf36e1_inst.sngfifo36e1_n_56 ;
+  wire \gf36e1_inst.sngfifo36e1_n_57 ;
+  wire \gf36e1_inst.sngfifo36e1_n_58 ;
+  wire \gf36e1_inst.sngfifo36e1_n_59 ;
+  wire \gf36e1_inst.sngfifo36e1_n_60 ;
+  wire \gf36e1_inst.sngfifo36e1_n_61 ;
+  wire \gf36e1_inst.sngfifo36e1_n_62 ;
+  wire \gf36e1_inst.sngfifo36e1_n_63 ;
+  wire \gf36e1_inst.sngfifo36e1_n_64 ;
+  wire \gf36e1_inst.sngfifo36e1_n_65 ;
+  wire \gf36e1_inst.sngfifo36e1_n_66 ;
+  wire \gf36e1_inst.sngfifo36e1_n_67 ;
+  wire \gf36e1_inst.sngfifo36e1_n_68 ;
+  wire \gf36e1_inst.sngfifo36e1_n_69 ;
   wire \gf36e1_inst.sngfifo36e1_n_7 ;
+  wire \gf36e1_inst.sngfifo36e1_n_70 ;
+  wire \gf36e1_inst.sngfifo36e1_n_71 ;
+  wire \gf36e1_inst.sngfifo36e1_n_72 ;
+  wire \gf36e1_inst.sngfifo36e1_n_73 ;
+  wire \gf36e1_inst.sngfifo36e1_n_74 ;
+  wire \gf36e1_inst.sngfifo36e1_n_75 ;
+  wire \gf36e1_inst.sngfifo36e1_n_76 ;
+  wire \gf36e1_inst.sngfifo36e1_n_77 ;
+  wire \gf36e1_inst.sngfifo36e1_n_78 ;
+  wire \gf36e1_inst.sngfifo36e1_n_79 ;
+  wire \gf36e1_inst.sngfifo36e1_n_80 ;
+  wire \gf36e1_inst.sngfifo36e1_n_81 ;
+  wire \gf36e1_inst.sngfifo36e1_n_82 ;
+  wire \gf36e1_inst.sngfifo36e1_n_83 ;
+  wire \gf36e1_inst.sngfifo36e1_n_84 ;
+  wire \gf36e1_inst.sngfifo36e1_n_85 ;
   wire \gf36e1_inst.sngfifo36e1_n_98 ;
   wire \gf36e1_inst.sngfifo36e1_n_99 ;
+  wire [2:2]pe;
   wire [2:2]pf;
   wire rd_clk;
   wire rd_en;
@@ -872,7 +900,7 @@ module fifo_pci_builtin_prim_v6
 
   (* box_type = "PRIMITIVE" *) 
   FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h0007),
+    .ALMOST_EMPTY_OFFSET(13'h0006),
     .ALMOST_FULL_OFFSET(13'h000A),
     .DATA_WIDTH(72),
     .DO_REG(1),
@@ -891,13 +919,13 @@ module fifo_pci_builtin_prim_v6
     .SIM_DEVICE("7SERIES"),
     .SRVAL(72'h000000000000000000)) 
     \gf36e1_inst.sngfifo36e1 
-       (.ALMOSTEMPTY(PROG_EMPTY),
+       (.ALMOSTEMPTY(pe),
         .ALMOSTFULL(pf),
         .DBITERR(dbiterr_col),
-        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[55:36],din[31:0]}),
-        .DIP({1'b0,1'b0,1'b0,1'b0,din[35:32]}),
-        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,dout[55:36],dout[31:0]}),
-        .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,dout[35:32]}),
+        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din}),
+        .DIP({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,\gf36e1_inst.sngfifo36e1_n_46 ,\gf36e1_inst.sngfifo36e1_n_47 ,\gf36e1_inst.sngfifo36e1_n_48 ,\gf36e1_inst.sngfifo36e1_n_49 ,\gf36e1_inst.sngfifo36e1_n_50 ,\gf36e1_inst.sngfifo36e1_n_51 ,\gf36e1_inst.sngfifo36e1_n_52 ,\gf36e1_inst.sngfifo36e1_n_53 ,\gf36e1_inst.sngfifo36e1_n_54 ,\gf36e1_inst.sngfifo36e1_n_55 ,\gf36e1_inst.sngfifo36e1_n_56 ,\gf36e1_inst.sngfifo36e1_n_57 ,\gf36e1_inst.sngfifo36e1_n_58 ,\gf36e1_inst.sngfifo36e1_n_59 ,\gf36e1_inst.sngfifo36e1_n_60 ,\gf36e1_inst.sngfifo36e1_n_61 ,\gf36e1_inst.sngfifo36e1_n_62 ,\gf36e1_inst.sngfifo36e1_n_63 ,\gf36e1_inst.sngfifo36e1_n_64 ,\gf36e1_inst.sngfifo36e1_n_65 ,\gf36e1_inst.sngfifo36e1_n_66 ,\gf36e1_inst.sngfifo36e1_n_67 ,\gf36e1_inst.sngfifo36e1_n_68 ,\gf36e1_inst.sngfifo36e1_n_69 ,\gf36e1_inst.sngfifo36e1_n_70 ,\gf36e1_inst.sngfifo36e1_n_71 ,\gf36e1_inst.sngfifo36e1_n_72 ,\gf36e1_inst.sngfifo36e1_n_73 ,\gf36e1_inst.sngfifo36e1_n_74 ,\gf36e1_inst.sngfifo36e1_n_75 ,\gf36e1_inst.sngfifo36e1_n_76 ,\gf36e1_inst.sngfifo36e1_n_77 ,\gf36e1_inst.sngfifo36e1_n_78 ,\gf36e1_inst.sngfifo36e1_n_79 ,\gf36e1_inst.sngfifo36e1_n_80 ,\gf36e1_inst.sngfifo36e1_n_81 ,\gf36e1_inst.sngfifo36e1_n_82 ,\gf36e1_inst.sngfifo36e1_n_83 ,\gf36e1_inst.sngfifo36e1_n_84 ,\gf36e1_inst.sngfifo36e1_n_85 ,dout}),
+        .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,\gf36e1_inst.sngfifo36e1_n_102 ,\gf36e1_inst.sngfifo36e1_n_103 ,\gf36e1_inst.sngfifo36e1_n_104 ,\gf36e1_inst.sngfifo36e1_n_105 }),
         .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
         .EMPTY(EMPTY),
         .FULL(FULL),
@@ -920,14 +948,14 @@ module fifo_pci_builtin_prim_v6
     \gf36e1_inst.sngfifo36e1_i_1 
        (.I0(rd_en),
         .I1(EMPTY),
-        .I2(\dout[127] ),
+        .I2(\dout[83] ),
         .O(RD_EN));
   LUT3 #(
     .INIT(8'h02)) 
     \gf36e1_inst.sngfifo36e1_i_3 
        (.I0(wr_en),
         .I1(FULL),
-        .I2(\dout[127]_0 ),
+        .I2(\dout[83]_0 ),
         .O(WR_EN));
 endmodule
 
@@ -936,7 +964,6 @@ module fifo_pci_builtin_prim_v6_1
    (EMPTY,
     FULL,
     dout,
-    prog_empty,
     empty,
     full,
     rd_clk,
@@ -945,13 +972,11 @@ module fifo_pci_builtin_prim_v6_1
     wr_clk,
     WR_EN,
     din,
-    PROG_EMPTY,
     empty_0,
     full_0);
   output EMPTY;
   output FULL;
   output [71:0]dout;
-  output prog_empty;
   output empty;
   output full;
   input rd_clk;
@@ -960,13 +985,11 @@ module fifo_pci_builtin_prim_v6_1
   input wr_clk;
   input WR_EN;
   input [71:0]din;
-  input PROG_EMPTY;
   input empty_0;
   input full_0;
 
   wire EMPTY;
   wire FULL;
-  wire PROG_EMPTY;
   wire [12:9]RDCOUNT;
   wire RD_EN;
   wire RST;
@@ -1001,7 +1024,6 @@ module fifo_pci_builtin_prim_v6_1
   wire \gf36e1_inst.sngfifo36e1_n_7 ;
   wire [1:1]pe;
   wire [1:1]pf;
-  wire prog_empty;
   wire rd_clk;
   wire [1:1]sbiterr_col;
   wire wr_clk;
@@ -1021,7 +1043,7 @@ module fifo_pci_builtin_prim_v6_1
         .O(full));
   (* box_type = "PRIMITIVE" *) 
   FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h0007),
+    .ALMOST_EMPTY_OFFSET(13'h0006),
     .ALMOST_FULL_OFFSET(13'h000A),
     .DATA_WIDTH(72),
     .DO_REG(1),
@@ -1064,18 +1086,11 @@ module fifo_pci_builtin_prim_v6_1
         .WRCOUNT({WRCOUNT,\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
         .WREN(WR_EN),
         .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
-  LUT2 #(
-    .INIT(4'hE)) 
-    prog_empty_INST_0
-       (.I0(pe),
-        .I1(PROG_EMPTY),
-        .O(prog_empty));
 endmodule
 
 (* ORIG_REF_NAME = "builtin_top_v6" *) 
 module fifo_pci_builtin_top_v6
-   (prog_empty,
-    empty,
+   (empty,
     dout,
     full,
     rd_en,
@@ -1084,27 +1099,24 @@ module fifo_pci_builtin_top_v6
     wr_clk,
     din,
     wr_en);
-  output prog_empty;
   output empty;
-  output [127:0]dout;
+  output [83:0]dout;
   output full;
   input rd_en;
   input rd_clk;
   input RST;
   input wr_clk;
-  input [127:0]din;
+  input [83:0]din;
   input wr_en;
 
   wire RST;
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire [2:1]emp;
   wire empty;
   wire [2:1]ful;
   wire full;
   wire \gextw[2].gnll_fifo.inst_extd_n_0 ;
-  wire [2:2]pe;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire wr_clk;
@@ -1114,7 +1126,6 @@ module fifo_pci_builtin_top_v6
   fifo_pci_builtin_extdepth_v6 \gextw[1].gnll_fifo.inst_extd 
        (.EMPTY(emp[1]),
         .FULL(ful[1]),
-        .PROG_EMPTY(pe),
         .RD_EN(\gextw[2].gnll_fifo.inst_extd_n_0 ),
         .RST(RST),
         .WR_EN(wr_tmp),
@@ -1124,20 +1135,18 @@ module fifo_pci_builtin_top_v6
         .empty_0(emp[2]),
         .full(full),
         .full_0(ful[2]),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .wr_clk(wr_clk));
   fifo_pci_builtin_extdepth_v6_0 \gextw[2].gnll_fifo.inst_extd 
        (.EMPTY(emp[2]),
         .FULL(ful[2]),
-        .PROG_EMPTY(pe),
         .RD_EN(\gextw[2].gnll_fifo.inst_extd_n_0 ),
         .RST(RST),
         .WR_EN(wr_tmp),
-        .din(din[127:72]),
-        .dout(dout[127:72]),
-        .\dout[127] (emp[1]),
-        .\dout[127]_0 (ful[1]),
+        .din(din[83:72]),
+        .dout(dout[83:72]),
+        .\dout[83] (emp[1]),
+        .\dout[83]_0 (ful[1]),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .wr_clk(wr_clk),
@@ -1148,7 +1157,6 @@ endmodule
 module fifo_pci_fifo_generator_top
    (dout,
     full,
-    prog_empty,
     empty,
     wr_clk,
     rd_en,
@@ -1156,22 +1164,20 @@ module fifo_pci_fifo_generator_top
     din,
     rst,
     wr_en);
-  output [127:0]dout;
+  output [83:0]dout;
   output full;
-  output prog_empty;
   output empty;
   input wr_clk;
   input rd_en;
   input rd_clk;
-  input [127:0]din;
+  input [83:0]din;
   input rst;
   input wr_en;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire empty;
   wire full;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire rst;
@@ -1183,7 +1189,6 @@ module fifo_pci_fifo_generator_top
         .dout(dout),
         .empty(empty),
         .full(full),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
@@ -1200,10 +1205,10 @@ endmodule
 (* C_AXI_DATA_WIDTH = "64" *) (* C_AXI_ID_WIDTH = "1" *) (* C_AXI_LEN_WIDTH = "8" *) 
 (* C_AXI_LOCK_WIDTH = "1" *) (* C_AXI_RUSER_WIDTH = "1" *) (* C_AXI_TYPE = "1" *) 
 (* C_AXI_WUSER_WIDTH = "1" *) (* C_COMMON_CLOCK = "0" *) (* C_COUNT_TYPE = "0" *) 
-(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "128" *) 
+(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "84" *) 
 (* C_DIN_WIDTH_AXIS = "1" *) (* C_DIN_WIDTH_RACH = "32" *) (* C_DIN_WIDTH_RDCH = "64" *) 
 (* C_DIN_WIDTH_WACH = "1" *) (* C_DIN_WIDTH_WDCH = "64" *) (* C_DIN_WIDTH_WRCH = "2" *) 
-(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "128" *) (* C_ENABLE_RLOCS = "0" *) 
+(* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "84" *) (* C_ENABLE_RLOCS = "0" *) 
 (* C_ENABLE_RST_SYNC = "1" *) (* C_EN_SAFETY_CKT = "0" *) (* C_ERROR_INJECTION_TYPE = "0" *) 
 (* C_ERROR_INJECTION_TYPE_AXIS = "0" *) (* C_ERROR_INJECTION_TYPE_RACH = "0" *) (* C_ERROR_INJECTION_TYPE_RDCH = "0" *) 
 (* C_ERROR_INJECTION_TYPE_WACH = "0" *) (* C_ERROR_INJECTION_TYPE_WDCH = "0" *) (* C_ERROR_INJECTION_TYPE_WRCH = "0" *) 
@@ -1231,9 +1236,9 @@ endmodule
 (* C_PRELOAD_LATENCY = "0" *) (* C_PRELOAD_REGS = "1" *) (* C_PRIM_FIFO_TYPE = "512x72" *) 
 (* C_PRIM_FIFO_TYPE_AXIS = "1kx18" *) (* C_PRIM_FIFO_TYPE_RACH = "512x36" *) (* C_PRIM_FIFO_TYPE_RDCH = "1kx36" *) 
 (* C_PRIM_FIFO_TYPE_WACH = "512x36" *) (* C_PRIM_FIFO_TYPE_WDCH = "1kx36" *) (* C_PRIM_FIFO_TYPE_WRCH = "512x36" *) 
-(* C_PROG_EMPTY_THRESH_ASSERT_VAL = "7" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
+(* C_PROG_EMPTY_THRESH_ASSERT_VAL = "6" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
 (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RDCH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WACH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
-(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "8" *) (* C_PROG_EMPTY_TYPE = "1" *) 
+(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "7" *) (* C_PROG_EMPTY_TYPE = "0" *) 
 (* C_PROG_EMPTY_TYPE_AXIS = "0" *) (* C_PROG_EMPTY_TYPE_RACH = "0" *) (* C_PROG_EMPTY_TYPE_RDCH = "0" *) 
 (* C_PROG_EMPTY_TYPE_WACH = "0" *) (* C_PROG_EMPTY_TYPE_WDCH = "0" *) (* C_PROG_EMPTY_TYPE_WRCH = "0" *) 
 (* C_PROG_FULL_THRESH_ASSERT_VAL = "503" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
@@ -1500,7 +1505,7 @@ module fifo_pci_fifo_generator_v13_2_5
   input wr_rst;
   input rd_clk;
   input rd_rst;
-  input [127:0]din;
+  input [83:0]din;
   input wr_en;
   input rd_en;
   input [8:0]prog_empty_thresh;
@@ -1513,7 +1518,7 @@ module fifo_pci_fifo_generator_v13_2_5
   input injectdbiterr;
   input injectsbiterr;
   input sleep;
-  output [127:0]dout;
+  output [83:0]dout;
   output full;
   output almost_full;
   output wr_ack;
@@ -1725,11 +1730,10 @@ module fifo_pci_fifo_generator_v13_2_5
 
   wire \<const0> ;
   wire \<const1> ;
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire empty;
   wire full;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire rst;
@@ -2153,6 +2157,7 @@ module fifo_pci_fifo_generator_v13_2_5
   assign m_axis_tuser[0] = \<const0> ;
   assign m_axis_tvalid = \<const0> ;
   assign overflow = \<const0> ;
+  assign prog_empty = \<const0> ;
   assign prog_full = \<const0> ;
   assign rd_data_count[8] = \<const0> ;
   assign rd_data_count[7] = \<const0> ;
@@ -2266,7 +2271,6 @@ module fifo_pci_fifo_generator_v13_2_5
         .dout(dout),
         .empty(empty),
         .full(full),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
@@ -2278,7 +2282,6 @@ endmodule
 module fifo_pci_fifo_generator_v13_2_5_builtin
    (dout,
     full,
-    prog_empty,
     empty,
     wr_clk,
     rd_en,
@@ -2286,22 +2289,20 @@ module fifo_pci_fifo_generator_v13_2_5_builtin
     din,
     rst,
     wr_en);
-  output [127:0]dout;
+  output [83:0]dout;
   output full;
-  output prog_empty;
   output empty;
   input wr_clk;
   input rd_en;
   input rd_clk;
-  input [127:0]din;
+  input [83:0]din;
   input rst;
   input wr_en;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire empty;
   wire full;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire rst;
@@ -2320,7 +2321,6 @@ module fifo_pci_fifo_generator_v13_2_5_builtin
         .dout(dout),
         .empty(empty),
         .full(full),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .wr_clk(wr_clk),
@@ -2331,7 +2331,6 @@ endmodule
 module fifo_pci_fifo_generator_v13_2_5_synth
    (dout,
     full,
-    prog_empty,
     empty,
     wr_clk,
     rd_en,
@@ -2339,22 +2338,20 @@ module fifo_pci_fifo_generator_v13_2_5_synth
     din,
     rst,
     wr_en);
-  output [127:0]dout;
+  output [83:0]dout;
   output full;
-  output prog_empty;
   output empty;
   input wr_clk;
   input rd_en;
   input rd_clk;
-  input [127:0]din;
+  input [83:0]din;
   input rst;
   input wr_en;
 
-  wire [127:0]din;
-  wire [127:0]dout;
+  wire [83:0]din;
+  wire [83:0]dout;
   wire empty;
   wire full;
-  wire prog_empty;
   wire rd_clk;
   wire rd_en;
   wire rst;
@@ -2366,7 +2363,6 @@ module fifo_pci_fifo_generator_v13_2_5_synth
         .dout(dout),
         .empty(empty),
         .full(full),
-        .prog_empty(prog_empty),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
