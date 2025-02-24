@@ -1274,7 +1274,7 @@ begin : adc_app
         else
         begin
           if (pci_active)
-            filt_almost_empty <= fifo_almost_empty;
+            filt_almost_empty <= 1;
           else
             filt_almost_empty <= 1;
         end        
@@ -1504,10 +1504,22 @@ begin : adc_app
     end
   end
 
-
   always @ ( posedge pci_clk ) 
   begin
     pci_ack_freeze <= filt_empty;
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset | filt_empty)
+      filt_rd <= 0;
+    else
+    begin
+      if (pci_req_freeze)
+        filt_rd <= 1;
+      else
+        filt_rd <= 0;
+    end
   end
 
   always @ ( posedge rx_clk ) 
