@@ -137,7 +137,7 @@ module adc_app (
   reg                     pci_wr_pend;
   reg  [7:0]              pci_adr;
   reg  [31:0]             pci_in;
-  wire [31:0]             pci_out;
+ wire [31:0]             pci_out;
   reg  [3:0]              pci_be;
 
   reg                     pci_ana_req;
@@ -166,6 +166,9 @@ module adc_app (
   assign filt_address[20:7] = pci_out_pos;
   assign filt_address[6:0] = 0;
 
+  assign filt_data = 0;
+
+
   reg  [3:0]              pci_wr_delay;
   reg                     pci_block_done;
 
@@ -183,9 +186,23 @@ module adc_app (
   reg  [3:0]              req_irq;
   reg  [3:0]              delay_irq;
 
-  wire [83:0]             filt_out;
-  reg                     filt_rd;
-  wire                    filt_empty;
+  wire [83:0]             fifo_out;
+  reg                     fifo_rd;
+  wire                    fifo_empty;
+
+  wire [15:0]             pci_amp_A;
+  wire [15:0]             pci_amp_B;
+  wire [15:0]             pci_phase_A;
+  wire [15:0]             pci_phase_B;
+  wire [15:0]             pci_phase_diff;
+  wire [3:0]              pci_chan;
+
+  assign pci_amp_A = fifo_out[15:0];
+  assign pci_amp_B = fifo_out[31:16];
+  assign pci_phase_A = fifo_out[47:32];
+  assign pci_phase_B = fifo_out[63:48];
+  assign pci_phase_diff = fifo_out[79:64];
+  assign pci_chan = fifo_out[83:80];
 
 // rx domain
 
@@ -206,9 +223,12 @@ module adc_app (
   reg  [31:0]             rx_in;
   wire [31:0]             rx_out;
 
-  reg  [83:0]             filt_in;
-  reg                     filt_wr;
-  wire                    filt_full;
+  reg  [83:0]             fifo_in;
+  reg                     fifo_wr;
+  wire                    fifo_full;
+
+  reg                     rx_req_freeze;
+  reg                     rx_ack_freeze;
 
   wire [10:0]             notify;
   reg  [10:0]             ack;
@@ -368,12 +388,12 @@ fifo_pci fifo_inst (
   .rst(pci_reset),          // input wire rst
   .wr_clk(rx_clk),          // input wire wr_clk
   .rd_clk(pci_clk),         // input wire rd_clk
-  .din(filt_in),            // input wire [83 : 0] din
-  .wr_en(filt_wr),          // input wire wr_en
-  .rd_en(filt_rd),          // input wire rd_en
-  .dout(filt_out),          // output wire [83 : 0] dout
-  .full(filt_full),         // output wire full
-  .empty(filt_empty)        // output wire empty
+  .din(fifo_in),            // input wire [83 : 0] din
+  .wr_en(fifo_wr),          // input wire wr_en
+  .rd_en(fifo_rd),          // input wire rd_en
+  .dout(fifo_out),          // output wire [83 : 0] dout
+  .full(fifo_full),         // output wire full
+  .empty(fifo_empty)        // output wire empty
 );
 
 bram_signal bram_signal_inst (
@@ -688,50 +708,38 @@ adc_ana ana_10 (
     .phase_diff(chan10_phase_diff)
 );
 
-/*
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
   .probe1(pci_adc_stop),         // input wire [0:0]
   .probe2(pci_adc_on),             // input wire [0:0]
-  .probe3(pci_abort),            // input wire [0:0]
-  .probe4(pci_adc_en),             // input wire [0:0]
-  .probe5(pci_out_pos),           // input wire [13:0]
-  .probe6(pci_in_pos),           // input wire [13:0]
-  .probe7(pci_active),           // input wire [0:0]
-  .probe8(pci_wr_delay),           // input wire [3:0]
-  .probe9(pci_block_done),           // input wire [0:0]
-  .probe10(pos_issue),             // input wire [0:0]
-  .probe11(pos_adr),             // input wire [31:0]
-  .probe12(pos_data)             // input wire [31:0]
+  .probe3(pci_req_freeze),            // input wire [0:0]
+  .probe4(pci_ack_freeze),             // input wire [0:0]
+  .probe5(fifo_rd),              // input wire [0:0]
+  .probe6(pci_amp_A),           // input wire [15:0]
+  .probe7(pci_amp_B),           // input wire [15:0]
+  .probe8(pci_phase_A),           // input wire [15:0]
+  .probe9(pci_phase_B),           // input wire [15:0]
+  .probe10(pci_phase_diff),       // input wire [15:0]
+  .probe11(pci_chan)             // input wire [3:0]
  );
- */
- 
- /*
 
 ila_1 ila_1_inst (
   .clk(rx_clk),                 // input wire clk
   .probe0(rx_active),          // input wire [0:0]
-  .probe1(remain_size),             // input wire [7:0]
+  .probe1(pending),             // input wire [10:0]
   .probe2(notify),            // input wire [10:0]
-  .probe3(freeze),             // input wire [0:0]
-  .probe4(completed),           // input wire [10:0]
-  .probe5(avg),            // input wire [10:0]
-  .probe6(data_pos),            // input wire [8:0]
-  .probe7(curr_chan),            // input wire [3:0]
-  .probe8(chan_size),            // input wire [4:0]
-  .probe9(underrun),            // input wire [0:0]
-  .probe10(overrun),            // input wire [0:0]
-  .probe11(wait_avg),             // input wire [0:0]
-  .probe12(proc_data),             // input wire [0:0]
-  .probe13(read_raw),             // input wire [0:0]
-  .probe14(proc_raw),             // input wire [0:0]
-  .probe15(has_data),             // input wire [0:0]
-  .probe16(fifo_wr),             // input wire [0:0]
-  .probe17(read),             // input wire [10:0]
-  .probe18(read_mask)             // input wire [10:0]
+  .probe3(ack),             // input wire [10:0]
+  .probe4(fifo_wr),           // input wire [0:0]
+  .probe5(fifo_in[15:0]),        // input wire [15:0]
+  .probe6(fifo_in[31:16]),       // input wire [15:0]
+  .probe7(fifo_in[47:32]),       // input wire [15:0]
+  .probe8(fifo_in[63:48]),       // input wire [15:0]
+  .probe9(fifo_in[79:64]),       // input wire [15:0]
+  .probe10(fifo_in[83:80]),      // input wire [3:0]
+  .probe11(rx_req_freeze),       // input wire [0:0]
+  .probe12(rx_ack_freeze)        // input wire [0:0]
  );
- */
 
 generate
 begin : adc_app
@@ -1506,19 +1514,19 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-    pci_ack_freeze <= filt_empty;
+    pci_ack_freeze <= fifo_empty;
   end
 
   always @ ( posedge pci_clk ) 
   begin
-    if (pci_reset | filt_empty)
-      filt_rd <= 0;
+    if (pci_reset | fifo_empty)
+      fifo_rd <= 0;
     else
     begin
       if (pci_req_freeze)
-        filt_rd <= 1;
+        fifo_rd <= 1;
       else
-        filt_rd <= 0;
+        fifo_rd <= 0;
     end
   end
 
@@ -1924,159 +1932,159 @@ begin : adc_app
   begin
     if (rx_reset | rx_req_freeze)
     begin
-      filt_wr <= 0;
+      fifo_wr <= 0;
       ack <= 0;
       pending <= 0;
     end
     else
     begin
-      casex (notify)
+      casex (notify & !ack)
         11'b00000000000 :
           begin
-            filt_wr <= 0;
+            fifo_wr <= 0;
             ack <= 0;
           end
 
         11'b1xxxxxxxxxx : 
           begin
-            filt_in[15:0] <= chan10_amp_A;
-            filt_in[31:16] <= chan10_amp_B;
-            filt_in[47:32] <= chan10_phase_A;
-            filt_in[63:48] <= chan10_phase_B;
-            filt_in[79:64] <= chan10_phase_diff;
-            filt_in[83:80] <= 4'hA;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan10_amp_A;
+            fifo_in[31:16] <= chan10_amp_B;
+            fifo_in[47:32] <= chan10_phase_A;
+            fifo_in[63:48] <= chan10_phase_B;
+            fifo_in[79:64] <= chan10_phase_diff;
+            fifo_in[83:80] <= 4'hA;
+            fifo_wr <= 1;
             pending[10] <= 1;
             ack <= 11'b10000000000;
           end
 
         11'b01xxxxxxxxx : 
           begin
-            filt_in[15:0] <= chan9_amp_A;
-            filt_in[31:16] <= chan9_amp_B;
-            filt_in[47:32] <= chan9_phase_A;
-            filt_in[63:48] <= chan9_phase_B;
-            filt_in[79:64] <= chan9_phase_diff;
-            filt_in[83:80] <= 4'h9;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan9_amp_A;
+            fifo_in[31:16] <= chan9_amp_B;
+            fifo_in[47:32] <= chan9_phase_A;
+            fifo_in[63:48] <= chan9_phase_B;
+            fifo_in[79:64] <= chan9_phase_diff;
+            fifo_in[83:80] <= 4'h9;
+            fifo_wr <= 1;
             pending[9] <= 1;
             ack <= 11'b01000000000;
           end
 
         11'b001xxxxxxxx : 
           begin
-            filt_in[15:0] <= chan8_amp_A;
-            filt_in[31:16] <= chan8_amp_B;
-            filt_in[47:32] <= chan8_phase_A;
-            filt_in[63:48] <= chan8_phase_B;
-            filt_in[79:64] <= chan8_phase_diff;
-            filt_in[83:80] <= 4'h8;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan8_amp_A;
+            fifo_in[31:16] <= chan8_amp_B;
+            fifo_in[47:32] <= chan8_phase_A;
+            fifo_in[63:48] <= chan8_phase_B;
+            fifo_in[79:64] <= chan8_phase_diff;
+            fifo_in[83:80] <= 4'h8;
+            fifo_wr <= 1;
             pending[8] <= 1;
             ack <= 11'b00100000000;
           end
 
         11'b0001xxxxxxx : 
           begin
-            filt_in[15:0] <= chan7_amp_A;
-            filt_in[31:16] <= chan7_amp_B;
-            filt_in[47:32] <= chan7_phase_A;
-            filt_in[63:48] <= chan7_phase_B;
-            filt_in[79:64] <= chan7_phase_diff;
-            filt_in[83:80] <= 4'h7;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan7_amp_A;
+            fifo_in[31:16] <= chan7_amp_B;
+            fifo_in[47:32] <= chan7_phase_A;
+            fifo_in[63:48] <= chan7_phase_B;
+            fifo_in[79:64] <= chan7_phase_diff;
+            fifo_in[83:80] <= 4'h7;
+            fifo_wr <= 1;
             pending[7] <= 1;
             ack <= 11'b00010000000;
           end
 
         11'b00001xxxxxx : 
           begin
-            filt_in[15:0] <= chan6_amp_A;
-            filt_in[31:16] <= chan6_amp_B;
-            filt_in[47:32] <= chan6_phase_A;
-            filt_in[63:48] <= chan6_phase_B;
-            filt_in[79:64] <= chan6_phase_diff;
-            filt_in[83:80] <= 4'h6;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan6_amp_A;
+            fifo_in[31:16] <= chan6_amp_B;
+            fifo_in[47:32] <= chan6_phase_A;
+            fifo_in[63:48] <= chan6_phase_B;
+            fifo_in[79:64] <= chan6_phase_diff;
+            fifo_in[83:80] <= 4'h6;
+            fifo_wr <= 1;
             pending[6] <= 1;
             ack <= 11'b00001000000;
           end
 
         11'b000001xxxxx : 
           begin
-            filt_in[15:0] <= chan5_amp_A;
-            filt_in[31:16] <= chan5_amp_B;
-            filt_in[47:32] <= chan5_phase_A;
-            filt_in[63:48] <= chan5_phase_B;
-            filt_in[79:64] <= chan5_phase_diff;
-            filt_in[83:80] <= 4'h5;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan5_amp_A;
+            fifo_in[31:16] <= chan5_amp_B;
+            fifo_in[47:32] <= chan5_phase_A;
+            fifo_in[63:48] <= chan5_phase_B;
+            fifo_in[79:64] <= chan5_phase_diff;
+            fifo_in[83:80] <= 4'h5;
+            fifo_wr <= 1;
             pending[5] <= 1;
             ack <= 11'b00000100000;
           end
 
         11'b0000001xxxx : 
           begin
-            filt_in[15:0] <= chan4_amp_A;
-            filt_in[31:16] <= chan4_amp_B;
-            filt_in[47:32] <= chan4_phase_A;
-            filt_in[63:48] <= chan4_phase_B;
-            filt_in[79:64] <= chan4_phase_diff;
-            filt_in[83:80] <= 4'h4;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan4_amp_A;
+            fifo_in[31:16] <= chan4_amp_B;
+            fifo_in[47:32] <= chan4_phase_A;
+            fifo_in[63:48] <= chan4_phase_B;
+            fifo_in[79:64] <= chan4_phase_diff;
+            fifo_in[83:80] <= 4'h4;
+            fifo_wr <= 1;
             pending[4] <= 1;
             ack <= 11'b00000010000;
           end
 
         11'b00000001xxx : 
           begin
-            filt_in[15:0] <= chan3_amp_A;
-            filt_in[31:16] <= chan3_amp_B;
-            filt_in[47:32] <= chan3_phase_A;
-            filt_in[63:48] <= chan3_phase_B;
-            filt_in[79:64] <= chan3_phase_diff;
-            filt_in[83:80] <= 4'h3;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan3_amp_A;
+            fifo_in[31:16] <= chan3_amp_B;
+            fifo_in[47:32] <= chan3_phase_A;
+            fifo_in[63:48] <= chan3_phase_B;
+            fifo_in[79:64] <= chan3_phase_diff;
+            fifo_in[83:80] <= 4'h3;
+            fifo_wr <= 1;
             pending[3] <= 1;
             ack <= 11'b00000001000;
           end
 
         11'b000000001xx : 
           begin
-            filt_in[15:0] <= chan2_amp_A;
-            filt_in[31:16] <= chan2_amp_B;
-            filt_in[47:32] <= chan2_phase_A;
-            filt_in[63:48] <= chan2_phase_B;
-            filt_in[79:64] <= chan2_phase_diff;
-            filt_in[83:80] <= 4'h2;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan2_amp_A;
+            fifo_in[31:16] <= chan2_amp_B;
+            fifo_in[47:32] <= chan2_phase_A;
+            fifo_in[63:48] <= chan2_phase_B;
+            fifo_in[79:64] <= chan2_phase_diff;
+            fifo_in[83:80] <= 4'h2;
+            fifo_wr <= 1;
             pending[2] <= 1;
             ack <= 11'b00000000100;
           end
 
         11'b0000000001x : 
           begin
-            filt_in[15:0] <= chan1_amp_A;
-            filt_in[31:16] <= chan1_amp_B;
-            filt_in[47:32] <= chan1_phase_A;
-            filt_in[63:48] <= chan1_phase_B;
-            filt_in[79:64] <= chan1_phase_diff;
-            filt_in[83:80] <= 4'h1;
-            filt_wr <= 1;
+            fifo_in[15:0] <= chan1_amp_A;
+            fifo_in[31:16] <= chan1_amp_B;
+            fifo_in[47:32] <= chan1_phase_A;
+            fifo_in[63:48] <= chan1_phase_B;
+            fifo_in[79:64] <= chan1_phase_diff;
+            fifo_in[83:80] <= 4'h1;
+            fifo_wr <= 1;
             pending[1] <= 1;
             ack <= 11'b00000000010;
           end
 
         11'b00000000001 : 
           begin
-            filt_in[15:0] <= chan0_amp_A;
-            filt_in[31:16] <= chan0_amp_B;
-            filt_in[47:32] <= chan0_phase_A;
-            filt_in[63:48] <= chan0_phase_B;
-            filt_in[79:64] <= chan0_phase_diff;
-            filt_in[83:80] <= 4'h0;
+            fifo_in[15:0] <= chan0_amp_A;
+            fifo_in[31:16] <= chan0_amp_B;
+            fifo_in[47:32] <= chan0_phase_A;
+            fifo_in[63:48] <= chan0_phase_B;
+            fifo_in[79:64] <= chan0_phase_diff;
+            fifo_in[83:80] <= 4'h0;
+            fifo_wr <= 1;
             pending[0] <= 1;
-            filt_wr <= 1;
             ack <= 11'b00000000001;
           end
       endcase
