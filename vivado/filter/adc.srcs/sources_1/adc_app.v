@@ -1938,7 +1938,7 @@ begin : adc_app
     end
     else
     begin
-      casex (notify & !ack)
+      casex (notify & ~ack)
         11'b00000000000 :
           begin
             fifo_wr <= 0;
