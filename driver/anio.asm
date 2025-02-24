@@ -72,7 +72,7 @@ sb_rd_pos         DD ?
 sb_run            DD ?
 sb_irq_delay      DD ?
 sb_limit          DD ?
-sb_channels       DW ?
+sb_channels       DD ?
 
 signal_bar        ENDS
 
@@ -1404,6 +1404,60 @@ config_adc_chan    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
+;       NAME:           SetAdcLimit
+;
+;       Description:    Set ADC min amplitude
+;
+;       PARAMETERS:     EBX      Device
+;                       EAX      Limit
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+set_adc_limit_name DB 'Set Adc Min Amp',0
+
+set_adc_limit       Proc far
+    push ds
+    push edx
+;
+    mov edx,anio_adc_sel
+    mov ds,edx
+    mov ds:sb_limit,eax
+;
+    pop edx
+    pop ds
+    ret
+set_adc_limit       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           SetAdcChannels
+;
+;       Description:    Set ADC min channels
+;
+;       PARAMETERS:     EBX      Device
+;                       EAX      Min channels
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+set_adc_channels_name DB 'Set Adc Min Channels',0
+
+set_adc_channels       Proc far
+    push ds
+    push edx
+;
+    mov edx,anio_adc_sel
+    mov ds,edx
+    mov ds:sb_channels,eax
+;
+    pop edx
+    pop ds
+    ret
+set_adc_channels       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
 ;       NAME:           StartAdcFreq
 ;
 ;       Description:    Start ADC
@@ -1688,6 +1742,18 @@ init_pci    PROC far
     mov edi,OFFSET config_adc_chan_name
     xor dx,dx
     mov ax,config_adc_chan_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET set_adc_limit
+    mov edi,OFFSET set_adc_limit_name
+    xor dx,dx
+    mov ax,set_adc_limit_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET set_adc_channels
+    mov edi,OFFSET set_adc_channels_name
+    xor dx,dx
+    mov ax,set_adc_channels_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET start_adc_freq
