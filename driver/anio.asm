@@ -71,6 +71,8 @@ sb_pos_phys       DD ?
 sb_rd_pos         DD ?
 sb_run            DD ?
 sb_irq_delay      DD ?
+sb_limit          DD ?
+sb_channels       DW ?
 
 signal_bar        ENDS
 

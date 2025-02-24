@@ -147,12 +147,17 @@ module adc_app (
   reg  [1:0]              pci_count;
 
   reg                     pci_adc_en;
+  reg                     pci_req_freeze;
+  reg                     pci_ack_freeze;
   
   reg  [26:0]             pci_phys_adr;
   reg  [13:0]             pci_out_pos;
   reg  [13:0]             pci_in_pos;
 
   reg  [19:0]             pci_pos_phys;
+
+  reg  [15:0]             pci_limit;
+  reg  [4:0]              pci_channels;
 
   reg  [31:0]             bar_rp;
   reg                     bar_reply;
@@ -340,6 +345,8 @@ module adc_app (
 
  (* ASYNC_REG="TRUE" *)  reg                  up_adc_en_1;
  (* ASYNC_REG="TRUE" *)  reg                  pci_adc_en_1;
+ (* ASYNC_REG="TRUE" *)  reg                  pci_req_freeze_1;
+ (* ASYNC_REG="TRUE" *)  reg                  rx_ack_freeze_1;
 
  (* ASYNC_REG="TRUE" *)  reg                  up_on_1;
 
@@ -998,6 +1005,8 @@ begin : adc_app
       pci_req_irq <= 0;
       pci_phys_adr <= 0;
       pci_pos_phys <= 0;
+      pci_limit <= 0;
+      pci_channels <= 0;
     end
     else
     begin
@@ -1050,6 +1059,8 @@ begin : adc_app
                     pci_adc_stop <= 1;
                 end
               5 : pci_req_irq <= bar1_wr_data[15:0];
+              6 : pci_limit <= bar1_wr_data[15:0];
+              7 : pci_channels <= bar1_wr_data[4:0];
             endcase
           end
         end
@@ -1234,6 +1245,12 @@ begin : adc_app
   begin
     pci_adc_en_1 <= adc_en;
     pci_adc_en <= pci_adc_en_1;
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    pci_req_freeze_1 <= rx_req_freeze;
+    pci_req_freeze <= pci_req_freeze_1;
   end
 
   always @ ( posedge pci_clk ) 
@@ -1487,6 +1504,12 @@ begin : adc_app
     end
   end
 
+
+  always @ ( posedge pci_clk ) 
+  begin
+    pci_ack_freeze <= filt_empty;
+  end
+
   always @ ( posedge rx_clk ) 
   begin
     adc_started_1 <= up_adc_started;
@@ -1509,6 +1532,12 @@ begin : adc_app
   begin
     rx_pend_1 <= pci_pend;
     rx_pend_2 <= rx_pend_1;
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    rx_ack_freeze_1 <= pci_ack_freeze;
+    rx_ack_freeze <= rx_ack_freeze_1;
   end
 
   always @ ( posedge rx_clk ) 
@@ -1872,18 +1901,16 @@ begin : adc_app
 
   always @ ( posedge rx_clk ) 
   begin
-    if (rx_reset)
-      freeze <= 0;
+    if (rx_reset | rx_ack_freeze)
+      rx_req_freeze <= 0;
     else
-    begin
       if (pending == 11'b11111111111)
-        freeze <= 1;
-    end
+        rx_req_freeze <= 1;
   end
 
   always @ ( posedge rx_clk ) 
   begin
-    if (rx_reset | freeze)
+    if (rx_reset | rx_req_freeze)
     begin
       filt_wr <= 0;
       ack <= 0;
