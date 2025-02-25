@@ -153,7 +153,7 @@ set_false_path -from [get_pins adc.rx_reset_ack_reg/C] -to [get_pins adc.pci_rx_
 
 set_false_path -from [get_pins adc_app_inst/adc_app.pci_pend_reg[*]/C] -to [get_pins adc_app_inst/adc_app.rx_pend_1_reg[*]/D]
 set_false_path -from [get_pins adc_app_inst/adc_app.pci_active_reg/C] -to [get_pins adc_app_inst/adc_app.rx_active_1_reg/D]
-set_false_path -from [get_pins adc_app_inst/adc_app.rx_pci_req_freeze_reg/C] -to [get_pins adc_app_inst/adc_app.pci_req_freeze_1_reg/D]
+set_false_path -from [get_pins adc_app_inst/rx_pci_req_freeze_reg/C] -to [get_pins adc_app_inst/adc_app.pci_req_freeze_1_reg/D]
 set_false_path -from [get_pins adc_app_inst/adc_app.pci_ack_freeze_reg/C] -to [get_pins adc_app_inst/adc_app.rx_ack_freeze_1_reg/D]
 
 set_false_path -from [get_pins daq2_app_inst/daq2_app.adc_en_reg/C] -to [get_pins adc_app_inst/adc_app.up_adc_en_1_reg/D]

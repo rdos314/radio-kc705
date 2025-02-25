@@ -190,6 +190,7 @@ module adc_app (
   wire [83:0]             fifo_out;
   reg                     fifo_rd;
   wire                    fifo_empty;
+  reg  [3:0]              fifo_count;
 
   wire [15:0]             pci_amp_A;
   wire [15:0]             pci_amp_B;
@@ -207,6 +208,7 @@ module adc_app (
 
   reg                     pci_adc_rd;
   wire [111:0]            pci_adc_data;
+  wire                    pci_adc_empty;
 
   wire [13:0]             pci_adc_A0;
   wire [13:0]             pci_adc_B0;
@@ -428,7 +430,8 @@ adc_fifo adc_fifo_inst (
   .wr_en(adc_en),                   // input wire wr_en
   .rd_en(pci_adc_rd),               // input wire rd_en
   .dout(pci_adc_data),              // output wire [111 : 0] dout
-  .full(adc_fifo_full)              // output wire full
+  .full(adc_fifo_full),              // output wire full
+  .prog_empty(pci_adc_empty)         // output wire full
 );
 
 fifo_pci fifo_inst (
@@ -768,7 +771,10 @@ ila_0 ila_0_inst (
   .probe8(pci_phase_A),           // input wire [15:0]
   .probe9(pci_phase_B),           // input wire [15:0]
   .probe10(pci_phase_diff),       // input wire [15:0]
-  .probe11(pci_chan)             // input wire [3:0]
+  .probe11(pci_chan),             // input wire [3:0]
+  .probe12(fifo_empty),           // input wire [0:0]
+  .probe13(fifo_count),           // input wire [3:0]
+  .probe14(pci_adc_empty)         // input wire [0:0]
  );
 
 ila_1 ila_1_inst (
@@ -1576,6 +1582,17 @@ begin : adc_app
         fifo_rd <= 1;
       else
         fifo_rd <= 0;
+    end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset | fifo_empty)
+      fifo_count <= 0;
+    else
+    begin
+      if (fifo_rd)
+        fifo_count <= fifo_count + 1;
     end
   end
 
