@@ -249,6 +249,7 @@ module adc_app (
   wire                    fifo_full;
 
   reg                     rx_req_freeze;
+  reg                     rx_pci_req_freeze;
   reg                     rx_ack_freeze;
 
   wire [10:0]             notify;
@@ -1302,7 +1303,7 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-    pci_req_freeze_1 <= rx_req_freeze;
+    pci_req_freeze_1 <= rx_pci_req_freeze;
     pci_req_freeze <= pci_req_freeze_1;
   end
 
@@ -1967,6 +1968,11 @@ begin : adc_app
       else
         rx_conf[10] <= 0;
     end
+  end
+
+  always @ ( posedge rx_clk ) 
+  begin
+    rx_pci_req_freeze <= rx_req_freeze;
   end
 
   always @ ( posedge rx_clk ) 
