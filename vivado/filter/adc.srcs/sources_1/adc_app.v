@@ -204,6 +204,27 @@ module adc_app (
   assign pci_phase_diff = fifo_out[79:64];
   assign pci_chan = fifo_out[83:80];
 
+  reg                     pci_adc_rd;
+  wire [111:0]            pci_adc_data;
+
+  wire [13:0]             pci_adc_A0;
+  wire [13:0]             pci_adc_B0;
+  wire [13:0]             pci_adc_A1;
+  wire [13:0]             pci_adc_B1;
+  wire [13:0]             pci_adc_A2;
+  wire [13:0]             pci_adc_B2;
+  wire [13:0]             pci_adc_A3;
+  wire [13:0]             pci_adc_B3;
+
+  assign pci_adc_A0 = pci_adc_data[13:0];
+  assign pci_adc_B0 = pci_adc_data[27:14];
+  assign pci_adc_A1 = pci_adc_data[41:28];
+  assign pci_adc_B1 = pci_adc_data[55:42];
+  assign pci_adc_A2 = pci_adc_data[69:56];
+  assign pci_adc_B2 = pci_adc_data[83:70];
+  assign pci_adc_A3 = pci_adc_data[97:84];
+  assign pci_adc_B3 = pci_adc_data[111:98];
+
 // rx domain
 
   reg  [63:0]             time_counter;
@@ -234,6 +255,17 @@ module adc_app (
   reg  [10:0]             ack;
   reg  [10:0]             pending;
 
+  wire                    adc_fifo_full;
+  wire [111:0]            adc_data;
+
+  assign adc_data[13:0] = adc_A0;
+  assign adc_data[27:14] = adc_B0;
+  assign adc_data[41:28] = adc_A1;
+  assign adc_data[55:42] = adc_B1;
+  assign adc_data[69:56] = adc_A2;
+  assign adc_data[83:70] = adc_B2;
+  assign adc_data[97:84] = adc_A3;
+  assign adc_data[111:98] = adc_B3;
 
 // channel 0
 
@@ -383,6 +415,19 @@ module adc_app (
   assign state[0] = up_adc_started;
   assign state[1] = up_adc_probing;
   assign state[2] = up_adc_running;
+
+  assign fifo_reset = !adc_started;
+
+adc_fifo adc_fifo_inst (
+  .rst(fifo_reset),                 // input wire rst
+  .wr_clk(rx_clk),                  // input wire wr_clk
+  .rd_clk(pci_clk),                 // input wire rd_clk
+  .din(adc_data),                   // input wire [111 : 0] din
+  .wr_en(adc_en),                   // input wire wr_en
+  .rd_en(pci_adc_rd),               // input wire rd_en
+  .dout(pci_adc_data),              // output wire [111 : 0] dout
+  .full(adc_fifo_full)              // output wire full
+);
 
 fifo_pci fifo_inst (
   .rst(pci_reset),          // input wire rst
@@ -1528,6 +1573,11 @@ begin : adc_app
       else
         fifo_rd <= 0;
     end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    pci_adc_rd <= 1;
   end
 
   always @ ( posedge rx_clk ) 
