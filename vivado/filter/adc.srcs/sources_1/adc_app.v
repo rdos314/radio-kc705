@@ -774,7 +774,10 @@ ila_0 ila_0_inst (
   .probe11(pci_chan),             // input wire [3:0]
   .probe12(fifo_empty),           // input wire [0:0]
   .probe13(fifo_count),           // input wire [3:0]
-  .probe14(pci_adc_empty)         // input wire [0:0]
+  .probe14(pci_adc_empty),         // input wire [0:0]
+  .probe15(pci_amp_limit),         // input wire [15:0]
+  .probe16(pci_phase_limit),       // input wire [15:0]
+  .probe17(pci_channels)         // input wire [4:0]
  );
 
 ila_1 ila_1_inst (
@@ -1598,7 +1601,10 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-    pci_adc_rd <= 1;
+    if (pci_adc_empty)
+      pci_adc_rd <= 0;
+    else
+      pci_adc_rd <= 1;
   end
 
   always @ ( posedge rx_clk ) 

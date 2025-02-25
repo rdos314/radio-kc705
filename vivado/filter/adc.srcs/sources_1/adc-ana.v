@@ -288,6 +288,8 @@ module adc_ana (
   reg  [15:0]             delay_curr_phase;
   wire                    delay_run;
 
+  reg                     init_report;
+
   reg                     t_report;
   reg [15:0]              t_amp_A;
   reg [15:0]              t_amp_B;
@@ -1153,6 +1155,7 @@ begin : adc_ana_gen
       curr_phase_A <= 0;
       curr_phase_B <= 0;
       report <= 0;
+      init_report <= 1;
     end
     else
     begin
@@ -1165,7 +1168,11 @@ begin : adc_ana_gen
         phase_diff <= t_phase_B - t_phase_A;        
         curr_phase_A <= t_phase_A;
         curr_phase_B <= t_phase_B;
-        report <= 1;
+  
+       if (init_report)
+          init_report <= 0;
+        else
+          report <= 1;
       end
       else
         if (ack)

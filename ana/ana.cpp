@@ -52,6 +52,10 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
 
+    RdosSetAdcAmpLimit(0, 250);
+    RdosSetAdcPhaseLimit(0, 3500);
+    RdosSetAdcChannels(0, 3);
+
     ana.SetCutoff(250);
 
     ana.StartUp(Start, Incr, 30);
