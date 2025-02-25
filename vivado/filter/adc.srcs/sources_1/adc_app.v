@@ -156,8 +156,9 @@ module adc_app (
 
   reg  [19:0]             pci_pos_phys;
 
-  reg  [15:0]             pci_limit;
+  reg  [15:0]             pci_amp_limit;
   reg  [4:0]              pci_channels;
+  reg  [15:0]             pci_phase_limit;
 
   reg  [31:0]             bar_rp;
   reg                     bar_reply;
@@ -1059,7 +1060,8 @@ begin : adc_app
       pci_req_irq <= 0;
       pci_phys_adr <= 0;
       pci_pos_phys <= 0;
-      pci_limit <= 0;
+      pci_amp_limit <= 0;
+      pci_phase_limit <= 0;
       pci_channels <= 0;
     end
     else
@@ -1113,8 +1115,9 @@ begin : adc_app
                     pci_adc_stop <= 1;
                 end
               5 : pci_req_irq <= bar1_wr_data[15:0];
-              6 : pci_limit <= bar1_wr_data[15:0];
-              7 : pci_channels <= bar1_wr_data[4:0];
+              6 : pci_amp_limit <= bar1_wr_data[15:0];
+              7 : pci_phase_limit <= bar1_wr_data[15:0];
+              8 : pci_channels <= bar1_wr_data[4:0];
             endcase
           end
         end
