@@ -71,7 +71,8 @@ sb_pos_phys       DD ?
 sb_rd_pos         DD ?
 sb_run            DD ?
 sb_irq_delay      DD ?
-sb_limit          DD ?
+sb_amp_limit      DD ?
+sb_phase_limit    DD ?
 sb_channels       DD ?
 
 signal_bar        ENDS
@@ -1404,7 +1405,7 @@ config_adc_chan    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
-;       NAME:           SetAdcLimit
+;       NAME:           SetAdcAmpLimit
 ;
 ;       Description:    Set ADC min amplitude
 ;
@@ -1413,20 +1414,47 @@ config_adc_chan    Endp
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-set_adc_limit_name DB 'Set Adc Min Amp',0
+set_adc_amp_limit_name DB 'Set Adc Min Amp',0
 
-set_adc_limit       Proc far
+set_adc_amp_limit       Proc far
     push ds
     push edx
 ;
     mov edx,anio_adc_sel
     mov ds,edx
-    mov ds:sb_limit,eax
+    mov ds:sb_amp_limit,eax
 ;
     pop edx
     pop ds
     ret
-set_adc_limit       Endp
+set_adc_amp_limit       Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           SetAdcPhaseLimit
+;
+;       Description:    Set ADC max phase difference
+;
+;       PARAMETERS:     EBX      Device
+;                       EAX      Limit
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+set_adc_phase_limit_name DB 'Set Adc Phase Diff',0
+
+set_adc_phase_limit       Proc far
+    push ds
+    push edx
+;
+    mov edx,anio_adc_sel
+    mov ds,edx
+    mov ds:sb_phase_limit,eax
+;
+    pop edx
+    pop ds
+    ret
+set_adc_phase_limit       Endp
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
@@ -1744,10 +1772,16 @@ init_pci    PROC far
     mov ax,config_adc_chan_nr
     RegisterBimodalUserGate
 ;
-    mov esi,OFFSET set_adc_limit
-    mov edi,OFFSET set_adc_limit_name
+    mov esi,OFFSET set_adc_amp_limit
+    mov edi,OFFSET set_adc_amp_limit_name
     xor dx,dx
-    mov ax,set_adc_limit_nr
+    mov ax,set_adc_amp_limit_nr
+    RegisterBimodalUserGate
+;
+    mov esi,OFFSET set_adc_phase_limit
+    mov edi,OFFSET set_adc_phase_limit_name
+    xor dx,dx
+    mov ax,set_adc_phase_limit_nr
     RegisterBimodalUserGate
 ;
     mov esi,OFFSET set_adc_channels
