@@ -461,6 +461,18 @@ bram_signal bram_signal_inst (
   .doutb(rx_out)     // output wire [31 : 0] doutb
 );
 
+adc_validate adc_validate_inst (
+  .reset(pci_reset),           // input wire reset
+  .clk(pci_clk),               // input wire clk
+  .run(fifo_rd),               // input wire run
+  .amp_A(pci_amp_A),           // input wire [15:0] amp_A
+  .amp_B(pci_amp_B),           // input wire [15:0] amp_B
+  .phase_A(pci_phase_A),       // input wire [15:0] phase_A
+  .phase_B(pci_phase_B),       // input wire [15:0] phase_B
+  .phase_diff(pci_phase_diff), // input wire [15:0] phase_diff
+  .chan(pci_chan)              // input wire [4:0] chan
+);
+
 adc_ana ana_0 (
     .clk (rx_clk),
     .reset (rx_reset),
@@ -766,18 +778,12 @@ ila_0 ila_0_inst (
   .probe3(pci_req_freeze),            // input wire [0:0]
   .probe4(pci_ack_freeze),             // input wire [0:0]
   .probe5(fifo_rd),              // input wire [0:0]
-  .probe6(pci_amp_A),           // input wire [15:0]
-  .probe7(pci_amp_B),           // input wire [15:0]
-  .probe8(pci_phase_A),           // input wire [15:0]
-  .probe9(pci_phase_B),           // input wire [15:0]
-  .probe10(pci_phase_diff),       // input wire [15:0]
-  .probe11(pci_chan),             // input wire [3:0]
-  .probe12(fifo_empty),           // input wire [0:0]
-  .probe13(fifo_count),           // input wire [3:0]
-  .probe14(pci_adc_empty),         // input wire [0:0]
-  .probe15(pci_amp_limit),         // input wire [15:0]
-  .probe16(pci_phase_limit),       // input wire [15:0]
-  .probe17(pci_channels)         // input wire [4:0]
+  .probe6(fifo_empty),           // input wire [0:0]
+  .probe7(fifo_count),           // input wire [3:0]
+  .probe8(pci_adc_empty),         // input wire [0:0]
+  .probe9(pci_amp_limit),         // input wire [15:0]
+  .probe10(pci_phase_limit),       // input wire [15:0]
+  .probe11(pci_channels)         // input wire [4:0]
  );
 
 ila_1 ila_1_inst (
@@ -806,7 +812,7 @@ begin : adc_app
       up_adc_en <= up_adc_en_1;
     end
 
-    always @ ( posedge up_clk ) 	
+    always @ ( posedge up_clk )         
     begin
       adc_sync_ok_1 <= adc_sync_ok;
       up_adc_sync_ok <= adc_sync_ok_1;
