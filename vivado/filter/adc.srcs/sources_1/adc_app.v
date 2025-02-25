@@ -137,7 +137,7 @@ module adc_app (
   reg                     pci_wr_pend;
   reg  [7:0]              pci_adr;
   reg  [31:0]             pci_in;
- wire [31:0]             pci_out;
+  wire [31:0]             pci_out;
   reg  [3:0]              pci_be;
 
   reg                     pci_ana_req;
