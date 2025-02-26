@@ -29,6 +29,10 @@ module adc_validate (
   input wire              reset,
   input wire              clk,
 
+  input wire [15:0]       amp_limit,
+  input wire [15:0]       phase_limit,
+  input wire [4:0]        min_channels,
+
   input wire              run,
   input wire [15:0]       amp_A,
   input wire [15:0]       amp_B,
@@ -73,17 +77,20 @@ mult_16_16 amp_phase_B (
 
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
-  .probe0(run),             // input wire [0:0]
-  .probe1(amp_A),           // input wire [15:0]
-  .probe2(amp_B),           // input wire [15:0]
-  .probe3(phase_A),         // input wire [15:0]
-  .probe4(phase_B),         // input wire [15:0]
-  .probe5(phase_diff),      // input wire [15:0]
-  .probe6(chan),            // input wire [3:0]
-  .probe7(amp_ind_A),       // input wire [31:0]
-  .probe8(amp_ind_B),       // input wire [31:0]
-  .probe9(amp_phase_A),     // input wire [31:0]
-  .probe10(amp_phase_B)     // input wire [31:0]
+  .probe0(amp_limit),       // input wire [15:0]
+  .probe1(phase_limit),     // input wire [15:0]
+  .probe2(min_channels),    // input wire [4:0]
+  .probe3(run),             // input wire [0:0]
+  .probe4(amp_A),           // input wire [15:0]
+  .probe5(amp_B),           // input wire [15:0]
+  .probe6(phase_A),         // input wire [15:0]
+  .probe7(phase_B),         // input wire [15:0]
+  .probe8(phase_diff),      // input wire [15:0]
+  .probe9(chan),            // input wire [3:0]
+  .probe10(amp_ind_A),       // input wire [31:0]
+  .probe11(amp_ind_B),       // input wire [31:0]
+  .probe12(amp_phase_A),     // input wire [31:0]
+  .probe13(amp_phase_B)     // input wire [31:0]
  );
 
 generate
