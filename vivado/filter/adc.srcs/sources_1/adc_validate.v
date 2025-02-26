@@ -50,31 +50,8 @@ module adc_validate (
   reg [19:0]              p_sum_amp_A;
   reg [19:0]              p_sum_amp_B;
 
-  wire [19:0]             ext_amp_A;
-  wire [19:0]             ext_amp_B;
-
-  assign ext_amp_A[15:0] =  amp_A;
-  assign ext_amp_A[19:16] =  0;
-  assign ext_amp_B[15:0] =  amp_B;
-  assign ext_amp_B[19:16] =  0;
-
   reg [36:0]              p_sum_amp_phase_A;
   reg [36:0]              p_sum_amp_phase_B;
-
-  wire [36:0]             ext_amp_phase_A;
-  wire [36:0]             ext_amp_phase_B;
-
-  assign ext_amp_phase_A[32:0] =  amp_phase_A;
-  assign ext_amp_phase_A[33] =  amp_phase_A[32];
-  assign ext_amp_phase_A[34] =  amp_phase_A[32];
-  assign ext_amp_phase_A[35] =  amp_phase_A[32];
-  assign ext_amp_phase_A[36] =  amp_phase_A[32];
-
-  assign ext_amp_phase_B[32:0] =  amp_phase_B;
-  assign ext_amp_phase_B[33] =  amp_phase_B[32];
-  assign ext_amp_phase_B[34] =  amp_phase_B[32];
-  assign ext_amp_phase_B[35] =  amp_phase_B[32];
-  assign ext_amp_phase_B[36] =  amp_phase_B[32];
 
   reg                     has_hist;
   reg                     hist_sign;
@@ -121,12 +98,34 @@ module adc_validate (
   assign p_run = p_data[86];
   assign p_use = p_data[87];
 
+  wire [19:0]             ext_amp_A;
+  wire [19:0]             ext_amp_B;
+
+  assign ext_amp_A[15:0] =  p_amp_A;
+  assign ext_amp_A[19:16] =  0;
+  assign ext_amp_B[15:0] =  p_amp_B;
+  assign ext_amp_B[19:16] =  0;
+
+  wire [36:0]             ext_amp_phase_A;
+  wire [36:0]             ext_amp_phase_B;
+
+  assign ext_amp_phase_A[32:0] =  amp_phase_A;
+  assign ext_amp_phase_A[33] =  amp_phase_A[32];
+  assign ext_amp_phase_A[34] =  amp_phase_A[32];
+  assign ext_amp_phase_A[35] =  amp_phase_A[32];
+  assign ext_amp_phase_A[36] =  amp_phase_A[32];
+
+  assign ext_amp_phase_B[32:0] =  amp_phase_B;
+  assign ext_amp_phase_B[33] =  amp_phase_B[32];
+  assign ext_amp_phase_B[34] =  amp_phase_B[32];
+  assign ext_amp_phase_B[35] =  amp_phase_B[32];
+  assign ext_amp_phase_B[36] =  amp_phase_B[32];
+
   wire [85:0]             p_in_data;
 
   assign p_in_data[85:0] = p_data;
 
   reg                     p_data_rd;
-  reg                     p_data_wr;
   wire                    p_empty;
   wire [149:0]            p_out_data;
 
@@ -150,12 +149,12 @@ module adc_validate (
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
-  .din(p_in_data),           // input wire [87 : 0] din
-  .wr_en(p_data_wr),      // input wire wr_en
+  .din(p_in_data),        // input wire [87 : 0] din
+  .wr_en(p_use),          // input wire wr_en
   .rd_en(p_data_rd),      // input wire rd_en
-  .dout(p_out_data),          // output wire [87 : 0] dout
+  .dout(p_out_data),      // output wire [87 : 0] dout
   .full(),                // output wire full
-  .empty(p_empty)             // output wire empty
+  .empty(p_empty)         // output wire empty
 );
 
 mult_16_17 amp_phase_A_inst (
@@ -174,42 +173,38 @@ mult_16_17 amp_phase_B_inst (
 
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
-  .probe0(amp_limit),       // input wire [15:0]
-  .probe1(phase_limit),     // input wire [15:0]
-  .probe2(min_channels),    // input wire [4:0]
-  .probe3(run),             // input wire [0:0]
-  .probe4(amp_A),           // input wire [15:0]
-  .probe5(amp_B),           // input wire [15:0]
-  .probe6(phase_A),         // input wire [15:0]
-  .probe7(phase_B),         // input wire [15:0]
-  .probe8(phase_diff),      // input wire [15:0]
-  .probe9(chan),            // input wire [4:0]
-  .probe10(p_run),           // input wire [0:0]
-  .probe11(p_use),           // input wire [0:0]
-  .probe12(p_amp_A),         // input wire [15:0]
-  .probe13(p_amp_B),         // input wire [15:0]
-  .probe14(p_phase_A),       // input wire [15:0]
-  .probe15(p_phase_B),       // input wire [15:0]
-  .probe16(p_phase_diff),    // input wire [16:0]
-  .probe17(p_chan),          // input wire [4:0]
-  .probe18(amp_phase_A),    // input wire [31:0]
-  .probe19(amp_phase_B),     // input wire [31:0]
-  .probe20(sum_amp_A),       // input wire [19:0]
-  .probe21(sum_amp_B),      // input wire [19:0]
-  .probe22(has_hist),      // input wire [0:0]
-  .probe23(hist_sign),      // input wire [0:0]
-  .probe24(p_data_rd),      // input wire [0:0]
-  .probe25(p_data_wr),      // input wire [0:0]
-  .probe26(p_empty),        // input wire [0:0]
-  .probe27(state),          // input wire [2:0]
-  .probe28(pf_amp_A),         // input wire [15:0]
-  .probe29(pf_amp_B),         // input wire [15:0]
-  .probe30(pf_phase_A),       // input wire [15:0]
-  .probe31(pf_phase_B),       // input wire [15:0]
-  .probe32(pf_phase_diff),    // input wire [16:0]
-  .probe33(pf_chan),          // input wire [4:0]
-  .probe34(pf_amp_phase_A),    // input wire [31:0]
-  .probe35(pf_amp_phase_B)     // input wire [31:0]
+  .probe0(run),             // input wire [0:0]
+  .probe1(amp_A),           // input wire [15:0]
+  .probe2(amp_B),           // input wire [15:0]
+  .probe3(phase_A),         // input wire [15:0]
+  .probe4(phase_B),         // input wire [15:0]
+  .probe5(phase_diff),      // input wire [15:0]
+  .probe6(chan),            // input wire [4:0]
+  .probe7(p_run),           // input wire [0:0]
+  .probe8(p_use),           // input wire [0:0]
+  .probe9(ext_amp_A),         // input wire [19:0]
+  .probe10(ext_amp_B),         // input wire [19:0]
+  .probe11(p_phase_A),       // input wire [15:0]
+  .probe12(p_phase_B),       // input wire [15:0]
+  .probe13(p_phase_diff),    // input wire [16:0]
+  .probe14(p_chan),          // input wire [4:0]
+  .probe15(ext_amp_phase_A),    // input wire [31:0]
+  .probe16(ext_amp_phase_B),     // input wire [31:0]
+  .probe17(p_sum_amp_A),       // input wire [19:0]
+  .probe18(p_sum_amp_B),      // input wire [19:0]
+  .probe19(has_hist),      // input wire [0:0]
+  .probe20(hist_sign),      // input wire [0:0]
+  .probe21(p_data_wr),      // input wire [0:0]
+  .probe22(p_empty),        // input wire [0:0]
+  .probe23(state),          // input wire [2:0]
+  .probe24(pf_amp_A),         // input wire [15:0]
+  .probe25(pf_amp_B),         // input wire [15:0]
+  .probe26(pf_phase_A),       // input wire [15:0]
+  .probe27(pf_phase_B),       // input wire [15:0]
+  .probe28(pf_phase_diff),    // input wire [16:0]
+  .probe29(pf_chan),          // input wire [4:0]
+  .probe30(pf_amp_phase_A),    // input wire [31:0]
+  .probe31(pf_amp_phase_B)     // input wire [31:0]
  );
 
 generate
@@ -338,7 +333,6 @@ begin : adc_validate
           p_sum_amp_B <= 0;
           p_sum_amp_phase_A <= 0;
           p_sum_amp_phase_B <= 0;
-          p_data_wr <= 0;
         end
         
       1:
@@ -349,16 +343,9 @@ begin : adc_validate
             p_sum_amp_B <= p_sum_amp_B + ext_amp_B;
             p_sum_amp_phase_A <= p_sum_amp_phase_A + ext_amp_phase_A;
             p_sum_amp_phase_B <= p_sum_amp_phase_B + ext_amp_phase_B;
-            p_data_wr <= 1;
           end
-          else
-            p_data_wr <= 0;
         end
 
-      default:
-        begin
-          p_data_wr <= 0;
-        end
     endcase
   end
 
