@@ -47,6 +47,9 @@ module adc_validate (
   wire [31:0]             amp_phase_A;
   wire [31:0]             amp_phase_B;
 
+  reg [19:0]              sum_amp_A;
+  reg [19:0]              sum_amp_B;
+
   reg                     has_hist;
   reg                     hist_sign;
   reg                     s_run;
@@ -70,7 +73,23 @@ module adc_validate (
   reg  [86:0]             p_data_1;
   reg  [86:0]             p_data_2;
   reg  [86:0]             p_data_3;
-  reg  [86:0]             p_data_4;
+  reg  [86:0]             p_data;
+
+  wire                    p_run;
+  wire [4:0]              p_chan;
+  wire [15:0]             p_amp_A;
+  wire [15:0]             p_amp_B;
+  wire [15:0]             p_phase_A;
+  wire [15:0]             p_phase_B;
+  wire [16:0]             p_phase_diff;
+
+  assign p_amp_A = p_data[15:0];
+  assign p_amp_B = p_data[31:16];
+  assign p_phase_A = p_data[47:32];
+  assign p_phase_B = p_data[63:48];
+  assign p_phase_diff = p_data[80:64];
+  assign p_chan = p_data[85:81];
+  assign p_run = p_data[86];
 
 mult_16_5 amp_ind_A (
   .CLK(clk),             // input wire CLK
@@ -112,11 +131,20 @@ ila_2 ila_2_inst (
   .probe7(phase_B),         // input wire [15:0]
   .probe8(phase_diff),      // input wire [15:0]
   .probe9(chan),            // input wire [3:0]
-  .probe10(amp_ind_A),      // input wire [31:0]
-  .probe11(amp_ind_B),      // input wire [31:0]
-  .probe12(amp_phase_A),    // input wire [31:0]
-  .probe13(amp_phase_B)     // input wire [31:0]
-  .probe13(chan_hist)       // input wire [2:0]
+  .probe10(p_run),           // input wire [0:0]
+  .probe11(p_amp_A),         // input wire [15:0]
+  .probe12(p_amp_B),         // input wire [15:0]
+  .probe13(p_phase_A),       // input wire [15:0]
+  .probe14(p_phase_B),       // input wire [15:0]
+  .probe15(p_phase_diff),    // input wire [15:0]
+  .probe16(p_chan),          // input wire [3:0]
+  .probe17(sum_amp_A)       // input wire [19:0]
+  .probe18(sum_amp_B),      // input wire [19:0]
+  .probe19(amp_ind_A),      // input wire [31:0]
+  .probe20(amp_ind_B),      // input wire [31:0]
+  .probe21(amp_phase_A),    // input wire [31:0]
+  .probe22(amp_phase_B)     // input wire [31:0]
+  .probe23(chan_hist)       // input wire [2:0]
  );
 
 generate
@@ -175,6 +203,28 @@ begin : adc_validate
     s_amp_B <= amp_B;
     s_phase_A <= phase_A;
     s_phase_B <= phase_B;    
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    p_data_1 <= s_data;
+    p_data_2 <= p_data_1;
+    p_data_3 <= p_data_2;
+    p_data <= p_data_3;
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (run)
+    begin
+      sum_amp_A <= sum_amp_A + amp_A;
+      sum_amp_B <= sum_amp_B + amp_B;
+    end
+    else
+    begin
+      sum_amp_A <= 0;
+      sum_amp_B <= 0;
+    end
   end
 
 end
