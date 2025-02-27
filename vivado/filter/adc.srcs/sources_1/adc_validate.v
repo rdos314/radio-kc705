@@ -210,7 +210,7 @@ begin : adc_validate
           
         1:
           begin
-            if (af_run | am_run)
+            if (au_run | am_run)
               state <= 1;
             else
             begin
@@ -237,22 +237,36 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     au_run <= run;
-    au_chan <= chan;
-    au_amp_A <= amp_A;
-    au_amp_B <= amp_B;
-    au_phase_A <= phase_A;
-    au_phase_B <= phase_B;    
-    au_phase_diff <= phase_diff;
-   
-    if (amp_A >= amp_limit)
-      au_use <= 1;
-    else
+    
+    if (run)
     begin
-      if (amp_B >= amp_limit)
+      au_chan <= chan;
+      au_amp_A <= amp_A;
+      au_amp_B <= amp_B;
+      au_phase_A <= phase_A;
+      au_phase_B <= phase_B;    
+      au_phase_diff <= phase_diff;
+       
+      if (amp_A >= amp_limit)
         au_use <= 1;
       else
-        au_use <= 0;
+      begin
+        if (amp_B >= amp_limit)
+          au_use <= 1;
+        else
+          au_use <= 0;
+      end
     end
+    else
+    begin
+      au_chan <= 0;
+      au_amp_A <= 0;
+      au_amp_B <= 0;
+      au_phase_A <= 0;
+      au_phase_B <= 0;    
+      au_phase_diff <= 0;
+      au_use <= 0;
+    end   
   end
 
   always @ ( posedge clk ) 
