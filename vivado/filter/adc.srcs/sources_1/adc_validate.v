@@ -271,24 +271,38 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    af_run <= au_run;
-    af_use <= au_use;
-    af_chan <= au_chan;
-    
-    if (au_run & au_use)
+    if (run & au_run)
     begin
-      af_amp_A <= au_amp_A;
-      af_amp_B <= au_amp_B;
-      af_phase_A <= au_phase_A;
-      af_phase_B <= au_phase_B;    
+      af_run <= 1;
+      af_use <= au_use;   
+
+      if (au_use)
+      begin
+        af_chan <= au_chan;
+        af_amp_A <= au_amp_A;
+        af_amp_B <= au_amp_B;
+        af_phase_A <= au_phase_A;
+        af_phase_B <= au_phase_B;    
+      end
+      else
+      begin
+        af_chan <= 0;
+        af_amp_A <= 0;
+        af_amp_B <= 0;
+        af_phase_A <= 0;
+        af_phase_B <= 0;    
+      end  
     end
     else
     begin
+      af_run <= 0;
+      af_use <= 0;
+      af_chan <= 0;
       af_amp_A <= 0;
       af_amp_B <= 0;
       af_phase_A <= 0;
       af_phase_B <= 0;    
-    end  
+    end
   end
 
   always @ ( posedge clk ) 
