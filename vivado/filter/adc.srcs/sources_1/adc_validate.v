@@ -52,6 +52,16 @@ module adc_validate (
 
   reg                     has_hist;
   reg                     hist_sign;
+
+  reg                     au_run;
+  reg                     au_use;
+  reg  [4:0]              au_chan;
+  reg  [15:0]             au_amp_A;
+  reg  [15:0]             au_amp_B;
+  reg  [15:0]             au_phase_A;
+  reg  [15:0]             au_phase_B;
+  reg  [15:0]             au_phase_diff;
+  
   reg                     af_run;
   reg                     af_use;
   reg  [4:0]              af_chan;
@@ -111,8 +121,6 @@ module adc_validate (
   wire [15:0]             pf_phase_A;
   wire [15:0]             pf_phase_B;
   wire [16:0]             pf_phase_diff;
-  wire [31:0]             pf_amp_phase_A;
-  wire [31:0]             pf_amp_phase_B;
 
   assign pf_amp_A = p_out_data[15:0];
   assign pf_amp_B = p_out_data[31:16];
@@ -120,8 +128,6 @@ module adc_validate (
   assign pf_phase_B = p_out_data[63:48];
   assign pf_phase_diff = p_out_data[80:64];
   assign pf_chan = p_out_data[85:81];
-  assign pf_amp_phase_A = p_out_data[117:86];
-  assign pf_amp_phase_B = p_out_data[149:118];
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
@@ -135,15 +141,15 @@ validate_fifo p_fifo_inst (
 
 mult_16_17 amp_phase_A_inst (
   .CLK(clk),            // input wire CLK
-  .A(s_amp_A),            // input wire [15 : 0] A
-  .B(s_phase_diff),       // input wire [16 : 0] B
+  .A(af_amp_A),            // input wire [15 : 0] A
+  .B(af_phase_diff),       // input wire [16 : 0] B
   .P(amp_phase_A)       // output wire [32 : 0] P
 );
 
 mult_16_17 amp_phase_B_inst (
   .CLK(clk),            // input wire CLK
-  .A(s_amp_B),            // input wire [15 : 0] A
-  .B(s_phase_diff),       // input wire [16 : 0] B
+  .A(af_amp_B),            // input wire [15 : 0] A
+  .B(af_phase_diff),       // input wire [16 : 0] B
   .P(amp_phase_B)       // output wire [32 : 0] P
 );
 
@@ -156,31 +162,32 @@ ila_2 ila_2_inst (
   .probe4(phase_B),         // input wire [15:0]
   .probe5(phase_diff),      // input wire [15:0]
   .probe6(chan),            // input wire [4:0]
-  .probe7(p_run),           // input wire [0:0]
-  .probe8(p_use),           // input wire [0:0]
-  .probe9(ext_amp_A),         // input wire [19:0]
-  .probe10(ext_amp_B),         // input wire [19:0]
-  .probe11(p_phase_A),       // input wire [15:0]
-  .probe12(p_phase_B),       // input wire [15:0]
-  .probe13(p_phase_diff),    // input wire [16:0]
-  .probe14(p_chan),          // input wire [4:0]
-  .probe15(ext_amp_phase_A),    // input wire [31:0]
-  .probe16(ext_amp_phase_B),     // input wire [31:0]
-  .probe17(p_sum_amp_A),       // input wire [19:0]
-  .probe18(p_sum_amp_B),      // input wire [19:0]
-  .probe19(has_hist),      // input wire [0:0]
-  .probe20(hist_sign),      // input wire [0:0]
-  .probe21(p_data_wr),      // input wire [0:0]
-  .probe22(p_empty),        // input wire [0:0]
-  .probe23(state),          // input wire [2:0]
-  .probe24(pf_amp_A),         // input wire [15:0]
-  .probe25(pf_amp_B),         // input wire [15:0]
-  .probe26(pf_phase_A),       // input wire [15:0]
-  .probe27(pf_phase_B),       // input wire [15:0]
-  .probe28(pf_phase_diff),    // input wire [16:0]
-  .probe29(pf_chan),          // input wire [4:0]
-  .probe30(pf_amp_phase_A),    // input wire [31:0]
-  .probe31(pf_amp_phase_B)     // input wire [31:0]
+  .probe7(au_run),           // input wire [0:0]
+  .probe8(au_use),           // input wire [0:0]
+  .probe9(af_run),           // input wire [0:0]
+  .probe10(af_use),           // input wire [0:0]
+  .probe11(ext_amp_A),         // input wire [19:0]
+  .probe12(ext_amp_B),         // input wire [19:0]
+  .probe13(af_phase_A),       // input wire [15:0]
+  .probe14(af_phase_B),       // input wire [15:0]
+  .probe15(af_phase_diff),    // input wire [16:0]
+  .probe16(af_chan),          // input wire [4:0]
+  .probe17(ext_amp_phase_A),    // input wire [36:0]
+  .probe18(ext_amp_phase_B),     // input wire [36:0]
+  .probe19(sum_amp_A),       // input wire [19:0]
+  .probe20(sum_amp_B),      // input wire [19:0]
+  .probe21(sum_amp_phase_A),       // input wire [36:0]
+  .probe22(sum_amp_phase_B),      // input wire [36:0]
+  .probe23(has_hist),      // input wire [0:0]
+  .probe24(hist_sign),      // input wire [0:0]
+  .probe25(p_empty),        // input wire [0:0]
+  .probe26(state),          // input wire [2:0]
+  .probe27(pf_amp_A),         // input wire [15:0]
+  .probe28(pf_amp_B),         // input wire [15:0]
+  .probe29(pf_phase_A),       // input wire [15:0]
+  .probe30(pf_phase_B),       // input wire [15:0]
+  .probe31(pf_phase_diff),    // input wire [16:0]
+  .probe32(pf_chan)          // input wire [4:0]
  );
 
 generate
@@ -229,66 +236,93 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
+    au_run <= run;
+    au_chan <= chan;
+    au_amp_A <= amp_A;
+    au_amp_B <= amp_B;
+    au_phase_A <= phase_A;
+    au_phase_B <= phase_B;    
+    au_phase_diff <= phase_diff;
+   
+    if (amp_A >= amp_limit)
+      au_use <= 1;
+    else
+    begin
+      if (amp_B >= amp_limit)
+        au_use <= 1;
+      else
+        au_use <= 0;
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    af_run <= au_run;
+    af_use <= au_use;
+    af_chan <= au_chan;
+    
+    if (au_run & au_use)
+    begin
+      af_amp_A <= au_amp_A;
+      af_amp_B <= au_amp_B;
+      af_phase_A <= au_phase_A;
+      af_phase_B <= au_phase_B;    
+    end
+    else
+    begin
+      af_amp_A <= 0;
+      af_amp_B <= 0;
+      af_phase_A <= 0;
+      af_phase_B <= 0;    
+    end  
+  end
+
+  always @ ( posedge clk ) 
+  begin
     if (reset)
       has_hist <= 0;
     else
     begin
-      if (run)
+      if (au_run & au_use)
       begin
-        s_phase_diff[15:0] <= phase_diff[15:0];
+        af_phase_diff[15:0] <= au_phase_diff[15:0];
 
-        case (phase_diff[15:14])
-          2'b00: s_phase_diff[16] <= 0;
+        case (au_phase_diff[15:14])
+          2'b00: af_phase_diff[16] <= 0;
 
-          2'b11: s_phase_diff[16] <= 1;
+          2'b11: af_phase_diff[16] <= 1;
 
           2'b01: 
             begin
               if (has_hist)
-                s_phase_diff[16] <= hist_sign;
+                af_phase_diff[16] <= hist_sign;
               else
               begin
                 has_hist <= 1;
                 hist_sign <= 0;
-                s_phase_diff[16] <= 0;
+                af_phase_diff[16] <= 0;
               end         
             end
 
           2'b10: 
             begin
               if (has_hist)
-                s_phase_diff[16] <= hist_sign;
+                af_phase_diff[16] <= hist_sign;
               else
               begin
                 has_hist <= 1;
                 hist_sign <= 1;
-                s_phase_diff[16] <= 1;
+                af_phase_diff[16] <= 1;
               end         
             end
         endcase
       end
       else
-        has_hist <= 0;
-    end
-  end
-
-  always @ ( posedge clk ) 
-  begin
-    s_run <= run;
-    s_chan <= chan;
-    s_amp_A <= amp_A;
-    s_amp_B <= amp_B;
-    s_phase_A <= phase_A;
-    s_phase_B <= phase_B;    
-   
-    if (amp_A >= amp_limit)
-      s_use <= 1;
-    else
-    begin
-      if (amp_B >= amp_limit)
-        s_use <= 1;
-      else
-        s_use <= 0;
+      begin
+        if (!au_run)
+          has_hist <= 0; 
+        af_phase_diff <= 0;
+      end
     end
   end
 
