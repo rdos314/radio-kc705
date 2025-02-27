@@ -43,68 +43,48 @@ module adc_validate (
 );
 
   reg  [2:0]              state;
-  
-  wire [32:0]             amp_phase_A;
-  wire [32:0]             amp_phase_B;
 
-  reg [19:0]              p_sum_amp_A;
-  reg [19:0]              p_sum_amp_B;
+  reg [19:0]              sum_amp_A;
+  reg [19:0]              sum_amp_B;
 
-  reg [36:0]              p_sum_amp_phase_A;
-  reg [36:0]              p_sum_amp_phase_B;
+  reg [36:0]              sum_amp_phase_A;
+  reg [36:0]              sum_amp_phase_B;
 
   reg                     has_hist;
   reg                     hist_sign;
-  reg                     s_run;
-  reg                     s_use;
-  reg  [4:0]              s_chan;
-  reg  [15:0]             s_amp_A;
-  reg  [15:0]             s_amp_B;
-  reg  [15:0]             s_phase_A;
-  reg  [15:0]             s_phase_B;
-  reg  [16:0]             s_phase_diff;
+  reg                     af_run;
+  reg                     af_use;
+  reg  [4:0]              af_chan;
+  reg  [15:0]             af_amp_A;
+  reg  [15:0]             af_amp_B;
+  reg  [15:0]             af_phase_A;
+  reg  [15:0]             af_phase_B;
+  reg  [16:0]             af_phase_diff;
 
-  wire [87:0]             s_data;
+  wire [85:0]             af_data;
 
-  assign s_data[15:0] =   s_amp_A;
-  assign s_data[31:16] =  s_amp_B;
-  assign s_data[47:32] =  s_phase_A;
-  assign s_data[63:48] =  s_phase_B;
-  assign s_data[80:64] =  s_phase_diff;
-  assign s_data[85:81] =  s_chan;
-  assign s_data[86] =     s_run;
-  assign s_data[87] =     s_use;
+  assign af_data[15:0] =   af_amp_A;
+  assign af_data[31:16] =  af_amp_B;
+  assign af_data[47:32] =  af_phase_A;
+  assign af_data[63:48] =  af_phase_B;
+  assign af_data[80:64] =  af_phase_diff;
+  assign af_data[85:81] =  af_chan;
 
-  reg  [87:0]             p_data_1;
-  reg  [87:0]             p_data_2;
-  reg  [87:0]             p_data_3;
-  reg  [87:0]             p_data;
-
-  wire                    p_run;
-  wire                    p_use;
-  wire [4:0]              p_chan;
-  wire [15:0]             p_amp_A;
-  wire [15:0]             p_amp_B;
-  wire [15:0]             p_phase_A;
-  wire [15:0]             p_phase_B;
-  wire [16:0]             p_phase_diff;
-
-  assign p_amp_A = p_data[15:0];
-  assign p_amp_B = p_data[31:16];
-  assign p_phase_A = p_data[47:32];
-  assign p_phase_B = p_data[63:48];
-  assign p_phase_diff = p_data[80:64];
-  assign p_chan = p_data[85:81];
-  assign p_run = p_data[86];
-  assign p_use = p_data[87];
+  reg                     a_run_1;
+  reg                     a_run_2;
+  reg                     a_run_3;
+  reg                     am_run;
 
   wire [19:0]             ext_amp_A;
   wire [19:0]             ext_amp_B;
 
-  assign ext_amp_A[15:0] =  p_amp_A;
+  assign ext_amp_A[15:0] =  af_amp_A;
   assign ext_amp_A[19:16] =  0;
-  assign ext_amp_B[15:0] =  p_amp_B;
+  assign ext_amp_B[15:0] =  af_amp_B;
   assign ext_amp_B[19:16] =  0;
+  
+  wire [32:0]             amp_phase_A;
+  wire [32:0]             amp_phase_B;
 
   wire [36:0]             ext_amp_phase_A;
   wire [36:0]             ext_amp_phase_B;
@@ -120,10 +100,6 @@ module adc_validate (
   assign ext_amp_phase_B[34] =  amp_phase_B[32];
   assign ext_amp_phase_B[35] =  amp_phase_B[32];
   assign ext_amp_phase_B[36] =  amp_phase_B[32];
-
-  wire [85:0]             p_in_data;
-
-  assign p_in_data[85:0] = p_data;
 
   reg                     p_data_rd;
   wire                    p_empty;
@@ -149,8 +125,8 @@ module adc_validate (
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
-  .din(p_in_data),        // input wire [87 : 0] din
-  .wr_en(p_use),          // input wire wr_en
+  .din(af_data),          // input wire [87 : 0] din
+  .wr_en(af_use),          // input wire wr_en
   .rd_en(p_data_rd),      // input wire rd_en
   .dout(p_out_data),      // output wire [87 : 0] dout
   .full(),                // output wire full
@@ -227,7 +203,7 @@ begin : adc_validate
           
         1:
           begin
-            if (s_run | p_run)
+            if (af_run | am_run)
               state <= 1;
             else
             begin
@@ -318,10 +294,10 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    p_data_1 <= s_data;
-    p_data_2 <= p_data_1;
-    p_data_3 <= p_data_2;
-    p_data <= p_data_3;
+    a_run_1 <= af_run;
+    a_run_2 <= a_run_1;
+    a_run_3 <= a_run_2;
+    am_run <= a_run_3;
   end
 
   always @ ( posedge clk ) 
@@ -329,21 +305,18 @@ begin : adc_validate
     case (state)
       0:
         begin
-          p_sum_amp_A <= 0;
-          p_sum_amp_B <= 0;
-          p_sum_amp_phase_A <= 0;
-          p_sum_amp_phase_B <= 0;
+          sum_amp_A <= 0;
+          sum_amp_B <= 0;
+          sum_amp_phase_A <= 0;
+          sum_amp_phase_B <= 0;
         end
         
       1:
         begin
-          if (p_use)
-          begin
-            p_sum_amp_A <= p_sum_amp_A + ext_amp_A;
-            p_sum_amp_B <= p_sum_amp_B + ext_amp_B;
-            p_sum_amp_phase_A <= p_sum_amp_phase_A + ext_amp_phase_A;
-            p_sum_amp_phase_B <= p_sum_amp_phase_B + ext_amp_phase_B;
-          end
+          sum_amp_A <= sum_amp_A + ext_amp_A;
+          sum_amp_B <= sum_amp_B + ext_amp_B;
+          sum_amp_phase_A <= sum_amp_phase_A + ext_amp_phase_A;
+          sum_amp_phase_B <= sum_amp_phase_B + ext_amp_phase_B;
         end
 
     endcase
