@@ -42,7 +42,7 @@ module adc_validate (
   input wire [4:0]        chan
 );
 
-  reg  [2:0]              state;
+  enum {IDLE, PHASE, P_INIT_DIV, P_DIV, P_MIN_MAX, READ} state;
 
   reg [19:0]              sum_amp_A;
   reg [19:0]              sum_amp_B;
@@ -129,6 +129,21 @@ module adc_validate (
   assign pf_phase_diff = p_out_data[80:64];
   assign pf_chan = p_out_data[85:81];
 
+  reg                     use_A;
+  reg                     p_sign;
+  reg  [4:0]              p_div_count;
+  reg  [37:0]             p_div_b;
+  reg  [74:0]             p_div;
+  wire [36:0]             p_div_quo;
+  wire [37:0]             p_div_acc;
+
+  assign p_div_acc = p_div[74:37];
+  assign p_div_quo = p_div[36:0];
+
+  reg  [16:0]             phase_min;
+  reg  [16:0]             phase_max;
+
+
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
   .din(af_data),          // input wire [87 : 0] din
@@ -196,39 +211,57 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     if (reset)
-      state <= 0;
+      state <= IDLE;
     else
     begin
       case (state)
-        0:
+        IDLE:
           begin
             if (run)
-              state <= 1;
+              state <= PHASE;
             else
-              state <= 0;
+              state <= IDLE;
           end
           
-        1:
+        PHASE:
           begin
             if (au_run | am_run)
-              state <= 1;
+              state <= PHASE;
             else
             begin
               if (p_empty)
-                state <= 0;
+                state <= IDLE;
               else
-                state <= 2;
+                state <= P_INIT_DIV;
             end
           end
-          
-        2:
+
+        P_INIT_DIV:
+          begin
+            state <= P_DIV;
+          end
+
+        P_DIV:
+          begin
+            if (p_div_count)
+              state <= P_DIV;
+            else
+              state <= P_MIN_MAX;
+          end          
+
+        P_MIN_MAX:
+          begin
+            state <= READ;
+          end
+
+        READ:
           begin
             if (p_empty)
-              state <= 0;
+              state <= IDLE;
             else
-              state <= 2;
-          end         
-        
+              state <= READ;
+          end              
+   
         default: state <= 0;
       endcase
     end
@@ -364,7 +397,7 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    case (state)
+    case (IDLE)
       0:
         begin
           sum_amp_A <= 0;
@@ -373,7 +406,7 @@ begin : adc_validate
           sum_amp_phase_B <= 0;
         end
         
-      1:
+      PHASE:
         begin
           sum_amp_A <= sum_amp_A + ext_amp_A;
           sum_amp_B <= sum_amp_B + ext_amp_B;
@@ -386,7 +419,91 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (state == 2)
+    case (state)
+      P_INIT_DIV:
+        begin
+          p_div_count <= 20;
+          p_div_b[37] <= 0;
+          p_div_b[16:0] <= 0;
+
+          p_div[74:39] <= 0;
+          p_div[1:0] <= 0;
+
+          if (sum_amp_A >= sum_amp_B)
+          begin
+            use_A <= 1;
+            p_div_b[36:17] <= sum_amp_A;
+
+            if (sum_amp_phase_A[36])
+            begin
+              p_sign <= 1;
+              p_div[38:2] <= -sum_amp_phase_A;
+            end
+            else
+            begin
+              p_sign <= 0;
+              p_div[38:2] <= sum_amp_phase_A;
+            end       
+          end
+          else
+          begin
+            use_A <= 0;
+            p_div_b[36:17] <= sum_amp_B;
+
+            if (sum_amp_phase_B[36])
+            begin
+              p_sign <= 1;
+              p_div[38:2] <= -sum_amp_phase_B;
+            end
+            else
+            begin
+              p_sign <= 0;
+              p_div[38:2] <= sum_amp_phase_B;
+            end       
+          end
+        end
+
+      P_DIV:
+        begin
+          p_div_count <= p_div_count - 1;
+
+          if (p_div_acc >= p_div_b)
+          begin
+            p_div[74:38] <= p_div[73:37] - p_div_b[36:0];
+            p_div[37:1] <= p_div[36:0];
+            p_div[0] <= 1;
+          end
+          else
+          begin
+            p_div[74:1] <= p_div[73:0];
+            p_div[0] <= 0;
+          end
+        end
+
+      P_MIN_MAX:
+        begin
+          if (p_sign)
+          begin
+            phase_min <= -{1'b0, phase_limit} - p_div[16:0];
+            phase_max <= {1'b0, phase_limit} - p_div[16:0];
+          end
+          else
+          begin
+            phase_min <= -{1'b0, phase_limit} + p_div[16:0];
+            phase_max <= {1'b0, phase_limit} + p_div[16:0];
+          end
+        end
+
+      default:
+        begin
+          p_div_count <= 0;
+        end
+    endcase
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (state == READ)
       p_data_rd <= 1;
     else
       p_data_rd <= 0;
