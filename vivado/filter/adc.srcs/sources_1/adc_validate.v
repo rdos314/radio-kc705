@@ -9,7 +9,7 @@
 // is for commercial usage in embedded systems. For information on
 // usage in commercial embedded systems, contact embedded@rdos.net
 //
-// This program is distributed in the hope that it will be useful,
+// This program is distributed in the hope that it will be useful,a
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -39,7 +39,7 @@ module adc_validate (
   input wire [15:0]       phase_A,
   input wire [15:0]       phase_B,
   input wire [15:0]       phase_diff,
-  input wire [4:0]        chan
+  input wire [3:0]        chan
 );
 
   enum {IDLE, PHASE, P_INIT_DIV, P_DIV, P_AVG, READ} state;
@@ -55,7 +55,7 @@ module adc_validate (
 
   reg                     au_run;
   reg                     au_use;
-  reg  [4:0]              au_chan;
+  reg  [3:0]              au_chan;
   reg  [15:0]             au_amp_A;
   reg  [15:0]             au_amp_B;
   reg  [15:0]             au_phase_A;
@@ -64,21 +64,21 @@ module adc_validate (
   
   reg                     af_run;
   reg                     af_use;
-  reg  [4:0]              af_chan;
+  reg  [3:0]              af_chan;
   reg  [15:0]             af_amp_A;
   reg  [15:0]             af_amp_B;
   reg  [15:0]             af_phase_A;
   reg  [15:0]             af_phase_B;
   reg  [16:0]             af_phase_diff;
 
-  wire [85:0]             af_data;
+  wire [84:0]             af_data;
 
   assign af_data[15:0] =   af_amp_A;
   assign af_data[31:16] =  af_amp_B;
   assign af_data[47:32] =  af_phase_A;
   assign af_data[63:48] =  af_phase_B;
   assign af_data[80:64] =  af_phase_diff;
-  assign af_data[85:81] =  af_chan;
+  assign af_data[84:81] =  af_chan;
 
   reg                     a_run_1;
   reg                     a_run_2;
@@ -113,9 +113,9 @@ module adc_validate (
 
   reg                     p_data_rd;
   wire                    p_empty;
-  wire [85:0]             p_out_data;
+  wire [84:0]             p_out_data;
 
-  wire [4:0]              pf_chan;
+  wire [3:0]              pf_chan;
   wire [15:0]             pf_amp_A;
   wire [15:0]             pf_amp_B;
   wire [15:0]             pf_phase_A;
@@ -127,7 +127,7 @@ module adc_validate (
   assign pf_phase_A = p_out_data[47:32];
   assign pf_phase_B = p_out_data[63:48];
   assign pf_phase_diff = p_out_data[80:64];
-  assign pf_chan = p_out_data[85:81];
+  assign pf_chan = p_out_data[84:81];
 
   reg                     use_A;
   reg  [4:0]              p_div_count;
@@ -146,10 +146,10 @@ module adc_validate (
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
-  .din(af_data),          // input wire [85 : 0] din
+  .din(af_data),          // input wire [84 : 0] din
   .wr_en(af_use),          // input wire wr_en
   .rd_en(p_data_rd),      // input wire rd_en
-  .dout(p_out_data),      // output wire [85 : 0] dout
+  .dout(p_out_data),      // output wire [84 : 0] dout
   .full(),                // output wire full
   .empty(p_empty)         // output wire empty
 );
@@ -173,7 +173,7 @@ ila_2 ila_2_inst (
   .probe0(run),             // input wire [0:0]
   .probe1(af_run),           // input wire [0:0]
   .probe2(af_use),           // input wire [0:0]
-  .probe3(af_chan),          // input wire [4:0]
+  .probe3(af_chan),          // input wire [3:0]
   .probe4(ext_amp_A),         // input wire [19:0]
   .probe5(ext_amp_B),         // input wire [19:0]
   .probe6(af_phase_A),       // input wire [15:0]
@@ -198,7 +198,7 @@ ila_2 ila_2_inst (
   .probe25(pf_phase_A),       // input wire [15:0]
   .probe26(pf_phase_B),       // input wire [15:0]
   .probe27(pf_phase_diff),    // input wire [16:0]
-  .probe28(pf_chan)          // input wire [4:0]
+  .probe28(pf_chan)          // input wire [3:0]
  );
 
 generate
@@ -232,10 +232,7 @@ begin : adc_validate
             end
           end
 
-        P_INIT_DIV:
-          begin
-            state <= P_DIV;
-          end
+        P_INIT_DIV: state <= P_DIV;
 
         P_DIV:
           begin
@@ -245,10 +242,7 @@ begin : adc_validate
               state <= P_AVG;
           end          
 
-        P_AVG:
-          begin
-            state <= READ;
-          end
+        P_AVG: state <= READ;
 
         READ:
           begin
@@ -258,7 +252,7 @@ begin : adc_validate
               state <= READ;
           end              
    
-        default: state <= 0;
+        default: state <= IDLE;
       endcase
     end
   end
@@ -266,10 +260,10 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     au_run <= run;
+    au_chan <= chan;
     
     if (run)
     begin
-      au_chan <= chan;
       au_amp_A <= amp_A;
       au_amp_B <= amp_B;
       au_phase_A <= phase_A;
@@ -288,7 +282,6 @@ begin : adc_validate
     end
     else
     begin
-      au_chan <= 0;
       au_amp_A <= 0;
       au_amp_B <= 0;
       au_phase_A <= 0;
@@ -300,6 +293,8 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
+    af_chan <= au_chan;
+
     if (run & au_run)
     begin
       af_run <= 1;
@@ -307,7 +302,6 @@ begin : adc_validate
 
       if (au_use)
       begin
-        af_chan <= au_chan;
         af_amp_A <= au_amp_A;
         af_amp_B <= au_amp_B;
         af_phase_A <= au_phase_A;
@@ -315,7 +309,6 @@ begin : adc_validate
       end
       else
       begin
-        af_chan <= 0;
         af_amp_A <= 0;
         af_amp_B <= 0;
         af_phase_A <= 0;
@@ -326,7 +319,6 @@ begin : adc_validate
     begin
       af_run <= 0;
       af_use <= 0;
-      af_chan <= 0;
       af_amp_A <= 0;
       af_amp_B <= 0;
       af_phase_A <= 0;
@@ -393,8 +385,8 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    case (IDLE)
-      0:
+    case (state)
+      IDLE:
         begin
           sum_amp_A <= 0;
           sum_amp_B <= 0;
@@ -454,15 +446,9 @@ begin : adc_validate
           end
         end
 
-      P_AVG:
-        begin
-          phase_avg <= p_div_quot;
-        end
+      P_AVG: phase_avg <= p_div_quot;
 
-      default:
-        begin
-          p_div_count <= 0;
-        end
+      default: p_div_count <= 0;
     endcase
   end
 

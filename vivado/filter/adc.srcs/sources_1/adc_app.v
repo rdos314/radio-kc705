@@ -473,7 +473,7 @@ adc_validate adc_validate_inst (
   .phase_A(pci_phase_A),          // input wire [15:0] phase_A
   .phase_B(pci_phase_B),          // input wire [15:0] phase_B
   .phase_diff(pci_phase_diff),    // input wire [15:0] phase_diff
-  .chan(pci_chan)                 // input wire [4:0] chan
+  .chan(pci_chan)                 // input wire [3:0] chan
 );
 
 adc_ana ana_0 (
