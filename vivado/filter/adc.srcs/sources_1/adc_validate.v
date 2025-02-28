@@ -42,7 +42,7 @@ module adc_validate (
   input wire [4:0]        chan
 );
 
-  enum {IDLE, PHASE, P_INIT_DIV, P_DIV, P_MIN_MAX, READ} state;
+  enum {IDLE, PHASE, P_INIT_DIV, P_DIV, P_AVG, READ} state;
 
   reg [19:0]              sum_amp_A;
   reg [19:0]              sum_amp_B;
@@ -130,19 +130,16 @@ module adc_validate (
   assign pf_chan = p_out_data[85:81];
 
   reg                     use_A;
-  reg                     p_sign;
   reg  [4:0]              p_div_count;
-  reg  [37:0]             p_div_b;
-  reg  [74:0]             p_div;
-  wire [36:0]             p_div_quo;
-  wire [37:0]             p_div_acc;
+  reg  [19:0]             p_div_b;
+  reg  [42:0]             p_div;
+  wire [19:0]             p_div_acc;
+  wire [16:0]             p_div_quot;
 
-  assign p_div_acc = p_div[74:37];
-  assign p_div_quo = p_div[36:0];
+  assign p_div_acc = p_div[41:22];
+  assign p_div_quot = p_div[16:0];
 
-  reg  [16:0]             phase_min;
-  reg  [16:0]             phase_max;
-
+  reg  [16:0]             phase_avg;
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
@@ -171,38 +168,34 @@ mult_16_17 amp_phase_B_inst (
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
   .probe0(run),             // input wire [0:0]
-  .probe1(amp_A),           // input wire [15:0]
-  .probe2(amp_B),           // input wire [15:0]
-  .probe3(phase_A),         // input wire [15:0]
-  .probe4(phase_B),         // input wire [15:0]
-  .probe5(phase_diff),      // input wire [15:0]
-  .probe6(chan),            // input wire [4:0]
-  .probe7(au_run),           // input wire [0:0]
-  .probe8(au_use),           // input wire [0:0]
-  .probe9(af_run),           // input wire [0:0]
-  .probe10(af_use),           // input wire [0:0]
-  .probe11(ext_amp_A),         // input wire [19:0]
-  .probe12(ext_amp_B),         // input wire [19:0]
-  .probe13(af_phase_A),       // input wire [15:0]
-  .probe14(af_phase_B),       // input wire [15:0]
-  .probe15(af_phase_diff),    // input wire [16:0]
-  .probe16(af_chan),          // input wire [4:0]
-  .probe17(ext_amp_phase_A),    // input wire [36:0]
-  .probe18(ext_amp_phase_B),     // input wire [36:0]
-  .probe19(sum_amp_A),       // input wire [19:0]
-  .probe20(sum_amp_B),      // input wire [19:0]
-  .probe21(sum_amp_phase_A),       // input wire [36:0]
-  .probe22(sum_amp_phase_B),      // input wire [36:0]
-  .probe23(has_hist),      // input wire [0:0]
-  .probe24(hist_sign),      // input wire [0:0]
-  .probe25(p_empty),        // input wire [0:0]
-  .probe26(state),          // input wire [2:0]
-  .probe27(pf_amp_A),         // input wire [15:0]
-  .probe28(pf_amp_B),         // input wire [15:0]
-  .probe29(pf_phase_A),       // input wire [15:0]
-  .probe30(pf_phase_B),       // input wire [15:0]
-  .probe31(pf_phase_diff),    // input wire [16:0]
-  .probe32(pf_chan)          // input wire [4:0]
+  .probe1(af_run),           // input wire [0:0]
+  .probe2(af_use),           // input wire [0:0]
+  .probe3(af_chan),          // input wire [4:0]
+  .probe4(ext_amp_A),         // input wire [19:0]
+  .probe5(ext_amp_B),         // input wire [19:0]
+  .probe6(af_phase_A),       // input wire [15:0]
+  .probe7(af_phase_B),       // input wire [15:0]
+  .probe8(af_phase_diff),    // input wire [16:0]
+  .probe9(ext_amp_phase_A),    // input wire [36:0]
+  .probe10(ext_amp_phase_B),     // input wire [36:0]
+  .probe11(sum_amp_A),       // input wire [19:0]
+  .probe12(sum_amp_B),      // input wire [19:0]
+  .probe13(sum_amp_phase_A),       // input wire [36:0]
+  .probe14(sum_amp_phase_B),      // input wire [36:0]
+  .probe15(p_empty),        // input wire [0:0]
+  .probe16(state),          // input wire [2:0]
+  .probe17(use_A),          // input wire [0:0]
+  .probe18(p_div_count),      // input wire [4:0]
+  .probe19(p_div_b),          // input wire [19:0]
+  .probe20(p_div_acc),        // input wire [19:0]
+  .probe21(p_div_quot),       // input wire [16:0]
+  .probe22(phase_avg),       // input wire [16:0]
+  .probe23(pf_amp_A),         // input wire [15:0]
+  .probe24(pf_amp_B),         // input wire [15:0]
+  .probe25(pf_phase_A),       // input wire [15:0]
+  .probe26(pf_phase_B),       // input wire [15:0]
+  .probe27(pf_phase_diff),    // input wire [16:0]
+  .probe28(pf_chan)          // input wire [4:0]
  );
 
 generate
@@ -246,10 +239,10 @@ begin : adc_validate
             if (p_div_count)
               state <= P_DIV;
             else
-              state <= P_MIN_MAX;
+              state <= P_AVG;
           end          
 
-        P_MIN_MAX:
+        P_AVG:
           begin
             state <= READ;
           end
@@ -422,44 +415,21 @@ begin : adc_validate
     case (state)
       P_INIT_DIV:
         begin
-          p_div_count <= 20;
-          p_div_b[37] <= 0;
-          p_div_b[16:0] <= 0;
-
-          p_div[74:39] <= 0;
-          p_div[1:0] <= 0;
+          p_div_count <= 18;
+          p_div[4:0] <= 0;
 
           if (sum_amp_A >= sum_amp_B)
           begin
             use_A <= 1;
-            p_div_b[36:17] <= sum_amp_A;
-
-            if (sum_amp_phase_A[36])
-            begin
-              p_sign <= 1;
-              p_div[38:2] <= -sum_amp_phase_A;
-            end
-            else
-            begin
-              p_sign <= 0;
-              p_div[38:2] <= sum_amp_phase_A;
+            p_div_b <= sum_amp_A;
+            p_div[41:5] <= sum_amp_phase_A;
             end       
           end
           else
           begin
             use_A <= 0;
-            p_div_b[36:17] <= sum_amp_B;
-
-            if (sum_amp_phase_B[36])
-            begin
-              p_sign <= 1;
-              p_div[38:2] <= -sum_amp_phase_B;
-            end
-            else
-            begin
-              p_sign <= 0;
-              p_div[38:2] <= sum_amp_phase_B;
-            end       
+            p_div_b <= sum_amp_B;
+            p_div[41:5] <= sum_amp_phase_B;
           end
         end
 
@@ -469,29 +439,20 @@ begin : adc_validate
 
           if (p_div_acc >= p_div_b)
           begin
-            p_div[74:38] <= p_div[73:37] - p_div_b[36:0];
-            p_div[37:1] <= p_div[36:0];
+            p_div[42:23] <= p_div[41:22] - p_div_b;
+            p_div[22:1] <= p_div[21:0];
             p_div[0] <= 1;
           end
           else
           begin
-            p_div[74:1] <= p_div[73:0];
+            p_div[42:1] <= p_div[41:0];
             p_div[0] <= 0;
           end
         end
 
-      P_MIN_MAX:
+      P_AVG:
         begin
-          if (p_sign)
-          begin
-            phase_min <= -{1'b0, phase_limit} - p_div[16:0];
-            phase_max <= {1'b0, phase_limit} - p_div[16:0];
-          end
-          else
-          begin
-            phase_min <= -{1'b0, phase_limit} + p_div[16:0];
-            phase_max <= {1'b0, phase_limit} + p_div[16:0];
-          end
+          phase_avg <= p_div_quot;
         end
 
       default:
