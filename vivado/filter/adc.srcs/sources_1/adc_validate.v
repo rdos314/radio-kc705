@@ -42,7 +42,14 @@ module adc_validate (
   input wire [3:0]        chan
 );
 
-  enum {IDLE, PHASE, P_INIT_DIV, P_DIV, P_AVG, READ} state;
+  localparam ST_IDLE = 0;
+  localparam ST_PHASE = 1;
+  localparam ST_P_INIT_DIV = 2;
+  localparam ST_P_DIV = 3;
+  localparam ST_P_AVG = 4;
+  localparam ST_READ = 5;
+
+  reg [2:0]               state;
 
   reg [19:0]              sum_amp_A;
   reg [19:0]              sum_amp_B;
@@ -207,52 +214,52 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     if (reset)
-      state <= IDLE;
+      state <= ST_IDLE;
     else
     begin
       case (state)
-        IDLE:
+        ST_IDLE:
           begin
             if (run)
-              state <= PHASE;
+              state <= ST_PHASE;
             else
-              state <= IDLE;
+              state <= ST_IDLE;
           end
           
-        PHASE:
+        ST_PHASE:
           begin
             if (au_run | am_run)
-              state <= PHASE;
+              state <= ST_PHASE;
             else
             begin
               if (p_empty)
-                state <= IDLE;
+                state <= ST_IDLE;
               else
-                state <= P_INIT_DIV;
+                state <= ST_P_INIT_DIV;
             end
           end
 
-        P_INIT_DIV: state <= P_DIV;
+        ST_P_INIT_DIV: state <= ST_P_DIV;
 
-        P_DIV:
+        ST_P_DIV:
           begin
             if (p_div_count)
-              state <= P_DIV;
+              state <= ST_P_DIV;
             else
-              state <= P_AVG;
+              state <= ST_P_AVG;
           end          
 
-        P_AVG: state <= READ;
+        ST_P_AVG: state <= ST_READ;
 
-        READ:
+        ST_READ:
           begin
             if (p_empty)
-              state <= IDLE;
+              state <= ST_IDLE;
             else
-              state <= READ;
+              state <= ST_READ;
           end              
    
-        default: state <= IDLE;
+        default: state <= ST_IDLE;
       endcase
     end
   end
@@ -386,7 +393,7 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     case (state)
-      IDLE:
+      ST_IDLE:
         begin
           sum_amp_A <= 0;
           sum_amp_B <= 0;
@@ -394,7 +401,7 @@ begin : adc_validate
           sum_amp_phase_B <= 0;
         end
         
-      PHASE:
+      ST_PHASE:
         begin
           sum_amp_A <= sum_amp_A + ext_amp_A;
           sum_amp_B <= sum_amp_B + ext_amp_B;
@@ -408,7 +415,7 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     case (state)
-      P_INIT_DIV:
+      ST_P_INIT_DIV:
         begin
           p_div_count <= 18;
           p_div[4:0] <= 0;
@@ -429,7 +436,7 @@ begin : adc_validate
           end
         end
 
-      P_DIV:
+      ST_P_DIV:
         begin
           p_div_count <= p_div_count - 1;
           p_div[22:1] <= p_div[21:0];
@@ -446,7 +453,7 @@ begin : adc_validate
           end
         end
 
-      P_AVG: phase_avg <= p_div_quot;
+      ST_P_AVG: phase_avg <= p_div_quot;
 
       default: p_div_count <= 0;
     endcase
@@ -454,7 +461,7 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (state == READ)
+    if (state == ST_READ)
       p_data_rd <= 1;
     else
       p_data_rd <= 0;
