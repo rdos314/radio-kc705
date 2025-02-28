@@ -113,7 +113,7 @@ module adc_validate (
 
   reg                     p_data_rd;
   wire                    p_empty;
-  wire [149:0]            p_out_data;
+  wire [85:0]             p_out_data;
 
   wire [4:0]              pf_chan;
   wire [15:0]             pf_amp_A;
@@ -133,20 +133,23 @@ module adc_validate (
   reg  [4:0]              p_div_count;
   reg  [19:0]             p_div_b;
   reg  [42:0]             p_div;
-  wire [19:0]             p_div_acc;
+  wire [20:0]             p_div_bx;
+  wire [20:0]             p_div_acc;
   wire [16:0]             p_div_quot;
 
-  assign p_div_acc = p_div[41:22];
+  assign p_div_bx[19:0] = p_div_b;
+  assign p_div_bx[20] = 0;
+  assign p_div_acc = p_div[42:22];
   assign p_div_quot = p_div[16:0];
 
   reg  [16:0]             phase_avg;
 
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
-  .din(af_data),          // input wire [87 : 0] din
+  .din(af_data),          // input wire [85 : 0] din
   .wr_en(af_use),          // input wire wr_en
   .rd_en(p_data_rd),      // input wire rd_en
-  .dout(p_out_data),      // output wire [87 : 0] dout
+  .dout(p_out_data),      // output wire [85 : 0] dout
   .full(),                // output wire full
   .empty(p_empty)         // output wire empty
 );
@@ -187,7 +190,7 @@ ila_2 ila_2_inst (
   .probe17(use_A),          // input wire [0:0]
   .probe18(p_div_count),      // input wire [4:0]
   .probe19(p_div_b),          // input wire [19:0]
-  .probe20(p_div_acc),        // input wire [19:0]
+  .probe20(p_div_acc),        // input wire [20:0]
   .probe21(p_div_quot),       // input wire [16:0]
   .probe22(phase_avg),       // input wire [16:0]
   .probe23(pf_amp_A),         // input wire [15:0]
@@ -417,6 +420,7 @@ begin : adc_validate
         begin
           p_div_count <= 18;
           p_div[4:0] <= 0;
+          p_div[42] <= 0;
 
           if (sum_amp_A >= sum_amp_B)
           begin
@@ -436,16 +440,16 @@ begin : adc_validate
       P_DIV:
         begin
           p_div_count <= p_div_count - 1;
+          p_div[22:1] <= p_div[21:0];
 
-          if (p_div_acc >= p_div_b)
+          if (p_div[42:22] >= p_div_bx)
           begin
             p_div[42:23] <= p_div[41:22] - p_div_b;
-            p_div[22:1] <= p_div[21:0];
             p_div[0] <= 1;
           end
           else
           begin
-            p_div[42:1] <= p_div[41:0];
+            p_div[42:23] <= p_div[41:22];
             p_div[0] <= 0;
           end
         end
