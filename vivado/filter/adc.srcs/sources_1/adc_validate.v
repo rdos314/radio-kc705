@@ -137,16 +137,17 @@ module adc_validate (
   assign pf_chan = p_out_data[84:81];
 
   reg                     use_A;
+  reg                     p_sign;
   reg  [4:0]              p_div_count;
   reg  [19:0]             p_div_b;
-  reg  [42:0]             p_div;
+  reg  [41:0]             p_div;
   wire [20:0]             p_div_bx;
   wire [20:0]             p_div_acc;
-  wire [16:0]             p_div_quot;
+  wire [15:0]             p_div_quot;
 
   assign p_div_bx[19:0] = p_div_b;
   assign p_div_bx[20] = 0;
-  assign p_div_acc = p_div[42:22];
+  assign p_div_acc = p_div[41:21];
   assign p_div_quot = p_div[16:0];
 
   reg  [16:0]             phase_avg;
@@ -417,22 +418,31 @@ begin : adc_validate
     case (state)
       ST_P_INIT_DIV:
         begin
-          p_div_count <= 18;
+          p_div_count <= 17;
           p_div[4:0] <= 0;
-          p_div[42] <= 0;
+          p_div[41] <= 0;
 
           if (sum_amp_A >= sum_amp_B)
           begin
             use_A <= 1;
             p_div_b <= sum_amp_A;
-            p_div[41:5] <= sum_amp_phase_A;
-            end       
+
+            p_sign <= sum_amp_phase_A[36];
+            if (sum_amp_phase_A[36])
+              p_div[40:5] <= -sum_amp_phase_A[35:0];
+            else
+              p_div[40:5] <= sum_amp_phase_A[35:0];
           end
           else
           begin
             use_A <= 0;
             p_div_b <= sum_amp_B;
-            p_div[41:5] <= sum_amp_phase_B;
+
+            p_sign <= sum_amp_phase_B[36];
+            if (sum_amp_phase_B[36])
+              p_div[40:5] <= -sum_amp_phase_B[35:0];
+            else
+              p_div[40:5] <= sum_amp_phase_B[35:0];
           end
         end
 
@@ -441,19 +451,27 @@ begin : adc_validate
           p_div_count <= p_div_count - 1;
           p_div[22:1] <= p_div[21:0];
 
-          if (p_div[42:22] >= p_div_bx)
+          if (p_div[41:22] >= p_div_bx)
           begin
-            p_div[42:23] <= p_div[41:22] - p_div_b;
+            p_div[41:23] <= p_div[40:22] - p_div_b;
             p_div[0] <= 1;
           end
           else
           begin
-            p_div[42:23] <= p_div[41:22];
+            p_div[41:23] <= p_div[40:22];
             p_div[0] <= 0;
           end
         end
 
-      ST_P_AVG: phase_avg <= p_div_quot;
+      ST_P_AVG: 
+        begin
+          if (p_sign)
+            phase_avg[15:0] <= -p_div_quot;
+          else
+            phase_avg[15:0] <= p_div_quot;
+            
+          phase_avg[16] <= p_sign;
+        end
 
       default: p_div_count <= 0;
     endcase

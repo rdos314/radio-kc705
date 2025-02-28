@@ -1,7 +1,7 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Feb 26 20:33:08 2025
+-- Date        : Fri Feb 28 20:17:04 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode funcsim
 --               C:/radio/vivado/filter/adc.runs/validate_fifo_synth_1/validate_fifo_sim_netlist.vhdl
@@ -16,11 +16,11 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_builtin_prim_v6 is
   port (
-    dout : out STD_LOGIC_VECTOR ( 15 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 12 downto 0 );
     clk : in STD_LOGIC;
     rd_rst_i : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 15 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 12 downto 0 );
     rd_en : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -107,6 +107,9 @@ architecture STRUCTURE of validate_fifo_builtin_prim_v6 is
   signal \gf36e1_inst.sngfifo36e1_n_79\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_80\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_81\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_82\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_83\ : STD_LOGIC;
+  signal \gf36e1_inst.sngfifo36e1_n_84\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_98\ : STD_LOGIC;
   signal \gf36e1_inst.sngfifo36e1_n_99\ : STD_LOGIC;
   signal \gsfl.empty_user_i_1__0_n_0\ : STD_LOGIC;
@@ -148,8 +151,8 @@ begin
       ALMOSTEMPTY => prog_empty_fifo,
       ALMOSTFULL => prog_full_fifo,
       DBITERR => \gf36e1_inst.sngfifo36e1_n_2\,
-      DI(63 downto 16) => B"000000000000000000000000000000000000000000000000",
-      DI(15 downto 0) => din(15 downto 0),
+      DI(63 downto 13) => B"000000000000000000000000000000000000000000000000000",
+      DI(12 downto 0) => din(12 downto 0),
       DIP(7 downto 0) => B"00000000",
       DO(63) => \gf36e1_inst.sngfifo36e1_n_34\,
       DO(62) => \gf36e1_inst.sngfifo36e1_n_35\,
@@ -199,7 +202,10 @@ begin
       DO(18) => \gf36e1_inst.sngfifo36e1_n_79\,
       DO(17) => \gf36e1_inst.sngfifo36e1_n_80\,
       DO(16) => \gf36e1_inst.sngfifo36e1_n_81\,
-      DO(15 downto 0) => dout(15 downto 0),
+      DO(15) => \gf36e1_inst.sngfifo36e1_n_82\,
+      DO(14) => \gf36e1_inst.sngfifo36e1_n_83\,
+      DO(13) => \gf36e1_inst.sngfifo36e1_n_84\,
+      DO(12 downto 0) => dout(12 downto 0),
       DOP(7) => \gf36e1_inst.sngfifo36e1_n_98\,
       DOP(6) => \gf36e1_inst.sngfifo36e1_n_99\,
       DOP(5) => \gf36e1_inst.sngfifo36e1_n_100\,
@@ -824,11 +830,11 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_builtin_extdepth_v6_0 is
   port (
-    dout : out STD_LOGIC_VECTOR ( 15 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 12 downto 0 );
     clk : in STD_LOGIC;
     rd_rst_i : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 15 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 12 downto 0 );
     rd_en : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -854,8 +860,8 @@ begin
 \gonep.inst_prim\: entity work.validate_fifo_builtin_prim_v6
      port map (
       clk => clk,
-      din(15 downto 0) => din(15 downto 0),
-      dout(15 downto 0) => dout(15 downto 0),
+      din(12 downto 0) => din(12 downto 0),
+      dout(12 downto 0) => dout(12 downto 0),
       rd_en => rd_en,
       rd_rst_i => rd_rst_i,
       wr_en => wr_en
@@ -900,12 +906,12 @@ use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_builtin_top_v6 is
   port (
     full : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     empty : out STD_LOGIC;
     clk : in STD_LOGIC;
     rd_rst_i : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     rd_en : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -928,8 +934,8 @@ begin
 \gextw[2].gnll_fifo.inst_extd\: entity work.validate_fifo_builtin_extdepth_v6_0
      port map (
       clk => clk,
-      din(15 downto 0) => din(87 downto 72),
-      dout(15 downto 0) => dout(87 downto 72),
+      din(12 downto 0) => din(84 downto 72),
+      dout(12 downto 0) => dout(84 downto 72),
       rd_en => rd_en,
       rd_rst_i => rd_rst_i,
       wr_en => wr_en
@@ -942,11 +948,11 @@ use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_fifo_generator_v13_2_5_builtin is
   port (
     full : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     empty : out STD_LOGIC;
     clk : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     rst : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
@@ -966,8 +972,8 @@ begin
 \v7_bi_fifo.fblk\: entity work.validate_fifo_builtin_top_v6
      port map (
       clk => clk,
-      din(87 downto 0) => din(87 downto 0),
-      dout(87 downto 0) => dout(87 downto 0),
+      din(84 downto 0) => din(84 downto 0),
+      dout(84 downto 0) => dout(84 downto 0),
       empty => empty,
       full => full,
       rd_en => rd_en,
@@ -982,11 +988,11 @@ use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_fifo_generator_top is
   port (
     full : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     empty : out STD_LOGIC;
     clk : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     rst : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
@@ -999,8 +1005,8 @@ begin
 \gbi.bi\: entity work.validate_fifo_fifo_generator_v13_2_5_builtin
      port map (
       clk => clk,
-      din(87 downto 0) => din(87 downto 0),
-      dout(87 downto 0) => dout(87 downto 0),
+      din(84 downto 0) => din(84 downto 0),
+      dout(84 downto 0) => dout(84 downto 0),
       empty => empty,
       full => full,
       rd_en => rd_en,
@@ -1015,11 +1021,11 @@ use UNISIM.VCOMPONENTS.ALL;
 entity validate_fifo_fifo_generator_v13_2_5_synth is
   port (
     full : out STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     empty : out STD_LOGIC;
     clk : in STD_LOGIC;
     wr_en : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     rst : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
@@ -1032,8 +1038,8 @@ begin
 \gconvfifo.rf\: entity work.validate_fifo_fifo_generator_top
      port map (
       clk => clk,
-      din(87 downto 0) => din(87 downto 0),
-      dout(87 downto 0) => dout(87 downto 0),
+      din(84 downto 0) => din(84 downto 0),
+      dout(84 downto 0) => dout(84 downto 0),
       empty => empty,
       full => full,
       rd_en => rd_en,
@@ -1056,7 +1062,7 @@ entity validate_fifo_fifo_generator_v13_2_5 is
     wr_rst : in STD_LOGIC;
     rd_clk : in STD_LOGIC;
     rd_rst : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
     prog_empty_thresh : in STD_LOGIC_VECTOR ( 8 downto 0 );
@@ -1069,7 +1075,7 @@ entity validate_fifo_fifo_generator_v13_2_5 is
     injectdbiterr : in STD_LOGIC;
     injectsbiterr : in STD_LOGIC;
     sleep : in STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     full : out STD_LOGIC;
     almost_full : out STD_LOGIC;
     wr_ack : out STD_LOGIC;
@@ -1338,7 +1344,7 @@ entity validate_fifo_fifo_generator_v13_2_5 is
   attribute C_DEFAULT_VALUE : string;
   attribute C_DEFAULT_VALUE of validate_fifo_fifo_generator_v13_2_5 : entity is "BlankString";
   attribute C_DIN_WIDTH : integer;
-  attribute C_DIN_WIDTH of validate_fifo_fifo_generator_v13_2_5 : entity is 88;
+  attribute C_DIN_WIDTH of validate_fifo_fifo_generator_v13_2_5 : entity is 85;
   attribute C_DIN_WIDTH_AXIS : integer;
   attribute C_DIN_WIDTH_AXIS of validate_fifo_fifo_generator_v13_2_5 : entity is 1;
   attribute C_DIN_WIDTH_RACH : integer;
@@ -1354,7 +1360,7 @@ entity validate_fifo_fifo_generator_v13_2_5 is
   attribute C_DOUT_RST_VAL : string;
   attribute C_DOUT_RST_VAL of validate_fifo_fifo_generator_v13_2_5 : entity is "0";
   attribute C_DOUT_WIDTH : integer;
-  attribute C_DOUT_WIDTH of validate_fifo_fifo_generator_v13_2_5 : entity is 88;
+  attribute C_DOUT_WIDTH of validate_fifo_fifo_generator_v13_2_5 : entity is 85;
   attribute C_ENABLE_RLOCS : integer;
   attribute C_ENABLE_RLOCS of validate_fifo_fifo_generator_v13_2_5 : entity is 0;
   attribute C_ENABLE_RST_SYNC : integer;
@@ -2224,8 +2230,8 @@ VCC: unisim.vcomponents.VCC
 inst_fifo_gen: entity work.validate_fifo_fifo_generator_v13_2_5_synth
      port map (
       clk => clk,
-      din(87 downto 0) => din(87 downto 0),
-      dout(87 downto 0) => dout(87 downto 0),
+      din(84 downto 0) => din(84 downto 0),
+      dout(84 downto 0) => dout(84 downto 0),
       empty => empty,
       full => full,
       rd_en => rd_en,
@@ -2241,10 +2247,10 @@ entity validate_fifo is
   port (
     clk : in STD_LOGIC;
     rst : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     full : out STD_LOGIC;
     empty : out STD_LOGIC
   );
@@ -2441,7 +2447,7 @@ architecture STRUCTURE of validate_fifo is
   attribute C_DEFAULT_VALUE : string;
   attribute C_DEFAULT_VALUE of U0 : label is "BlankString";
   attribute C_DIN_WIDTH : integer;
-  attribute C_DIN_WIDTH of U0 : label is 88;
+  attribute C_DIN_WIDTH of U0 : label is 85;
   attribute C_DIN_WIDTH_AXIS : integer;
   attribute C_DIN_WIDTH_AXIS of U0 : label is 1;
   attribute C_DIN_WIDTH_RACH : integer;
@@ -2457,7 +2463,7 @@ architecture STRUCTURE of validate_fifo is
   attribute C_DOUT_RST_VAL : string;
   attribute C_DOUT_RST_VAL of U0 : label is "0";
   attribute C_DOUT_WIDTH : integer;
-  attribute C_DOUT_WIDTH of U0 : label is 88;
+  attribute C_DOUT_WIDTH of U0 : label is 85;
   attribute C_ENABLE_RLOCS : integer;
   attribute C_ENABLE_RLOCS of U0 : label is 0;
   attribute C_ENABLE_RST_SYNC : integer;
@@ -2884,8 +2890,8 @@ U0: entity work.validate_fifo_fifo_generator_v13_2_5
       clk => clk,
       data_count(8 downto 0) => NLW_U0_data_count_UNCONNECTED(8 downto 0),
       dbiterr => NLW_U0_dbiterr_UNCONNECTED,
-      din(87 downto 0) => din(87 downto 0),
-      dout(87 downto 0) => dout(87 downto 0),
+      din(84 downto 0) => din(84 downto 0),
+      dout(84 downto 0) => dout(84 downto 0),
       empty => empty,
       full => full,
       injectdbiterr => '0',

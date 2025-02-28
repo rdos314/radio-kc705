@@ -1,7 +1,7 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Wed Feb 26 20:33:08 2025
+-- Date        : Fri Feb 28 20:17:04 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode synth_stub
 --               C:/radio/vivado/filter/adc.runs/validate_fifo_synth_1/validate_fifo_stub.vhdl
@@ -16,10 +16,10 @@ entity validate_fifo is
   Port ( 
     clk : in STD_LOGIC;
     rst : in STD_LOGIC;
-    din : in STD_LOGIC_VECTOR ( 87 downto 0 );
+    din : in STD_LOGIC_VECTOR ( 84 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
-    dout : out STD_LOGIC_VECTOR ( 87 downto 0 );
+    dout : out STD_LOGIC_VECTOR ( 84 downto 0 );
     full : out STD_LOGIC;
     empty : out STD_LOGIC
   );
@@ -30,7 +30,7 @@ architecture stub of validate_fifo is
 attribute syn_black_box : boolean;
 attribute black_box_pad_pin : string;
 attribute syn_black_box of stub : architecture is true;
-attribute black_box_pad_pin of stub : architecture is "clk,rst,din[87:0],wr_en,rd_en,dout[87:0],full,empty";
+attribute black_box_pad_pin of stub : architecture is "clk,rst,din[84:0],wr_en,rd_en,dout[84:0],full,empty";
 attribute x_core_info : string;
 attribute x_core_info of stub : architecture is "fifo_generator_v13_2_5,Vivado 2019.2";
 begin

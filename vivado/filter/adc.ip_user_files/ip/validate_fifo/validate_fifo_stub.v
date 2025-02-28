@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Wed Feb 26 20:33:08 2025
+// Date        : Fri Feb 28 20:17:04 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode synth_stub
 //               C:/radio/vivado/filter/adc.runs/validate_fifo_synth_1/validate_fifo_stub.v
@@ -15,13 +15,13 @@
 // Please paste the declaration into a Verilog source file or add the file as an additional source.
 (* x_core_info = "fifo_generator_v13_2_5,Vivado 2019.2" *)
 module validate_fifo(clk, rst, din, wr_en, rd_en, dout, full, empty)
-/* synthesis syn_black_box black_box_pad_pin="clk,rst,din[87:0],wr_en,rd_en,dout[87:0],full,empty" */;
+/* synthesis syn_black_box black_box_pad_pin="clk,rst,din[84:0],wr_en,rd_en,dout[84:0],full,empty" */;
   input clk;
   input rst;
-  input [87:0]din;
+  input [84:0]din;
   input wr_en;
   input rd_en;
-  output [87:0]dout;
+  output [84:0]dout;
   output full;
   output empty;
 endmodule
