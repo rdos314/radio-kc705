@@ -47,9 +47,11 @@ module adc_validate (
   localparam ST_P_INIT_DIV = 2;
   localparam ST_P_DIV = 3;
   localparam ST_P_AVG = 4;
-  localparam ST_READ = 5;
+  localparam ST_F_INIT = 5;
+  localparam ST_F_PROC = 6;
+  localparam ST_F_DIV = 7;
 
-  reg [2:0]               state;
+  reg [3:0]               state;
 
   reg [19:0]              sum_amp_A;
   reg [19:0]              sum_amp_B;
@@ -152,6 +154,61 @@ module adc_validate (
 
   reg  [16:0]             phase_avg;
 
+  reg [19:0]              sum_amp;
+  reg [23:0]              sum_amp_chan;
+
+  reg                     f_run_1;
+  reg                     f_run_2;
+  reg                     f_run_3;
+  reg                     fm_run;
+
+  reg                     fu_run;
+  reg  [3:0]              fu_chan;
+  reg  [15:0]             fu_amp;
+  reg  [15:0]             fu_phase;
+  reg  [15:0]             fu_phase_diff;
+  reg  [15:0]             fu_diff_1;
+  reg  [15:0]             fu_diff_2;
+
+  reg                     fc_run;
+  reg                     fc_use;
+  reg  [3:0]              fc_chan;
+  reg  [15:0]             fc_amp;
+  reg  [15:0]             fc_phase;
+  reg  [15:0]             fc_phase_diff;
+
+  wire [51:0]             fc_data;
+
+  assign fc_data[15:0] =   fc_amp;
+  assign fc_data[31:16] =  fc_phase;
+  assign fc_data[47:32] =  fc_phase_diff;
+  assign fc_data[51:48] =  fc_chan;
+
+  reg                     f_data_rd;
+  wire                    f_empty;
+  wire [84:0]             f_out_data;
+
+  wire [3:0]              ff_chan;
+  wire [15:0]             ff_amp;
+  wire [15:0]             ff_phase;
+  wire [15:0]             ff_phase_diff;
+
+  assign ff_amp = f_out_data[15:0];
+  assign ff_phase = f_out_data[31:16];
+  assign ff_phase_diff = f_out_data[47:32];
+  assign ff_chan = f_out_data[51:48];
+
+  wire [19:0]             ext_amp;
+
+  assign ext_amp[15:0] =  pf_amp;
+  assign ext_amp[19:16] =  0;
+  
+  wire [19:0]             amp_chan;
+  wire [23:0]             ext_amp_chan;
+
+  assign ext_amp_chan[19:0] =  amp_chan;
+  assign ext_amp_chan[23:20] =  0;
+
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
   .din(af_data),          // input wire [84 : 0] din
@@ -160,6 +217,16 @@ validate_fifo p_fifo_inst (
   .dout(p_out_data),      // output wire [84 : 0] dout
   .full(),                // output wire full
   .empty(p_empty)         // output wire empty
+);
+
+freq_fifo f_fifo_inst (
+  .clk(clk),              // input wire clk
+  .din(fc_data),          // input wire [84 : 0] din
+  .wr_en(fc_use),          // input wire wr_en
+  .rd_en(f_data_rd),      // input wire rd_en
+  .dout(f_out_data),      // output wire [84 : 0] dout
+  .full(),                // output wire full
+  .empty(f_empty)         // output wire empty
 );
 
 mult_16_17 amp_phase_A_inst (
@@ -176,37 +243,36 @@ mult_16_17 amp_phase_B_inst (
   .P(amp_phase_B)       // output wire [32 : 0] P
 );
 
+mult_16_4 amp_chan_inst (
+  .CLK(clk),            // input wire CLK
+  .A(fc_amp),            // input wire [15 : 0] A
+  .B(fc_chan),           // input wire [3 : 0] B
+  .P(amp_chan)       // output wire [19 : 0] P
+);
+
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
   .probe0(run),             // input wire [0:0]
-  .probe1(af_run),           // input wire [0:0]
+  .probe1(state),          // input wire [3:0]
   .probe2(af_use),           // input wire [0:0]
-  .probe3(af_chan),          // input wire [3:0]
-  .probe4(ext_amp_A),         // input wire [19:0]
-  .probe5(ext_amp_B),         // input wire [19:0]
-  .probe6(af_phase_A),       // input wire [15:0]
-  .probe7(af_phase_B),       // input wire [15:0]
-  .probe8(af_phase_diff),    // input wire [16:0]
-  .probe9(ext_amp_phase_A),    // input wire [36:0]
-  .probe10(ext_amp_phase_B),     // input wire [36:0]
-  .probe11(sum_amp_A),       // input wire [19:0]
-  .probe12(sum_amp_B),      // input wire [19:0]
-  .probe13(sum_amp_phase_A),       // input wire [36:0]
-  .probe14(sum_amp_phase_B),      // input wire [36:0]
-  .probe15(p_empty),        // input wire [0:0]
-  .probe16(state),          // input wire [2:0]
-  .probe17(use_A),          // input wire [0:0]
-  .probe18(p_div_count),      // input wire [4:0]
-  .probe19(p_div_b),          // input wire [19:0]
-  .probe20(p_div_acc),        // input wire [20:0]
-  .probe21(p_div_quot),       // input wire [16:0]
-  .probe22(phase_avg),       // input wire [16:0]
-  .probe23(pf_amp_A),         // input wire [15:0]
-  .probe24(pf_amp_B),         // input wire [15:0]
-  .probe25(pf_phase_A),       // input wire [15:0]
-  .probe26(pf_phase_B),       // input wire [15:0]
-  .probe27(pf_phase_diff),    // input wire [16:0]
-  .probe28(pf_chan)          // input wire [3:0]
+  .probe3(use_A),          // input wire [0:0]
+  .probe4(phase_avg),       // input wire [16:0]
+  .probe5(a_use),           // input wire [0:0]
+  .probe6(fu_run),           // input wire [0:0]
+  .probe7(fu_chan),          // input wire [3:0]
+  .probe8(fu_amp),         // input wire [15:0]
+  .probe9(fu_phase),       // input wire [15:0]
+  .probe10(fu_phase_diff),    // input wire [15:0]
+  .probe11(fu_diff_1),      // input wire [15:0]
+  .probe12(fu_diff_2),      // input wire [15:0]
+  .probe13(fc_run),           // input wire [0:0]
+  .probe14(fc_use),           // input wire [0:0]
+  .probe15(fc_chan),          // input wire [3:0]
+  .probe16(fc_amp),         // input wire [15:0]
+  .probe17(fc_phase),       // input wire [15:0]
+  .probe18(fc_phase_diff),    // input wire [15:0]
+  .probe19(ext_amp),         // input wire [19:0]
+  .probe20(ext_amp_chan)    // input wire [23:0]
  );
 
 generate
@@ -250,15 +316,24 @@ begin : adc_validate
               state <= ST_P_AVG;
           end          
 
-        ST_P_AVG: state <= ST_READ;
+        ST_P_AVG: state <= ST_F_INIT;
+        
+        ST_F_INIT: state <= ST_F_PROC;
 
-        ST_READ:
+        ST_F_PROC:
           begin
-            if (p_empty)
-              state <= ST_IDLE;
+            if (fu_run | fm_run)
+              state <= ST_F_DIV;
             else
-              state <= ST_READ;
-          end              
+            begin
+              if (p_empty)
+                state <= ST_IDLE;
+              else
+                state <= ST_F_PROC;
+            end
+          end
+          
+        ST_F_DIV: state <= ST_IDLE;
    
         default: state <= ST_IDLE;
       endcase
@@ -400,6 +475,9 @@ begin : adc_validate
           sum_amp_B <= 0;
           sum_amp_phase_A <= 0;
           sum_amp_phase_B <= 0;
+          
+          sum_amp <= 0;
+          sum_amp_chan <= 0;
         end
         
       ST_PHASE:
@@ -410,6 +488,11 @@ begin : adc_validate
           sum_amp_phase_B <= sum_amp_phase_B + ext_amp_phase_B;
         end
 
+      ST_F_PROC:
+        begin
+          sum_amp <= sum_amp + ext_amp;
+          sum_amp_chan <= sum_amp_chan + ext_amp_chan;
+        end
     endcase
   end
 
@@ -479,10 +562,103 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (state == ST_READ)
-      p_data_rd <= 1;
-    else
+    f_run_1 <= fc_run;
+    f_run_2 <= f_run_1;
+    f_run_3 <= f_run_2;
+    fm_run <= f_run_3;
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (p_empty)
+    begin
       p_data_rd <= 0;
+      fu_run <= 0;
+    end   
+    else
+    begin
+      p_data_rd <= 1;
+      fu_run <= 1;
+      fu_chan <= pf_chan;
+      fu_phase_diff <= pf_phase_diff;
+      fu_diff_1 <= pf_phase_diff - phase_limit;
+      fu_diff_2 <= phase_limit - pf_phase_diff;
+ 
+      if (use_A) 
+      begin
+        fu_amp <= pf_amp_A;
+        fu_phase <= pf_phase_A;
+      end
+      else
+      begin
+        fu_amp <= pf_amp_B;
+        fu_phase <= pf_phase_B;
+      end        
+    end
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (!p_empty & fu_run)
+    begin
+      fc_run <= 1;
+      
+      if (fu_diff_1[16])
+      begin
+        if (fu_diff_2 <= phase_limit)
+        begin
+          fc_use <= 1;
+          fc_chan <= fu_chan;
+          fc_amp <= fu_amp;
+          fc_phase <= fu_phase;
+          fc_phase_diff <= fu_phase_diff;
+        end
+        else
+        begin
+          fc_use <= 0;
+          fc_chan <= 0;
+          fc_amp <= 0;
+          fc_phase <= 0;
+          fc_phase_diff <= 0;
+        end
+      end
+      else
+      begin
+        if (fu_diff_1 <= phase_limit)
+        begin
+          fc_use <= 1;
+          fc_chan <= fu_chan;
+          fc_amp <= fu_amp;
+          fc_phase <= fu_phase;
+          fc_phase_diff <= fu_phase_diff;
+        end
+        else
+        begin
+          fc_use <= 0;
+          fc_chan <= 0;
+          fc_amp <= 0;
+          fc_phase <= 0;
+          fc_phase_diff <= 0;
+        end
+      end
+    end
+    else
+    begin
+      fc_run <= 0;
+      fc_use <= 0;
+      fc_chan <= 0;
+      fc_amp <= 0;
+      fc_phase <= 0;
+      fc_phase_diff <= 0;
+    end      
+  end
+
+  always @ ( posedge clk ) 
+  begin
+    if (f_empty)
+      f_data_rd <= 0;
+    else
+      f_data_rd <= 1;
   end
 
 end
