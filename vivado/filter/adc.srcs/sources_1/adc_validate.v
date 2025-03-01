@@ -200,7 +200,7 @@ module adc_validate (
 
   wire [19:0]             ext_amp;
 
-  assign ext_amp[15:0] =  pf_amp;
+  assign ext_amp[15:0] =  fc_amp;
   assign ext_amp[19:16] =  0;
   
   wire [19:0]             amp_chan;
