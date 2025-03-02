@@ -773,6 +773,8 @@ adc_ana ana_10 (
     .phase_diff(chan10_phase_diff)
 );
 
+/*
+
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
@@ -802,6 +804,8 @@ ila_1 ila_1_inst (
   .probe11(rx_req_freeze),       // input wire [0:0]
   .probe12(rx_ack_freeze)        // input wire [0:0]
  );
+
+*/
 
 generate
 begin : adc_app
