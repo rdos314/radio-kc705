@@ -49,7 +49,7 @@ module adc_validate (
   localparam ST_P_AVG = 4;
   localparam ST_F_INIT = 5;
   localparam ST_F_PROC = 6;
-  localparam ST_F_DIV = 7;
+  localparam ST_REJECT = 7;
 
   reg [3:0]               state;
 
@@ -154,9 +154,6 @@ module adc_validate (
 
   reg  [16:0]             phase_avg;
 
-  reg [19:0]              sum_amp;
-  reg [23:0]              sum_amp_chan;
-
   reg                     f_run_1;
   reg                     f_run_2;
   reg                     f_run_3;
@@ -202,18 +199,7 @@ module adc_validate (
   assign ff_phase = f_out_data[31:16];
   assign ff_phase_diff = f_out_data[47:32];
   assign ff_chan = f_out_data[51:48];
-
-  wire [19:0]             ext_amp;
-
-  assign ext_amp[15:0] =  fc_amp;
-  assign ext_amp[19:16] =  0;
   
-  wire [19:0]             amp_chan;
-  wire [23:0]             ext_amp_chan;
-
-  assign ext_amp_chan[19:0] =  amp_chan;
-  assign ext_amp_chan[23:20] =  0;
-
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
   .din(af_data),          // input wire [84 : 0] din
@@ -248,13 +234,6 @@ mult_16_17 amp_phase_B_inst (
   .P(amp_phase_B)       // output wire [32 : 0] P
 );
 
-mult_16_5 amp_chan_inst (
-  .CLK(clk),            // input wire CLK
-  .A(fc_amp),            // input wire [15 : 0] A
-  .B(ext_chan),           // input wire [4 : 0] B
-  .P(amp_chan)       // output wire [19 : 0] P
-);
-
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
   .probe0(run),             // input wire [0:0]
@@ -284,9 +263,7 @@ ila_2 ila_2_inst (
   .probe24(fc_amp),         // input wire [15:0]
   .probe25(fc_phase),       // input wire [15:0]
   .probe26(fc_phase_diff),    // input wire [15:0]
-  .probe27(phase_limit),    // input wire [15:0]
-  .probe28(ext_amp),         // input wire [19:0]
-  .probe29(ext_amp_chan)    // input wire [23:0]
+  .probe27(phase_limit)    // input wire [15:0]
  );
 
 generate
@@ -343,11 +320,17 @@ begin : adc_validate
               if (f_empty)
                 state <= ST_IDLE;
               else
-                state <= ST_F_DIV;
+                state <= ST_REJECT;
             end
           end
           
-        ST_F_DIV: state <= ST_IDLE;
+        ST_REJECT:
+          begin
+            if (f_empty)
+              state <= ST_IDLE;
+            else
+              state <= ST_REJECT;
+          end
    
         default: state <= ST_IDLE;
       endcase
@@ -489,9 +472,6 @@ begin : adc_validate
           sum_amp_B <= 0;
           sum_amp_phase_A <= 0;
           sum_amp_phase_B <= 0;
-          
-          sum_amp <= 0;
-          sum_amp_chan <= 0;
         end
         
       ST_PHASE:
@@ -500,12 +480,6 @@ begin : adc_validate
           sum_amp_B <= sum_amp_B + ext_amp_B;
           sum_amp_phase_A <= sum_amp_phase_A + ext_amp_phase_A;
           sum_amp_phase_B <= sum_amp_phase_B + ext_amp_phase_B;
-        end
-
-      ST_F_PROC:
-        begin
-          sum_amp <= sum_amp + ext_amp;
-          sum_amp_chan <= sum_amp_chan + ext_amp_chan;
         end
     endcase
   end
@@ -621,7 +595,7 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (!p_empty)
+    if (fu_run)
     begin
       fc_run <= 1;
       
@@ -677,10 +651,13 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (f_empty)
-      f_data_rd <= 0;
-    else
-      f_data_rd <= 1;
+    if (state == ST_REJECT)
+    begin
+      if (f_empty)
+        f_data_rd <= 0;
+      else
+        f_data_rd <= 1;
+    end
   end
 
 end
