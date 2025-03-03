@@ -44,7 +44,7 @@ module adc_validate (
   output reg              report,
   output reg [4:0]        count,
   output reg              use_A,
-  output reg [16:0]       phase_avg,
+  output reg [15:0]       phase_avg,
 
   input wire              read_report,
   output wire             report_done,
@@ -63,10 +63,9 @@ module adc_validate (
   localparam ST_P_AVG = 4;
   localparam ST_F_INIT = 5;
   localparam ST_F_PROC = 6;
-  localparam ST_REJECT = 7;
-  localparam ST_REPORT = 8;
+  localparam ST_REPORT = 7;
 
-  reg [3:0]               state;
+  reg [2:0]               state;
 
   reg [19:0]              sum_amp_A;
   reg [19:0]              sum_amp_B;
@@ -243,7 +242,7 @@ mult_16_17 amp_phase_B_inst (
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
   .probe0(run),             // input wire [0:0]
-  .probe1(state),          // input wire [3:0]
+  .probe1(state),          // input wire [2:0]
   .probe2(af_use),           // input wire [0:0]
   .probe3(p_data_rd),           // input wire [0:0]
   .probe4(pf_chan),           // input wire [3:0]
@@ -253,7 +252,7 @@ ila_2 ila_2_inst (
   .probe8(pf_phase_B),         // input wire [15:0]
   .probe9(pf_phase_diff),         // input wire [15:0]
   .probe10(use_A),          // input wire [0:0]
-  .probe11(phase_avg),       // input wire [16:0]
+  .probe11(phase_avg),       // input wire [15:0]
   .probe12(a_use),           // input wire [0:0]
   .probe13(p_empty),           // input wire [0:0]
   .probe14(fu_run),           // input wire [0:0]
@@ -281,6 +280,7 @@ begin : adc_validate
     begin
       state <= ST_IDLE;
       report <= 0;
+      p_data_rd <= 0;
     end
     else
     begin
@@ -323,18 +323,15 @@ begin : adc_validate
         ST_F_INIT:
           begin
             state <= ST_F_PROC;
-            if (!p_empty)
+            if (p_empty)
+              p_data_rd <= 0;
+            else
               p_data_rd <= 1;
           end
 
         ST_F_PROC:
           begin
-            if (!p_empty)
-            begin
-              state <= ST_F_PROC;
-              p_data_rd <= 1;
-            end
-            else
+            if (p_empty)
             begin
               p_data_rd <= 0;
               if (f_empty)
@@ -345,26 +342,19 @@ begin : adc_validate
                   state <= ST_F_PROC;
                 else
                 begin
+                  state <= ST_REPORT;
                   if (count)
-                  begin
-                    state <= ST_REPORT;
                     report <= 1;
-                  end
-                  else
-                    state <= ST_REJECT;
                 end
               end
             end
-          end
-          
-        ST_REJECT:
-          begin
-            if (f_empty)
-              state <= ST_IDLE;
             else
-              state <= ST_REJECT;
+            begin
+              state <= ST_F_PROC;
+              p_data_rd <= 1;
+            end
           end
-          
+                    
         ST_REPORT:
           begin
             report <= 0;
@@ -579,11 +569,9 @@ begin : adc_validate
       ST_P_AVG: 
         begin
           if (p_sign)
-            phase_avg[15:0] <= -p_div_quot;
+            phase_avg <= -p_div_quot;
           else
-            phase_avg[15:0] <= p_div_quot;
-            
-          phase_avg[16] <= p_sign;
+            phase_avg <= p_div_quot;
         end
 
       default: p_div_count <= 0;
@@ -670,18 +658,6 @@ begin : adc_validate
     end
     else
     begin
-      case (state)
-        ST_IDLE: count <= 0;
-
-        ST_F_PROC:
-          begin
-            if (fc_count >= min_channels)
-              count <= fc_count;
-            else
-              count <= 0;
-          end
-      endcase
- 
       fc_count <= 0;
       fc_run <= 0;
       fc_use <= 0;
@@ -694,15 +670,39 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    if (state == ST_REJECT)
-    begin
-      if (f_empty)
-        reject_rd <= 0;
-      else
-        reject_rd <= 1;
-    end
-    else
-      reject_rd <= 0;
+    case (state)
+      ST_IDLE: 
+        begin
+          count <= 0;
+          reject_rd <= 0;
+        end
+
+      ST_F_PROC:
+        begin
+          if (fu_run)
+            count <= 0;
+          else
+          begin
+            if (fc_count >= min_channels)
+              count <= fc_count;
+            else
+              count <= 0;
+          end
+        end
+
+      ST_REPORT:
+        begin
+          if (count)
+            reject_rd <= 0;
+          else
+          begin
+            if (f_empty)
+              reject_rd <= 0;
+            else
+              reject_rd <= 1;
+          end
+        end
+    endcase
   end
 
 end

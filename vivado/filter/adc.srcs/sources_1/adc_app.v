@@ -211,7 +211,7 @@ module adc_app (
   wire                    pci_report;
   wire [4:0]              pci_count;
   wire                    pci_use_A;
-  wire [16:0]             pci_phase_avg;
+  wire [15:0]             pci_phase_avg;
   reg                     pci_read_report;
   wire                    pci_report_done;
   wire [3:0]              pci_report_chan;
@@ -490,7 +490,7 @@ adc_validate adc_validate_inst (
   .report(pci_report),                  // output wire [0:0] report
   .count(pci_count),                    // output wire [4:0] count
   .use_A(pci_use_A),                    // output wire [0:0] use_A
-  .phase_avg(pci_phase_avg),            // output wire [16:0] phase_avg
+  .phase_avg(pci_phase_avg),            // output wire [15:0] phase_avg
   .read_report(pci_read_report),        // input wire [0:0] read report
   .report_done(pci_report_done),        // output wire [0:0] report done
   .report_chan(pci_report_chan),        // output wire [3:0] report_chan
