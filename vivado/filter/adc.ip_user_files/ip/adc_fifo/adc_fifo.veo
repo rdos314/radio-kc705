@@ -55,16 +55,19 @@
 
 //----------- Begin Cut here for INSTANTIATION Template ---// INST_TAG
 adc_fifo your_instance_name (
-  .rst(rst),                // input wire rst
-  .wr_clk(wr_clk),          // input wire wr_clk
-  .rd_clk(rd_clk),          // input wire rd_clk
-  .din(din),                // input wire [111 : 0] din
-  .wr_en(wr_en),            // input wire wr_en
-  .rd_en(rd_en),            // input wire rd_en
-  .dout(dout),              // output wire [111 : 0] dout
-  .full(full),              // output wire full
-  .empty(empty),            // output wire empty
-  .prog_empty(prog_empty)  // output wire prog_empty
+  .rst(rst),                              // input wire rst
+  .wr_clk(wr_clk),                        // input wire wr_clk
+  .rd_clk(rd_clk),                        // input wire rd_clk
+  .din(din),                              // input wire [111 : 0] din
+  .wr_en(wr_en),                          // input wire wr_en
+  .rd_en(rd_en),                          // input wire rd_en
+  .prog_empty_thresh(prog_empty_thresh),  // input wire [10 : 0] prog_empty_thresh
+  .dout(dout),                            // output wire [111 : 0] dout
+  .full(full),                            // output wire full
+  .empty(empty),                          // output wire empty
+  .prog_empty(prog_empty),                // output wire prog_empty
+  .wr_rst_busy(wr_rst_busy),              // output wire wr_rst_busy
+  .rd_rst_busy(rd_rst_busy)              // output wire rd_rst_busy
 );
 // INST_TAG_END ------ End INSTANTIATION Template ---------
 

@@ -343,7 +343,7 @@ begin : adc_validate
             if (p_empty)
             begin
               p_data_rd <= 0;
-              if (fc_run)
+              if (fu_run | fc_run)
                 state <= ST_F_PROC;
               else
               begin

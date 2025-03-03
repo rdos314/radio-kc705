@@ -1,7 +1,7 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Tue Feb 25 23:26:01 2025
+-- Date        : Tue Mar  4 00:04:39 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode synth_stub C:/radio/vivado/filter/adc.runs/adc_fifo_synth_1/adc_fifo_stub.vhdl
 -- Design      : adc_fifo
@@ -19,10 +19,13 @@ entity adc_fifo is
     din : in STD_LOGIC_VECTOR ( 111 downto 0 );
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC;
+    prog_empty_thresh : in STD_LOGIC_VECTOR ( 10 downto 0 );
     dout : out STD_LOGIC_VECTOR ( 111 downto 0 );
     full : out STD_LOGIC;
     empty : out STD_LOGIC;
-    prog_empty : out STD_LOGIC
+    prog_empty : out STD_LOGIC;
+    wr_rst_busy : out STD_LOGIC;
+    rd_rst_busy : out STD_LOGIC
   );
 
 end adc_fifo;
@@ -31,7 +34,7 @@ architecture stub of adc_fifo is
 attribute syn_black_box : boolean;
 attribute black_box_pad_pin : string;
 attribute syn_black_box of stub : architecture is true;
-attribute black_box_pad_pin of stub : architecture is "rst,wr_clk,rd_clk,din[111:0],wr_en,rd_en,dout[111:0],full,empty,prog_empty";
+attribute black_box_pad_pin of stub : architecture is "rst,wr_clk,rd_clk,din[111:0],wr_en,rd_en,prog_empty_thresh[10:0],dout[111:0],full,empty,prog_empty,wr_rst_busy,rd_rst_busy";
 attribute x_core_info : string;
 attribute x_core_info of stub : architecture is "fifo_generator_v13_2_5,Vivado 2019.2";
 begin

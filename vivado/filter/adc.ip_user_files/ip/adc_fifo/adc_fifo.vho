@@ -60,10 +60,13 @@ COMPONENT adc_fifo
     din : IN STD_LOGIC_VECTOR(111 DOWNTO 0);
     wr_en : IN STD_LOGIC;
     rd_en : IN STD_LOGIC;
+    prog_empty_thresh : IN STD_LOGIC_VECTOR(10 DOWNTO 0);
     dout : OUT STD_LOGIC_VECTOR(111 DOWNTO 0);
     full : OUT STD_LOGIC;
     empty : OUT STD_LOGIC;
-    prog_empty : OUT STD_LOGIC
+    prog_empty : OUT STD_LOGIC;
+    wr_rst_busy : OUT STD_LOGIC;
+    rd_rst_busy : OUT STD_LOGIC
   );
 END COMPONENT;
 -- COMP_TAG_END ------ End COMPONENT Declaration ------------
@@ -80,10 +83,13 @@ your_instance_name : adc_fifo
     din => din,
     wr_en => wr_en,
     rd_en => rd_en,
+    prog_empty_thresh => prog_empty_thresh,
     dout => dout,
     full => full,
     empty => empty,
-    prog_empty => prog_empty
+    prog_empty => prog_empty,
+    wr_rst_busy => wr_rst_busy,
+    rd_rst_busy => rd_rst_busy
   );
 -- INST_TAG_END ------ End INSTANTIATION Template ---------
 

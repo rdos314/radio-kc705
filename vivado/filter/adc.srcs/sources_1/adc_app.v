@@ -444,6 +444,8 @@ adc_fifo adc_fifo_inst (
   .rd_en(pci_adc_rd),               // input wire rd_en
   .dout(pci_adc_data),              // output wire [111 : 0] dout
   .full(adc_fifo_full),              // output wire full
+  .empty(),                          // output wire empty
+  .prog_empty_thresh(pci_adc_thres), // input wire [10:0] empty thresh
   .prog_empty(pci_adc_empty)         // output wire full
 );
 

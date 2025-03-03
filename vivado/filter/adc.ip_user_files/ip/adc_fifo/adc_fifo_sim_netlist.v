@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Tue Feb 25 23:26:01 2025
+// Date        : Tue Mar  4 00:04:39 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim C:/radio/vivado/filter/adc.runs/adc_fifo_synth_1/adc_fifo_sim_netlist.v
 // Design      : adc_fifo
@@ -20,31 +20,40 @@ module adc_fifo
     din,
     wr_en,
     rd_en,
+    prog_empty_thresh,
     dout,
     full,
     empty,
-    prog_empty);
+    prog_empty,
+    wr_rst_busy,
+    rd_rst_busy);
   input rst;
-  (* x_interface_info = "xilinx.com:signal:clock:1.0 write_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME write_clk, FREQ_HZ 188000000, PHASE 0.000, INSERT_VIP 0" *) input wr_clk;
-  (* x_interface_info = "xilinx.com:signal:clock:1.0 read_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME read_clk, FREQ_HZ 250000000, PHASE 0.000, INSERT_VIP 0" *) input rd_clk;
+  (* x_interface_info = "xilinx.com:signal:clock:1.0 write_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME write_clk, FREQ_HZ 100000000, PHASE 0.000, INSERT_VIP 0" *) input wr_clk;
+  (* x_interface_info = "xilinx.com:signal:clock:1.0 read_clk CLK" *) (* x_interface_parameter = "XIL_INTERFACENAME read_clk, FREQ_HZ 100000000, PHASE 0.000, INSERT_VIP 0" *) input rd_clk;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_DATA" *) input [111:0]din;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE WR_EN" *) input wr_en;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_EN" *) input rd_en;
+  input [10:0]prog_empty_thresh;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ RD_DATA" *) output [111:0]dout;
   (* x_interface_info = "xilinx.com:interface:fifo_write:1.0 FIFO_WRITE FULL" *) output full;
   (* x_interface_info = "xilinx.com:interface:fifo_read:1.0 FIFO_READ EMPTY" *) output empty;
   output prog_empty;
+  output wr_rst_busy;
+  output rd_rst_busy;
 
   wire [111:0]din;
   wire [111:0]dout;
   wire empty;
   wire full;
   wire prog_empty;
+  wire [10:0]prog_empty_thresh;
   wire rd_clk;
   wire rd_en;
+  wire rd_rst_busy;
   wire rst;
   wire wr_clk;
   wire wr_en;
+  wire wr_rst_busy;
   wire NLW_U0_almost_empty_UNCONNECTED;
   wire NLW_U0_almost_full_UNCONNECTED;
   wire NLW_U0_axi_ar_dbiterr_UNCONNECTED;
@@ -94,7 +103,6 @@ module adc_fifo
   wire NLW_U0_m_axis_tvalid_UNCONNECTED;
   wire NLW_U0_overflow_UNCONNECTED;
   wire NLW_U0_prog_full_UNCONNECTED;
-  wire NLW_U0_rd_rst_busy_UNCONNECTED;
   wire NLW_U0_s_axi_arready_UNCONNECTED;
   wire NLW_U0_s_axi_awready_UNCONNECTED;
   wire NLW_U0_s_axi_bvalid_UNCONNECTED;
@@ -106,7 +114,6 @@ module adc_fifo
   wire NLW_U0_underflow_UNCONNECTED;
   wire NLW_U0_valid_UNCONNECTED;
   wire NLW_U0_wr_ack_UNCONNECTED;
-  wire NLW_U0_wr_rst_busy_UNCONNECTED;
   wire [4:0]NLW_U0_axi_ar_data_count_UNCONNECTED;
   wire [4:0]NLW_U0_axi_ar_rd_data_count_UNCONNECTED;
   wire [4:0]NLW_U0_axi_ar_wr_data_count_UNCONNECTED;
@@ -125,7 +132,7 @@ module adc_fifo
   wire [10:0]NLW_U0_axis_data_count_UNCONNECTED;
   wire [10:0]NLW_U0_axis_rd_data_count_UNCONNECTED;
   wire [10:0]NLW_U0_axis_wr_data_count_UNCONNECTED;
-  wire [8:0]NLW_U0_data_count_UNCONNECTED;
+  wire [10:0]NLW_U0_data_count_UNCONNECTED;
   wire [31:0]NLW_U0_m_axi_araddr_UNCONNECTED;
   wire [1:0]NLW_U0_m_axi_arburst_UNCONNECTED;
   wire [3:0]NLW_U0_m_axi_arcache_UNCONNECTED;
@@ -158,7 +165,7 @@ module adc_fifo
   wire [0:0]NLW_U0_m_axis_tkeep_UNCONNECTED;
   wire [0:0]NLW_U0_m_axis_tstrb_UNCONNECTED;
   wire [3:0]NLW_U0_m_axis_tuser_UNCONNECTED;
-  wire [8:0]NLW_U0_rd_data_count_UNCONNECTED;
+  wire [10:0]NLW_U0_rd_data_count_UNCONNECTED;
   wire [0:0]NLW_U0_s_axi_bid_UNCONNECTED;
   wire [1:0]NLW_U0_s_axi_bresp_UNCONNECTED;
   wire [0:0]NLW_U0_s_axi_buser_UNCONNECTED;
@@ -166,7 +173,7 @@ module adc_fifo
   wire [0:0]NLW_U0_s_axi_rid_UNCONNECTED;
   wire [1:0]NLW_U0_s_axi_rresp_UNCONNECTED;
   wire [0:0]NLW_U0_s_axi_ruser_UNCONNECTED;
-  wire [8:0]NLW_U0_wr_data_count_UNCONNECTED;
+  wire [10:0]NLW_U0_wr_data_count_UNCONNECTED;
 
   (* C_ADD_NGC_CONSTRAINT = "0" *) 
   (* C_APPLICATION_TYPE_AXIS = "0" *) 
@@ -195,7 +202,7 @@ module adc_fifo
   (* C_AXI_WUSER_WIDTH = "1" *) 
   (* C_COMMON_CLOCK = "0" *) 
   (* C_COUNT_TYPE = "0" *) 
-  (* C_DATA_COUNT_WIDTH = "9" *) 
+  (* C_DATA_COUNT_WIDTH = "11" *) 
   (* C_DEFAULT_VALUE = "BlankString" *) 
   (* C_DIN_WIDTH = "112" *) 
   (* C_DIN_WIDTH_AXIS = "1" *) 
@@ -208,7 +215,7 @@ module adc_fifo
   (* C_DOUT_WIDTH = "112" *) 
   (* C_ENABLE_RLOCS = "0" *) 
   (* C_ENABLE_RST_SYNC = "1" *) 
-  (* C_EN_SAFETY_CKT = "0" *) 
+  (* C_EN_SAFETY_CKT = "1" *) 
   (* C_ERROR_INJECTION_TYPE = "0" *) 
   (* C_ERROR_INJECTION_TYPE_AXIS = "0" *) 
   (* C_ERROR_INJECTION_TYPE_RACH = "0" *) 
@@ -217,7 +224,7 @@ module adc_fifo
   (* C_ERROR_INJECTION_TYPE_WDCH = "0" *) 
   (* C_ERROR_INJECTION_TYPE_WRCH = "0" *) 
   (* C_FAMILY = "kintex7" *) 
-  (* C_FULL_FLAGS_RST_VAL = "0" *) 
+  (* C_FULL_FLAGS_RST_VAL = "1" *) 
   (* C_HAS_ALMOST_EMPTY = "0" *) 
   (* C_HAS_ALMOST_FULL = "0" *) 
   (* C_HAS_AXIS_TDATA = "1" *) 
@@ -264,7 +271,7 @@ module adc_fifo
   (* C_HAS_WR_ACK = "0" *) 
   (* C_HAS_WR_DATA_COUNT = "0" *) 
   (* C_HAS_WR_RST = "0" *) 
-  (* C_IMPLEMENTATION_TYPE = "6" *) 
+  (* C_IMPLEMENTATION_TYPE = "2" *) 
   (* C_IMPLEMENTATION_TYPE_AXIS = "1" *) 
   (* C_IMPLEMENTATION_TYPE_RACH = "1" *) 
   (* C_IMPLEMENTATION_TYPE_RDCH = "1" *) 
@@ -273,7 +280,7 @@ module adc_fifo
   (* C_IMPLEMENTATION_TYPE_WRCH = "1" *) 
   (* C_INIT_WR_PNTR_VAL = "0" *) 
   (* C_INTERFACE_TYPE = "0" *) 
-  (* C_MEMORY_TYPE = "4" *) 
+  (* C_MEMORY_TYPE = "1" *) 
   (* C_MIF_FILE_NAME = "BlankString" *) 
   (* C_MSGON_VAL = "1" *) 
   (* C_OPTIMIZATION_MODE = "0" *) 
@@ -281,7 +288,7 @@ module adc_fifo
   (* C_POWER_SAVING_MODE = "0" *) 
   (* C_PRELOAD_LATENCY = "0" *) 
   (* C_PRELOAD_REGS = "1" *) 
-  (* C_PRIM_FIFO_TYPE = "512x72" *) 
+  (* C_PRIM_FIFO_TYPE = "2kx18" *) 
   (* C_PRIM_FIFO_TYPE_AXIS = "1kx18" *) 
   (* C_PRIM_FIFO_TYPE_RACH = "512x36" *) 
   (* C_PRIM_FIFO_TYPE_RDCH = "1kx36" *) 
@@ -296,21 +303,21 @@ module adc_fifo
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) 
   (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "201" *) 
-  (* C_PROG_EMPTY_TYPE = "1" *) 
+  (* C_PROG_EMPTY_TYPE = "3" *) 
   (* C_PROG_EMPTY_TYPE_AXIS = "0" *) 
   (* C_PROG_EMPTY_TYPE_RACH = "0" *) 
   (* C_PROG_EMPTY_TYPE_RDCH = "0" *) 
   (* C_PROG_EMPTY_TYPE_WACH = "0" *) 
   (* C_PROG_EMPTY_TYPE_WDCH = "0" *) 
   (* C_PROG_EMPTY_TYPE_WRCH = "0" *) 
-  (* C_PROG_FULL_THRESH_ASSERT_VAL = "503" *) 
+  (* C_PROG_FULL_THRESH_ASSERT_VAL = "2047" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_RDCH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WACH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WDCH = "1023" *) 
   (* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) 
-  (* C_PROG_FULL_THRESH_NEGATE_VAL = "502" *) 
+  (* C_PROG_FULL_THRESH_NEGATE_VAL = "2046" *) 
   (* C_PROG_FULL_TYPE = "0" *) 
   (* C_PROG_FULL_TYPE_AXIS = "0" *) 
   (* C_PROG_FULL_TYPE_RACH = "0" *) 
@@ -320,10 +327,10 @@ module adc_fifo
   (* C_PROG_FULL_TYPE_WRCH = "0" *) 
   (* C_RACH_TYPE = "0" *) 
   (* C_RDCH_TYPE = "0" *) 
-  (* C_RD_DATA_COUNT_WIDTH = "9" *) 
-  (* C_RD_DEPTH = "512" *) 
-  (* C_RD_FREQ = "250" *) 
-  (* C_RD_PNTR_WIDTH = "9" *) 
+  (* C_RD_DATA_COUNT_WIDTH = "11" *) 
+  (* C_RD_DEPTH = "2048" *) 
+  (* C_RD_FREQ = "1" *) 
+  (* C_RD_PNTR_WIDTH = "11" *) 
   (* C_REG_SLICE_MODE_AXIS = "0" *) 
   (* C_REG_SLICE_MODE_RACH = "0" *) 
   (* C_REG_SLICE_MODE_RDCH = "0" *) 
@@ -336,7 +343,7 @@ module adc_fifo
   (* C_USE_COMMON_OVERFLOW = "0" *) 
   (* C_USE_COMMON_UNDERFLOW = "0" *) 
   (* C_USE_DEFAULT_SETTINGS = "0" *) 
-  (* C_USE_DOUT_RST = "0" *) 
+  (* C_USE_DOUT_RST = "1" *) 
   (* C_USE_ECC = "0" *) 
   (* C_USE_ECC_AXIS = "0" *) 
   (* C_USE_ECC_RACH = "0" *) 
@@ -353,16 +360,16 @@ module adc_fifo
   (* C_WDCH_TYPE = "0" *) 
   (* C_WRCH_TYPE = "0" *) 
   (* C_WR_ACK_LOW = "0" *) 
-  (* C_WR_DATA_COUNT_WIDTH = "9" *) 
-  (* C_WR_DEPTH = "512" *) 
+  (* C_WR_DATA_COUNT_WIDTH = "11" *) 
+  (* C_WR_DEPTH = "2048" *) 
   (* C_WR_DEPTH_AXIS = "1024" *) 
   (* C_WR_DEPTH_RACH = "16" *) 
   (* C_WR_DEPTH_RDCH = "1024" *) 
   (* C_WR_DEPTH_WACH = "16" *) 
   (* C_WR_DEPTH_WDCH = "1024" *) 
   (* C_WR_DEPTH_WRCH = "16" *) 
-  (* C_WR_FREQ = "188" *) 
-  (* C_WR_PNTR_WIDTH = "9" *) 
+  (* C_WR_FREQ = "1" *) 
+  (* C_WR_PNTR_WIDTH = "11" *) 
   (* C_WR_PNTR_WIDTH_AXIS = "10" *) 
   (* C_WR_PNTR_WIDTH_RACH = "4" *) 
   (* C_WR_PNTR_WIDTH_RDCH = "10" *) 
@@ -454,7 +461,7 @@ module adc_fifo
         .backup(1'b0),
         .backup_marker(1'b0),
         .clk(1'b0),
-        .data_count(NLW_U0_data_count_UNCONNECTED[8:0]),
+        .data_count(NLW_U0_data_count_UNCONNECTED[10:0]),
         .dbiterr(NLW_U0_dbiterr_UNCONNECTED),
         .din(din),
         .dout(dout),
@@ -521,18 +528,18 @@ module adc_fifo
         .m_axis_tvalid(NLW_U0_m_axis_tvalid_UNCONNECTED),
         .overflow(NLW_U0_overflow_UNCONNECTED),
         .prog_empty(prog_empty),
-        .prog_empty_thresh({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .prog_empty_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .prog_empty_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .prog_empty_thresh(prog_empty_thresh),
+        .prog_empty_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .prog_empty_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .prog_full(NLW_U0_prog_full_UNCONNECTED),
-        .prog_full_thresh({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .prog_full_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .prog_full_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .prog_full_thresh({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .prog_full_thresh_assert({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .prog_full_thresh_negate({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .rd_clk(rd_clk),
-        .rd_data_count(NLW_U0_rd_data_count_UNCONNECTED[8:0]),
+        .rd_data_count(NLW_U0_rd_data_count_UNCONNECTED[10:0]),
         .rd_en(rd_en),
         .rd_rst(1'b0),
-        .rd_rst_busy(NLW_U0_rd_rst_busy_UNCONNECTED),
+        .rd_rst_busy(rd_rst_busy),
         .rst(rst),
         .s_aclk(1'b0),
         .s_aclk_en(1'b0),
@@ -598,613 +605,4458 @@ module adc_fifo
         .valid(NLW_U0_valid_UNCONNECTED),
         .wr_ack(NLW_U0_wr_ack_UNCONNECTED),
         .wr_clk(wr_clk),
-        .wr_data_count(NLW_U0_wr_data_count_UNCONNECTED[8:0]),
+        .wr_data_count(NLW_U0_wr_data_count_UNCONNECTED[10:0]),
         .wr_en(wr_en),
         .wr_rst(1'b0),
-        .wr_rst_busy(NLW_U0_wr_rst_busy_UNCONNECTED));
+        .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
-module adc_fifo_builtin_extdepth_v6
-   (prog_empty,
-    empty,
-    EMPTY,
-    full,
-    FULL,
-    dout,
-    PROG_EMPTY,
-    empty_0,
-    full_0,
+(* DEST_SYNC_FF = "2" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_gray" *) 
+(* REG_OUTPUT = "1" *) (* SIM_ASSERT_CHK = "0" *) (* SIM_LOSSLESS_GRAY_CHK = "0" *) 
+(* VERSION = "0" *) (* WIDTH = "11" *) (* XPM_MODULE = "TRUE" *) 
+(* xpm_cdc = "GRAY" *) 
+module adc_fifo_xpm_cdc_gray
+   (src_clk,
+    src_in_bin,
+    dest_clk,
+    dest_out_bin);
+  input src_clk;
+  input [10:0]src_in_bin;
+  input dest_clk;
+  output [10:0]dest_out_bin;
+
+  wire [10:0]async_path;
+  wire [9:0]binval;
+  wire dest_clk;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "GRAY" *) wire [10:0]\dest_graysync_ff[0] ;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "GRAY" *) wire [10:0]\dest_graysync_ff[1] ;
+  wire [10:0]dest_out_bin;
+  wire [9:0]gray_enc;
+  wire src_clk;
+  wire [10:0]src_in_bin;
+
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[0]),
+        .Q(\dest_graysync_ff[0] [0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[10]),
+        .Q(\dest_graysync_ff[0] [10]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[1]),
+        .Q(\dest_graysync_ff[0] [1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[2]),
+        .Q(\dest_graysync_ff[0] [2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[3]),
+        .Q(\dest_graysync_ff[0] [3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[4]),
+        .Q(\dest_graysync_ff[0] [4]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[5]),
+        .Q(\dest_graysync_ff[0] [5]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[6]),
+        .Q(\dest_graysync_ff[0] [6]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[7]),
+        .Q(\dest_graysync_ff[0] [7]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[8]),
+        .Q(\dest_graysync_ff[0] [8]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[9]),
+        .Q(\dest_graysync_ff[0] [9]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [0]),
+        .Q(\dest_graysync_ff[1] [0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [10]),
+        .Q(\dest_graysync_ff[1] [10]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [1]),
+        .Q(\dest_graysync_ff[1] [1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [2]),
+        .Q(\dest_graysync_ff[1] [2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [3]),
+        .Q(\dest_graysync_ff[1] [3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [4]),
+        .Q(\dest_graysync_ff[1] [4]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [5]),
+        .Q(\dest_graysync_ff[1] [5]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [6]),
+        .Q(\dest_graysync_ff[1] [6]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [7]),
+        .Q(\dest_graysync_ff[1] [7]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [8]),
+        .Q(\dest_graysync_ff[1] [8]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [9]),
+        .Q(\dest_graysync_ff[1] [9]),
+        .R(1'b0));
+  LUT6 #(
+    .INIT(64'h6996966996696996)) 
+    \dest_out_bin_ff[0]_i_1 
+       (.I0(\dest_graysync_ff[1] [0]),
+        .I1(\dest_graysync_ff[1] [2]),
+        .I2(\dest_graysync_ff[1] [4]),
+        .I3(binval[5]),
+        .I4(\dest_graysync_ff[1] [3]),
+        .I5(\dest_graysync_ff[1] [1]),
+        .O(binval[0]));
+  LUT5 #(
+    .INIT(32'h96696996)) 
+    \dest_out_bin_ff[1]_i_1 
+       (.I0(\dest_graysync_ff[1] [1]),
+        .I1(\dest_graysync_ff[1] [3]),
+        .I2(binval[5]),
+        .I3(\dest_graysync_ff[1] [4]),
+        .I4(\dest_graysync_ff[1] [2]),
+        .O(binval[1]));
+  LUT4 #(
+    .INIT(16'h6996)) 
+    \dest_out_bin_ff[2]_i_1 
+       (.I0(\dest_graysync_ff[1] [2]),
+        .I1(\dest_graysync_ff[1] [4]),
+        .I2(binval[5]),
+        .I3(\dest_graysync_ff[1] [3]),
+        .O(binval[2]));
+  LUT3 #(
+    .INIT(8'h96)) 
+    \dest_out_bin_ff[3]_i_1 
+       (.I0(\dest_graysync_ff[1] [3]),
+        .I1(binval[5]),
+        .I2(\dest_graysync_ff[1] [4]),
+        .O(binval[3]));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \dest_out_bin_ff[4]_i_1 
+       (.I0(\dest_graysync_ff[1] [4]),
+        .I1(binval[5]),
+        .O(binval[4]));
+  LUT6 #(
+    .INIT(64'h6996966996696996)) 
+    \dest_out_bin_ff[5]_i_1 
+       (.I0(\dest_graysync_ff[1] [5]),
+        .I1(\dest_graysync_ff[1] [7]),
+        .I2(\dest_graysync_ff[1] [9]),
+        .I3(\dest_graysync_ff[1] [10]),
+        .I4(\dest_graysync_ff[1] [8]),
+        .I5(\dest_graysync_ff[1] [6]),
+        .O(binval[5]));
+  LUT5 #(
+    .INIT(32'h96696996)) 
+    \dest_out_bin_ff[6]_i_1 
+       (.I0(\dest_graysync_ff[1] [6]),
+        .I1(\dest_graysync_ff[1] [8]),
+        .I2(\dest_graysync_ff[1] [10]),
+        .I3(\dest_graysync_ff[1] [9]),
+        .I4(\dest_graysync_ff[1] [7]),
+        .O(binval[6]));
+  LUT4 #(
+    .INIT(16'h6996)) 
+    \dest_out_bin_ff[7]_i_1 
+       (.I0(\dest_graysync_ff[1] [7]),
+        .I1(\dest_graysync_ff[1] [9]),
+        .I2(\dest_graysync_ff[1] [10]),
+        .I3(\dest_graysync_ff[1] [8]),
+        .O(binval[7]));
+  LUT3 #(
+    .INIT(8'h96)) 
+    \dest_out_bin_ff[8]_i_1 
+       (.I0(\dest_graysync_ff[1] [8]),
+        .I1(\dest_graysync_ff[1] [10]),
+        .I2(\dest_graysync_ff[1] [9]),
+        .O(binval[8]));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \dest_out_bin_ff[9]_i_1 
+       (.I0(\dest_graysync_ff[1] [9]),
+        .I1(\dest_graysync_ff[1] [10]),
+        .O(binval[9]));
+  FDRE \dest_out_bin_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[0]),
+        .Q(dest_out_bin[0]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[1] [10]),
+        .Q(dest_out_bin[10]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[1]),
+        .Q(dest_out_bin[1]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[2]),
+        .Q(dest_out_bin[2]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[3]),
+        .Q(dest_out_bin[3]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[4]),
+        .Q(dest_out_bin[4]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[5]),
+        .Q(dest_out_bin[5]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[6]),
+        .Q(dest_out_bin[6]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[7]),
+        .Q(dest_out_bin[7]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[8]),
+        .Q(dest_out_bin[8]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[9]),
+        .Q(dest_out_bin[9]),
+        .R(1'b0));
+  (* SOFT_HLUTNM = "soft_lutpair5" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[0]_i_1 
+       (.I0(src_in_bin[1]),
+        .I1(src_in_bin[0]),
+        .O(gray_enc[0]));
+  (* SOFT_HLUTNM = "soft_lutpair5" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[1]_i_1 
+       (.I0(src_in_bin[2]),
+        .I1(src_in_bin[1]),
+        .O(gray_enc[1]));
+  (* SOFT_HLUTNM = "soft_lutpair6" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[2]_i_1 
+       (.I0(src_in_bin[3]),
+        .I1(src_in_bin[2]),
+        .O(gray_enc[2]));
+  (* SOFT_HLUTNM = "soft_lutpair6" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[3]_i_1 
+       (.I0(src_in_bin[4]),
+        .I1(src_in_bin[3]),
+        .O(gray_enc[3]));
+  (* SOFT_HLUTNM = "soft_lutpair7" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[4]_i_1 
+       (.I0(src_in_bin[5]),
+        .I1(src_in_bin[4]),
+        .O(gray_enc[4]));
+  (* SOFT_HLUTNM = "soft_lutpair7" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[5]_i_1 
+       (.I0(src_in_bin[6]),
+        .I1(src_in_bin[5]),
+        .O(gray_enc[5]));
+  (* SOFT_HLUTNM = "soft_lutpair8" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[6]_i_1 
+       (.I0(src_in_bin[7]),
+        .I1(src_in_bin[6]),
+        .O(gray_enc[6]));
+  (* SOFT_HLUTNM = "soft_lutpair8" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[7]_i_1 
+       (.I0(src_in_bin[8]),
+        .I1(src_in_bin[7]),
+        .O(gray_enc[7]));
+  (* SOFT_HLUTNM = "soft_lutpair9" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[8]_i_1 
+       (.I0(src_in_bin[9]),
+        .I1(src_in_bin[8]),
+        .O(gray_enc[8]));
+  (* SOFT_HLUTNM = "soft_lutpair9" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[9]_i_1 
+       (.I0(src_in_bin[10]),
+        .I1(src_in_bin[9]),
+        .O(gray_enc[9]));
+  FDRE \src_gray_ff_reg[0] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[0]),
+        .Q(async_path[0]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[10] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(src_in_bin[10]),
+        .Q(async_path[10]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[1] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[1]),
+        .Q(async_path[1]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[2] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[2]),
+        .Q(async_path[2]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[3] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[3]),
+        .Q(async_path[3]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[4] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[4]),
+        .Q(async_path[4]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[5] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[5]),
+        .Q(async_path[5]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[6] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[6]),
+        .Q(async_path[6]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[7] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[7]),
+        .Q(async_path[7]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[8] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[8]),
+        .Q(async_path[8]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[9] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[9]),
+        .Q(async_path[9]),
+        .R(1'b0));
+endmodule
+
+(* DEST_SYNC_FF = "2" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_gray" *) 
+(* REG_OUTPUT = "1" *) (* SIM_ASSERT_CHK = "0" *) (* SIM_LOSSLESS_GRAY_CHK = "0" *) 
+(* VERSION = "0" *) (* WIDTH = "11" *) (* XPM_MODULE = "TRUE" *) 
+(* xpm_cdc = "GRAY" *) 
+module adc_fifo_xpm_cdc_gray__2
+   (src_clk,
+    src_in_bin,
+    dest_clk,
+    dest_out_bin);
+  input src_clk;
+  input [10:0]src_in_bin;
+  input dest_clk;
+  output [10:0]dest_out_bin;
+
+  wire [10:0]async_path;
+  wire [9:0]binval;
+  wire dest_clk;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "GRAY" *) wire [10:0]\dest_graysync_ff[0] ;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "GRAY" *) wire [10:0]\dest_graysync_ff[1] ;
+  wire [10:0]dest_out_bin;
+  wire [9:0]gray_enc;
+  wire src_clk;
+  wire [10:0]src_in_bin;
+
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[0]),
+        .Q(\dest_graysync_ff[0] [0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[10]),
+        .Q(\dest_graysync_ff[0] [10]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[1]),
+        .Q(\dest_graysync_ff[0] [1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[2]),
+        .Q(\dest_graysync_ff[0] [2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[3]),
+        .Q(\dest_graysync_ff[0] [3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[4]),
+        .Q(\dest_graysync_ff[0] [4]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[5]),
+        .Q(\dest_graysync_ff[0] [5]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[6]),
+        .Q(\dest_graysync_ff[0] [6]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[7]),
+        .Q(\dest_graysync_ff[0] [7]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[8]),
+        .Q(\dest_graysync_ff[0] [8]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[0][9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(async_path[9]),
+        .Q(\dest_graysync_ff[0] [9]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [0]),
+        .Q(\dest_graysync_ff[1] [0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [10]),
+        .Q(\dest_graysync_ff[1] [10]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [1]),
+        .Q(\dest_graysync_ff[1] [1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [2]),
+        .Q(\dest_graysync_ff[1] [2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [3]),
+        .Q(\dest_graysync_ff[1] [3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [4]),
+        .Q(\dest_graysync_ff[1] [4]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [5]),
+        .Q(\dest_graysync_ff[1] [5]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [6]),
+        .Q(\dest_graysync_ff[1] [6]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [7]),
+        .Q(\dest_graysync_ff[1] [7]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [8]),
+        .Q(\dest_graysync_ff[1] [8]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "GRAY" *) 
+  FDRE \dest_graysync_ff_reg[1][9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[0] [9]),
+        .Q(\dest_graysync_ff[1] [9]),
+        .R(1'b0));
+  LUT6 #(
+    .INIT(64'h6996966996696996)) 
+    \dest_out_bin_ff[0]_i_1 
+       (.I0(\dest_graysync_ff[1] [0]),
+        .I1(\dest_graysync_ff[1] [2]),
+        .I2(\dest_graysync_ff[1] [4]),
+        .I3(binval[5]),
+        .I4(\dest_graysync_ff[1] [3]),
+        .I5(\dest_graysync_ff[1] [1]),
+        .O(binval[0]));
+  LUT5 #(
+    .INIT(32'h96696996)) 
+    \dest_out_bin_ff[1]_i_1 
+       (.I0(\dest_graysync_ff[1] [1]),
+        .I1(\dest_graysync_ff[1] [3]),
+        .I2(binval[5]),
+        .I3(\dest_graysync_ff[1] [4]),
+        .I4(\dest_graysync_ff[1] [2]),
+        .O(binval[1]));
+  LUT4 #(
+    .INIT(16'h6996)) 
+    \dest_out_bin_ff[2]_i_1 
+       (.I0(\dest_graysync_ff[1] [2]),
+        .I1(\dest_graysync_ff[1] [4]),
+        .I2(binval[5]),
+        .I3(\dest_graysync_ff[1] [3]),
+        .O(binval[2]));
+  LUT3 #(
+    .INIT(8'h96)) 
+    \dest_out_bin_ff[3]_i_1 
+       (.I0(\dest_graysync_ff[1] [3]),
+        .I1(binval[5]),
+        .I2(\dest_graysync_ff[1] [4]),
+        .O(binval[3]));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \dest_out_bin_ff[4]_i_1 
+       (.I0(\dest_graysync_ff[1] [4]),
+        .I1(binval[5]),
+        .O(binval[4]));
+  LUT6 #(
+    .INIT(64'h6996966996696996)) 
+    \dest_out_bin_ff[5]_i_1 
+       (.I0(\dest_graysync_ff[1] [5]),
+        .I1(\dest_graysync_ff[1] [7]),
+        .I2(\dest_graysync_ff[1] [9]),
+        .I3(\dest_graysync_ff[1] [10]),
+        .I4(\dest_graysync_ff[1] [8]),
+        .I5(\dest_graysync_ff[1] [6]),
+        .O(binval[5]));
+  LUT5 #(
+    .INIT(32'h96696996)) 
+    \dest_out_bin_ff[6]_i_1 
+       (.I0(\dest_graysync_ff[1] [6]),
+        .I1(\dest_graysync_ff[1] [8]),
+        .I2(\dest_graysync_ff[1] [10]),
+        .I3(\dest_graysync_ff[1] [9]),
+        .I4(\dest_graysync_ff[1] [7]),
+        .O(binval[6]));
+  LUT4 #(
+    .INIT(16'h6996)) 
+    \dest_out_bin_ff[7]_i_1 
+       (.I0(\dest_graysync_ff[1] [7]),
+        .I1(\dest_graysync_ff[1] [9]),
+        .I2(\dest_graysync_ff[1] [10]),
+        .I3(\dest_graysync_ff[1] [8]),
+        .O(binval[7]));
+  LUT3 #(
+    .INIT(8'h96)) 
+    \dest_out_bin_ff[8]_i_1 
+       (.I0(\dest_graysync_ff[1] [8]),
+        .I1(\dest_graysync_ff[1] [10]),
+        .I2(\dest_graysync_ff[1] [9]),
+        .O(binval[8]));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \dest_out_bin_ff[9]_i_1 
+       (.I0(\dest_graysync_ff[1] [9]),
+        .I1(\dest_graysync_ff[1] [10]),
+        .O(binval[9]));
+  FDRE \dest_out_bin_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[0]),
+        .Q(dest_out_bin[0]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[10] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(\dest_graysync_ff[1] [10]),
+        .Q(dest_out_bin[10]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[1]),
+        .Q(dest_out_bin[1]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[2]),
+        .Q(dest_out_bin[2]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[3]),
+        .Q(dest_out_bin[3]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[4]),
+        .Q(dest_out_bin[4]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[5] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[5]),
+        .Q(dest_out_bin[5]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[6] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[6]),
+        .Q(dest_out_bin[6]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[7] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[7]),
+        .Q(dest_out_bin[7]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[8] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[8]),
+        .Q(dest_out_bin[8]),
+        .R(1'b0));
+  FDRE \dest_out_bin_ff_reg[9] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(binval[9]),
+        .Q(dest_out_bin[9]),
+        .R(1'b0));
+  (* SOFT_HLUTNM = "soft_lutpair0" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[0]_i_1 
+       (.I0(src_in_bin[1]),
+        .I1(src_in_bin[0]),
+        .O(gray_enc[0]));
+  (* SOFT_HLUTNM = "soft_lutpair0" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[1]_i_1 
+       (.I0(src_in_bin[2]),
+        .I1(src_in_bin[1]),
+        .O(gray_enc[1]));
+  (* SOFT_HLUTNM = "soft_lutpair1" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[2]_i_1 
+       (.I0(src_in_bin[3]),
+        .I1(src_in_bin[2]),
+        .O(gray_enc[2]));
+  (* SOFT_HLUTNM = "soft_lutpair1" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[3]_i_1 
+       (.I0(src_in_bin[4]),
+        .I1(src_in_bin[3]),
+        .O(gray_enc[3]));
+  (* SOFT_HLUTNM = "soft_lutpair2" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[4]_i_1 
+       (.I0(src_in_bin[5]),
+        .I1(src_in_bin[4]),
+        .O(gray_enc[4]));
+  (* SOFT_HLUTNM = "soft_lutpair2" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[5]_i_1 
+       (.I0(src_in_bin[6]),
+        .I1(src_in_bin[5]),
+        .O(gray_enc[5]));
+  (* SOFT_HLUTNM = "soft_lutpair3" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[6]_i_1 
+       (.I0(src_in_bin[7]),
+        .I1(src_in_bin[6]),
+        .O(gray_enc[6]));
+  (* SOFT_HLUTNM = "soft_lutpair3" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[7]_i_1 
+       (.I0(src_in_bin[8]),
+        .I1(src_in_bin[7]),
+        .O(gray_enc[7]));
+  (* SOFT_HLUTNM = "soft_lutpair4" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[8]_i_1 
+       (.I0(src_in_bin[9]),
+        .I1(src_in_bin[8]),
+        .O(gray_enc[8]));
+  (* SOFT_HLUTNM = "soft_lutpair4" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \src_gray_ff[9]_i_1 
+       (.I0(src_in_bin[10]),
+        .I1(src_in_bin[9]),
+        .O(gray_enc[9]));
+  FDRE \src_gray_ff_reg[0] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[0]),
+        .Q(async_path[0]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[10] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(src_in_bin[10]),
+        .Q(async_path[10]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[1] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[1]),
+        .Q(async_path[1]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[2] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[2]),
+        .Q(async_path[2]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[3] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[3]),
+        .Q(async_path[3]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[4] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[4]),
+        .Q(async_path[4]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[5] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[5]),
+        .Q(async_path[5]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[6] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[6]),
+        .Q(async_path[6]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[7] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[7]),
+        .Q(async_path[7]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[8] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[8]),
+        .Q(async_path[8]),
+        .R(1'b0));
+  FDRE \src_gray_ff_reg[9] 
+       (.C(src_clk),
+        .CE(1'b1),
+        .D(gray_enc[9]),
+        .Q(async_path[9]),
+        .R(1'b0));
+endmodule
+
+(* DEST_SYNC_FF = "5" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_single" *) 
+(* SIM_ASSERT_CHK = "0" *) (* SRC_INPUT_REG = "0" *) (* VERSION = "0" *) 
+(* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SINGLE" *) 
+module adc_fifo_xpm_cdc_single
+   (src_clk,
+    src_in,
+    dest_clk,
+    dest_out);
+  input src_clk;
+  input src_in;
+  input dest_clk;
+  output dest_out;
+
+  wire dest_clk;
+  wire src_in;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "SINGLE" *) wire [4:0]syncstages_ff;
+
+  assign dest_out = syncstages_ff[4];
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(src_in),
+        .Q(syncstages_ff[0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[0]),
+        .Q(syncstages_ff[1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[1]),
+        .Q(syncstages_ff[2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[2]),
+        .Q(syncstages_ff[3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[3]),
+        .Q(syncstages_ff[4]),
+        .R(1'b0));
+endmodule
+
+(* DEST_SYNC_FF = "5" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_single" *) 
+(* SIM_ASSERT_CHK = "0" *) (* SRC_INPUT_REG = "0" *) (* VERSION = "0" *) 
+(* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SINGLE" *) 
+module adc_fifo_xpm_cdc_single__2
+   (src_clk,
+    src_in,
+    dest_clk,
+    dest_out);
+  input src_clk;
+  input src_in;
+  input dest_clk;
+  output dest_out;
+
+  wire dest_clk;
+  wire src_in;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "SINGLE" *) wire [4:0]syncstages_ff;
+
+  assign dest_out = syncstages_ff[4];
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(src_in),
+        .Q(syncstages_ff[0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[0]),
+        .Q(syncstages_ff[1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[1]),
+        .Q(syncstages_ff[2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[2]),
+        .Q(syncstages_ff[3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  FDRE \syncstages_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[3]),
+        .Q(syncstages_ff[4]),
+        .R(1'b0));
+endmodule
+
+(* DEF_VAL = "1'b1" *) (* DEST_SYNC_FF = "5" *) (* INIT = "1" *) 
+(* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_sync_rst" *) (* SIM_ASSERT_CHK = "0" *) 
+(* VERSION = "0" *) (* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SYNC_RST" *) 
+module adc_fifo_xpm_cdc_sync_rst
+   (src_rst,
+    dest_clk,
+    dest_rst);
+  input src_rst;
+  input dest_clk;
+  output dest_rst;
+
+  wire dest_clk;
+  wire src_rst;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "SYNC_RST" *) wire [4:0]syncstages_ff;
+
+  assign dest_rst = syncstages_ff[4];
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(src_rst),
+        .Q(syncstages_ff[0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[0]),
+        .Q(syncstages_ff[1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[1]),
+        .Q(syncstages_ff[2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[2]),
+        .Q(syncstages_ff[3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[3]),
+        .Q(syncstages_ff[4]),
+        .R(1'b0));
+endmodule
+
+(* DEF_VAL = "1'b1" *) (* DEST_SYNC_FF = "5" *) (* INIT = "1" *) 
+(* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_sync_rst" *) (* SIM_ASSERT_CHK = "0" *) 
+(* VERSION = "0" *) (* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SYNC_RST" *) 
+module adc_fifo_xpm_cdc_sync_rst__2
+   (src_rst,
+    dest_clk,
+    dest_rst);
+  input src_rst;
+  input dest_clk;
+  output dest_rst;
+
+  wire dest_clk;
+  wire src_rst;
+  (* RTL_KEEP = "true" *) (* async_reg = "true" *) (* xpm_cdc = "SYNC_RST" *) wire [4:0]syncstages_ff;
+
+  assign dest_rst = syncstages_ff[4];
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[0] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(src_rst),
+        .Q(syncstages_ff[0]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[1] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[0]),
+        .Q(syncstages_ff[1]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[2] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[1]),
+        .Q(syncstages_ff[2]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[3] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[2]),
+        .Q(syncstages_ff[3]),
+        .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "true" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  FDRE #(
+    .INIT(1'b1)) 
+    \syncstages_ff_reg[4] 
+       (.C(dest_clk),
+        .CE(1'b1),
+        .D(syncstages_ff[3]),
+        .Q(syncstages_ff[4]),
+        .R(1'b0));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_generic_cstr" *) 
+module adc_fifo_blk_mem_gen_generic_cstr
+   (D,
+    POR_B,
+    ENB_dly_D,
     rd_clk,
-    RD_EN,
-    RST,
     wr_clk,
-    WR_EN,
-    din);
-  output prog_empty;
-  output empty;
-  output EMPTY;
-  output full;
-  output FULL;
-  output [71:0]dout;
-  input PROG_EMPTY;
-  input empty_0;
-  input full_0;
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en);
+  output [111:0]D;
+  output POR_B;
+  output ENB_dly_D;
   input rd_clk;
-  input RD_EN;
-  input RST;
   input wr_clk;
-  input WR_EN;
-  input [71:0]din;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [111:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
 
-  wire EMPTY;
-  wire FULL;
-  wire PROG_EMPTY;
-  wire RD_EN;
-  wire RST;
-  wire WR_EN;
-  (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
-  (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
-  wire [71:0]din;
-  wire [71:0]dout;
-  wire empty;
-  wire empty_0;
-  wire full;
-  wire full_0;
-  wire prog_empty;
+  wire [111:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire POR_A;
+  wire POR_B;
+  wire [10:0]Q;
+  wire [0:0]SR;
+  wire [111:0]din;
+  wire out;
+  wire ram_rstram_b;
   wire rd_clk;
-  (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
-  (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
   wire wr_clk;
+  wire wr_en;
 
-  adc_fifo_builtin_prim_v6_1 \gonep.inst_prim 
-       (.EMPTY(EMPTY),
-        .FULL(FULL),
-        .PROG_EMPTY(PROG_EMPTY),
-        .RD_EN(RD_EN),
-        .RST(RST),
-        .WR_EN(WR_EN),
-        .din(din),
-        .dout(dout),
-        .empty(empty),
-        .empty_0(empty_0),
-        .full(full),
-        .full_0(full_0),
-        .prog_empty(prog_empty),
+  adc_fifo_blk_mem_gen_prim_width \ramloop[0].ram.r 
+       (.D(D[8:0]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[8:0]),
+        .ram_rstram_b(ram_rstram_b),
         .rd_clk(rd_clk),
         .wr_clk(wr_clk));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_0
-       (.I0(1'b0),
-        .O(sbr_d1));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_1
-       (.I0(1'b0),
-        .O(dbr_d1));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_2
-       (.I0(1'b0),
-        .O(sbr_as_reg));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_3
-       (.I0(1'b0),
-        .O(dbr_as_reg));
-endmodule
-
-(* ORIG_REF_NAME = "builtin_extdepth_v6" *) 
-module adc_fifo_builtin_extdepth_v6_0
-   (RD_EN,
-    EMPTY,
-    WR_EN,
-    FULL,
-    PROG_EMPTY,
-    dout,
-    rd_en,
-    \dout[111] ,
-    wr_en,
-    \dout[111]_0 ,
-    rd_clk,
-    RST,
-    wr_clk,
-    din);
-  output RD_EN;
-  output EMPTY;
-  output WR_EN;
-  output FULL;
-  output PROG_EMPTY;
-  output [39:0]dout;
-  input rd_en;
-  input \dout[111] ;
-  input wr_en;
-  input \dout[111]_0 ;
-  input rd_clk;
-  input RST;
-  input wr_clk;
-  input [39:0]din;
-
-  wire EMPTY;
-  wire FULL;
-  wire PROG_EMPTY;
-  wire RD_EN;
-  wire RST;
-  wire WR_EN;
-  (* async_reg = "true" *) (* msgon = "true" *) wire dbr_as_reg;
-  (* async_reg = "true" *) (* msgon = "true" *) wire dbr_d1;
-  wire [39:0]din;
-  wire [39:0]dout;
-  wire \dout[111] ;
-  wire \dout[111]_0 ;
-  wire rd_clk;
-  wire rd_en;
-  (* async_reg = "true" *) (* msgon = "true" *) wire sbr_as_reg;
-  (* async_reg = "true" *) (* msgon = "true" *) wire sbr_d1;
-  wire wr_clk;
-  wire wr_en;
-
-  adc_fifo_builtin_prim_v6 \gonep.inst_prim 
-       (.EMPTY(EMPTY),
-        .FULL(FULL),
-        .PROG_EMPTY(PROG_EMPTY),
-        .RD_EN(RD_EN),
-        .RST(RST),
-        .WR_EN(WR_EN),
-        .din(din),
-        .dout(dout),
-        .\dout[111] (\dout[111] ),
-        .\dout[111]_0 (\dout[111]_0 ),
+  adc_fifo_blk_mem_gen_prim_width__parameterized0 \ramloop[1].ram.r 
+       (.D(D[26:9]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[26:9]),
+        .ram_rstram_b(ram_rstram_b),
         .rd_clk(rd_clk),
-        .rd_en(rd_en),
+        .wr_clk(wr_clk));
+  adc_fifo_blk_mem_gen_prim_width__parameterized1 \ramloop[2].ram.r 
+       (.D(D[44:27]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[44:27]),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+  adc_fifo_blk_mem_gen_prim_width__parameterized2 \ramloop[3].ram.r 
+       (.D(D[62:45]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[62:45]),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+  adc_fifo_blk_mem_gen_prim_width__parameterized3 \ramloop[4].ram.r 
+       (.D(D[80:63]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[80:63]),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+  adc_fifo_blk_mem_gen_prim_width__parameterized4 \ramloop[5].ram.r 
+       (.D(D[98:81]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din[98:81]),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+  adc_fifo_blk_mem_gen_prim_width__parameterized5 \ramloop[6].ram.r 
+       (.D(D[111:99]),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .POR_A(POR_A),
+        .POR_B(POR_B),
+        .Q(Q),
+        .SR(SR),
+        .din(din[111:99]),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
         .wr_clk(wr_clk),
         .wr_en(wr_en));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_0
-       (.I0(1'b0),
-        .O(sbr_d1));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_1
-       (.I0(1'b0),
-        .O(dbr_d1));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_2
-       (.I0(1'b0),
-        .O(sbr_as_reg));
-  LUT1 #(
-    .INIT(2'h2)) 
-    i_3
-       (.I0(1'b0),
-        .O(dbr_as_reg));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_prim_v6" *) 
-module adc_fifo_builtin_prim_v6
-   (PROG_EMPTY,
-    EMPTY,
-    FULL,
-    dout,
-    RD_EN,
-    WR_EN,
-    rd_clk,
-    RST,
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width
+   (D,
     wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram ,
     din,
-    rd_en,
-    \dout[111] ,
-    wr_en,
-    \dout[111]_0 );
-  output PROG_EMPTY;
-  output EMPTY;
-  output FULL;
-  output [39:0]dout;
-  output RD_EN;
-  output WR_EN;
-  input rd_clk;
-  input RST;
+    E);
+  output [8:0]D;
   input wr_clk;
-  input [39:0]din;
-  input rd_en;
-  input \dout[111] ;
-  input wr_en;
-  input \dout[111]_0 ;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram ;
+  input [8:0]din;
+  input [0:0]E;
 
-  wire EMPTY;
-  wire FULL;
-  wire PROG_EMPTY;
-  wire [12:9]RDCOUNT;
-  wire RD_EN;
-  wire RST;
-  wire [12:9]WRCOUNT;
-  wire WR_EN;
-  wire [2:2]dbiterr_col;
-  wire [39:0]din;
-  wire [39:0]dout;
-  wire \dout[111] ;
-  wire \dout[111]_0 ;
-  wire \gf36e1_inst.sngfifo36e1_n_100 ;
-  wire \gf36e1_inst.sngfifo36e1_n_101 ;
-  wire \gf36e1_inst.sngfifo36e1_n_12 ;
-  wire \gf36e1_inst.sngfifo36e1_n_13 ;
-  wire \gf36e1_inst.sngfifo36e1_n_14 ;
-  wire \gf36e1_inst.sngfifo36e1_n_15 ;
-  wire \gf36e1_inst.sngfifo36e1_n_16 ;
-  wire \gf36e1_inst.sngfifo36e1_n_17 ;
-  wire \gf36e1_inst.sngfifo36e1_n_18 ;
-  wire \gf36e1_inst.sngfifo36e1_n_19 ;
-  wire \gf36e1_inst.sngfifo36e1_n_20 ;
-  wire \gf36e1_inst.sngfifo36e1_n_25 ;
-  wire \gf36e1_inst.sngfifo36e1_n_26 ;
-  wire \gf36e1_inst.sngfifo36e1_n_27 ;
-  wire \gf36e1_inst.sngfifo36e1_n_28 ;
-  wire \gf36e1_inst.sngfifo36e1_n_29 ;
-  wire \gf36e1_inst.sngfifo36e1_n_30 ;
-  wire \gf36e1_inst.sngfifo36e1_n_31 ;
-  wire \gf36e1_inst.sngfifo36e1_n_32 ;
-  wire \gf36e1_inst.sngfifo36e1_n_33 ;
-  wire \gf36e1_inst.sngfifo36e1_n_34 ;
-  wire \gf36e1_inst.sngfifo36e1_n_35 ;
-  wire \gf36e1_inst.sngfifo36e1_n_36 ;
-  wire \gf36e1_inst.sngfifo36e1_n_37 ;
-  wire \gf36e1_inst.sngfifo36e1_n_38 ;
-  wire \gf36e1_inst.sngfifo36e1_n_39 ;
-  wire \gf36e1_inst.sngfifo36e1_n_40 ;
-  wire \gf36e1_inst.sngfifo36e1_n_41 ;
-  wire \gf36e1_inst.sngfifo36e1_n_42 ;
-  wire \gf36e1_inst.sngfifo36e1_n_43 ;
-  wire \gf36e1_inst.sngfifo36e1_n_44 ;
-  wire \gf36e1_inst.sngfifo36e1_n_45 ;
-  wire \gf36e1_inst.sngfifo36e1_n_46 ;
-  wire \gf36e1_inst.sngfifo36e1_n_47 ;
-  wire \gf36e1_inst.sngfifo36e1_n_48 ;
-  wire \gf36e1_inst.sngfifo36e1_n_49 ;
-  wire \gf36e1_inst.sngfifo36e1_n_5 ;
-  wire \gf36e1_inst.sngfifo36e1_n_50 ;
-  wire \gf36e1_inst.sngfifo36e1_n_51 ;
-  wire \gf36e1_inst.sngfifo36e1_n_52 ;
-  wire \gf36e1_inst.sngfifo36e1_n_53 ;
-  wire \gf36e1_inst.sngfifo36e1_n_54 ;
-  wire \gf36e1_inst.sngfifo36e1_n_55 ;
-  wire \gf36e1_inst.sngfifo36e1_n_56 ;
-  wire \gf36e1_inst.sngfifo36e1_n_57 ;
-  wire \gf36e1_inst.sngfifo36e1_n_58 ;
-  wire \gf36e1_inst.sngfifo36e1_n_59 ;
-  wire \gf36e1_inst.sngfifo36e1_n_60 ;
-  wire \gf36e1_inst.sngfifo36e1_n_61 ;
-  wire \gf36e1_inst.sngfifo36e1_n_7 ;
-  wire \gf36e1_inst.sngfifo36e1_n_98 ;
-  wire \gf36e1_inst.sngfifo36e1_n_99 ;
-  wire [2:2]pf;
+  wire [8:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [8:0]din;
+  wire ram_rstram_b;
   wire rd_clk;
-  wire rd_en;
-  wire [2:2]sbiterr_col;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized0
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized0 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized1
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized1 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized2
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized2 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized3
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized3 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized4
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized4 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
+module adc_fifo_blk_mem_gen_prim_width__parameterized5
+   (D,
+    ENA_I,
+    POR_A,
+    POR_B,
+    ENB_dly_D,
+    rd_clk,
+    wr_clk,
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en);
+  output [12:0]D;
+  output ENA_I;
+  output POR_A;
+  output POR_B;
+  output ENB_dly_D;
+  input rd_clk;
+  input wr_clk;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [12:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
+
+  wire [12:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENA_dly;
+  wire ENA_dly_D;
+  wire ENB_I;
+  wire ENB_dly;
+  wire ENB_dly_D;
+  wire POR_A;
+  wire POR_B;
+  wire [10:0]Q;
+  wire \SAFETY_CKT_GEN.POR_A_i_1_n_0 ;
+  wire \SAFETY_CKT_GEN.POR_B_i_1_n_0 ;
+  wire \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3_n_0 ;
+  wire \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[0] ;
+  wire \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[4] ;
+  wire \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3_n_0 ;
+  wire \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[0] ;
+  wire \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[4] ;
+  wire [0:0]SR;
+  wire [12:0]din;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
   wire wr_clk;
   wire wr_en;
-  wire [7:0]\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED ;
 
-  (* box_type = "PRIMITIVE" *) 
-  FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h00C8),
-    .ALMOST_FULL_OFFSET(13'h000A),
-    .DATA_WIDTH(72),
-    .DO_REG(1),
-    .EN_ECC_READ("FALSE"),
-    .EN_ECC_WRITE("FALSE"),
-    .EN_SYN("FALSE"),
-    .FIFO_MODE("FIFO36_72"),
-    .FIRST_WORD_FALL_THROUGH("TRUE"),
-    .INIT(72'h000000000000000000),
-    .IS_RDCLK_INVERTED(1'b0),
-    .IS_RDEN_INVERTED(1'b0),
-    .IS_RSTREG_INVERTED(1'b0),
-    .IS_RST_INVERTED(1'b0),
-    .IS_WRCLK_INVERTED(1'b0),
-    .IS_WREN_INVERTED(1'b0),
-    .SIM_DEVICE("7SERIES"),
-    .SRVAL(72'h000000000000000000)) 
-    \gf36e1_inst.sngfifo36e1 
-       (.ALMOSTEMPTY(PROG_EMPTY),
-        .ALMOSTFULL(pf),
-        .DBITERR(dbiterr_col),
-        .DI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[39:36],din[31:0]}),
-        .DIP({1'b0,1'b0,1'b0,1'b0,din[35:32]}),
-        .DO({\gf36e1_inst.sngfifo36e1_n_34 ,\gf36e1_inst.sngfifo36e1_n_35 ,\gf36e1_inst.sngfifo36e1_n_36 ,\gf36e1_inst.sngfifo36e1_n_37 ,\gf36e1_inst.sngfifo36e1_n_38 ,\gf36e1_inst.sngfifo36e1_n_39 ,\gf36e1_inst.sngfifo36e1_n_40 ,\gf36e1_inst.sngfifo36e1_n_41 ,\gf36e1_inst.sngfifo36e1_n_42 ,\gf36e1_inst.sngfifo36e1_n_43 ,\gf36e1_inst.sngfifo36e1_n_44 ,\gf36e1_inst.sngfifo36e1_n_45 ,\gf36e1_inst.sngfifo36e1_n_46 ,\gf36e1_inst.sngfifo36e1_n_47 ,\gf36e1_inst.sngfifo36e1_n_48 ,\gf36e1_inst.sngfifo36e1_n_49 ,\gf36e1_inst.sngfifo36e1_n_50 ,\gf36e1_inst.sngfifo36e1_n_51 ,\gf36e1_inst.sngfifo36e1_n_52 ,\gf36e1_inst.sngfifo36e1_n_53 ,\gf36e1_inst.sngfifo36e1_n_54 ,\gf36e1_inst.sngfifo36e1_n_55 ,\gf36e1_inst.sngfifo36e1_n_56 ,\gf36e1_inst.sngfifo36e1_n_57 ,\gf36e1_inst.sngfifo36e1_n_58 ,\gf36e1_inst.sngfifo36e1_n_59 ,\gf36e1_inst.sngfifo36e1_n_60 ,\gf36e1_inst.sngfifo36e1_n_61 ,dout[39:36],dout[31:0]}),
-        .DOP({\gf36e1_inst.sngfifo36e1_n_98 ,\gf36e1_inst.sngfifo36e1_n_99 ,\gf36e1_inst.sngfifo36e1_n_100 ,\gf36e1_inst.sngfifo36e1_n_101 ,dout[35:32]}),
-        .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
-        .EMPTY(EMPTY),
-        .FULL(FULL),
-        .INJECTDBITERR(1'b0),
-        .INJECTSBITERR(1'b0),
-        .RDCLK(rd_clk),
-        .RDCOUNT({RDCOUNT,\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
-        .RDEN(RD_EN),
-        .RDERR(\gf36e1_inst.sngfifo36e1_n_5 ),
-        .REGCE(1'b0),
-        .RST(RST),
-        .RSTREG(1'b0),
-        .SBITERR(sbiterr_col),
-        .WRCLK(wr_clk),
-        .WRCOUNT({WRCOUNT,\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
-        .WREN(WR_EN),
-        .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
-  LUT3 #(
-    .INIT(8'h02)) 
-    \gf36e1_inst.sngfifo36e1_i_1 
-       (.I0(rd_en),
-        .I1(EMPTY),
-        .I2(\dout[111] ),
-        .O(RD_EN));
-  LUT3 #(
-    .INIT(8'h02)) 
-    \gf36e1_inst.sngfifo36e1_i_3 
-       (.I0(wr_en),
-        .I1(FULL),
-        .I2(\dout[111]_0 ),
-        .O(WR_EN));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.ENA_NO_REG.ENA_dly_D_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(ENA_dly),
+        .Q(ENA_dly_D),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.ENA_NO_REG.ENA_dly_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(POR_A),
+        .Q(ENA_dly),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.ENB_NO_REG.ENB_dly_D_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(ENB_dly),
+        .Q(ENB_dly_D),
+        .R(1'b0));
+  FDSE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.ENB_NO_REG.ENB_dly_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(POR_B),
+        .Q(ENB_dly),
+        .S(SR));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \SAFETY_CKT_GEN.POR_A_i_1 
+       (.I0(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[0] ),
+        .I1(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[4] ),
+        .O(\SAFETY_CKT_GEN.POR_A_i_1_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.POR_A_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(\SAFETY_CKT_GEN.POR_A_i_1_n_0 ),
+        .Q(POR_A),
+        .R(1'b0));
+  LUT2 #(
+    .INIT(4'h6)) 
+    \SAFETY_CKT_GEN.POR_B_i_1 
+       (.I0(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[0] ),
+        .I1(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[4] ),
+        .O(\SAFETY_CKT_GEN.POR_B_i_1_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.POR_B_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(\SAFETY_CKT_GEN.POR_B_i_1_n_0 ),
+        .Q(POR_B),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[0] 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(1'b1),
+        .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[0] ),
+        .R(1'b0));
+  (* srl_bus_name = "U0/\inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.mem/gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/SAFETY_CKT_GEN.RSTA_SHFT_REG_reg " *) 
+  (* srl_name = "U0/\inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.mem/gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3 " *) 
+  SRL16E #(
+    .INIT(16'h0000)) 
+    \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3 
+       (.A0(1'b0),
+        .A1(1'b1),
+        .A2(1'b0),
+        .A3(1'b0),
+        .CE(1'b1),
+        .CLK(wr_clk),
+        .D(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[0] ),
+        .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[4] 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3_n_0 ),
+        .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[4] ),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[0] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(1'b1),
+        .Q(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[0] ),
+        .R(1'b0));
+  (* srl_bus_name = "U0/\inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.mem/gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/SAFETY_CKT_GEN.RSTB_SHFT_REG_reg " *) 
+  (* srl_name = "U0/\inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.mem/gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3 " *) 
+  SRL16E #(
+    .INIT(16'h0000)) 
+    \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3 
+       (.A0(1'b0),
+        .A1(1'b1),
+        .A2(1'b0),
+        .A3(1'b0),
+        .CE(1'b1),
+        .CLK(rd_clk),
+        .D(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[0] ),
+        .Q(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[4] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3_n_0 ),
+        .Q(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg_n_0_[4] ),
+        .R(1'b0));
+  adc_fifo_blk_mem_gen_prim_wrapper__parameterized5 \prim_noinit.ram 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENA_I(ENA_I),
+        .ENA_dly_D(ENA_dly_D),
+        .ENB_I(ENB_I),
+        .POR_A(POR_A),
+        .Q(Q),
+        .din(din),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "builtin_prim_v6" *) 
-module adc_fifo_builtin_prim_v6_1
-   (EMPTY,
-    FULL,
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_0 ,
+    din,
+    E);
+  output [8:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_0 ;
+  input [8:0]din;
+  input [0:0]E;
+
+  wire [8:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [8:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire [15:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOADO_UNCONNECTED ;
+  wire [15:8]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOBDO_UNCONNECTED ;
+  wire [1:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOPADOP_UNCONNECTED ;
+  wire [1:1]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOPBDOP_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB18E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(18'h00000),
+    .INIT_B(18'h00000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(9),
+    .READ_WIDTH_B(9),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(18'h00000),
+    .SRVAL_B(18'h00000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(9),
+    .WRITE_WIDTH_B(9)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram 
+       (.ADDRARDADDR({Q,1'b0,1'b0,1'b0}),
+        .ADDRBWRADDR({\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_0 ,1'b0,1'b0,1'b0}),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,din[8]}),
+        .DIPBDIP({1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOADO_UNCONNECTED [15:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOBDO_UNCONNECTED [15:8],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOPADOP_UNCONNECTED [1:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_DOPBDOP_UNCONNECTED [1],D[8]}),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .WEA({E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized0
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[16:9],din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,din[17],din[8]}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],D[16:9],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],D[17],D[8]}),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized1
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[16:9],din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,din[17],din[8]}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],D[16:9],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],D[17],D[8]}),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized2
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[16:9],din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,din[17],din[8]}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],D[16:9],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],D[17],D[8]}),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized3
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[16:9],din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,din[17],din[8]}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],D[16:9],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],D[17],D[8]}),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized4
+   (D,
+    wr_clk,
+    rd_clk,
+    ENA_I,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E);
+  output [17:0]D;
+  input wr_clk;
+  input rd_clk;
+  input ENA_I;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [17:0]din;
+  input [0:0]E;
+
+  wire [17:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [17:0]din;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[16:9],din[7:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,din[17],din[8]}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],D[16:9],D[7:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],D[17],D[8]}),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
+module adc_fifo_blk_mem_gen_prim_wrapper__parameterized5
+   (D,
+    ENA_I,
+    wr_clk,
+    rd_clk,
+    ENB_I,
+    POR_A,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,
+    din,
+    E,
+    ENA_dly_D,
+    out,
+    wr_en);
+  output [12:0]D;
+  output ENA_I;
+  input wr_clk;
+  input rd_clk;
+  input ENB_I;
+  input POR_A;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  input [12:0]din;
+  input [0:0]E;
+  input ENA_dly_D;
+  input out;
+  input wr_en;
+
+  wire [12:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ;
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_52 ;
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_53 ;
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_60 ;
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_74 ;
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_75 ;
+  wire [0:0]E;
+  wire ENA_I;
+  wire ENA_dly_D;
+  wire ENB_I;
+  wire POR_A;
+  wire [10:0]Q;
+  wire [12:0]din;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire wr_en;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
+  wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
+  wire [31:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED ;
+  wire [31:16]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED ;
+  wire [3:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED ;
+  wire [3:2]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED ;
+  wire [7:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
+  wire [8:0]\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+  LUT3 #(
+    .INIT(8'hBA)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_i_1 
+       (.I0(ENA_dly_D),
+        .I1(out),
+        .I2(wr_en),
+        .O(ENA_I));
+  (* box_type = "PRIMITIVE" *) 
+  RAMB36E1 #(
+    .DOA_REG(0),
+    .DOB_REG(0),
+    .EN_ECC_READ("FALSE"),
+    .EN_ECC_WRITE("FALSE"),
+    .INITP_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INITP_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_00(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_01(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_02(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_03(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_04(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_05(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_06(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_07(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_08(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_09(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_0F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_10(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_11(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_12(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_13(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_14(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_15(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_16(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_17(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_18(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_19(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_1F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_20(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_21(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_22(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_23(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_24(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_25(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_26(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_27(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_28(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_29(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_2F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_30(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_31(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_32(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_33(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_34(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_35(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_36(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_37(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_38(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_39(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_3F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_40(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_41(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_42(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_43(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_44(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_45(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_46(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_47(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_48(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_49(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_4F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_50(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_51(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_52(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_53(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_54(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_55(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_56(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_57(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_58(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_59(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_5F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_60(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_61(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_62(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_63(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_64(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_65(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_66(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_67(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_68(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_69(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_6F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_70(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_71(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_72(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_73(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_74(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_75(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_76(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_77(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_78(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_79(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7A(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7B(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7C(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7D(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7E(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_7F(256'h0000000000000000000000000000000000000000000000000000000000000000),
+    .INIT_A(36'h000000000),
+    .INIT_B(36'h000000000),
+    .INIT_FILE("NONE"),
+    .IS_CLKARDCLK_INVERTED(1'b0),
+    .IS_CLKBWRCLK_INVERTED(1'b0),
+    .IS_ENARDEN_INVERTED(1'b0),
+    .IS_ENBWREN_INVERTED(1'b0),
+    .IS_RSTRAMARSTRAM_INVERTED(1'b0),
+    .IS_RSTRAMB_INVERTED(1'b0),
+    .IS_RSTREGARSTREG_INVERTED(1'b0),
+    .IS_RSTREGB_INVERTED(1'b0),
+    .RAM_EXTENSION_A("NONE"),
+    .RAM_EXTENSION_B("NONE"),
+    .RAM_MODE("TDP"),
+    .RDADDR_COLLISION_HWCONFIG("DELAYED_WRITE"),
+    .READ_WIDTH_A(18),
+    .READ_WIDTH_B(18),
+    .RSTREG_PRIORITY_A("REGCE"),
+    .RSTREG_PRIORITY_B("REGCE"),
+    .SIM_COLLISION_CHECK("ALL"),
+    .SIM_DEVICE("7SERIES"),
+    .SRVAL_A(36'h000000000),
+    .SRVAL_B(36'h000000000),
+    .WRITE_MODE_A("WRITE_FIRST"),
+    .WRITE_MODE_B("WRITE_FIRST"),
+    .WRITE_WIDTH_A(18),
+    .WRITE_WIDTH_B(18)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram 
+       (.ADDRARDADDR({1'b1,Q,1'b1,1'b1,1'b1,1'b1}),
+        .ADDRBWRADDR({1'b1,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_0 ,1'b1,1'b1,1'b1,1'b1}),
+        .CASCADEINA(1'b0),
+        .CASCADEINB(1'b0),
+        .CASCADEOUTA(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ),
+        .CASCADEOUTB(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_CASCADEOUTB_UNCONNECTED ),
+        .CLKARDCLK(wr_clk),
+        .CLKBWRCLK(rd_clk),
+        .DBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+        .DIADI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,din[12:7],1'b0,din[6:0]}),
+        .DIBDI({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
+        .DIPADIP({1'b0,1'b0,1'b0,1'b0}),
+        .DIPBDIP({1'b0,1'b0,1'b0,1'b0}),
+        .DOADO(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOADO_UNCONNECTED [31:0]),
+        .DOBDO({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOBDO_UNCONNECTED [31:16],\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_52 ,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_53 ,D[12:7],\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_60 ,D[6:0]}),
+        .DOPADOP(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPADOP_UNCONNECTED [3:0]),
+        .DOPBDOP({\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_DOPBDOP_UNCONNECTED [3:2],\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_74 ,\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_n_75 }),
+        .ECCPARITY(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
+        .ENARDEN(ENA_I),
+        .ENBWREN(ENB_I),
+        .INJECTDBITERR(1'b0),
+        .INJECTSBITERR(1'b0),
+        .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
+        .REGCEAREGCE(1'b0),
+        .REGCEB(1'b0),
+        .RSTRAMARSTRAM(POR_A),
+        .RSTRAMB(ram_rstram_b),
+        .RSTREGARSTREG(1'b0),
+        .RSTREGB(1'b0),
+        .SBITERR(\NLW_DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+        .WEA({E,E,E,E}),
+        .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_top" *) 
+module adc_fifo_blk_mem_gen_top
+   (D,
+    POR_B,
+    ENB_dly_D,
+    rd_clk,
+    wr_clk,
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en);
+  output [111:0]D;
+  output POR_B;
+  output ENB_dly_D;
+  input rd_clk;
+  input wr_clk;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [111:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
+
+  wire [111:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire POR_B;
+  wire [10:0]Q;
+  wire [0:0]SR;
+  wire [111:0]din;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire wr_en;
+
+  adc_fifo_blk_mem_gen_generic_cstr \valid.cstr 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .POR_B(POR_B),
+        .Q(Q),
+        .SR(SR),
+        .din(din),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_v8_4_4" *) 
+module adc_fifo_blk_mem_gen_v8_4_4
+   (D,
+    POR_B,
+    ENB_dly_D,
+    rd_clk,
+    wr_clk,
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en);
+  output [111:0]D;
+  output POR_B;
+  output ENB_dly_D;
+  input rd_clk;
+  input wr_clk;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [111:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
+
+  wire [111:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire POR_B;
+  wire [10:0]Q;
+  wire [0:0]SR;
+  wire [111:0]din;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire wr_en;
+
+  adc_fifo_blk_mem_gen_v8_4_4_synth inst_blk_mem_gen
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .POR_B(POR_B),
+        .Q(Q),
+        .SR(SR),
+        .din(din),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+endmodule
+
+(* ORIG_REF_NAME = "blk_mem_gen_v8_4_4_synth" *) 
+module adc_fifo_blk_mem_gen_v8_4_4_synth
+   (D,
+    POR_B,
+    ENB_dly_D,
+    rd_clk,
+    wr_clk,
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en);
+  output [111:0]D;
+  output POR_B;
+  output ENB_dly_D;
+  input rd_clk;
+  input wr_clk;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [111:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
+
+  wire [111:0]D;
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire POR_B;
+  wire [10:0]Q;
+  wire [0:0]SR;
+  wire [111:0]din;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire wr_en;
+
+  adc_fifo_blk_mem_gen_top \gnbram.gnativebmg.native_blk_mem_gen 
+       (.D(D),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .POR_B(POR_B),
+        .Q(Q),
+        .SR(SR),
+        .din(din),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+endmodule
+
+(* ORIG_REF_NAME = "clk_x_pntrs" *) 
+module adc_fifo_clk_x_pntrs
+   (v1_reg,
+    WR_PNTR_RD,
+    S,
+    v1_reg_0,
+    RD_PNTR_WR,
+    Q,
+    \gmux.gm[5].gms.ms ,
+    wr_clk,
+    \src_gray_ff_reg[10] ,
+    rd_clk);
+  output [0:0]v1_reg;
+  output [9:0]WR_PNTR_RD;
+  output [0:0]S;
+  output [0:0]v1_reg_0;
+  output [10:0]RD_PNTR_WR;
+  input [10:0]Q;
+  input [0:0]\gmux.gm[5].gms.ms ;
+  input wr_clk;
+  input [10:0]\src_gray_ff_reg[10] ;
+  input rd_clk;
+
+  wire [10:0]Q;
+  wire [10:0]RD_PNTR_WR;
+  wire [0:0]S;
+  wire [9:0]WR_PNTR_RD;
+  wire [0:0]\gmux.gm[5].gms.ms ;
+  wire rd_clk;
+  wire [10:0]\src_gray_ff_reg[10] ;
+  wire [0:0]v1_reg;
+  wire [0:0]v1_reg_0;
+  wire wr_clk;
+  wire [10:10]wr_pntr_rd;
+
+  LUT2 #(
+    .INIT(4'h9)) 
+    \gmux.gm[5].gms.ms_i_1 
+       (.I0(wr_pntr_rd),
+        .I1(\gmux.gm[5].gms.ms ),
+        .O(v1_reg_0));
+  LUT2 #(
+    .INIT(4'h9)) 
+    \gmux.gm[5].gms.ms_i_1__0 
+       (.I0(wr_pntr_rd),
+        .I1(Q[10]),
+        .O(v1_reg));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__1_i_1
+       (.I0(wr_pntr_rd),
+        .I1(Q[10]),
+        .O(S));
+  (* DEST_SYNC_FF = "2" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* REG_OUTPUT = "1" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* SIM_LOSSLESS_GRAY_CHK = "0" *) 
+  (* VERSION = "0" *) 
+  (* WIDTH = "11" *) 
+  (* XPM_CDC = "GRAY" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_gray rd_pntr_cdc_inst
+       (.dest_clk(wr_clk),
+        .dest_out_bin(RD_PNTR_WR),
+        .src_clk(rd_clk),
+        .src_in_bin(Q));
+  (* DEST_SYNC_FF = "2" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* REG_OUTPUT = "1" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* SIM_LOSSLESS_GRAY_CHK = "0" *) 
+  (* VERSION = "0" *) 
+  (* WIDTH = "11" *) 
+  (* XPM_CDC = "GRAY" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_gray__2 wr_pntr_cdc_inst
+       (.dest_clk(rd_clk),
+        .dest_out_bin({wr_pntr_rd,WR_PNTR_RD}),
+        .src_clk(wr_clk),
+        .src_in_bin(\src_gray_ff_reg[10] ));
+endmodule
+
+(* ORIG_REF_NAME = "compare" *) 
+module adc_fifo_compare
+   (comp1,
+    RD_PNTR_WR,
+    Q);
+  output comp1;
+  input [10:0]RD_PNTR_WR;
+  input [10:0]Q;
+
+  wire [10:0]Q;
+  wire [10:0]RD_PNTR_WR;
+  wire carrynet_0;
+  wire carrynet_1;
+  wire carrynet_2;
+  wire carrynet_3;
+  wire carrynet_4;
+  wire comp1;
+  wire [5:0]v1_reg;
+  wire [3:0]\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED ;
+  wire [3:0]\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED ;
+
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[0].gm1.m1_CARRY4 
+       (.CI(1'b0),
+        .CO({carrynet_3,carrynet_2,carrynet_1,carrynet_0}),
+        .CYINIT(1'b1),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O(\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED [3:0]),
+        .S(v1_reg[3:0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[0].gm1.m1_i_1 
+       (.I0(RD_PNTR_WR[0]),
+        .I1(Q[0]),
+        .I2(RD_PNTR_WR[1]),
+        .I3(Q[1]),
+        .O(v1_reg[0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[1].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[2]),
+        .I1(Q[2]),
+        .I2(RD_PNTR_WR[3]),
+        .I3(Q[3]),
+        .O(v1_reg[1]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[2].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[4]),
+        .I1(Q[4]),
+        .I2(RD_PNTR_WR[5]),
+        .I3(Q[5]),
+        .O(v1_reg[2]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[3].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[6]),
+        .I1(Q[6]),
+        .I2(RD_PNTR_WR[7]),
+        .I3(Q[7]),
+        .O(v1_reg[3]));
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[4].gms.ms_CARRY4 
+       (.CI(carrynet_3),
+        .CO({\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED [3:2],comp1,carrynet_4}),
+        .CYINIT(1'b0),
+        .DI({\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED [3:2],1'b0,1'b0}),
+        .O(\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED [3:0]),
+        .S({\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED [3:2],v1_reg[5:4]}));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[4].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[8]),
+        .I1(Q[8]),
+        .I2(RD_PNTR_WR[9]),
+        .I3(Q[9]),
+        .O(v1_reg[4]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    \gmux.gm[5].gms.ms_i_1 
+       (.I0(Q[10]),
+        .I1(RD_PNTR_WR[10]),
+        .O(v1_reg[5]));
+endmodule
+
+(* ORIG_REF_NAME = "compare" *) 
+module adc_fifo_compare_0
+   (ram_full_fb_i_reg,
+    out,
+    wr_en,
+    comp1,
+    ram_full_fb_i_reg_0,
+    RD_PNTR_WR,
+    \gmux.gm[5].gms.ms_0 );
+  output ram_full_fb_i_reg;
+  input out;
+  input wr_en;
+  input comp1;
+  input ram_full_fb_i_reg_0;
+  input [10:0]RD_PNTR_WR;
+  input [10:0]\gmux.gm[5].gms.ms_0 ;
+
+  wire [10:0]RD_PNTR_WR;
+  wire carrynet_0;
+  wire carrynet_1;
+  wire carrynet_2;
+  wire carrynet_3;
+  wire carrynet_4;
+  wire comp1;
+  wire comp2;
+  wire [10:0]\gmux.gm[5].gms.ms_0 ;
+  wire out;
+  wire ram_full_fb_i_reg;
+  wire ram_full_fb_i_reg_0;
+  wire [5:0]v1_reg;
+  wire wr_en;
+  wire [3:0]\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED ;
+  wire [3:0]\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED ;
+
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[0].gm1.m1_CARRY4 
+       (.CI(1'b0),
+        .CO({carrynet_3,carrynet_2,carrynet_1,carrynet_0}),
+        .CYINIT(1'b1),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O(\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED [3:0]),
+        .S(v1_reg[3:0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[0].gm1.m1_i_1 
+       (.I0(RD_PNTR_WR[0]),
+        .I1(\gmux.gm[5].gms.ms_0 [0]),
+        .I2(RD_PNTR_WR[1]),
+        .I3(\gmux.gm[5].gms.ms_0 [1]),
+        .O(v1_reg[0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[1].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[2]),
+        .I1(\gmux.gm[5].gms.ms_0 [2]),
+        .I2(RD_PNTR_WR[3]),
+        .I3(\gmux.gm[5].gms.ms_0 [3]),
+        .O(v1_reg[1]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[2].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[4]),
+        .I1(\gmux.gm[5].gms.ms_0 [4]),
+        .I2(RD_PNTR_WR[5]),
+        .I3(\gmux.gm[5].gms.ms_0 [5]),
+        .O(v1_reg[2]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[3].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[6]),
+        .I1(\gmux.gm[5].gms.ms_0 [6]),
+        .I2(RD_PNTR_WR[7]),
+        .I3(\gmux.gm[5].gms.ms_0 [7]),
+        .O(v1_reg[3]));
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[4].gms.ms_CARRY4 
+       (.CI(carrynet_3),
+        .CO({\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED [3:2],comp2,carrynet_4}),
+        .CYINIT(1'b0),
+        .DI({\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED [3:2],1'b0,1'b0}),
+        .O(\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED [3:0]),
+        .S({\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED [3:2],v1_reg[5:4]}));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[4].gms.ms_i_1 
+       (.I0(RD_PNTR_WR[8]),
+        .I1(\gmux.gm[5].gms.ms_0 [8]),
+        .I2(RD_PNTR_WR[9]),
+        .I3(\gmux.gm[5].gms.ms_0 [9]),
+        .O(v1_reg[4]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    \gmux.gm[5].gms.ms_i_1 
+       (.I0(\gmux.gm[5].gms.ms_0 [10]),
+        .I1(RD_PNTR_WR[10]),
+        .O(v1_reg[5]));
+  LUT5 #(
+    .INIT(32'h0000FF20)) 
+    ram_full_i_i_1
+       (.I0(comp2),
+        .I1(out),
+        .I2(wr_en),
+        .I3(comp1),
+        .I4(ram_full_fb_i_reg_0),
+        .O(ram_full_fb_i_reg));
+endmodule
+
+(* ORIG_REF_NAME = "compare" *) 
+module adc_fifo_compare_1
+   (ram_empty_fb_i_reg,
+    v1_reg,
+    ram_empty_fb_i_reg_0,
+    out,
+    rd_en,
+    ram_empty_fb_i_reg_1,
+    comp1);
+  output ram_empty_fb_i_reg;
+  input [4:0]v1_reg;
+  input [0:0]ram_empty_fb_i_reg_0;
+  input out;
+  input rd_en;
+  input [1:0]ram_empty_fb_i_reg_1;
+  input comp1;
+
+  wire carrynet_0;
+  wire carrynet_1;
+  wire carrynet_2;
+  wire carrynet_3;
+  wire carrynet_4;
+  wire comp0;
+  wire comp1;
+  wire out;
+  wire ram_empty_fb_i_reg;
+  wire [0:0]ram_empty_fb_i_reg_0;
+  wire [1:0]ram_empty_fb_i_reg_1;
+  wire rd_en;
+  wire [4:0]v1_reg;
+  wire [3:0]\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED ;
+  wire [3:0]\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED ;
+
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[0].gm1.m1_CARRY4 
+       (.CI(1'b0),
+        .CO({carrynet_3,carrynet_2,carrynet_1,carrynet_0}),
+        .CYINIT(1'b1),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O(\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED [3:0]),
+        .S(v1_reg[3:0]));
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[4].gms.ms_CARRY4 
+       (.CI(carrynet_3),
+        .CO({\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED [3:2],comp0,carrynet_4}),
+        .CYINIT(1'b0),
+        .DI({\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED [3:2],1'b0,1'b0}),
+        .O(\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED [3:0]),
+        .S({\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED [3:2],ram_empty_fb_i_reg_0,v1_reg[4]}));
+  LUT6 #(
+    .INIT(64'hBABBBBBBAAAAAAAA)) 
+    ram_empty_i_i_1
+       (.I0(comp0),
+        .I1(out),
+        .I2(rd_en),
+        .I3(ram_empty_fb_i_reg_1[1]),
+        .I4(ram_empty_fb_i_reg_1[0]),
+        .I5(comp1),
+        .O(ram_empty_fb_i_reg));
+endmodule
+
+(* ORIG_REF_NAME = "compare" *) 
+module adc_fifo_compare_2
+   (comp1,
+    v1_reg_0,
+    ram_empty_fb_i_reg);
+  output comp1;
+  input [4:0]v1_reg_0;
+  input [0:0]ram_empty_fb_i_reg;
+
+  wire carrynet_0;
+  wire carrynet_1;
+  wire carrynet_2;
+  wire carrynet_3;
+  wire carrynet_4;
+  wire comp1;
+  wire [0:0]ram_empty_fb_i_reg;
+  wire [4:0]v1_reg_0;
+  wire [3:0]\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED ;
+  wire [3:0]\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED ;
+  wire [3:2]\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED ;
+
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[0].gm1.m1_CARRY4 
+       (.CI(1'b0),
+        .CO({carrynet_3,carrynet_2,carrynet_1,carrynet_0}),
+        .CYINIT(1'b1),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O(\NLW_gmux.gm[0].gm1.m1_CARRY4_O_UNCONNECTED [3:0]),
+        .S(v1_reg_0[3:0]));
+  (* OPT_MODIFIED = "MLO" *) 
+  (* XILINX_LEGACY_PRIM = "(MUXCY,XORCY)" *) 
+  (* box_type = "PRIMITIVE" *) 
+  CARRY4 \gmux.gm[4].gms.ms_CARRY4 
+       (.CI(carrynet_3),
+        .CO({\NLW_gmux.gm[4].gms.ms_CARRY4_CO_UNCONNECTED [3:2],comp1,carrynet_4}),
+        .CYINIT(1'b0),
+        .DI({\NLW_gmux.gm[4].gms.ms_CARRY4_DI_UNCONNECTED [3:2],1'b0,1'b0}),
+        .O(\NLW_gmux.gm[4].gms.ms_CARRY4_O_UNCONNECTED [3:0]),
+        .S({\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED [3:2],ram_empty_fb_i_reg,v1_reg_0[4]}));
+endmodule
+
+(* ORIG_REF_NAME = "fifo_generator_ramfifo" *) 
+module adc_fifo_fifo_generator_ramfifo
+   (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ,
+    wr_rst_busy,
+    empty,
+    full,
     dout,
     prog_empty,
-    empty,
-    full,
     rd_clk,
-    RD_EN,
-    RST,
     wr_clk,
-    WR_EN,
+    prog_empty_thresh,
+    rst,
     din,
-    PROG_EMPTY,
-    empty_0,
-    full_0);
-  output EMPTY;
-  output FULL;
-  output [71:0]dout;
-  output prog_empty;
+    wr_en,
+    rd_en);
+  output \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ;
+  output wr_rst_busy;
   output empty;
   output full;
-  input rd_clk;
-  input RD_EN;
-  input RST;
-  input wr_clk;
-  input WR_EN;
-  input [71:0]din;
-  input PROG_EMPTY;
-  input empty_0;
-  input full_0;
-
-  wire EMPTY;
-  wire FULL;
-  wire PROG_EMPTY;
-  wire [12:9]RDCOUNT;
-  wire RD_EN;
-  wire RST;
-  wire [12:9]WRCOUNT;
-  wire WR_EN;
-  wire [1:1]dbiterr_col;
-  wire [71:0]din;
-  wire [71:0]dout;
-  wire empty;
-  wire empty_0;
-  wire full;
-  wire full_0;
-  wire \gf36e1_inst.sngfifo36e1_n_12 ;
-  wire \gf36e1_inst.sngfifo36e1_n_13 ;
-  wire \gf36e1_inst.sngfifo36e1_n_14 ;
-  wire \gf36e1_inst.sngfifo36e1_n_15 ;
-  wire \gf36e1_inst.sngfifo36e1_n_16 ;
-  wire \gf36e1_inst.sngfifo36e1_n_17 ;
-  wire \gf36e1_inst.sngfifo36e1_n_18 ;
-  wire \gf36e1_inst.sngfifo36e1_n_19 ;
-  wire \gf36e1_inst.sngfifo36e1_n_20 ;
-  wire \gf36e1_inst.sngfifo36e1_n_25 ;
-  wire \gf36e1_inst.sngfifo36e1_n_26 ;
-  wire \gf36e1_inst.sngfifo36e1_n_27 ;
-  wire \gf36e1_inst.sngfifo36e1_n_28 ;
-  wire \gf36e1_inst.sngfifo36e1_n_29 ;
-  wire \gf36e1_inst.sngfifo36e1_n_30 ;
-  wire \gf36e1_inst.sngfifo36e1_n_31 ;
-  wire \gf36e1_inst.sngfifo36e1_n_32 ;
-  wire \gf36e1_inst.sngfifo36e1_n_33 ;
-  wire \gf36e1_inst.sngfifo36e1_n_5 ;
-  wire \gf36e1_inst.sngfifo36e1_n_7 ;
-  wire [1:1]pe;
-  wire [1:1]pf;
-  wire prog_empty;
-  wire rd_clk;
-  wire [1:1]sbiterr_col;
-  wire wr_clk;
-  wire [7:0]\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED ;
-
-  LUT2 #(
-    .INIT(4'hE)) 
-    empty_INST_0
-       (.I0(EMPTY),
-        .I1(empty_0),
-        .O(empty));
-  LUT2 #(
-    .INIT(4'hE)) 
-    full_INST_0
-       (.I0(FULL),
-        .I1(full_0),
-        .O(full));
-  (* box_type = "PRIMITIVE" *) 
-  FIFO36E1 #(
-    .ALMOST_EMPTY_OFFSET(13'h00C8),
-    .ALMOST_FULL_OFFSET(13'h000A),
-    .DATA_WIDTH(72),
-    .DO_REG(1),
-    .EN_ECC_READ("FALSE"),
-    .EN_ECC_WRITE("FALSE"),
-    .EN_SYN("FALSE"),
-    .FIFO_MODE("FIFO36_72"),
-    .FIRST_WORD_FALL_THROUGH("TRUE"),
-    .INIT(72'h000000000000000000),
-    .IS_RDCLK_INVERTED(1'b0),
-    .IS_RDEN_INVERTED(1'b0),
-    .IS_RSTREG_INVERTED(1'b0),
-    .IS_RST_INVERTED(1'b0),
-    .IS_WRCLK_INVERTED(1'b0),
-    .IS_WREN_INVERTED(1'b0),
-    .SIM_DEVICE("7SERIES"),
-    .SRVAL(72'h000000000000000000)) 
-    \gf36e1_inst.sngfifo36e1 
-       (.ALMOSTEMPTY(pe),
-        .ALMOSTFULL(pf),
-        .DBITERR(dbiterr_col),
-        .DI({din[67:36],din[31:0]}),
-        .DIP({din[71:68],din[35:32]}),
-        .DO({dout[67:36],dout[31:0]}),
-        .DOP({dout[71:68],dout[35:32]}),
-        .ECCPARITY(\NLW_gf36e1_inst.sngfifo36e1_ECCPARITY_UNCONNECTED [7:0]),
-        .EMPTY(EMPTY),
-        .FULL(FULL),
-        .INJECTDBITERR(1'b0),
-        .INJECTSBITERR(1'b0),
-        .RDCLK(rd_clk),
-        .RDCOUNT({RDCOUNT,\gf36e1_inst.sngfifo36e1_n_12 ,\gf36e1_inst.sngfifo36e1_n_13 ,\gf36e1_inst.sngfifo36e1_n_14 ,\gf36e1_inst.sngfifo36e1_n_15 ,\gf36e1_inst.sngfifo36e1_n_16 ,\gf36e1_inst.sngfifo36e1_n_17 ,\gf36e1_inst.sngfifo36e1_n_18 ,\gf36e1_inst.sngfifo36e1_n_19 ,\gf36e1_inst.sngfifo36e1_n_20 }),
-        .RDEN(RD_EN),
-        .RDERR(\gf36e1_inst.sngfifo36e1_n_5 ),
-        .REGCE(1'b0),
-        .RST(RST),
-        .RSTREG(1'b0),
-        .SBITERR(sbiterr_col),
-        .WRCLK(wr_clk),
-        .WRCOUNT({WRCOUNT,\gf36e1_inst.sngfifo36e1_n_25 ,\gf36e1_inst.sngfifo36e1_n_26 ,\gf36e1_inst.sngfifo36e1_n_27 ,\gf36e1_inst.sngfifo36e1_n_28 ,\gf36e1_inst.sngfifo36e1_n_29 ,\gf36e1_inst.sngfifo36e1_n_30 ,\gf36e1_inst.sngfifo36e1_n_31 ,\gf36e1_inst.sngfifo36e1_n_32 ,\gf36e1_inst.sngfifo36e1_n_33 }),
-        .WREN(WR_EN),
-        .WRERR(\gf36e1_inst.sngfifo36e1_n_7 ));
-  LUT2 #(
-    .INIT(4'hE)) 
-    prog_empty_INST_0
-       (.I0(pe),
-        .I1(PROG_EMPTY),
-        .O(prog_empty));
-endmodule
-
-(* ORIG_REF_NAME = "builtin_top_v6" *) 
-module adc_fifo_builtin_top_v6
-   (prog_empty,
-    empty,
-    dout,
-    full,
-    rd_en,
-    rd_clk,
-    RST,
-    wr_clk,
-    din,
-    wr_en);
-  output prog_empty;
-  output empty;
   output [111:0]dout;
-  output full;
-  input rd_en;
+  output prog_empty;
   input rd_clk;
-  input RST;
   input wr_clk;
+  input [10:0]prog_empty_thresh;
+  input rst;
   input [111:0]din;
   input wr_en;
+  input rd_en;
 
-  wire RST;
   wire [111:0]din;
   wire [111:0]dout;
-  wire [2:1]emp;
   wire empty;
-  wire [2:1]ful;
   wire full;
-  wire \gextw[2].gnll_fifo.inst_extd_n_0 ;
-  wire [2:2]pe;
+  wire \gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_I ;
+  wire \gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_dly_D ;
+  wire \gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/POR_B ;
+  wire \gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ram_rstram_b ;
+  wire \gntv_or_sync_fifo.gcx.clkx_n_11 ;
+  wire \gntv_or_sync_fifo.gl0.wr_n_1 ;
+  wire [5:5]\gras.rsts/c0/v1_reg ;
+  wire [5:5]\gras.rsts/c1/v1_reg ;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ;
   wire prog_empty;
+  wire [10:0]prog_empty_thresh;
+  wire ram_regout_en;
+  wire ram_wr_en;
   wire rd_clk;
   wire rd_en;
+  wire [10:0]rd_pntr;
+  wire [10:10]rd_pntr_plus1;
+  wire [10:0]rd_pntr_wr;
+  wire rst;
+  wire rst_full_gen_i;
+  wire rstblk_n_0;
   wire wr_clk;
   wire wr_en;
-  wire wr_tmp;
+  wire [10:0]wr_pntr;
+  wire [9:0]wr_pntr_rd;
+  wire wr_rst_busy;
 
-  adc_fifo_builtin_extdepth_v6 \gextw[1].gnll_fifo.inst_extd 
-       (.EMPTY(emp[1]),
-        .FULL(ful[1]),
-        .PROG_EMPTY(pe),
-        .RD_EN(\gextw[2].gnll_fifo.inst_extd_n_0 ),
-        .RST(RST),
-        .WR_EN(wr_tmp),
-        .din(din[71:0]),
-        .dout(dout[71:0]),
-        .empty(empty),
-        .empty_0(emp[2]),
-        .full(full),
-        .full_0(ful[2]),
-        .prog_empty(prog_empty),
+  adc_fifo_clk_x_pntrs \gntv_or_sync_fifo.gcx.clkx 
+       (.Q(rd_pntr),
+        .RD_PNTR_WR(rd_pntr_wr),
+        .S(\gntv_or_sync_fifo.gcx.clkx_n_11 ),
+        .WR_PNTR_RD(wr_pntr_rd),
+        .\gmux.gm[5].gms.ms (rd_pntr_plus1),
         .rd_clk(rd_clk),
+        .\src_gray_ff_reg[10] (wr_pntr),
+        .v1_reg(\gras.rsts/c0/v1_reg ),
+        .v1_reg_0(\gras.rsts/c1/v1_reg ),
         .wr_clk(wr_clk));
-  adc_fifo_builtin_extdepth_v6_0 \gextw[2].gnll_fifo.inst_extd 
-       (.EMPTY(emp[2]),
-        .FULL(ful[2]),
-        .PROG_EMPTY(pe),
-        .RD_EN(\gextw[2].gnll_fifo.inst_extd_n_0 ),
-        .RST(RST),
-        .WR_EN(wr_tmp),
-        .din(din[111:72]),
-        .dout(dout[111:72]),
-        .\dout[111] (emp[1]),
-        .\dout[111]_0 (ful[1]),
+  adc_fifo_rd_logic \gntv_or_sync_fifo.gl0.rd 
+       (.E(ram_regout_en),
+        .ENB_I(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_I ),
+        .ENB_dly_D(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_dly_D ),
+        .Q(rd_pntr),
+        .S(\gntv_or_sync_fifo.gcx.clkx_n_11 ),
+        .SR(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ),
+        .WR_PNTR_RD(wr_pntr_rd),
+        .empty(empty),
+        .\gc0.count_reg[10] (rd_pntr_plus1),
+        .prog_empty(prog_empty),
+        .prog_empty_thresh(prog_empty_thresh),
+        .ram_empty_fb_i_reg(\gras.rsts/c0/v1_reg ),
+        .ram_empty_fb_i_reg_0(\gras.rsts/c1/v1_reg ),
         .rd_clk(rd_clk),
-        .rd_en(rd_en),
+        .rd_en(rd_en));
+  adc_fifo_wr_logic \gntv_or_sync_fifo.gl0.wr 
+       (.E(ram_wr_en),
+        .Q(wr_pntr),
+        .RD_PNTR_WR(rd_pntr_wr),
+        .full(full),
+        .\gic0.gc1.count_d3_reg[0] (rstblk_n_0),
+        .out(\gntv_or_sync_fifo.gl0.wr_n_1 ),
+        .ram_full_fb_i_reg(rst_full_gen_i),
         .wr_clk(wr_clk),
         .wr_en(wr_en));
+  adc_fifo_memory \gntv_or_sync_fifo.mem 
+       (.\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (rd_pntr),
+        .E(ram_wr_en),
+        .ENB_I(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_I ),
+        .ENB_dly_D(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ENB_dly_D ),
+        .POR_B(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/POR_B ),
+        .Q(wr_pntr),
+        .SR(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ),
+        .din(din),
+        .dout(dout),
+        .\goreg_bm.dout_i_reg[111]_0 (ram_regout_en),
+        .out(\gntv_or_sync_fifo.gl0.wr_n_1 ),
+        .ram_rstram_b(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ram_rstram_b ),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+  adc_fifo_reset_blk_ramfifo rstblk
+       (.POR_B(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/POR_B ),
+        .SR(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ),
+        .\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 (rstblk_n_0),
+        .out(rst_full_gen_i),
+        .ram_rstram_b(\gbm.gbmg.gbmga.ngecc.bmg/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/ram_rstram_b ),
+        .rd_clk(rd_clk),
+        .rst(rst),
+        .wr_clk(wr_clk),
+        .wr_rst_busy(wr_rst_busy));
 endmodule
 
 (* ORIG_REF_NAME = "fifo_generator_top" *) 
 module adc_fifo_fifo_generator_top
-   (dout,
-    full,
-    prog_empty,
+   (SR,
+    wr_rst_busy,
     empty,
-    wr_clk,
-    rd_en,
+    full,
+    dout,
+    prog_empty,
     rd_clk,
-    din,
+    wr_clk,
+    prog_empty_thresh,
     rst,
-    wr_en);
-  output [111:0]dout;
-  output full;
-  output prog_empty;
+    din,
+    wr_en,
+    rd_en);
+  output [0:0]SR;
+  output wr_rst_busy;
   output empty;
-  input wr_clk;
-  input rd_en;
+  output full;
+  output [111:0]dout;
+  output prog_empty;
   input rd_clk;
-  input [111:0]din;
+  input wr_clk;
+  input [10:0]prog_empty_thresh;
   input rst;
+  input [111:0]din;
   input wr_en;
+  input rd_en;
 
+  wire [0:0]SR;
   wire [111:0]din;
   wire [111:0]dout;
   wire empty;
   wire full;
   wire prog_empty;
+  wire [10:0]prog_empty_thresh;
   wire rd_clk;
   wire rd_en;
   wire rst;
   wire wr_clk;
   wire wr_en;
+  wire wr_rst_busy;
 
-  adc_fifo_fifo_generator_v13_2_5_builtin \gbi.bi 
+  adc_fifo_fifo_generator_ramfifo \grf.rf 
        (.din(din),
         .dout(dout),
         .empty(empty),
         .full(full),
+        .\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg (SR),
         .prog_empty(prog_empty),
+        .prog_empty_thresh(prog_empty_thresh),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
         .wr_clk(wr_clk),
-        .wr_en(wr_en));
+        .wr_en(wr_en),
+        .wr_rst_busy(wr_rst_busy));
 endmodule
 
 (* C_ADD_NGC_CONSTRAINT = "0" *) (* C_APPLICATION_TYPE_AXIS = "0" *) (* C_APPLICATION_TYPE_RACH = "0" *) 
@@ -1216,14 +5068,14 @@ endmodule
 (* C_AXI_DATA_WIDTH = "64" *) (* C_AXI_ID_WIDTH = "1" *) (* C_AXI_LEN_WIDTH = "8" *) 
 (* C_AXI_LOCK_WIDTH = "1" *) (* C_AXI_RUSER_WIDTH = "1" *) (* C_AXI_TYPE = "1" *) 
 (* C_AXI_WUSER_WIDTH = "1" *) (* C_COMMON_CLOCK = "0" *) (* C_COUNT_TYPE = "0" *) 
-(* C_DATA_COUNT_WIDTH = "9" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "112" *) 
+(* C_DATA_COUNT_WIDTH = "11" *) (* C_DEFAULT_VALUE = "BlankString" *) (* C_DIN_WIDTH = "112" *) 
 (* C_DIN_WIDTH_AXIS = "1" *) (* C_DIN_WIDTH_RACH = "32" *) (* C_DIN_WIDTH_RDCH = "64" *) 
 (* C_DIN_WIDTH_WACH = "1" *) (* C_DIN_WIDTH_WDCH = "64" *) (* C_DIN_WIDTH_WRCH = "2" *) 
 (* C_DOUT_RST_VAL = "0" *) (* C_DOUT_WIDTH = "112" *) (* C_ENABLE_RLOCS = "0" *) 
-(* C_ENABLE_RST_SYNC = "1" *) (* C_EN_SAFETY_CKT = "0" *) (* C_ERROR_INJECTION_TYPE = "0" *) 
+(* C_ENABLE_RST_SYNC = "1" *) (* C_EN_SAFETY_CKT = "1" *) (* C_ERROR_INJECTION_TYPE = "0" *) 
 (* C_ERROR_INJECTION_TYPE_AXIS = "0" *) (* C_ERROR_INJECTION_TYPE_RACH = "0" *) (* C_ERROR_INJECTION_TYPE_RDCH = "0" *) 
 (* C_ERROR_INJECTION_TYPE_WACH = "0" *) (* C_ERROR_INJECTION_TYPE_WDCH = "0" *) (* C_ERROR_INJECTION_TYPE_WRCH = "0" *) 
-(* C_FAMILY = "kintex7" *) (* C_FULL_FLAGS_RST_VAL = "0" *) (* C_HAS_ALMOST_EMPTY = "0" *) 
+(* C_FAMILY = "kintex7" *) (* C_FULL_FLAGS_RST_VAL = "1" *) (* C_HAS_ALMOST_EMPTY = "0" *) 
 (* C_HAS_ALMOST_FULL = "0" *) (* C_HAS_AXIS_TDATA = "1" *) (* C_HAS_AXIS_TDEST = "0" *) 
 (* C_HAS_AXIS_TID = "0" *) (* C_HAS_AXIS_TKEEP = "0" *) (* C_HAS_AXIS_TLAST = "0" *) 
 (* C_HAS_AXIS_TREADY = "1" *) (* C_HAS_AXIS_TSTRB = "0" *) (* C_HAS_AXIS_TUSER = "1" *) 
@@ -1239,39 +5091,39 @@ endmodule
 (* C_HAS_RD_RST = "0" *) (* C_HAS_RST = "1" *) (* C_HAS_SLAVE_CE = "0" *) 
 (* C_HAS_SRST = "0" *) (* C_HAS_UNDERFLOW = "0" *) (* C_HAS_VALID = "0" *) 
 (* C_HAS_WR_ACK = "0" *) (* C_HAS_WR_DATA_COUNT = "0" *) (* C_HAS_WR_RST = "0" *) 
-(* C_IMPLEMENTATION_TYPE = "6" *) (* C_IMPLEMENTATION_TYPE_AXIS = "1" *) (* C_IMPLEMENTATION_TYPE_RACH = "1" *) 
+(* C_IMPLEMENTATION_TYPE = "2" *) (* C_IMPLEMENTATION_TYPE_AXIS = "1" *) (* C_IMPLEMENTATION_TYPE_RACH = "1" *) 
 (* C_IMPLEMENTATION_TYPE_RDCH = "1" *) (* C_IMPLEMENTATION_TYPE_WACH = "1" *) (* C_IMPLEMENTATION_TYPE_WDCH = "1" *) 
 (* C_IMPLEMENTATION_TYPE_WRCH = "1" *) (* C_INIT_WR_PNTR_VAL = "0" *) (* C_INTERFACE_TYPE = "0" *) 
-(* C_MEMORY_TYPE = "4" *) (* C_MIF_FILE_NAME = "BlankString" *) (* C_MSGON_VAL = "1" *) 
+(* C_MEMORY_TYPE = "1" *) (* C_MIF_FILE_NAME = "BlankString" *) (* C_MSGON_VAL = "1" *) 
 (* C_OPTIMIZATION_MODE = "0" *) (* C_OVERFLOW_LOW = "0" *) (* C_POWER_SAVING_MODE = "0" *) 
-(* C_PRELOAD_LATENCY = "0" *) (* C_PRELOAD_REGS = "1" *) (* C_PRIM_FIFO_TYPE = "512x72" *) 
+(* C_PRELOAD_LATENCY = "0" *) (* C_PRELOAD_REGS = "1" *) (* C_PRIM_FIFO_TYPE = "2kx18" *) 
 (* C_PRIM_FIFO_TYPE_AXIS = "1kx18" *) (* C_PRIM_FIFO_TYPE_RACH = "512x36" *) (* C_PRIM_FIFO_TYPE_RDCH = "1kx36" *) 
 (* C_PRIM_FIFO_TYPE_WACH = "512x36" *) (* C_PRIM_FIFO_TYPE_WDCH = "1kx36" *) (* C_PRIM_FIFO_TYPE_WRCH = "512x36" *) 
 (* C_PROG_EMPTY_THRESH_ASSERT_VAL = "200" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_AXIS = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RACH = "1022" *) 
 (* C_PROG_EMPTY_THRESH_ASSERT_VAL_RDCH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WACH = "1022" *) (* C_PROG_EMPTY_THRESH_ASSERT_VAL_WDCH = "1022" *) 
-(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "201" *) (* C_PROG_EMPTY_TYPE = "1" *) 
+(* C_PROG_EMPTY_THRESH_ASSERT_VAL_WRCH = "1022" *) (* C_PROG_EMPTY_THRESH_NEGATE_VAL = "201" *) (* C_PROG_EMPTY_TYPE = "3" *) 
 (* C_PROG_EMPTY_TYPE_AXIS = "0" *) (* C_PROG_EMPTY_TYPE_RACH = "0" *) (* C_PROG_EMPTY_TYPE_RDCH = "0" *) 
 (* C_PROG_EMPTY_TYPE_WACH = "0" *) (* C_PROG_EMPTY_TYPE_WDCH = "0" *) (* C_PROG_EMPTY_TYPE_WRCH = "0" *) 
-(* C_PROG_FULL_THRESH_ASSERT_VAL = "503" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
+(* C_PROG_FULL_THRESH_ASSERT_VAL = "2047" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_AXIS = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_RACH = "1023" *) 
 (* C_PROG_FULL_THRESH_ASSERT_VAL_RDCH = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_WACH = "1023" *) (* C_PROG_FULL_THRESH_ASSERT_VAL_WDCH = "1023" *) 
-(* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) (* C_PROG_FULL_THRESH_NEGATE_VAL = "502" *) (* C_PROG_FULL_TYPE = "0" *) 
+(* C_PROG_FULL_THRESH_ASSERT_VAL_WRCH = "1023" *) (* C_PROG_FULL_THRESH_NEGATE_VAL = "2046" *) (* C_PROG_FULL_TYPE = "0" *) 
 (* C_PROG_FULL_TYPE_AXIS = "0" *) (* C_PROG_FULL_TYPE_RACH = "0" *) (* C_PROG_FULL_TYPE_RDCH = "0" *) 
 (* C_PROG_FULL_TYPE_WACH = "0" *) (* C_PROG_FULL_TYPE_WDCH = "0" *) (* C_PROG_FULL_TYPE_WRCH = "0" *) 
-(* C_RACH_TYPE = "0" *) (* C_RDCH_TYPE = "0" *) (* C_RD_DATA_COUNT_WIDTH = "9" *) 
-(* C_RD_DEPTH = "512" *) (* C_RD_FREQ = "250" *) (* C_RD_PNTR_WIDTH = "9" *) 
+(* C_RACH_TYPE = "0" *) (* C_RDCH_TYPE = "0" *) (* C_RD_DATA_COUNT_WIDTH = "11" *) 
+(* C_RD_DEPTH = "2048" *) (* C_RD_FREQ = "1" *) (* C_RD_PNTR_WIDTH = "11" *) 
 (* C_REG_SLICE_MODE_AXIS = "0" *) (* C_REG_SLICE_MODE_RACH = "0" *) (* C_REG_SLICE_MODE_RDCH = "0" *) 
 (* C_REG_SLICE_MODE_WACH = "0" *) (* C_REG_SLICE_MODE_WDCH = "0" *) (* C_REG_SLICE_MODE_WRCH = "0" *) 
 (* C_SELECT_XPM = "0" *) (* C_SYNCHRONIZER_STAGE = "2" *) (* C_UNDERFLOW_LOW = "0" *) 
 (* C_USE_COMMON_OVERFLOW = "0" *) (* C_USE_COMMON_UNDERFLOW = "0" *) (* C_USE_DEFAULT_SETTINGS = "0" *) 
-(* C_USE_DOUT_RST = "0" *) (* C_USE_ECC = "0" *) (* C_USE_ECC_AXIS = "0" *) 
+(* C_USE_DOUT_RST = "1" *) (* C_USE_ECC = "0" *) (* C_USE_ECC_AXIS = "0" *) 
 (* C_USE_ECC_RACH = "0" *) (* C_USE_ECC_RDCH = "0" *) (* C_USE_ECC_WACH = "0" *) 
 (* C_USE_ECC_WDCH = "0" *) (* C_USE_ECC_WRCH = "0" *) (* C_USE_EMBEDDED_REG = "0" *) 
 (* C_USE_FIFO16_FLAGS = "0" *) (* C_USE_FWFT_DATA_COUNT = "0" *) (* C_USE_PIPELINE_REG = "0" *) 
 (* C_VALID_LOW = "0" *) (* C_WACH_TYPE = "0" *) (* C_WDCH_TYPE = "0" *) 
-(* C_WRCH_TYPE = "0" *) (* C_WR_ACK_LOW = "0" *) (* C_WR_DATA_COUNT_WIDTH = "9" *) 
-(* C_WR_DEPTH = "512" *) (* C_WR_DEPTH_AXIS = "1024" *) (* C_WR_DEPTH_RACH = "16" *) 
+(* C_WRCH_TYPE = "0" *) (* C_WR_ACK_LOW = "0" *) (* C_WR_DATA_COUNT_WIDTH = "11" *) 
+(* C_WR_DEPTH = "2048" *) (* C_WR_DEPTH_AXIS = "1024" *) (* C_WR_DEPTH_RACH = "16" *) 
 (* C_WR_DEPTH_RDCH = "1024" *) (* C_WR_DEPTH_WACH = "16" *) (* C_WR_DEPTH_WDCH = "1024" *) 
-(* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "188" *) (* C_WR_PNTR_WIDTH = "9" *) 
+(* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "1" *) (* C_WR_PNTR_WIDTH = "11" *) 
 (* C_WR_PNTR_WIDTH_AXIS = "10" *) (* C_WR_PNTR_WIDTH_RACH = "4" *) (* C_WR_PNTR_WIDTH_RDCH = "10" *) 
 (* C_WR_PNTR_WIDTH_WACH = "4" *) (* C_WR_PNTR_WIDTH_WDCH = "10" *) (* C_WR_PNTR_WIDTH_WRCH = "4" *) 
 (* C_WR_RESPONSE_LATENCY = "1" *) (* ORIG_REF_NAME = "fifo_generator_v13_2_5" *) 
@@ -1519,12 +5371,12 @@ module adc_fifo_fifo_generator_v13_2_5
   input [111:0]din;
   input wr_en;
   input rd_en;
-  input [8:0]prog_empty_thresh;
-  input [8:0]prog_empty_thresh_assert;
-  input [8:0]prog_empty_thresh_negate;
-  input [8:0]prog_full_thresh;
-  input [8:0]prog_full_thresh_assert;
-  input [8:0]prog_full_thresh_negate;
+  input [10:0]prog_empty_thresh;
+  input [10:0]prog_empty_thresh_assert;
+  input [10:0]prog_empty_thresh_negate;
+  input [10:0]prog_full_thresh;
+  input [10:0]prog_full_thresh_assert;
+  input [10:0]prog_full_thresh_negate;
   input int_clk;
   input injectdbiterr;
   input injectsbiterr;
@@ -1538,9 +5390,9 @@ module adc_fifo_fifo_generator_v13_2_5
   output almost_empty;
   output valid;
   output underflow;
-  output [8:0]data_count;
-  output [8:0]rd_data_count;
-  output [8:0]wr_data_count;
+  output [10:0]data_count;
+  output [10:0]rd_data_count;
+  output [10:0]wr_data_count;
   output prog_full;
   output prog_empty;
   output sbiterr;
@@ -1746,11 +5598,14 @@ module adc_fifo_fifo_generator_v13_2_5
   wire empty;
   wire full;
   wire prog_empty;
+  wire [10:0]prog_empty_thresh;
   wire rd_clk;
   wire rd_en;
+  wire rd_rst_busy;
   wire rst;
   wire wr_clk;
   wire wr_en;
+  wire wr_rst_busy;
 
   assign almost_empty = \<const0> ;
   assign almost_full = \<const0> ;
@@ -1934,6 +5789,8 @@ module adc_fifo_fifo_generator_v13_2_5
   assign axis_wr_data_count[2] = \<const0> ;
   assign axis_wr_data_count[1] = \<const0> ;
   assign axis_wr_data_count[0] = \<const0> ;
+  assign data_count[10] = \<const0> ;
+  assign data_count[9] = \<const0> ;
   assign data_count[8] = \<const0> ;
   assign data_count[7] = \<const0> ;
   assign data_count[6] = \<const0> ;
@@ -2170,6 +6027,8 @@ module adc_fifo_fifo_generator_v13_2_5
   assign m_axis_tvalid = \<const0> ;
   assign overflow = \<const0> ;
   assign prog_full = \<const0> ;
+  assign rd_data_count[10] = \<const0> ;
+  assign rd_data_count[9] = \<const0> ;
   assign rd_data_count[8] = \<const0> ;
   assign rd_data_count[7] = \<const0> ;
   assign rd_data_count[6] = \<const0> ;
@@ -2179,7 +6038,6 @@ module adc_fifo_fifo_generator_v13_2_5
   assign rd_data_count[2] = \<const0> ;
   assign rd_data_count[1] = \<const0> ;
   assign rd_data_count[0] = \<const0> ;
-  assign rd_rst_busy = \<const1> ;
   assign s_axi_arready = \<const0> ;
   assign s_axi_awready = \<const0> ;
   assign s_axi_bid[0] = \<const0> ;
@@ -2263,6 +6121,8 @@ module adc_fifo_fifo_generator_v13_2_5
   assign underflow = \<const0> ;
   assign valid = \<const0> ;
   assign wr_ack = \<const0> ;
+  assign wr_data_count[10] = \<const0> ;
+  assign wr_data_count[9] = \<const0> ;
   assign wr_data_count[8] = \<const0> ;
   assign wr_data_count[7] = \<const0> ;
   assign wr_data_count[6] = \<const0> ;
@@ -2272,7 +6132,6 @@ module adc_fifo_fifo_generator_v13_2_5
   assign wr_data_count[2] = \<const0> ;
   assign wr_data_count[1] = \<const0> ;
   assign wr_data_count[0] = \<const0> ;
-  assign wr_rst_busy = \<const1> ;
   GND GND
        (.G(\<const0> ));
   VCC VCC
@@ -2282,357 +6141,3175 @@ module adc_fifo_fifo_generator_v13_2_5
         .dout(dout),
         .empty(empty),
         .full(full),
+        .\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg (rd_rst_busy),
         .prog_empty(prog_empty),
+        .prog_empty_thresh(prog_empty_thresh),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
         .wr_clk(wr_clk),
-        .wr_en(wr_en));
+        .wr_en(wr_en),
+        .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_v13_2_5_builtin" *) 
-module adc_fifo_fifo_generator_v13_2_5_builtin
-   (dout,
-    full,
-    prog_empty,
+(* ORIG_REF_NAME = "fifo_generator_v13_2_5_synth" *) 
+module adc_fifo_fifo_generator_v13_2_5_synth
+   (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ,
+    wr_rst_busy,
     empty,
-    wr_clk,
-    rd_en,
+    full,
+    dout,
+    prog_empty,
     rd_clk,
-    din,
+    wr_clk,
+    prog_empty_thresh,
     rst,
-    wr_en);
-  output [111:0]dout;
-  output full;
-  output prog_empty;
+    din,
+    wr_en,
+    rd_en);
+  output \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ;
+  output wr_rst_busy;
   output empty;
-  input wr_clk;
-  input rd_en;
+  output full;
+  output [111:0]dout;
+  output prog_empty;
   input rd_clk;
-  input [111:0]din;
+  input wr_clk;
+  input [10:0]prog_empty_thresh;
   input rst;
+  input [111:0]din;
   input wr_en;
+  input rd_en;
 
   wire [111:0]din;
   wire [111:0]dout;
   wire empty;
   wire full;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ;
   wire prog_empty;
+  wire [10:0]prog_empty_thresh;
   wire rd_clk;
   wire rd_en;
   wire rst;
   wire wr_clk;
   wire wr_en;
-  wire wr_rst_i;
+  wire wr_rst_busy;
 
-  adc_fifo_reset_builtin \g7ser_birst.rstbt 
-       (.RST(wr_rst_i),
-        .rd_clk(rd_clk),
-        .rst(rst),
-        .wr_clk(wr_clk));
-  adc_fifo_builtin_top_v6 \v7_bi_fifo.fblk 
-       (.RST(wr_rst_i),
+  adc_fifo_fifo_generator_top \gconvfifo.rf 
+       (.SR(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ),
         .din(din),
         .dout(dout),
         .empty(empty),
         .full(full),
         .prog_empty(prog_empty),
-        .rd_clk(rd_clk),
-        .rd_en(rd_en),
-        .wr_clk(wr_clk),
-        .wr_en(wr_en));
-endmodule
-
-(* ORIG_REF_NAME = "fifo_generator_v13_2_5_synth" *) 
-module adc_fifo_fifo_generator_v13_2_5_synth
-   (dout,
-    full,
-    prog_empty,
-    empty,
-    wr_clk,
-    rd_en,
-    rd_clk,
-    din,
-    rst,
-    wr_en);
-  output [111:0]dout;
-  output full;
-  output prog_empty;
-  output empty;
-  input wr_clk;
-  input rd_en;
-  input rd_clk;
-  input [111:0]din;
-  input rst;
-  input wr_en;
-
-  wire [111:0]din;
-  wire [111:0]dout;
-  wire empty;
-  wire full;
-  wire prog_empty;
-  wire rd_clk;
-  wire rd_en;
-  wire rst;
-  wire wr_clk;
-  wire wr_en;
-
-  adc_fifo_fifo_generator_top \gconvfifo.rf 
-       (.din(din),
-        .dout(dout),
-        .empty(empty),
-        .full(full),
-        .prog_empty(prog_empty),
+        .prog_empty_thresh(prog_empty_thresh),
         .rd_clk(rd_clk),
         .rd_en(rd_en),
         .rst(rst),
         .wr_clk(wr_clk),
-        .wr_en(wr_en));
+        .wr_en(wr_en),
+        .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "reset_builtin" *) 
-module adc_fifo_reset_builtin
-   (RST,
+(* ORIG_REF_NAME = "memory" *) 
+module adc_fifo_memory
+   (POR_B,
+    ENB_dly_D,
+    dout,
+    rd_clk,
     wr_clk,
-    rst,
-    rd_clk);
-  output RST;
+    ENB_I,
+    ram_rstram_b,
+    Q,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ,
+    din,
+    E,
+    SR,
+    out,
+    wr_en,
+    \goreg_bm.dout_i_reg[111]_0 );
+  output POR_B;
+  output ENB_dly_D;
+  output [111:0]dout;
+  input rd_clk;
   input wr_clk;
-  input rst;
+  input ENB_I;
+  input ram_rstram_b;
+  input [10:0]Q;
+  input [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  input [111:0]din;
+  input [0:0]E;
+  input [0:0]SR;
+  input out;
+  input wr_en;
+  input [0:0]\goreg_bm.dout_i_reg[111]_0 ;
+
+  wire [10:0]\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire POR_B;
+  wire [10:0]Q;
+  wire [0:0]SR;
+  wire [111:0]din;
+  wire [111:0]dout;
+  wire [111:0]doutb;
+  wire [0:0]\goreg_bm.dout_i_reg[111]_0 ;
+  wire out;
+  wire ram_rstram_b;
+  wire rd_clk;
+  wire wr_clk;
+  wire wr_en;
+
+  adc_fifo_blk_mem_gen_v8_4_4 \gbm.gbmg.gbmga.ngecc.bmg 
+       (.D(doutb),
+        .\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .E(E),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .POR_B(POR_B),
+        .Q(Q),
+        .SR(SR),
+        .din(din),
+        .out(out),
+        .ram_rstram_b(ram_rstram_b),
+        .rd_clk(rd_clk),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[0] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[0]),
+        .Q(dout[0]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[100] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[100]),
+        .Q(dout[100]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[101] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[101]),
+        .Q(dout[101]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[102] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[102]),
+        .Q(dout[102]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[103] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[103]),
+        .Q(dout[103]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[104] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[104]),
+        .Q(dout[104]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[105] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[105]),
+        .Q(dout[105]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[106] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[106]),
+        .Q(dout[106]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[107] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[107]),
+        .Q(dout[107]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[108] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[108]),
+        .Q(dout[108]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[109] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[109]),
+        .Q(dout[109]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[10] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[10]),
+        .Q(dout[10]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[110] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[110]),
+        .Q(dout[110]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[111] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[111]),
+        .Q(dout[111]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[11] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[11]),
+        .Q(dout[11]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[12] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[12]),
+        .Q(dout[12]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[13] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[13]),
+        .Q(dout[13]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[14] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[14]),
+        .Q(dout[14]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[15] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[15]),
+        .Q(dout[15]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[16] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[16]),
+        .Q(dout[16]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[17] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[17]),
+        .Q(dout[17]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[18] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[18]),
+        .Q(dout[18]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[19] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[19]),
+        .Q(dout[19]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[1] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[1]),
+        .Q(dout[1]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[20] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[20]),
+        .Q(dout[20]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[21] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[21]),
+        .Q(dout[21]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[22] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[22]),
+        .Q(dout[22]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[23] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[23]),
+        .Q(dout[23]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[24] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[24]),
+        .Q(dout[24]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[25] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[25]),
+        .Q(dout[25]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[26] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[26]),
+        .Q(dout[26]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[27] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[27]),
+        .Q(dout[27]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[28] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[28]),
+        .Q(dout[28]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[29] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[29]),
+        .Q(dout[29]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[2] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[2]),
+        .Q(dout[2]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[30] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[30]),
+        .Q(dout[30]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[31] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[31]),
+        .Q(dout[31]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[32] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[32]),
+        .Q(dout[32]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[33] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[33]),
+        .Q(dout[33]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[34] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[34]),
+        .Q(dout[34]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[35] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[35]),
+        .Q(dout[35]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[36] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[36]),
+        .Q(dout[36]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[37] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[37]),
+        .Q(dout[37]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[38] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[38]),
+        .Q(dout[38]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[39] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[39]),
+        .Q(dout[39]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[3] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[3]),
+        .Q(dout[3]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[40] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[40]),
+        .Q(dout[40]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[41] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[41]),
+        .Q(dout[41]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[42] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[42]),
+        .Q(dout[42]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[43] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[43]),
+        .Q(dout[43]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[44] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[44]),
+        .Q(dout[44]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[45] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[45]),
+        .Q(dout[45]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[46] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[46]),
+        .Q(dout[46]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[47] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[47]),
+        .Q(dout[47]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[48] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[48]),
+        .Q(dout[48]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[49] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[49]),
+        .Q(dout[49]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[4] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[4]),
+        .Q(dout[4]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[50] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[50]),
+        .Q(dout[50]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[51] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[51]),
+        .Q(dout[51]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[52] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[52]),
+        .Q(dout[52]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[53] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[53]),
+        .Q(dout[53]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[54] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[54]),
+        .Q(dout[54]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[55] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[55]),
+        .Q(dout[55]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[56] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[56]),
+        .Q(dout[56]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[57] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[57]),
+        .Q(dout[57]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[58] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[58]),
+        .Q(dout[58]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[59] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[59]),
+        .Q(dout[59]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[5] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[5]),
+        .Q(dout[5]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[60] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[60]),
+        .Q(dout[60]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[61] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[61]),
+        .Q(dout[61]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[62] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[62]),
+        .Q(dout[62]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[63] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[63]),
+        .Q(dout[63]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[64] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[64]),
+        .Q(dout[64]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[65] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[65]),
+        .Q(dout[65]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[66] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[66]),
+        .Q(dout[66]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[67] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[67]),
+        .Q(dout[67]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[68] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[68]),
+        .Q(dout[68]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[69] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[69]),
+        .Q(dout[69]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[6] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[6]),
+        .Q(dout[6]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[70] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[70]),
+        .Q(dout[70]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[71] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[71]),
+        .Q(dout[71]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[72] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[72]),
+        .Q(dout[72]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[73] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[73]),
+        .Q(dout[73]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[74] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[74]),
+        .Q(dout[74]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[75] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[75]),
+        .Q(dout[75]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[76] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[76]),
+        .Q(dout[76]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[77] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[77]),
+        .Q(dout[77]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[78] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[78]),
+        .Q(dout[78]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[79] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[79]),
+        .Q(dout[79]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[7] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[7]),
+        .Q(dout[7]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[80] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[80]),
+        .Q(dout[80]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[81] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[81]),
+        .Q(dout[81]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[82] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[82]),
+        .Q(dout[82]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[83] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[83]),
+        .Q(dout[83]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[84] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[84]),
+        .Q(dout[84]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[85] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[85]),
+        .Q(dout[85]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[86] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[86]),
+        .Q(dout[86]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[87] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[87]),
+        .Q(dout[87]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[88] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[88]),
+        .Q(dout[88]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[89] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[89]),
+        .Q(dout[89]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[8] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[8]),
+        .Q(dout[8]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[90] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[90]),
+        .Q(dout[90]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[91] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[91]),
+        .Q(dout[91]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[92] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[92]),
+        .Q(dout[92]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[93] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[93]),
+        .Q(dout[93]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[94] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[94]),
+        .Q(dout[94]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[95] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[95]),
+        .Q(dout[95]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[96] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[96]),
+        .Q(dout[96]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[97] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[97]),
+        .Q(dout[97]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[98] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[98]),
+        .Q(dout[98]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[99] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[99]),
+        .Q(dout[99]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \goreg_bm.dout_i_reg[9] 
+       (.C(rd_clk),
+        .CE(\goreg_bm.dout_i_reg[111]_0 ),
+        .D(doutb[9]),
+        .Q(dout[9]),
+        .R(SR));
+endmodule
+
+(* ORIG_REF_NAME = "rd_bin_cntr" *) 
+module adc_fifo_rd_bin_cntr
+   (S,
+    Q,
+    \gc0.count_d1_reg[7]_0 ,
+    \gc0.count_d1_reg[9]_0 ,
+    \gc0.count_reg[10]_0 ,
+    v1_reg,
+    v1_reg_0,
+    WR_PNTR_RD,
+    SR,
+    E,
+    rd_clk);
+  output [3:0]S;
+  output [10:0]Q;
+  output [3:0]\gc0.count_d1_reg[7]_0 ;
+  output [1:0]\gc0.count_d1_reg[9]_0 ;
+  output [0:0]\gc0.count_reg[10]_0 ;
+  output [4:0]v1_reg;
+  output [4:0]v1_reg_0;
+  input [9:0]WR_PNTR_RD;
+  input [0:0]SR;
+  input [0:0]E;
   input rd_clk;
 
-  wire RST;
-  (* async_reg = "true" *) (* msgon = "true" *) wire [5:0]power_on_rd_rst;
-  (* async_reg = "true" *) (* msgon = "true" *) wire [5:0]power_on_wr_rst;
+  wire [0:0]E;
+  wire [10:0]Q;
+  wire [3:0]S;
+  wire [0:0]SR;
+  wire [9:0]WR_PNTR_RD;
+  wire \gc0.count[10]_i_2_n_0 ;
+  wire [3:0]\gc0.count_d1_reg[7]_0 ;
+  wire [1:0]\gc0.count_d1_reg[9]_0 ;
+  wire [0:0]\gc0.count_reg[10]_0 ;
+  wire [10:0]plusOp__1;
   wire rd_clk;
-  (* async_reg = "true" *) (* msgon = "true" *) wire rd_rst_reg1;
-  (* async_reg = "true" *) (* msgon = "true" *) wire rd_rst_reg2;
-  wire rst;
-  wire \rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ;
-  wire \rsync.ric.wr_rst_fb_reg_n_0_[0] ;
-  wire \rsync.ric.wr_rst_reg_i_1_n_0 ;
-  wire wr_clk;
-  wire wr_rst_reg;
-  (* async_reg = "true" *) (* msgon = "true" *) wire wr_rst_reg1;
-  (* async_reg = "true" *) (* msgon = "true" *) wire wr_rst_reg2;
+  wire [9:0]rd_pntr_plus1;
+  wire [4:0]v1_reg;
+  wire [4:0]v1_reg_0;
 
+  LUT1 #(
+    .INIT(2'h1)) 
+    \gc0.count[0]_i_1 
+       (.I0(rd_pntr_plus1[0]),
+        .O(plusOp__1[0]));
+  LUT6 #(
+    .INIT(64'h7FFFFFFF80000000)) 
+    \gc0.count[10]_i_1 
+       (.I0(rd_pntr_plus1[8]),
+        .I1(rd_pntr_plus1[6]),
+        .I2(\gc0.count[10]_i_2_n_0 ),
+        .I3(rd_pntr_plus1[7]),
+        .I4(rd_pntr_plus1[9]),
+        .I5(\gc0.count_reg[10]_0 ),
+        .O(plusOp__1[10]));
+  LUT6 #(
+    .INIT(64'h8000000000000000)) 
+    \gc0.count[10]_i_2 
+       (.I0(rd_pntr_plus1[5]),
+        .I1(rd_pntr_plus1[3]),
+        .I2(rd_pntr_plus1[1]),
+        .I3(rd_pntr_plus1[0]),
+        .I4(rd_pntr_plus1[2]),
+        .I5(rd_pntr_plus1[4]),
+        .O(\gc0.count[10]_i_2_n_0 ));
+  (* SOFT_HLUTNM = "soft_lutpair14" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \gc0.count[1]_i_1 
+       (.I0(rd_pntr_plus1[0]),
+        .I1(rd_pntr_plus1[1]),
+        .O(plusOp__1[1]));
+  (* SOFT_HLUTNM = "soft_lutpair14" *) 
+  LUT3 #(
+    .INIT(8'h78)) 
+    \gc0.count[2]_i_1 
+       (.I0(rd_pntr_plus1[0]),
+        .I1(rd_pntr_plus1[1]),
+        .I2(rd_pntr_plus1[2]),
+        .O(plusOp__1[2]));
+  (* SOFT_HLUTNM = "soft_lutpair12" *) 
+  LUT4 #(
+    .INIT(16'h7F80)) 
+    \gc0.count[3]_i_1 
+       (.I0(rd_pntr_plus1[1]),
+        .I1(rd_pntr_plus1[0]),
+        .I2(rd_pntr_plus1[2]),
+        .I3(rd_pntr_plus1[3]),
+        .O(plusOp__1[3]));
+  (* SOFT_HLUTNM = "soft_lutpair12" *) 
+  LUT5 #(
+    .INIT(32'h7FFF8000)) 
+    \gc0.count[4]_i_1 
+       (.I0(rd_pntr_plus1[2]),
+        .I1(rd_pntr_plus1[0]),
+        .I2(rd_pntr_plus1[1]),
+        .I3(rd_pntr_plus1[3]),
+        .I4(rd_pntr_plus1[4]),
+        .O(plusOp__1[4]));
+  LUT6 #(
+    .INIT(64'h7FFFFFFF80000000)) 
+    \gc0.count[5]_i_1 
+       (.I0(rd_pntr_plus1[3]),
+        .I1(rd_pntr_plus1[1]),
+        .I2(rd_pntr_plus1[0]),
+        .I3(rd_pntr_plus1[2]),
+        .I4(rd_pntr_plus1[4]),
+        .I5(rd_pntr_plus1[5]),
+        .O(plusOp__1[5]));
+  (* SOFT_HLUTNM = "soft_lutpair13" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \gc0.count[6]_i_1 
+       (.I0(\gc0.count[10]_i_2_n_0 ),
+        .I1(rd_pntr_plus1[6]),
+        .O(plusOp__1[6]));
+  (* SOFT_HLUTNM = "soft_lutpair13" *) 
+  LUT3 #(
+    .INIT(8'h78)) 
+    \gc0.count[7]_i_1 
+       (.I0(\gc0.count[10]_i_2_n_0 ),
+        .I1(rd_pntr_plus1[6]),
+        .I2(rd_pntr_plus1[7]),
+        .O(plusOp__1[7]));
+  (* SOFT_HLUTNM = "soft_lutpair11" *) 
+  LUT4 #(
+    .INIT(16'h7F80)) 
+    \gc0.count[8]_i_1 
+       (.I0(rd_pntr_plus1[6]),
+        .I1(\gc0.count[10]_i_2_n_0 ),
+        .I2(rd_pntr_plus1[7]),
+        .I3(rd_pntr_plus1[8]),
+        .O(plusOp__1[8]));
+  (* SOFT_HLUTNM = "soft_lutpair11" *) 
+  LUT5 #(
+    .INIT(32'h7FFF8000)) 
+    \gc0.count[9]_i_1 
+       (.I0(rd_pntr_plus1[7]),
+        .I1(\gc0.count[10]_i_2_n_0 ),
+        .I2(rd_pntr_plus1[6]),
+        .I3(rd_pntr_plus1[8]),
+        .I4(rd_pntr_plus1[9]),
+        .O(plusOp__1[9]));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[0] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[0]),
+        .Q(Q[0]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[10] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(\gc0.count_reg[10]_0 ),
+        .Q(Q[10]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[1] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[1]),
+        .Q(Q[1]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[2] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[2]),
+        .Q(Q[2]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[3] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[3]),
+        .Q(Q[3]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[4] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[4]),
+        .Q(Q[4]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[5] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[5]),
+        .Q(Q[5]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[6] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[6]),
+        .Q(Q[6]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[7] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[7]),
+        .Q(Q[7]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[8] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[8]),
+        .Q(Q[8]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_d1_reg[9] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(rd_pntr_plus1[9]),
+        .Q(Q[9]),
+        .R(SR));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gc0.count_reg[0] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[0]),
+        .Q(rd_pntr_plus1[0]),
+        .S(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[10] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[10]),
+        .Q(\gc0.count_reg[10]_0 ),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[1] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[1]),
+        .Q(rd_pntr_plus1[1]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[2] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[2]),
+        .Q(rd_pntr_plus1[2]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[3] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[3]),
+        .Q(rd_pntr_plus1[3]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[4] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[4]),
+        .Q(rd_pntr_plus1[4]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[5] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[5]),
+        .Q(rd_pntr_plus1[5]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[6] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[6]),
+        .Q(rd_pntr_plus1[6]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[7] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[7]),
+        .Q(rd_pntr_plus1[7]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[8] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[8]),
+        .Q(rd_pntr_plus1[8]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gc0.count_reg[9] 
+       (.C(rd_clk),
+        .CE(E),
+        .D(plusOp__1[9]),
+        .Q(rd_pntr_plus1[9]),
+        .R(SR));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[0].gm1.m1_i_1 
+       (.I0(Q[0]),
+        .I1(WR_PNTR_RD[0]),
+        .I2(Q[1]),
+        .I3(WR_PNTR_RD[1]),
+        .O(v1_reg[0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[0].gm1.m1_i_1__0 
+       (.I0(rd_pntr_plus1[0]),
+        .I1(WR_PNTR_RD[0]),
+        .I2(rd_pntr_plus1[1]),
+        .I3(WR_PNTR_RD[1]),
+        .O(v1_reg_0[0]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[1].gms.ms_i_1 
+       (.I0(Q[2]),
+        .I1(WR_PNTR_RD[2]),
+        .I2(Q[3]),
+        .I3(WR_PNTR_RD[3]),
+        .O(v1_reg[1]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[1].gms.ms_i_1__0 
+       (.I0(rd_pntr_plus1[2]),
+        .I1(WR_PNTR_RD[2]),
+        .I2(rd_pntr_plus1[3]),
+        .I3(WR_PNTR_RD[3]),
+        .O(v1_reg_0[1]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[2].gms.ms_i_1 
+       (.I0(Q[4]),
+        .I1(WR_PNTR_RD[4]),
+        .I2(Q[5]),
+        .I3(WR_PNTR_RD[5]),
+        .O(v1_reg[2]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[2].gms.ms_i_1__0 
+       (.I0(rd_pntr_plus1[4]),
+        .I1(WR_PNTR_RD[4]),
+        .I2(rd_pntr_plus1[5]),
+        .I3(WR_PNTR_RD[5]),
+        .O(v1_reg_0[2]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[3].gms.ms_i_1 
+       (.I0(Q[6]),
+        .I1(WR_PNTR_RD[6]),
+        .I2(Q[7]),
+        .I3(WR_PNTR_RD[7]),
+        .O(v1_reg[3]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[3].gms.ms_i_1__0 
+       (.I0(rd_pntr_plus1[6]),
+        .I1(WR_PNTR_RD[6]),
+        .I2(rd_pntr_plus1[7]),
+        .I3(WR_PNTR_RD[7]),
+        .O(v1_reg_0[3]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[4].gms.ms_i_1 
+       (.I0(Q[8]),
+        .I1(WR_PNTR_RD[8]),
+        .I2(Q[9]),
+        .I3(WR_PNTR_RD[9]),
+        .O(v1_reg[4]));
+  LUT4 #(
+    .INIT(16'h9009)) 
+    \gmux.gm[4].gms.ms_i_1__0 
+       (.I0(rd_pntr_plus1[8]),
+        .I1(WR_PNTR_RD[8]),
+        .I2(rd_pntr_plus1[9]),
+        .I3(WR_PNTR_RD[9]),
+        .O(v1_reg_0[4]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__0_i_1
+       (.I0(Q[7]),
+        .I1(WR_PNTR_RD[7]),
+        .O(\gc0.count_d1_reg[7]_0 [3]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__0_i_2
+       (.I0(Q[6]),
+        .I1(WR_PNTR_RD[6]),
+        .O(\gc0.count_d1_reg[7]_0 [2]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__0_i_3
+       (.I0(Q[5]),
+        .I1(WR_PNTR_RD[5]),
+        .O(\gc0.count_d1_reg[7]_0 [1]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__0_i_4
+       (.I0(Q[4]),
+        .I1(WR_PNTR_RD[4]),
+        .O(\gc0.count_d1_reg[7]_0 [0]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__1_i_2
+       (.I0(Q[9]),
+        .I1(WR_PNTR_RD[9]),
+        .O(\gc0.count_d1_reg[9]_0 [1]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry__1_i_3
+       (.I0(Q[8]),
+        .I1(WR_PNTR_RD[8]),
+        .O(\gc0.count_d1_reg[9]_0 [0]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry_i_2
+       (.I0(Q[3]),
+        .I1(WR_PNTR_RD[3]),
+        .O(S[3]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry_i_3
+       (.I0(Q[2]),
+        .I1(WR_PNTR_RD[2]),
+        .O(S[2]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry_i_4
+       (.I0(Q[1]),
+        .I1(WR_PNTR_RD[1]),
+        .O(S[1]));
+  LUT2 #(
+    .INIT(4'h9)) 
+    plusOp_carry_i_5
+       (.I0(Q[0]),
+        .I1(WR_PNTR_RD[0]),
+        .O(S[0]));
+endmodule
+
+(* ORIG_REF_NAME = "rd_fwft" *) 
+module adc_fifo_rd_fwft
+   (out,
+    empty,
+    ENB_I,
+    p_0_out,
+    E,
+    ram_empty_fb_i_reg,
+    SR,
+    rd_clk,
+    ENB_dly_D,
+    rd_en,
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram );
+  output [1:0]out;
+  output empty;
+  output ENB_I;
+  output p_0_out;
+  output [0:0]E;
+  output [0:0]ram_empty_fb_i_reg;
+  input [0:0]SR;
+  input rd_clk;
+  input ENB_dly_D;
+  input rd_en;
+  input \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+
+  wire \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ;
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire [0:0]SR;
+  (* DONT_TOUCH *) wire aempty_fwft_fb_i;
+  (* DONT_TOUCH *) wire aempty_fwft_i;
+  wire aempty_fwft_i0__1;
+  (* DONT_TOUCH *) wire [1:0]curr_fwft_state;
+  (* DONT_TOUCH *) wire empty_fwft_fb_i;
+  (* DONT_TOUCH *) wire empty_fwft_fb_o_i;
+  wire empty_fwft_fb_o_i_reg0;
+  (* DONT_TOUCH *) wire empty_fwft_i;
+  wire empty_fwft_i0__1;
+  wire [1:0]next_fwft_state;
+  wire p_0_out;
+  wire [0:0]ram_empty_fb_i_reg;
+  wire rd_clk;
+  wire rd_en;
+  (* DONT_TOUCH *) wire user_valid;
+
+  assign empty = empty_fwft_i;
+  assign out[1:0] = curr_fwft_state;
+  LUT6 #(
+    .INIT(64'hEEEEEEEEFFFFEFFF)) 
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_i_2 
+       (.I0(ENB_dly_D),
+        .I1(SR),
+        .I2(curr_fwft_state[0]),
+        .I3(curr_fwft_state[1]),
+        .I4(rd_en),
+        .I5(\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .O(ENB_I));
+  LUT5 #(
+    .INIT(32'hFFCB8000)) 
+    aempty_fwft_fb_i_i_1
+       (.I0(rd_en),
+        .I1(curr_fwft_state[0]),
+        .I2(curr_fwft_state[1]),
+        .I3(\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .I4(aempty_fwft_fb_i),
+        .O(aempty_fwft_i0__1));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    aempty_fwft_fb_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(aempty_fwft_i0__1),
+        .Q(aempty_fwft_fb_i),
+        .S(SR));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    aempty_fwft_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(aempty_fwft_i0__1),
+        .Q(aempty_fwft_i),
+        .S(SR));
+  LUT4 #(
+    .INIT(16'hF320)) 
+    empty_fwft_fb_i_i_1
+       (.I0(rd_en),
+        .I1(curr_fwft_state[1]),
+        .I2(curr_fwft_state[0]),
+        .I3(empty_fwft_fb_i),
+        .O(empty_fwft_i0__1));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    empty_fwft_fb_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(empty_fwft_i0__1),
+        .Q(empty_fwft_fb_i),
+        .S(SR));
+  LUT4 #(
+    .INIT(16'hF320)) 
+    empty_fwft_fb_o_i_i_1
+       (.I0(rd_en),
+        .I1(curr_fwft_state[1]),
+        .I2(curr_fwft_state[0]),
+        .I3(empty_fwft_fb_o_i),
+        .O(empty_fwft_fb_o_i_reg0));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    empty_fwft_fb_o_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(empty_fwft_fb_o_i_reg0),
+        .Q(empty_fwft_fb_o_i),
+        .S(SR));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    empty_fwft_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(empty_fwft_i0__1),
+        .Q(empty_fwft_i),
+        .S(SR));
+  LUT4 #(
+    .INIT(16'h4555)) 
+    \gc0.count_d1[10]_i_1 
+       (.I0(\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .I1(rd_en),
+        .I2(curr_fwft_state[1]),
+        .I3(curr_fwft_state[0]),
+        .O(ram_empty_fb_i_reg));
+  LUT3 #(
+    .INIT(8'hA2)) 
+    \goreg_bm.dout_i[111]_i_1 
+       (.I0(curr_fwft_state[1]),
+        .I1(curr_fwft_state[0]),
+        .I2(rd_en),
+        .O(E));
+  LUT3 #(
+    .INIT(8'hBA)) 
+    \gpregsm1.curr_fwft_state[0]_i_1 
+       (.I0(curr_fwft_state[1]),
+        .I1(rd_en),
+        .I2(curr_fwft_state[0]),
+        .O(next_fwft_state[0]));
+  LUT4 #(
+    .INIT(16'h20FF)) 
+    \gpregsm1.curr_fwft_state[1]_i_1 
+       (.I0(curr_fwft_state[1]),
+        .I1(rd_en),
+        .I2(curr_fwft_state[0]),
+        .I3(\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .O(next_fwft_state[1]));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDRE #(
+    .INIT(1'b0)) 
+    \gpregsm1.curr_fwft_state_reg[0] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(next_fwft_state[0]),
+        .Q(curr_fwft_state[0]),
+        .R(SR));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDRE #(
+    .INIT(1'b0)) 
+    \gpregsm1.curr_fwft_state_reg[1] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(next_fwft_state[1]),
+        .Q(curr_fwft_state[1]),
+        .R(SR));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDRE #(
+    .INIT(1'b0)) 
+    \gpregsm1.user_valid_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(next_fwft_state[0]),
+        .Q(user_valid),
+        .R(SR));
+  LUT4 #(
+    .INIT(16'hFF08)) 
+    plusOp_carry_i_1
+       (.I0(curr_fwft_state[0]),
+        .I1(curr_fwft_state[1]),
+        .I2(rd_en),
+        .I3(\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram ),
+        .O(p_0_out));
+endmodule
+
+(* ORIG_REF_NAME = "rd_logic" *) 
+module adc_fifo_rd_logic
+   (empty,
+    prog_empty,
+    Q,
+    ENB_I,
+    \gc0.count_reg[10] ,
+    E,
+    ram_empty_fb_i_reg,
+    ram_empty_fb_i_reg_0,
+    SR,
+    rd_clk,
+    WR_PNTR_RD,
+    S,
+    prog_empty_thresh,
+    ENB_dly_D,
+    rd_en);
+  output empty;
+  output prog_empty;
+  output [10:0]Q;
+  output ENB_I;
+  output [0:0]\gc0.count_reg[10] ;
+  output [0:0]E;
+  input [0:0]ram_empty_fb_i_reg;
+  input [0:0]ram_empty_fb_i_reg_0;
+  input [0:0]SR;
+  input rd_clk;
+  input [9:0]WR_PNTR_RD;
+  input [0:0]S;
+  input [10:0]prog_empty_thresh;
+  input ENB_dly_D;
+  input rd_en;
+
+  wire [0:0]E;
+  wire ENB_I;
+  wire ENB_dly_D;
+  wire [10:0]Q;
+  wire [0:0]S;
+  wire [0:0]SR;
+  wire [9:0]WR_PNTR_RD;
+  wire [4:0]\c0/v1_reg ;
+  wire [4:0]\c1/v1_reg ;
+  wire empty;
+  wire empty_fb_i;
+  wire [0:0]\gc0.count_reg[10] ;
+  wire \gr1.gr1_int.rfwft_n_0 ;
+  wire [0:0]p_0_in;
+  wire p_0_out;
+  wire prog_empty;
+  wire [10:0]prog_empty_thresh;
+  wire [0:0]ram_empty_fb_i_reg;
+  wire [0:0]ram_empty_fb_i_reg_0;
+  wire ram_rd_en;
+  wire rd_clk;
+  wire rd_en;
+  wire rpntr_n_0;
+  wire rpntr_n_1;
+  wire rpntr_n_15;
+  wire rpntr_n_16;
+  wire rpntr_n_17;
+  wire rpntr_n_18;
+  wire rpntr_n_19;
+  wire rpntr_n_2;
+  wire rpntr_n_20;
+  wire rpntr_n_3;
+
+  adc_fifo_rd_fwft \gr1.gr1_int.rfwft 
+       (.\DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram (empty_fb_i),
+        .E(E),
+        .ENB_I(ENB_I),
+        .ENB_dly_D(ENB_dly_D),
+        .SR(SR),
+        .empty(empty),
+        .out({\gr1.gr1_int.rfwft_n_0 ,p_0_in}),
+        .p_0_out(p_0_out),
+        .ram_empty_fb_i_reg(ram_rd_en),
+        .rd_clk(rd_clk),
+        .rd_en(rd_en));
+  adc_fifo_rd_pe_as \gras.gpe.rdpe 
+       (.S({rpntr_n_0,rpntr_n_1,rpntr_n_2,rpntr_n_3}),
+        .SR(SR),
+        .WR_PNTR_RD(WR_PNTR_RD),
+        .\gdiff.diff_pntr_pad_reg[11]_0 ({S,rpntr_n_19,rpntr_n_20}),
+        .\gdiff.diff_pntr_pad_reg[8]_0 ({rpntr_n_15,rpntr_n_16,rpntr_n_17,rpntr_n_18}),
+        .out(empty_fb_i),
+        .p_0_out(p_0_out),
+        .prog_empty(prog_empty),
+        .prog_empty_thresh(prog_empty_thresh),
+        .rd_clk(rd_clk));
+  adc_fifo_rd_status_flags_as \gras.rsts 
+       (.SR(SR),
+        .out(empty_fb_i),
+        .ram_empty_fb_i_reg_0(ram_empty_fb_i_reg),
+        .ram_empty_fb_i_reg_1(ram_empty_fb_i_reg_0),
+        .ram_empty_fb_i_reg_2({\gr1.gr1_int.rfwft_n_0 ,p_0_in}),
+        .rd_clk(rd_clk),
+        .rd_en(rd_en),
+        .v1_reg(\c0/v1_reg ),
+        .v1_reg_0(\c1/v1_reg ));
+  adc_fifo_rd_bin_cntr rpntr
+       (.E(ram_rd_en),
+        .Q(Q),
+        .S({rpntr_n_0,rpntr_n_1,rpntr_n_2,rpntr_n_3}),
+        .SR(SR),
+        .WR_PNTR_RD(WR_PNTR_RD),
+        .\gc0.count_d1_reg[7]_0 ({rpntr_n_15,rpntr_n_16,rpntr_n_17,rpntr_n_18}),
+        .\gc0.count_d1_reg[9]_0 ({rpntr_n_19,rpntr_n_20}),
+        .\gc0.count_reg[10]_0 (\gc0.count_reg[10] ),
+        .rd_clk(rd_clk),
+        .v1_reg(\c0/v1_reg ),
+        .v1_reg_0(\c1/v1_reg ));
+endmodule
+
+(* ORIG_REF_NAME = "rd_pe_as" *) 
+module adc_fifo_rd_pe_as
+   (prog_empty,
+    p_0_out,
+    WR_PNTR_RD,
+    S,
+    \gdiff.diff_pntr_pad_reg[8]_0 ,
+    \gdiff.diff_pntr_pad_reg[11]_0 ,
+    SR,
+    rd_clk,
+    prog_empty_thresh,
+    out);
+  output prog_empty;
+  input p_0_out;
+  input [9:0]WR_PNTR_RD;
+  input [3:0]S;
+  input [3:0]\gdiff.diff_pntr_pad_reg[8]_0 ;
+  input [2:0]\gdiff.diff_pntr_pad_reg[11]_0 ;
+  input [0:0]SR;
+  input rd_clk;
+  input [10:0]prog_empty_thresh;
+  input out;
+
+  wire [3:0]S;
+  wire [0:0]SR;
+  wire [9:0]WR_PNTR_RD;
+  wire [10:0]diff_pntr;
+  wire [2:0]\gdiff.diff_pntr_pad_reg[11]_0 ;
+  wire [3:0]\gdiff.diff_pntr_pad_reg[8]_0 ;
+  wire \gpe3.gpe3b.prog_empty_i_i_1_n_0 ;
+  wire leqOp;
+  wire leqOp_carry__0_i_1_n_0;
+  wire leqOp_carry__0_i_2_n_0;
+  wire leqOp_carry__0_i_3_n_0;
+  wire leqOp_carry__0_i_4_n_0;
+  wire leqOp_carry__0_i_5_n_0;
+  wire leqOp_carry__0_n_3;
+  wire leqOp_carry_i_10_n_0;
+  wire leqOp_carry_i_1_n_0;
+  wire leqOp_carry_i_2_n_0;
+  wire leqOp_carry_i_3_n_0;
+  wire leqOp_carry_i_4_n_0;
+  wire leqOp_carry_i_5_n_0;
+  wire leqOp_carry_i_6_n_0;
+  wire leqOp_carry_i_7_n_0;
+  wire leqOp_carry_i_8_n_0;
+  wire leqOp_carry_i_9_n_0;
+  wire leqOp_carry_n_0;
+  wire leqOp_carry_n_1;
+  wire leqOp_carry_n_2;
+  wire leqOp_carry_n_3;
+  wire out;
+  wire p_0_out;
+  wire [11:1]plusOp;
+  wire plusOp_carry__0_n_0;
+  wire plusOp_carry__0_n_1;
+  wire plusOp_carry__0_n_2;
+  wire plusOp_carry__0_n_3;
+  wire plusOp_carry__1_n_2;
+  wire plusOp_carry__1_n_3;
+  wire plusOp_carry_n_0;
+  wire plusOp_carry_n_1;
+  wire plusOp_carry_n_2;
+  wire plusOp_carry_n_3;
+  wire prog_empty;
+  wire [10:0]prog_empty_thresh;
+  wire rd_clk;
+  wire [3:0]NLW_leqOp_carry_O_UNCONNECTED;
+  wire [3:2]NLW_leqOp_carry__0_CO_UNCONNECTED;
+  wire [3:0]NLW_leqOp_carry__0_O_UNCONNECTED;
+  wire [3:2]NLW_plusOp_carry__1_CO_UNCONNECTED;
+  wire [3:3]NLW_plusOp_carry__1_O_UNCONNECTED;
+
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[10] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[10]),
+        .Q(diff_pntr[9]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[11] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[11]),
+        .Q(diff_pntr[10]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[1] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[1]),
+        .Q(diff_pntr[0]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[2] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[2]),
+        .Q(diff_pntr[1]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[3] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[3]),
+        .Q(diff_pntr[2]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[4] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[4]),
+        .Q(diff_pntr[3]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[5] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[5]),
+        .Q(diff_pntr[4]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[6] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[6]),
+        .Q(diff_pntr[5]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[7] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[7]),
+        .Q(diff_pntr[6]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[8] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[8]),
+        .Q(diff_pntr[7]),
+        .R(SR));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gdiff.diff_pntr_pad_reg[9] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(plusOp[9]),
+        .Q(diff_pntr[8]),
+        .R(SR));
+  LUT3 #(
+    .INIT(8'hB8)) 
+    \gpe3.gpe3b.prog_empty_i_i_1 
+       (.I0(prog_empty),
+        .I1(out),
+        .I2(leqOp),
+        .O(\gpe3.gpe3b.prog_empty_i_i_1_n_0 ));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gpe3.gpe3b.prog_empty_i_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(\gpe3.gpe3b.prog_empty_i_i_1_n_0 ),
+        .Q(prog_empty),
+        .S(SR));
+  CARRY4 leqOp_carry
+       (.CI(1'b0),
+        .CO({leqOp_carry_n_0,leqOp_carry_n_1,leqOp_carry_n_2,leqOp_carry_n_3}),
+        .CYINIT(1'b1),
+        .DI({leqOp_carry_i_1_n_0,leqOp_carry_i_2_n_0,leqOp_carry_i_3_n_0,leqOp_carry_i_4_n_0}),
+        .O(NLW_leqOp_carry_O_UNCONNECTED[3:0]),
+        .S({leqOp_carry_i_5_n_0,leqOp_carry_i_6_n_0,leqOp_carry_i_7_n_0,leqOp_carry_i_8_n_0}));
+  CARRY4 leqOp_carry__0
+       (.CI(leqOp_carry_n_0),
+        .CO({NLW_leqOp_carry__0_CO_UNCONNECTED[3:2],leqOp,leqOp_carry__0_n_3}),
+        .CYINIT(1'b0),
+        .DI({1'b0,1'b0,leqOp_carry__0_i_1_n_0,leqOp_carry__0_i_2_n_0}),
+        .O(NLW_leqOp_carry__0_O_UNCONNECTED[3:0]),
+        .S({1'b0,1'b0,leqOp_carry__0_i_3_n_0,leqOp_carry__0_i_4_n_0}));
+  LUT6 #(
+    .INIT(64'h4444444444444441)) 
+    leqOp_carry__0_i_1
+       (.I0(diff_pntr[10]),
+        .I1(prog_empty_thresh[10]),
+        .I2(prog_empty_thresh[8]),
+        .I3(leqOp_carry__0_i_5_n_0),
+        .I4(prog_empty_thresh[7]),
+        .I5(prog_empty_thresh[9]),
+        .O(leqOp_carry__0_i_1_n_0));
+  LUT6 #(
+    .INIT(64'h44400001FFFD4443)) 
+    leqOp_carry__0_i_2
+       (.I0(diff_pntr[8]),
+        .I1(prog_empty_thresh[8]),
+        .I2(leqOp_carry__0_i_5_n_0),
+        .I3(prog_empty_thresh[7]),
+        .I4(prog_empty_thresh[9]),
+        .I5(diff_pntr[9]),
+        .O(leqOp_carry__0_i_2_n_0));
+  LUT6 #(
+    .INIT(64'h9999999999999996)) 
+    leqOp_carry__0_i_3
+       (.I0(diff_pntr[10]),
+        .I1(prog_empty_thresh[10]),
+        .I2(prog_empty_thresh[8]),
+        .I3(leqOp_carry__0_i_5_n_0),
+        .I4(prog_empty_thresh[7]),
+        .I5(prog_empty_thresh[9]),
+        .O(leqOp_carry__0_i_3_n_0));
+  LUT6 #(
+    .INIT(64'h9994000200029994)) 
+    leqOp_carry__0_i_4
+       (.I0(diff_pntr[8]),
+        .I1(prog_empty_thresh[8]),
+        .I2(leqOp_carry__0_i_5_n_0),
+        .I3(prog_empty_thresh[7]),
+        .I4(prog_empty_thresh[9]),
+        .I5(diff_pntr[9]),
+        .O(leqOp_carry__0_i_4_n_0));
+  LUT6 #(
+    .INIT(64'hFFFFFFFFFFFFFFFE)) 
+    leqOp_carry__0_i_5
+       (.I0(prog_empty_thresh[5]),
+        .I1(prog_empty_thresh[3]),
+        .I2(prog_empty_thresh[1]),
+        .I3(prog_empty_thresh[2]),
+        .I4(prog_empty_thresh[4]),
+        .I5(prog_empty_thresh[6]),
+        .O(leqOp_carry__0_i_5_n_0));
+  LUT5 #(
+    .INIT(32'h4001FD43)) 
+    leqOp_carry_i_1
+       (.I0(diff_pntr[6]),
+        .I1(prog_empty_thresh[6]),
+        .I2(leqOp_carry_i_9_n_0),
+        .I3(prog_empty_thresh[7]),
+        .I4(diff_pntr[7]),
+        .O(leqOp_carry_i_1_n_0));
+  (* SOFT_HLUTNM = "soft_lutpair10" *) 
+  LUT3 #(
+    .INIT(8'hFE)) 
+    leqOp_carry_i_10
+       (.I0(prog_empty_thresh[2]),
+        .I1(prog_empty_thresh[1]),
+        .I2(prog_empty_thresh[3]),
+        .O(leqOp_carry_i_10_n_0));
+  LUT5 #(
+    .INIT(32'h4001FD43)) 
+    leqOp_carry_i_2
+       (.I0(diff_pntr[4]),
+        .I1(prog_empty_thresh[4]),
+        .I2(leqOp_carry_i_10_n_0),
+        .I3(prog_empty_thresh[5]),
+        .I4(diff_pntr[5]),
+        .O(leqOp_carry_i_2_n_0));
+  LUT5 #(
+    .INIT(32'h4001FD43)) 
+    leqOp_carry_i_3
+       (.I0(diff_pntr[2]),
+        .I1(prog_empty_thresh[2]),
+        .I2(prog_empty_thresh[1]),
+        .I3(prog_empty_thresh[3]),
+        .I4(diff_pntr[3]),
+        .O(leqOp_carry_i_3_n_0));
+  LUT4 #(
+    .INIT(16'h022F)) 
+    leqOp_carry_i_4
+       (.I0(prog_empty_thresh[0]),
+        .I1(diff_pntr[0]),
+        .I2(prog_empty_thresh[1]),
+        .I3(diff_pntr[1]),
+        .O(leqOp_carry_i_4_n_0));
+  LUT5 #(
+    .INIT(32'h94020294)) 
+    leqOp_carry_i_5
+       (.I0(diff_pntr[6]),
+        .I1(prog_empty_thresh[6]),
+        .I2(leqOp_carry_i_9_n_0),
+        .I3(prog_empty_thresh[7]),
+        .I4(diff_pntr[7]),
+        .O(leqOp_carry_i_5_n_0));
+  LUT5 #(
+    .INIT(32'h94020294)) 
+    leqOp_carry_i_6
+       (.I0(diff_pntr[4]),
+        .I1(prog_empty_thresh[4]),
+        .I2(leqOp_carry_i_10_n_0),
+        .I3(prog_empty_thresh[5]),
+        .I4(diff_pntr[5]),
+        .O(leqOp_carry_i_6_n_0));
+  LUT5 #(
+    .INIT(32'h94020294)) 
+    leqOp_carry_i_7
+       (.I0(diff_pntr[2]),
+        .I1(prog_empty_thresh[2]),
+        .I2(prog_empty_thresh[1]),
+        .I3(prog_empty_thresh[3]),
+        .I4(diff_pntr[3]),
+        .O(leqOp_carry_i_7_n_0));
+  LUT4 #(
+    .INIT(16'h0990)) 
+    leqOp_carry_i_8
+       (.I0(prog_empty_thresh[0]),
+        .I1(diff_pntr[0]),
+        .I2(prog_empty_thresh[1]),
+        .I3(diff_pntr[1]),
+        .O(leqOp_carry_i_8_n_0));
+  (* SOFT_HLUTNM = "soft_lutpair10" *) 
+  LUT5 #(
+    .INIT(32'hFFFFFFFE)) 
+    leqOp_carry_i_9
+       (.I0(prog_empty_thresh[4]),
+        .I1(prog_empty_thresh[2]),
+        .I2(prog_empty_thresh[1]),
+        .I3(prog_empty_thresh[3]),
+        .I4(prog_empty_thresh[5]),
+        .O(leqOp_carry_i_9_n_0));
+  CARRY4 plusOp_carry
+       (.CI(1'b0),
+        .CO({plusOp_carry_n_0,plusOp_carry_n_1,plusOp_carry_n_2,plusOp_carry_n_3}),
+        .CYINIT(p_0_out),
+        .DI(WR_PNTR_RD[3:0]),
+        .O(plusOp[4:1]),
+        .S(S));
+  CARRY4 plusOp_carry__0
+       (.CI(plusOp_carry_n_0),
+        .CO({plusOp_carry__0_n_0,plusOp_carry__0_n_1,plusOp_carry__0_n_2,plusOp_carry__0_n_3}),
+        .CYINIT(1'b0),
+        .DI(WR_PNTR_RD[7:4]),
+        .O(plusOp[8:5]),
+        .S(\gdiff.diff_pntr_pad_reg[8]_0 ));
+  CARRY4 plusOp_carry__1
+       (.CI(plusOp_carry__0_n_0),
+        .CO({NLW_plusOp_carry__1_CO_UNCONNECTED[3:2],plusOp_carry__1_n_2,plusOp_carry__1_n_3}),
+        .CYINIT(1'b0),
+        .DI({1'b0,1'b0,WR_PNTR_RD[9:8]}),
+        .O({NLW_plusOp_carry__1_O_UNCONNECTED[3],plusOp[11:9]}),
+        .S({1'b0,\gdiff.diff_pntr_pad_reg[11]_0 }));
+endmodule
+
+(* ORIG_REF_NAME = "rd_status_flags_as" *) 
+module adc_fifo_rd_status_flags_as
+   (out,
+    v1_reg,
+    ram_empty_fb_i_reg_0,
+    v1_reg_0,
+    ram_empty_fb_i_reg_1,
+    SR,
+    rd_clk,
+    rd_en,
+    ram_empty_fb_i_reg_2);
+  output out;
+  input [4:0]v1_reg;
+  input [0:0]ram_empty_fb_i_reg_0;
+  input [4:0]v1_reg_0;
+  input [0:0]ram_empty_fb_i_reg_1;
+  input [0:0]SR;
+  input rd_clk;
+  input rd_en;
+  input [1:0]ram_empty_fb_i_reg_2;
+
+  wire [0:0]SR;
+  wire c0_n_0;
+  wire comp1;
+  (* DONT_TOUCH *) wire ram_empty_fb_i;
+  wire [0:0]ram_empty_fb_i_reg_0;
+  wire [0:0]ram_empty_fb_i_reg_1;
+  wire [1:0]ram_empty_fb_i_reg_2;
+  (* DONT_TOUCH *) wire ram_empty_i;
+  wire rd_clk;
+  wire rd_en;
+  wire [4:0]v1_reg;
+  wire [4:0]v1_reg_0;
+
+  assign out = ram_empty_fb_i;
+  adc_fifo_compare_1 c0
+       (.comp1(comp1),
+        .out(ram_empty_fb_i),
+        .ram_empty_fb_i_reg(c0_n_0),
+        .ram_empty_fb_i_reg_0(ram_empty_fb_i_reg_0),
+        .ram_empty_fb_i_reg_1(ram_empty_fb_i_reg_2),
+        .rd_en(rd_en),
+        .v1_reg(v1_reg));
+  adc_fifo_compare_2 c1
+       (.comp1(comp1),
+        .ram_empty_fb_i_reg(ram_empty_fb_i_reg_1),
+        .v1_reg_0(v1_reg_0));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    ram_empty_fb_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(c0_n_0),
+        .Q(ram_empty_fb_i),
+        .S(SR));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    ram_empty_i_reg
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(c0_n_0),
+        .Q(ram_empty_i),
+        .S(SR));
+endmodule
+
+(* ORIG_REF_NAME = "reset_blk_ramfifo" *) 
+module adc_fifo_reset_blk_ramfifo
+   (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ,
+    SR,
+    wr_rst_busy,
+    out,
+    ram_rstram_b,
+    rst,
+    wr_clk,
+    rd_clk,
+    POR_B);
+  output \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ;
+  output [0:0]SR;
+  output wr_rst_busy;
+  output out;
+  output ram_rstram_b;
+  input rst;
+  input wr_clk;
+  input rd_clk;
+  input POR_B;
+
+  wire POR_B;
+  wire [0:0]SR;
+  wire arst_sync_rd_rst;
+  wire dest_out;
+  wire dest_rst;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_i_1_n_0 ;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_i_1_n_0 ;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ;
+  wire \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_busy_i_i_1_n_0 ;
+  wire ram_rstram_b;
+  wire rd_clk;
+  (* DONT_TOUCH *) wire [2:0]rd_rst_reg;
+  wire [3:0]rd_rst_wr_ext;
+  wire rst;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d1;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d2;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d3;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d4;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d5;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d6;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_d7;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_rd_reg1;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_rd_reg2;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_wr_reg1;
+  (* async_reg = "true" *) (* msgon = "true" *) wire rst_wr_reg2;
+  wire sckt_rd_rst_wr;
+  wire wr_clk;
+  wire wr_rst_busy_i;
+  wire [1:0]wr_rst_rd_ext;
+  (* DONT_TOUCH *) wire [2:0]wr_rst_reg;
+
+  assign out = rst_d3;
+  assign wr_rst_busy = wr_rst_busy_i;
   LUT2 #(
     .INIT(4'hE)) 
-    \gf36e1_inst.sngfifo36e1_i_2 
-       (.I0(wr_rst_reg),
-        .I1(power_on_wr_rst[0]),
-        .O(RST));
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_i_3 
+       (.I0(SR),
+        .I1(POR_B),
+        .O(ram_rstram_b));
   (* ASYNC_REG *) 
   (* KEEP = "yes" *) 
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[0] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[1]),
-        .Q(power_on_rd_rst[0]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[1] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[2]),
-        .Q(power_on_rd_rst[1]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[2] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[3]),
-        .Q(power_on_rd_rst[2]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[3] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[4]),
-        .Q(power_on_rd_rst[3]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[4] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(power_on_rd_rst[5]),
-        .Q(power_on_rd_rst[4]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_rd_rst_reg[5] 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(1'b0),
-        .Q(power_on_rd_rst[5]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[0] 
+    \grstd1.grst_full.grst_f.rst_d1_reg 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(power_on_wr_rst[1]),
-        .Q(power_on_wr_rst[0]),
+        .D(wr_rst_busy_i),
+        .Q(rst_d1),
         .R(1'b0));
   (* ASYNC_REG *) 
   (* KEEP = "yes" *) 
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[1] 
+    \grstd1.grst_full.grst_f.rst_d2_reg 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(power_on_wr_rst[2]),
-        .Q(power_on_wr_rst[1]),
+        .D(rst_d1),
+        .Q(rst_d2),
         .R(1'b0));
+  (* ASYNC_REG *) 
+  (* KEEP = "yes" *) 
+  (* msgon = "true" *) 
+  FDSE #(
+    .INIT(1'b1)) 
+    \grstd1.grst_full.grst_f.rst_d3_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(rst_d2),
+        .Q(rst_d3),
+        .S(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ));
   (* ASYNC_REG *) 
   (* KEEP = "yes" *) 
   (* msgon = "true" *) 
   FDRE #(
     .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[2] 
+    \grstd1.grst_full.grst_f.rst_d4_reg 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(power_on_wr_rst[3]),
-        .Q(power_on_wr_rst[2]),
+        .D(rst_d3),
+        .Q(rst_d4),
         .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[3] 
-       (.C(wr_clk),
-        .CE(1'b1),
-        .D(power_on_wr_rst[4]),
-        .Q(power_on_wr_rst[3]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[4] 
-       (.C(wr_clk),
-        .CE(1'b1),
-        .D(power_on_wr_rst[5]),
-        .Q(power_on_wr_rst[4]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDRE #(
-    .INIT(1'b1)) 
-    \rsync.ric.power_on_wr_rst_reg[5] 
-       (.C(wr_clk),
-        .CE(1'b1),
-        .D(1'b0),
-        .Q(power_on_wr_rst[5]),
-        .R(1'b0));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
-    .INIT(1'b0)) 
-    \rsync.ric.rd_rst_reg1_reg 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(1'b0),
-        .PRE(rst),
-        .Q(rd_rst_reg1));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
-    .INIT(1'b0)) 
-    \rsync.ric.rd_rst_reg2_reg 
-       (.C(rd_clk),
-        .CE(1'b1),
-        .D(rd_rst_reg1),
-        .PRE(rst),
-        .Q(rd_rst_reg2));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_0
+       (.I0(1'b0),
+        .O(rst_wr_reg2));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_1
+       (.I0(1'b1),
+        .O(wr_rst_reg[2]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_10
+       (.I0(1'b1),
+        .O(rst_d5));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_11
+       (.I0(1'b1),
+        .O(rst_d6));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_12
+       (.I0(1'b1),
+        .O(rst_d7));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_2
+       (.I0(1'b1),
+        .O(wr_rst_reg[1]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_3
+       (.I0(1'b1),
+        .O(wr_rst_reg[0]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_4
+       (.I0(1'b1),
+        .O(rd_rst_reg[2]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_5
+       (.I0(1'b1),
+        .O(rd_rst_reg[1]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_6
+       (.I0(1'b1),
+        .O(rd_rst_reg[0]));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_7
+       (.I0(1'b0),
+        .O(rst_wr_reg1));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_8
+       (.I0(1'b0),
+        .O(rst_rd_reg1));
+  LUT1 #(
+    .INIT(2'h2)) 
+    i_9
+       (.I0(1'b0),
+        .O(rst_rd_reg2));
   FDRE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_fb_reg[0] 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.rd_rst_wr_ext_reg[0] 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(\rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ),
-        .Q(\rsync.ric.wr_rst_fb_reg_n_0_[0] ),
+        .D(sckt_rd_rst_wr),
+        .Q(rd_rst_wr_ext[0]),
         .R(1'b0));
-  (* srl_bus_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg " *) 
-  (* srl_name = "U0/\inst_fifo_gen/gconvfifo.rf/gbi.bi/g7ser_birst.rstbt/rsync.ric.wr_rst_fb_reg[1]_srl4 " *) 
-  SRL16E #(
-    .INIT(16'h0000)) 
-    \rsync.ric.wr_rst_fb_reg[1]_srl4 
-       (.A0(1'b1),
-        .A1(1'b1),
-        .A2(1'b0),
-        .A3(1'b0),
-        .CE(1'b1),
-        .CLK(wr_clk),
-        .D(wr_rst_reg),
-        .Q(\rsync.ric.wr_rst_fb_reg[1]_srl4_n_0 ));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
+  FDRE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg1_reg 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.rd_rst_wr_ext_reg[1] 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(1'b0),
-        .PRE(rst),
-        .Q(wr_rst_reg1));
-  (* ASYNC_REG *) 
-  (* KEEP = "yes" *) 
-  (* msgon = "true" *) 
-  FDPE #(
+        .D(rd_rst_wr_ext[0]),
+        .Q(rd_rst_wr_ext[1]),
+        .R(1'b0));
+  FDRE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg2_reg 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.rd_rst_wr_ext_reg[2] 
        (.C(wr_clk),
         .CE(1'b1),
-        .D(wr_rst_reg1),
-        .PRE(rst),
-        .Q(wr_rst_reg2));
+        .D(rd_rst_wr_ext[1]),
+        .Q(rd_rst_wr_ext[2]),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.rd_rst_wr_ext_reg[3] 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(rd_rst_wr_ext[2]),
+        .Q(rd_rst_wr_ext[3]),
+        .R(1'b0));
+  LUT3 #(
+    .INIT(8'hF4)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_i_1 
+       (.I0(wr_rst_rd_ext[1]),
+        .I1(SR),
+        .I2(arst_sync_rd_rst),
+        .O(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_i_1_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_i_1_n_0 ),
+        .Q(SR),
+        .R(1'b0));
+  LUT4 #(
+    .INIT(16'hFF8A)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_i_1 
+       (.I0(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ),
+        .I1(rd_rst_wr_ext[0]),
+        .I2(rd_rst_wr_ext[1]),
+        .I3(dest_rst),
+        .O(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_i_1_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_i_1_n_0 ),
+        .Q(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ),
+        .R(1'b0));
+  LUT6 #(
+    .INIT(64'hFFFFFFFFD0F0D0D0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_busy_i_i_1 
+       (.I0(rd_rst_wr_ext[3]),
+        .I1(rd_rst_wr_ext[2]),
+        .I2(wr_rst_busy_i),
+        .I3(rd_rst_wr_ext[0]),
+        .I4(rd_rst_wr_ext[1]),
+        .I5(dest_rst),
+        .O(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_busy_i_i_1_n_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_busy_i_reg 
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_busy_i_i_1_n_0 ),
+        .Q(wr_rst_busy_i),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_rd_ext_reg[0] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(dest_out),
+        .Q(wr_rst_rd_ext[0]),
+        .R(1'b0));
+  FDRE #(
+    .INIT(1'b0)) 
+    \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.wr_rst_rd_ext_reg[1] 
+       (.C(rd_clk),
+        .CE(1'b1),
+        .D(wr_rst_rd_ext[0]),
+        .Q(wr_rst_rd_ext[1]),
+        .R(1'b0));
+  (* DEST_SYNC_FF = "5" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* SRC_INPUT_REG = "0" *) 
+  (* VERSION = "0" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_single \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.xpm_cdc_single_inst_rrst_wr 
+       (.dest_clk(wr_clk),
+        .dest_out(sckt_rd_rst_wr),
+        .src_clk(rd_clk),
+        .src_in(SR));
+  (* DEST_SYNC_FF = "5" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* SRC_INPUT_REG = "0" *) 
+  (* VERSION = "0" *) 
+  (* XPM_CDC = "SINGLE" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_single__2 \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.xpm_cdc_single_inst_wrst_rd 
+       (.dest_clk(rd_clk),
+        .dest_out(dest_out),
+        .src_clk(wr_clk),
+        .src_in(\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ));
+  (* DEF_VAL = "1'b1" *) 
+  (* DEST_SYNC_FF = "5" *) 
+  (* INIT = "1" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* VERSION = "0" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_sync_rst \ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.xpm_cdc_sync_rst_inst_wrst 
+       (.dest_clk(rd_clk),
+        .dest_rst(arst_sync_rd_rst),
+        .src_rst(rst));
+  (* DEF_VAL = "1'b1" *) 
+  (* DEST_SYNC_FF = "5" *) 
+  (* INIT = "1" *) 
+  (* INIT_SYNC_FF = "0" *) 
+  (* SIM_ASSERT_CHK = "0" *) 
+  (* VERSION = "0" *) 
+  (* XPM_CDC = "SYNC_RST" *) 
+  (* XPM_MODULE = "TRUE" *) 
+  adc_fifo_xpm_cdc_sync_rst__2 \ngwrdrst.grst.g7serrst.gsckt_wrst.xpm_cdc_sync_rst_inst_wrst 
+       (.dest_clk(wr_clk),
+        .dest_rst(dest_rst),
+        .src_rst(rst));
+endmodule
+
+(* ORIG_REF_NAME = "wr_bin_cntr" *) 
+module adc_fifo_wr_bin_cntr
+   (Q,
+    \gic0.gc1.count_d2_reg[10]_0 ,
+    \gic0.gc1.count_d3_reg[10]_0 ,
+    \gic0.gc1.count_d3_reg[0]_0 ,
+    E,
+    wr_clk);
+  output [10:0]Q;
+  output [10:0]\gic0.gc1.count_d2_reg[10]_0 ;
+  output [10:0]\gic0.gc1.count_d3_reg[10]_0 ;
+  input \gic0.gc1.count_d3_reg[0]_0 ;
+  input [0:0]E;
+  input wr_clk;
+
+  wire [0:0]E;
+  wire [10:0]Q;
+  wire \gic0.gc1.count[10]_i_2_n_0 ;
+  wire [10:0]\gic0.gc1.count_d2_reg[10]_0 ;
+  wire \gic0.gc1.count_d3_reg[0]_0 ;
+  wire [10:0]\gic0.gc1.count_d3_reg[10]_0 ;
+  wire [10:0]\gic0.gc1.count_reg ;
+  wire [10:0]plusOp__0;
+  wire wr_clk;
+
+  (* SOFT_HLUTNM = "soft_lutpair18" *) 
+  LUT1 #(
+    .INIT(2'h1)) 
+    \gic0.gc1.count[0]_i_1 
+       (.I0(\gic0.gc1.count_reg [0]),
+        .O(plusOp__0[0]));
+  LUT6 #(
+    .INIT(64'h7FFFFFFF80000000)) 
+    \gic0.gc1.count[10]_i_1 
+       (.I0(\gic0.gc1.count_reg [8]),
+        .I1(\gic0.gc1.count_reg [6]),
+        .I2(\gic0.gc1.count[10]_i_2_n_0 ),
+        .I3(\gic0.gc1.count_reg [7]),
+        .I4(\gic0.gc1.count_reg [9]),
+        .I5(\gic0.gc1.count_reg [10]),
+        .O(plusOp__0[10]));
+  LUT6 #(
+    .INIT(64'h8000000000000000)) 
+    \gic0.gc1.count[10]_i_2 
+       (.I0(\gic0.gc1.count_reg [5]),
+        .I1(\gic0.gc1.count_reg [3]),
+        .I2(\gic0.gc1.count_reg [1]),
+        .I3(\gic0.gc1.count_reg [0]),
+        .I4(\gic0.gc1.count_reg [2]),
+        .I5(\gic0.gc1.count_reg [4]),
+        .O(\gic0.gc1.count[10]_i_2_n_0 ));
+  (* SOFT_HLUTNM = "soft_lutpair18" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \gic0.gc1.count[1]_i_1 
+       (.I0(\gic0.gc1.count_reg [0]),
+        .I1(\gic0.gc1.count_reg [1]),
+        .O(plusOp__0[1]));
+  LUT3 #(
+    .INIT(8'h78)) 
+    \gic0.gc1.count[2]_i_1 
+       (.I0(\gic0.gc1.count_reg [0]),
+        .I1(\gic0.gc1.count_reg [1]),
+        .I2(\gic0.gc1.count_reg [2]),
+        .O(plusOp__0[2]));
+  (* SOFT_HLUTNM = "soft_lutpair16" *) 
+  LUT4 #(
+    .INIT(16'h7F80)) 
+    \gic0.gc1.count[3]_i_1 
+       (.I0(\gic0.gc1.count_reg [1]),
+        .I1(\gic0.gc1.count_reg [0]),
+        .I2(\gic0.gc1.count_reg [2]),
+        .I3(\gic0.gc1.count_reg [3]),
+        .O(plusOp__0[3]));
+  (* SOFT_HLUTNM = "soft_lutpair16" *) 
+  LUT5 #(
+    .INIT(32'h7FFF8000)) 
+    \gic0.gc1.count[4]_i_1 
+       (.I0(\gic0.gc1.count_reg [2]),
+        .I1(\gic0.gc1.count_reg [0]),
+        .I2(\gic0.gc1.count_reg [1]),
+        .I3(\gic0.gc1.count_reg [3]),
+        .I4(\gic0.gc1.count_reg [4]),
+        .O(plusOp__0[4]));
+  LUT6 #(
+    .INIT(64'h7FFFFFFF80000000)) 
+    \gic0.gc1.count[5]_i_1 
+       (.I0(\gic0.gc1.count_reg [3]),
+        .I1(\gic0.gc1.count_reg [1]),
+        .I2(\gic0.gc1.count_reg [0]),
+        .I3(\gic0.gc1.count_reg [2]),
+        .I4(\gic0.gc1.count_reg [4]),
+        .I5(\gic0.gc1.count_reg [5]),
+        .O(plusOp__0[5]));
+  (* SOFT_HLUTNM = "soft_lutpair17" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
+    \gic0.gc1.count[6]_i_1 
+       (.I0(\gic0.gc1.count[10]_i_2_n_0 ),
+        .I1(\gic0.gc1.count_reg [6]),
+        .O(plusOp__0[6]));
+  (* SOFT_HLUTNM = "soft_lutpair17" *) 
+  LUT3 #(
+    .INIT(8'h78)) 
+    \gic0.gc1.count[7]_i_1 
+       (.I0(\gic0.gc1.count[10]_i_2_n_0 ),
+        .I1(\gic0.gc1.count_reg [6]),
+        .I2(\gic0.gc1.count_reg [7]),
+        .O(plusOp__0[7]));
+  (* SOFT_HLUTNM = "soft_lutpair15" *) 
+  LUT4 #(
+    .INIT(16'h7F80)) 
+    \gic0.gc1.count[8]_i_1 
+       (.I0(\gic0.gc1.count_reg [6]),
+        .I1(\gic0.gc1.count[10]_i_2_n_0 ),
+        .I2(\gic0.gc1.count_reg [7]),
+        .I3(\gic0.gc1.count_reg [8]),
+        .O(plusOp__0[8]));
+  (* SOFT_HLUTNM = "soft_lutpair15" *) 
+  LUT5 #(
+    .INIT(32'h7FFF8000)) 
+    \gic0.gc1.count[9]_i_1 
+       (.I0(\gic0.gc1.count_reg [7]),
+        .I1(\gic0.gc1.count[10]_i_2_n_0 ),
+        .I2(\gic0.gc1.count_reg [6]),
+        .I3(\gic0.gc1.count_reg [8]),
+        .I4(\gic0.gc1.count_reg [9]),
+        .O(plusOp__0[9]));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[0] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [0]),
+        .Q(Q[0]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[10] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [10]),
+        .Q(Q[10]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gic0.gc1.count_d1_reg[1] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [1]),
+        .Q(Q[1]),
+        .S(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[2] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [2]),
+        .Q(Q[2]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[3] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [3]),
+        .Q(Q[3]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[4] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [4]),
+        .Q(Q[4]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[5] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [5]),
+        .Q(Q[5]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[6] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [6]),
+        .Q(Q[6]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[7] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [7]),
+        .Q(Q[7]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[8] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [8]),
+        .Q(Q[8]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d1_reg[9] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_reg [9]),
+        .Q(Q[9]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gic0.gc1.count_d2_reg[0] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[0]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [0]),
+        .S(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[10] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[10]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [10]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[1] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[1]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [1]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[2] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[2]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [2]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[3] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[3]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [3]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[4] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[4]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [4]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[5] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[5]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [5]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[6] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[6]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [6]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[7] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[7]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [7]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[8] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[8]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [8]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d2_reg[9] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(Q[9]),
+        .Q(\gic0.gc1.count_d2_reg[10]_0 [9]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[0] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [0]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [0]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[10] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [10]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [10]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[1] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [1]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [1]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[2] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [2]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [2]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[3] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [3]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [3]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[4] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [4]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [4]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[5] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [5]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [5]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[6] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [6]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [6]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[7] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [7]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [7]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[8] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [8]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [8]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_d3_reg[9] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(\gic0.gc1.count_d2_reg[10]_0 [9]),
+        .Q(\gic0.gc1.count_d3_reg[10]_0 [9]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gic0.gc1.count_reg[0] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[0]),
+        .Q(\gic0.gc1.count_reg [0]),
+        .S(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[10] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[10]),
+        .Q(\gic0.gc1.count_reg [10]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDSE #(
+    .INIT(1'b1)) 
+    \gic0.gc1.count_reg[1] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[1]),
+        .Q(\gic0.gc1.count_reg [1]),
+        .S(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[2] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[2]),
+        .Q(\gic0.gc1.count_reg [2]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[3] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[3]),
+        .Q(\gic0.gc1.count_reg [3]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[4] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[4]),
+        .Q(\gic0.gc1.count_reg [4]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[5] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[5]),
+        .Q(\gic0.gc1.count_reg [5]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[6] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[6]),
+        .Q(\gic0.gc1.count_reg [6]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[7] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[7]),
+        .Q(\gic0.gc1.count_reg [7]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[8] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[8]),
+        .Q(\gic0.gc1.count_reg [8]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+  FDRE #(
+    .INIT(1'b0)) 
+    \gic0.gc1.count_reg[9] 
+       (.C(wr_clk),
+        .CE(E),
+        .D(plusOp__0[9]),
+        .Q(\gic0.gc1.count_reg [9]),
+        .R(\gic0.gc1.count_d3_reg[0]_0 ));
+endmodule
+
+(* ORIG_REF_NAME = "wr_logic" *) 
+module adc_fifo_wr_logic
+   (full,
+    out,
+    E,
+    Q,
+    \gic0.gc1.count_d3_reg[0] ,
+    wr_clk,
+    wr_en,
+    ram_full_fb_i_reg,
+    RD_PNTR_WR);
+  output full;
+  output out;
+  output [0:0]E;
+  output [10:0]Q;
+  input \gic0.gc1.count_d3_reg[0] ;
+  input wr_clk;
+  input wr_en;
+  input ram_full_fb_i_reg;
+  input [10:0]RD_PNTR_WR;
+
+  wire [0:0]E;
+  wire [10:0]Q;
+  wire [10:0]RD_PNTR_WR;
+  wire full;
+  wire \gic0.gc1.count_d3_reg[0] ;
+  wire out;
+  wire ram_full_fb_i_reg;
+  wire wr_clk;
+  wire wr_en;
+  wire [10:0]wr_pntr_plus1;
+  wire [10:0]wr_pntr_plus2;
+
+  adc_fifo_wr_status_flags_as \gwas.wsts 
+       (.E(E),
+        .Q(wr_pntr_plus1),
+        .RD_PNTR_WR(RD_PNTR_WR),
+        .full(full),
+        .\gmux.gm[5].gms.ms (wr_pntr_plus2),
+        .out(out),
+        .ram_full_fb_i_reg_0(\gic0.gc1.count_d3_reg[0] ),
+        .ram_full_fb_i_reg_1(ram_full_fb_i_reg),
+        .wr_clk(wr_clk),
+        .wr_en(wr_en));
+  adc_fifo_wr_bin_cntr wpntr
+       (.E(E),
+        .Q(wr_pntr_plus2),
+        .\gic0.gc1.count_d2_reg[10]_0 (wr_pntr_plus1),
+        .\gic0.gc1.count_d3_reg[0]_0 (\gic0.gc1.count_d3_reg[0] ),
+        .\gic0.gc1.count_d3_reg[10]_0 (Q),
+        .wr_clk(wr_clk));
+endmodule
+
+(* ORIG_REF_NAME = "wr_status_flags_as" *) 
+module adc_fifo_wr_status_flags_as
+   (full,
+    out,
+    E,
+    ram_full_fb_i_reg_0,
+    wr_clk,
+    wr_en,
+    ram_full_fb_i_reg_1,
+    RD_PNTR_WR,
+    Q,
+    \gmux.gm[5].gms.ms );
+  output full;
+  output out;
+  output [0:0]E;
+  input ram_full_fb_i_reg_0;
+  input wr_clk;
+  input wr_en;
+  input ram_full_fb_i_reg_1;
+  input [10:0]RD_PNTR_WR;
+  input [10:0]Q;
+  input [10:0]\gmux.gm[5].gms.ms ;
+
+  wire [0:0]E;
+  wire [10:0]Q;
+  wire [10:0]RD_PNTR_WR;
+  wire c2_n_0;
+  wire comp1;
+  wire [10:0]\gmux.gm[5].gms.ms ;
+  (* DONT_TOUCH *) wire ram_full_fb_i;
+  wire ram_full_fb_i_reg_0;
+  wire ram_full_fb_i_reg_1;
+  (* DONT_TOUCH *) wire ram_full_i;
+  wire wr_clk;
+  wire wr_en;
+
+  assign full = ram_full_i;
+  assign out = ram_full_fb_i;
   LUT2 #(
     .INIT(4'h2)) 
-    \rsync.ric.wr_rst_reg_i_1 
-       (.I0(wr_rst_reg),
-        .I1(\rsync.ric.wr_rst_fb_reg_n_0_[0] ),
-        .O(\rsync.ric.wr_rst_reg_i_1_n_0 ));
-  FDPE #(
+    \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM18.ram_i_4 
+       (.I0(wr_en),
+        .I1(ram_full_fb_i),
+        .O(E));
+  adc_fifo_compare c1
+       (.Q(Q),
+        .RD_PNTR_WR(RD_PNTR_WR),
+        .comp1(comp1));
+  adc_fifo_compare_0 c2
+       (.RD_PNTR_WR(RD_PNTR_WR),
+        .comp1(comp1),
+        .\gmux.gm[5].gms.ms_0 (\gmux.gm[5].gms.ms ),
+        .out(ram_full_fb_i),
+        .ram_full_fb_i_reg(c2_n_0),
+        .ram_full_fb_i_reg_0(ram_full_fb_i_reg_1),
+        .wr_en(wr_en));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
     .INIT(1'b0)) 
-    \rsync.ric.wr_rst_reg_reg 
+    ram_full_fb_i_reg
        (.C(wr_clk),
         .CE(1'b1),
-        .D(\rsync.ric.wr_rst_reg_i_1_n_0 ),
-        .PRE(wr_rst_reg2),
-        .Q(wr_rst_reg));
+        .D(c2_n_0),
+        .Q(ram_full_fb_i),
+        .S(ram_full_fb_i_reg_0));
+  (* DONT_TOUCH *) 
+  (* KEEP = "yes" *) 
+  (* equivalent_register_removal = "no" *) 
+  FDSE #(
+    .INIT(1'b0)) 
+    ram_full_i_reg
+       (.C(wr_clk),
+        .CE(1'b1),
+        .D(c2_n_0),
+        .Q(ram_full_i),
+        .S(ram_full_fb_i_reg_0));
 endmodule
 `ifndef GLBL
 `define GLBL
