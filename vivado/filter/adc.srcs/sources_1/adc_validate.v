@@ -39,7 +39,21 @@ module adc_validate (
   input wire [15:0]       phase_A,
   input wire [15:0]       phase_B,
   input wire [15:0]       phase_diff,
-  input wire [3:0]        chan
+  input wire [3:0]        chan,
+
+  output reg              report,
+  output reg [4:0]        count,
+  output reg              use_A,
+  output reg [16:0]       phase_avg,
+
+  input wire              read,
+  output wire             done,
+
+  output wire [3:0]       chan,
+  output wire [15:0]      amp,
+  output wire [15:0]      phase,
+  output wire [15:0]      phase_diff
+
 );
 
   localparam ST_IDLE = 0;
@@ -50,6 +64,7 @@ module adc_validate (
   localparam ST_F_INIT = 5;
   localparam ST_F_PROC = 6;
   localparam ST_REJECT = 7;
+  localparam ST_REPORT = 8;
 
   reg [3:0]               state;
 
@@ -138,7 +153,6 @@ module adc_validate (
   assign pf_phase_diff = p_out_data[80:64];
   assign pf_chan = p_out_data[84:81];
 
-  reg                     use_A;
   reg                     p_sign;
   reg  [4:0]              p_div_count;
   reg  [19:0]             p_div_b;
@@ -152,13 +166,6 @@ module adc_validate (
   assign p_div_acc = p_div[41:21];
   assign p_div_quot = p_div[16:0];
 
-  reg  [16:0]             phase_avg;
-
-  reg                     f_run_1;
-  reg                     f_run_2;
-  reg                     f_run_3;
-  reg                     fm_run;
-
   reg                     fu_run;
   reg  [3:0]              fu_chan;
   reg  [15:0]             fu_amp;
@@ -169,6 +176,7 @@ module adc_validate (
 
   reg                     fc_run;
   reg                     fc_use;
+  reg  [3:0]              fc_count;
   reg  [3:0]              fc_chan;
   reg  [15:0]             fc_amp;
   reg  [15:0]             fc_phase;
@@ -186,19 +194,17 @@ module adc_validate (
   assign ext_chan[3:0] = fc_chan;
   assign ext_chan[4] = 0;
 
-  reg                     f_data_rd;
-  wire                    f_empty;
-  wire [84:0]             f_out_data;
+  wire [51:0]             f_out_data;
 
-  wire [3:0]              ff_chan;
-  wire [15:0]             ff_amp;
-  wire [15:0]             ff_phase;
-  wire [15:0]             ff_phase_diff;
+  assign amp = f_out_data[15:0];
+  assign phase = f_out_data[31:16];
+  assign phase_diff = f_out_data[47:32];
+  assign chan = f_out_data[51:48];
 
-  assign ff_amp = f_out_data[15:0];
-  assign ff_phase = f_out_data[31:16];
-  assign ff_phase_diff = f_out_data[47:32];
-  assign ff_chan = f_out_data[51:48];
+  wire                   f_data_rd;
+  reg                    reject_rd;
+
+  assign f_data_rd = read | reject_rd;
   
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
@@ -212,12 +218,12 @@ validate_fifo p_fifo_inst (
 
 freq_fifo f_fifo_inst (
   .clk(clk),              // input wire clk
-  .din(fc_data),          // input wire [84 : 0] din
+  .din(fc_data),          // input wire [51 : 0] din
   .wr_en(fc_use),          // input wire wr_en
   .rd_en(f_data_rd),      // input wire rd_en
-  .dout(f_out_data),      // output wire [84 : 0] dout
+  .dout(f_out_data),      // output wire [51 : 0] dout
   .full(),                // output wire full
-  .empty(f_empty)         // output wire empty
+  .empty(done)         // output wire empty
 );
 
 mult_16_17 amp_phase_A_inst (
@@ -272,12 +278,16 @@ begin : adc_validate
   always @ ( posedge clk ) 
   begin
     if (reset)
+    begin
       state <= ST_IDLE;
+      report <= 0;
+    end
     else
     begin
       case (state)
         ST_IDLE:
           begin
+            report <= 0;
             p_data_rd <= 0;
             if (run)
               state <= ST_PHASE;
@@ -319,7 +329,7 @@ begin : adc_validate
 
         ST_F_PROC:
           begin
-            if (!p_empty | fm_run)
+            if (!p_empty)
             begin
               state <= ST_F_PROC;
               p_data_rd <= 1;
@@ -330,7 +340,20 @@ begin : adc_validate
               if (f_empty)
                 state <= ST_IDLE;
               else
-                state <= ST_REJECT;
+              begin
+                if (fc_run)
+                  state <= ST_F_PROC;
+                else
+                begin
+                  if (count)
+                  begin
+                    state <= ST_REPORT;
+                    report <= 1;
+                  end
+                  else
+                    state <= ST_REJECT;
+                end
+              end
             end
           end
           
@@ -340,6 +363,15 @@ begin : adc_validate
               state <= ST_IDLE;
             else
               state <= ST_REJECT;
+          end
+          
+        ST_REPORT:
+          begin
+            report <= 0;
+            if (f_empty)
+              state <= ST_IDLE;
+            else
+              state <= ST_REPORT;
           end
    
         default: state <= ST_IDLE;
@@ -560,14 +592,6 @@ begin : adc_validate
 
   always @ ( posedge clk ) 
   begin
-    f_run_1 <= fc_run;
-    f_run_2 <= f_run_1;
-    f_run_3 <= f_run_2;
-    fm_run <= f_run_3;
-  end
-
-  always @ ( posedge clk ) 
-  begin
     if (state == ST_F_PROC)
     begin
       if (p_empty)
@@ -608,6 +632,7 @@ begin : adc_validate
         if (fu_diff_2 <= phase_limit)
         begin
           fc_use <= 1;
+          fc_count <= fc_count + 1;
           fc_chan <= fu_chan;
           fc_amp <= fu_amp;
           fc_phase <= fu_phase;
@@ -627,6 +652,7 @@ begin : adc_validate
         if (fu_diff_1 <= phase_limit)
         begin
           fc_use <= 1;
+          fc_count <= fc_count + 1;
           fc_chan <= fu_chan;
           fc_amp <= fu_amp;
           fc_phase <= fu_phase;
@@ -644,6 +670,19 @@ begin : adc_validate
     end
     else
     begin
+      case (state)
+        ST_IDLE: count <= 0;
+
+        ST_F_PROC:
+          begin
+            if (fc_count >= min_channels)
+              count <= fc_count;
+            else
+              count <= 0;
+          end
+      endcase
+ 
+      fc_count <= 0;
       fc_run <= 0;
       fc_use <= 0;
       fc_chan <= 0;
@@ -658,10 +697,12 @@ begin : adc_validate
     if (state == ST_REJECT)
     begin
       if (f_empty)
-        f_data_rd <= 0;
+        reject_rd <= 0;
       else
-        f_data_rd <= 1;
+        reject_rd <= 1;
     end
+    else
+      reject_rd <= 0;
   end
 
 end
