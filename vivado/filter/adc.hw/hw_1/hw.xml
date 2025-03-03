@@ -327,7 +327,7 @@
     <Object name="adc_app_inst/adc_validate_inst/report" gui_info=""/>
     <Object name="adc_app_inst/adc_validate_inst/report_done" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/adc_validate_inst/run" gui_info=""/>
-    <Object name="adc_app_inst/adc_validate_inst/state[2:0]" gui_info="Trigger Setup=1"/>
+    <Object name="adc_app_inst/adc_validate_inst/state[2:0]" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/adc_wr" gui_info="Trigger Setup=0"/>
     <Object name="adc_app_inst/ana_0/base/amp_notify_A" gui_info=""/>
     <Object name="adc_app_inst/ana_0/base/amp_notify_B" gui_info=""/>
@@ -10750,7 +10750,7 @@
         <net name="adc_app_inst/adc_validate_inst/pf_amp_A[0]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -11123,7 +11123,7 @@
         <net name="adc_app_inst/adc_validate_inst/phase_B[0]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
