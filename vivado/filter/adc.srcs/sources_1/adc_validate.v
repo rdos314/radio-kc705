@@ -278,6 +278,7 @@ begin : adc_validate
       case (state)
         ST_IDLE:
           begin
+            p_data_rd <= 0;
             if (run)
               state <= ST_PHASE;
             else
@@ -309,14 +310,23 @@ begin : adc_validate
 
         ST_P_AVG: state <= ST_F_INIT;
         
-        ST_F_INIT: state <= ST_F_PROC;
+        ST_F_INIT:
+          begin
+            state <= ST_F_PROC;
+            if (!p_empty)
+              p_data_rd <= 1;
+          end
 
         ST_F_PROC:
           begin
             if (!p_empty | fm_run)
+            begin
               state <= ST_F_PROC;
+              p_data_rd <= 1;
+            end
             else
             begin
+              p_data_rd <= 0;
               if (f_empty)
                 state <= ST_IDLE;
               else
@@ -561,10 +571,7 @@ begin : adc_validate
     if (state == ST_F_PROC)
     begin
       if (p_empty)
-      begin
-        p_data_rd <= 0;
         fu_run <= 0;
-      end   
       else
       begin
         p_data_rd <= 1;
@@ -587,10 +594,7 @@ begin : adc_validate
       end
     end
     else
-    begin
-      p_data_rd <= 0;
       fu_run <= 0;
-    end
   end
 
   always @ ( posedge clk ) 
