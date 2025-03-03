@@ -206,6 +206,7 @@ module adc_validate (
   assign f_data_rd = read_report | reject_rd;
   
 validate_fifo p_fifo_inst (
+  .rst(reset),            // input wire rst
   .clk(clk),              // input wire clk
   .din(af_data),          // input wire [84 : 0] din
   .wr_en(af_use),          // input wire wr_en
@@ -216,6 +217,7 @@ validate_fifo p_fifo_inst (
 );
 
 freq_fifo f_fifo_inst (
+  .rst(reset),            // input wire rst
   .clk(clk),              // input wire clk
   .din(fc_data),          // input wire [51 : 0] din
   .wr_en(fc_use),          // input wire wr_en
@@ -268,7 +270,14 @@ ila_2 ila_2_inst (
   .probe24(fc_amp),         // input wire [15:0]
   .probe25(fc_phase),       // input wire [15:0]
   .probe26(fc_phase_diff),    // input wire [15:0]
-  .probe27(phase_limit)    // input wire [15:0]
+  .probe27(report),           // input wire [0:0]
+  .probe28(count),           // input wire [4:0]
+  .probe29(read_report),     // input wire [0:0]
+  .probe30(report_done),     // input wire [0:0]
+  .probe31(report_chan),     // input wire [3:0]
+  .probe32(report_amp),     // input wire [15:0]
+  .probe33(report_phase),     // input wire [15:0]
+  .probe34(report_phase_diff)    // input wire [15:0]
  );
 
 generate
@@ -334,7 +343,7 @@ begin : adc_validate
             if (p_empty)
             begin
               p_data_rd <= 0;
-              if (f_empty)
+              if (report_done)
                 state <= ST_IDLE;
               else
               begin
@@ -358,7 +367,7 @@ begin : adc_validate
         ST_REPORT:
           begin
             report <= 0;
-            if (f_empty)
+            if (report_done)
               state <= ST_IDLE;
             else
               state <= ST_REPORT;
@@ -586,7 +595,6 @@ begin : adc_validate
         fu_run <= 0;
       else
       begin
-        p_data_rd <= 1;
         fu_run <= 1;
         fu_chan <= pf_chan;
         fu_phase_diff <= pf_phase_diff;
@@ -696,7 +704,7 @@ begin : adc_validate
             reject_rd <= 0;
           else
           begin
-            if (f_empty)
+            if (report_done)
               reject_rd <= 0;
             else
               reject_rd <= 1;
