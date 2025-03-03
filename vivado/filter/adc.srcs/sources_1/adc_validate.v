@@ -343,18 +343,18 @@ begin : adc_validate
             if (p_empty)
             begin
               p_data_rd <= 0;
-              if (report_done)
-                state <= ST_IDLE;
+              if (fc_run)
+                state <= ST_F_PROC;
               else
               begin
-                if (fc_run)
-                  state <= ST_F_PROC;
-                else
+                if (fc_count)
                 begin
                   state <= ST_REPORT;
                   if (count)
                     report <= 1;
                 end
+                else
+                  state <= ST_IDLE;
               end
             end
             else
@@ -666,7 +666,9 @@ begin : adc_validate
     end
     else
     begin
-      fc_count <= 0;
+      if (state == ST_IDLE)
+        fc_count <= 0;
+
       fc_run <= 0;
       fc_use <= 0;
       fc_chan <= 0;
