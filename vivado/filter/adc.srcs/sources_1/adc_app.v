@@ -206,6 +206,19 @@ module adc_app (
   assign pci_phase_diff = fifo_out[79:64];
   assign pci_chan = fifo_out[83:80];
 
+  reg                     pci_active_report;
+
+  wire                    pci_report;
+  wire [4:0]              pci_count;
+  wire                    pci_use_A;
+  wire [16:0]             pci_phase_avg;
+  reg                     pci_read_report;
+  wire                    pci_report_done;
+  wire [3:0]              pci_report_chan;
+  wire [15:0]             pci_report_amp;
+  wire [15:0]             pci_report_phase;
+  wire [15:0]             pci_report_phase_diff;
+
   reg                     pci_adc_rd;
   wire [111:0]            pci_adc_data;
   wire                    pci_adc_empty;
@@ -462,18 +475,28 @@ bram_signal bram_signal_inst (
 );
 
 adc_validate adc_validate_inst (
-  .reset(pci_reset),              // input wire reset
-  .clk(pci_clk),                  // input wire clk
-  .amp_limit(pci_amp_limit),      // input wire [15:0] amp limit
-  .phase_limit(pci_phase_limit),  // input wire [15:0] phase limit
-  .min_channels(pci_channels),    // input wire [4:0] min channels
-  .run(fifo_rd),                  // input wire run
-  .amp_A(pci_amp_A),              // input wire [15:0] amp_A
-  .amp_B(pci_amp_B),              // input wire [15:0] amp_B
-  .phase_A(pci_phase_A),          // input wire [15:0] phase_A
-  .phase_B(pci_phase_B),          // input wire [15:0] phase_B
-  .phase_diff(pci_phase_diff),    // input wire [15:0] phase_diff
-  .chan(pci_chan)                 // input wire [3:0] chan
+  .reset(pci_reset),                    // input wire reset
+  .clk(pci_clk),                        // input wire clk
+  .amp_limit(pci_amp_limit),            // input wire [15:0] amp limit
+  .phase_limit(pci_phase_limit),        // input wire [15:0] phase limit
+  .min_channels(pci_channels),          // input wire [4:0] min channels
+  .run(fifo_rd),                        // input wire run
+  .amp_A(pci_amp_A),                    // input wire [15:0] amp_A
+  .amp_B(pci_amp_B),                    // input wire [15:0] amp_B
+  .phase_A(pci_phase_A),                // input wire [15:0] phase_A
+  .phase_B(pci_phase_B),                // input wire [15:0] phase_B
+  .phase_diff(pci_phase_diff),          // input wire [15:0] phase_diff
+  .chan(pci_chan),                      // input wire [3:0] chan
+  .report(pci_report),                  // output wire [0:0] report
+  .count(pci_count),                    // output wire [4:0] count
+  .use_A(pci_use_A),                    // output wire [0:0] use_A
+  .phase_avg(pci_phase_avg),            // output wire [16:0] phase_avg
+  .read_report(pci_read_report),        // input wire [0:0] read report
+  .report_done(pci_report_done),        // output wire [0:0] report done
+  .report_chan(pci_report_chan),        // output wire [3:0] report_chan
+  .report_amp(pci_report_amp),          // output wire [15:0] report_amp
+  .report_phase(pci_report_phase),      // output wire [15:0] report_phase
+  .report_phase_diff(pci_report_phase_diff)  // output wire [15:0] report_phase_diff
 );
 
 adc_ana ana_0 (
@@ -1616,6 +1639,34 @@ begin : adc_app
     else
       pci_adc_rd <= 1;
   end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+      pci_active_report <= 0;
+      pci_read_report <= 0;
+    end
+    else
+    begin
+       if (pci_report)
+       begin
+         pci_active_report <= 1;
+         pci_read_report <= 1;
+       end
+       else
+       begin
+         if (pci_active_report & !pci_report_done)
+            pci_read_report <= 1;
+         else
+         begin
+           pci_active_report <= 0;
+           pci_read_report <= 0;
+         end
+       end
+    end
+  end
+
 
   always @ ( posedge rx_clk ) 
   begin

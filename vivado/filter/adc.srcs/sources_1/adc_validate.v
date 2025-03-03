@@ -46,13 +46,13 @@ module adc_validate (
   output reg              use_A,
   output reg [16:0]       phase_avg,
 
-  input wire              read,
-  output wire             done,
+  input wire              read_report,
+  output wire             report_done,
 
-  output wire [3:0]       chan,
-  output wire [15:0]      amp,
-  output wire [15:0]      phase,
-  output wire [15:0]      phase_diff
+  output wire [3:0]       report_chan,
+  output wire [15:0]      report_amp,
+  output wire [15:0]      report_phase,
+  output wire [15:0]      report_phase_diff
 
 );
 
@@ -196,15 +196,15 @@ module adc_validate (
 
   wire [51:0]             f_out_data;
 
-  assign amp = f_out_data[15:0];
-  assign phase = f_out_data[31:16];
-  assign phase_diff = f_out_data[47:32];
-  assign chan = f_out_data[51:48];
+  assign report_amp = f_out_data[15:0];
+  assign report_phase = f_out_data[31:16];
+  assign report_phase_diff = f_out_data[47:32];
+  assign report_chan = f_out_data[51:48];
 
   wire                   f_data_rd;
   reg                    reject_rd;
 
-  assign f_data_rd = read | reject_rd;
+  assign f_data_rd = read_report | reject_rd;
   
 validate_fifo p_fifo_inst (
   .clk(clk),              // input wire clk
@@ -223,7 +223,7 @@ freq_fifo f_fifo_inst (
   .rd_en(f_data_rd),      // input wire rd_en
   .dout(f_out_data),      // output wire [51 : 0] dout
   .full(),                // output wire full
-  .empty(done)         // output wire empty
+  .empty(report_done)         // output wire empty
 );
 
 mult_16_17 amp_phase_A_inst (
