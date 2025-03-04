@@ -212,8 +212,6 @@ module adc_app (
   assign pci_phase_diff = fifo_out[79:64];
   assign pci_chan = fifo_out[83:80];
 
-  reg                     pci_active_report;
-
   wire                    pci_report;
   wire [4:0]              pci_report_count;
   wire                    pci_use_A;
@@ -228,7 +226,7 @@ module adc_app (
   reg                     pci_adc_rd;
   wire [111:0]            pci_adc_data;
   wire                    pci_adc_empty;
-  wire                    pci_adc_full;
+  wire                    pci_adc_prog_empty;
 
   reg  [12:0]             pci_chan5_size;
   reg  [10:0]             pci_adc_thres;
@@ -441,8 +439,8 @@ adc_fifo adc_fifo_inst (
   .dout(pci_adc_data),              // output wire [111 : 0] dout
   .full(adc_fifo_full),             // output wire full
   .empty(pci_adc_empty),            // output wire empty
-  .prog_full_thresh(pci_adc_thres), // input wire [10:0] empty thresh
-  .prog_full(pci_adc_full)          // output wire full
+  .prog_empty_thresh(pci_adc_thres), // input wire [10:0] empty thresh
+  .prog_empty(pci_adc_prog_empty)          // output wire empty
 );
 
 
@@ -814,13 +812,29 @@ ila_0 ila_0_inst (
   .probe0(pci_adc_start),          // input wire [0:0]
   .probe1(pci_adc_stop),         // input wire [0:0]
   .probe2(pci_adc_on),             // input wire [0:0]
-  .probe3(pci_req_freeze),            // input wire [0:0]
-  .probe4(pci_ack_freeze),             // input wire [0:0]
-  .probe5(fifo_rd),              // input wire [0:0]
-  .probe6(fifo_empty),           // input wire [0:0]
-  .probe7(fifo_count),           // input wire [3:0]
-  .probe8(pci_adc_empty)         // input wire [0:0]
+  .probe3(pci_report),             // input wire [0:0]
+  .probe4(pci_report_count),       // input wire [4:0]
+  .probe5(pci_report_done),       // input wire [0:0]
+  .probe6(pci_report_amp),       // input wire [15:0]
+  .probe7(pci_report_phase),       // input wire [15:0]
+  .probe8(pci_report_phase_diff),       // input wire [15:0]
+  .probe9(pci_adc_rd),       // input wire [0:0]
+  .probe10(pci_adc_empty),       // input wire [0:0]
+  .probe11(pci_adc_prog_empty),       // input wire [0:0]
+  .probe12(pci_chan5_size),       // input wire [12:0]
+  .probe13(pci_adc_thres),       // input wire [10:0]
+  .probe14(pci_state),          // input wire [2:0]
+  .probe15(bus_wr),             // input wire [0:0]
+  .probe16(bus_empty),             // input wire [0:0]
+  .probe17(bus_full),             // input wire [0:0]
+  .probe18(bus_almost_empty),        // input wire [0:0]
+  .probe19(bus_in[31:0]),            // input wire [31:0]
+  .probe20(bus_in[63:32]),           // input wire [31:0]
+  .probe21(bus_in[95:64]),           // input wire [31:0]
+  .probe22(bus_in[127:96]),          // input wire [31:0]
+  .probe23(pci_raw_count)           // input wire [12:0]
  );
+
 
 /*
 
@@ -1390,7 +1404,8 @@ begin : adc_app
         else
         begin
           if (pci_active)
-            report_almost_empty <= bus_almost_empty;
+            report_almost_empty <= 1;
+//            report_almost_empty <= bus_almost_empty;
           else
             report_almost_empty <= 1;
         end        
@@ -1651,41 +1666,6 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
-    if (pci_adc_empty)
-      pci_adc_rd <= 0;
-    else
-      pci_adc_rd <= 1;
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
-      pci_active_report <= 0;
-      pci_read_report <= 0;
-    end
-    else
-    begin
-       if (pci_report)
-       begin
-         pci_active_report <= 1;
-         pci_read_report <= 1;
-       end
-       else
-       begin
-         if (pci_active_report & !pci_report_done)
-            pci_read_report <= 1;
-         else
-         begin
-           pci_active_report <= 0;
-           pci_read_report <= 0;
-         end
-       end
-    end
-  end
-
-  always @ ( posedge pci_clk ) 
-  begin
     if (pci_reset)
       time_counter <= 0;
     else
@@ -1695,6 +1675,16 @@ begin : adc_app
       else
         time_counter <= 0;
     end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+     pci_adc_thres[10] <= 1;
+
+    if (pci_chan5_size)
+      pci_adc_thres[9:0] <= pci_chan5_size[12:3] + 36;
+    else
+      pci_adc_thres[9:0] <= 0;
   end
 
   always @ ( posedge pci_clk ) 
@@ -1721,7 +1711,7 @@ begin : adc_app
                 pci_state <= ST_IGNORE;
               else
               begin
-                if (pci_adc_full)
+                if (pci_adc_prog_empty)
                   pci_state <= ST_IDLE;
                 else
                   pci_state <= ST_WAIT;
@@ -1749,10 +1739,10 @@ begin : adc_app
             begin
               pci_state <= ST_IDLE;
 
-              if (pci_adc_full)
-                pci_adc_rd <= 1;
-              else
+              if (pci_adc_prog_empty)
                 pci_adc_rd <= 0;
+              else
+                pci_adc_rd <= 1;
             end
           end
 
