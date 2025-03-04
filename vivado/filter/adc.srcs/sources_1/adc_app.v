@@ -278,6 +278,15 @@ module adc_app (
   wire                    adc_fifo_full;
   wire [111:0]            adc_data;
 
+  assign adc_data[13:0] = adc_A0;
+  assign adc_data[27:14] = adc_B0;
+  assign adc_data[41:28] = adc_A1;
+  assign adc_data[55:42] = adc_B1;
+  assign adc_data[69:56] = adc_A2;
+  assign adc_data[83:70] = adc_B2;
+  assign adc_data[97:84] = adc_A3;
+  assign adc_data[111:98] = adc_B3;
+
 // channel 0
 
   reg  [12:0]             chan0_count;
@@ -815,26 +824,27 @@ ila_0 ila_0_inst (
   .probe3(pci_report),             // input wire [0:0]
   .probe4(pci_report_count),       // input wire [4:0]
   .probe5(pci_report_done),       // input wire [0:0]
-  .probe6(pci_report_amp),       // input wire [15:0]
-  .probe7(pci_report_phase),       // input wire [15:0]
-  .probe8(pci_report_phase_diff),       // input wire [15:0]
-  .probe9(pci_adc_rd),       // input wire [0:0]
-  .probe10(pci_adc_empty),       // input wire [0:0]
-  .probe11(pci_adc_prog_empty),       // input wire [0:0]
-  .probe12(pci_chan5_size),       // input wire [12:0]
-  .probe13(pci_adc_thres),       // input wire [10:0]
-  .probe14(pci_chan_cached),          // input wire [0:0]
-  .probe15(pci_chan_cache),          // input wire [63:0]
-  .probe16(pci_state),          // input wire [2:0]
-  .probe17(bus_wr),             // input wire [0:0]
-  .probe18(bus_empty),             // input wire [0:0]
-  .probe19(bus_full),             // input wire [0:0]
-  .probe20(bus_almost_empty),        // input wire [0:0]
-  .probe21(bus_in[31:0]),            // input wire [31:0]
-  .probe22(bus_in[63:32]),           // input wire [31:0]
-  .probe23(bus_in[95:64]),           // input wire [31:0]
-  .probe24(bus_in[127:96]),          // input wire [31:0]
-  .probe25(pci_raw_count)           // input wire [12:0]
+  .probe6(pci_read_report),       // input wire [0:0]
+  .probe7(pci_report_amp),       // input wire [15:0]
+  .probe8(pci_report_phase),       // input wire [15:0]
+  .probe9(pci_report_phase_diff),       // input wire [15:0]
+  .probe10(pci_adc_rd),       // input wire [0:0]
+  .probe11(pci_adc_empty),       // input wire [0:0]
+  .probe12(pci_adc_prog_empty),       // input wire [0:0]
+  .probe13(pci_chan5_size),       // input wire [12:0]
+  .probe14(pci_adc_thres),       // input wire [10:0]
+  .probe15(pci_chan_cached),          // input wire [0:0]
+  .probe16(pci_chan_cache),          // input wire [63:0]
+  .probe17(pci_state),          // input wire [2:0]
+  .probe18(bus_wr),             // input wire [0:0]
+  .probe19(bus_empty),             // input wire [0:0]
+  .probe20(bus_full),             // input wire [0:0]
+  .probe21(bus_almost_empty),        // input wire [0:0]
+  .probe22(bus_in[31:0]),            // input wire [31:0]
+  .probe23(bus_in[63:32]),           // input wire [31:0]
+  .probe24(bus_in[95:64]),           // input wire [31:0]
+  .probe25(bus_in[127:96]),          // input wire [31:0]
+  .probe26(pci_raw_count)           // input wire [12:0]
  );
 
 
@@ -1144,7 +1154,7 @@ begin : adc_app
 
         if (bar1_wr_address[7:6] == 0)
         begin
-          if (bar1_wr_address[5:0] == 6'b010101)
+          if (bar1_wr_address[5:0] == 6'b010100)
             pci_chan5_size <= bar1_wr_data[12:0];
 
           pci_adc_start <= 0;
