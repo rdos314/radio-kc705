@@ -230,6 +230,9 @@ module adc_app (
   wire                    pci_adc_empty;
   wire                    pci_adc_full;
 
+  reg  [12:0]             pci_chan5_size;
+  reg  [10:0]             pci_adc_thres
+
   reg [2:0]               pci_state;
 
   reg  [63:0]             time_counter;
@@ -1114,6 +1117,7 @@ begin : adc_app
       pci_amp_limit <= 0;
       pci_phase_limit <= 0;
       pci_channels <= 0;
+      pci_chan5_size <= 0;
     end
     else
     begin
@@ -1123,6 +1127,9 @@ begin : adc_app
 
         if (bar1_wr_address[7:6] == 0)
         begin
+          if (bar1_wr_address[5:0] == 6'h010101)
+            pci_chan5_size <= bar1_wr_data[12:0];
+
           pci_adc_start <= 0;
           pci_adc_stop <= 0;
           pci_adr <= bar1_wr_address;
@@ -1311,6 +1318,26 @@ begin : adc_app
       end
     end
   end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+    end
+    else
+    begin
+      if (pci_wr)
+      begin
+        begin
+
+        end
+      end
+    end
+  end
+
+
+pci_adc_thres
+
 
   always @ ( posedge pci_clk ) 
   begin
