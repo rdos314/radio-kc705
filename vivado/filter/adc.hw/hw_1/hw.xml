@@ -392,6 +392,7 @@
     <Object name="adc_app_inst/pci_adc_running" gui_info=""/>
     <Object name="adc_app_inst/pci_adc_start" gui_info=""/>
     <Object name="adc_app_inst/pci_ana_req" gui_info=""/>
+    <Object name="adc_app_inst/pci_chan5_size[12:0]" gui_info=""/>
     <Object name="adc_app_inst/pci_init[15:0]" gui_info=""/>
     <Object name="adc_app_inst/pci_report" gui_info=""/>
     <Object name="adc_app_inst/pci_req[15:0]" gui_info="Trigger Setup=0"/>
@@ -39164,7 +39165,7 @@
         <net name="adc_app_inst/bus_full"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -39172,7 +39173,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe22[31:0]"/>
+        <Option Id="MAP" value="probe24[31:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -39221,7 +39222,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe19[31:0]"/>
+        <Option Id="MAP" value="probe21[31:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -39270,7 +39271,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe20[31:0]"/>
+        <Option Id="MAP" value="probe22[31:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -39311,7 +39312,7 @@
         <net name="adc_app_inst/bus_in_2[32]"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
       <probeOptions Id="DebugProbeParams">
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
@@ -39319,7 +39320,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe21[31:0]"/>
+        <Option Id="MAP" value="probe23[31:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -39388,7 +39389,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe15[0]"/>
+        <Option Id="MAP" value="probe17[0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -45515,8 +45516,10 @@
         <net name="adc_app_inst/pci_busy"/>
       </nets>
     </probe>
-    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+    <probe type="ila" busType="bus" source="netlist" spec="ILA_V2_RT">
       <probeOptions Id="DebugProbeParams">
+        <Option Id="CAPTURE_COMPARE_VALUE" value="eq13&apos;hXXXX"/>
+        <Option Id="COMPARE_VALUE.0" value="eq13&apos;hXXXX"/>
         <Option Id="DISPLAY_AS_ENUM" value="1"/>
         <Option Id="DISPLAY_HINT" value=""/>
         <Option Id="DISPLAY_RADIX" value="HEX"/>
@@ -45527,6 +45530,7 @@
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
+        <Option Id="TRIGGER_COMPARE_VALUE" value="eq13&apos;hXXXX"/>
         <Option Id="WAVEFORM_STYLE" value="Digital"/>
       </probeOptions>
       <nets>
@@ -45564,6 +45568,108 @@
         <net name="adc_app_inst/pci_chan[2]"/>
         <net name="adc_app_inst/pci_chan[1]"/>
         <net name="adc_app_inst/pci_chan[0]"/>
+      </nets>
+    </probe>
+    <probe type="ila_data" busType="bus" source="netlist" spec="ILA_DATA_V2_RT">
+      <probeOptions Id="DebugProbeParams">
+        <Option Id="DISPLAY_AS_ENUM" value="1"/>
+        <Option Id="DISPLAY_HINT" value=""/>
+        <Option Id="DISPLAY_RADIX" value="HEX"/>
+        <Option Id="DISPLAY_VISIBILITY" value=""/>
+        <Option Id="HW_ILA" value="hw_ila_1"/>
+        <Option Id="LINK_TO_WAVEFORM" value="1"/>
+        <Option Id="MAP" value="probe15[63:0]"/>
+        <Option Id="NAME.CUSTOM" value=""/>
+        <Option Id="NAME.SELECT" value="Long"/>
+        <Option Id="SOURCE" value="netlist"/>
+        <Option Id="WAVEFORM_STYLE" value="Digital"/>
+      </probeOptions>
+      <nets>
+        <net name="adc_app_inst/pci_chan_cache[63]"/>
+        <net name="adc_app_inst/pci_chan_cache[62]"/>
+        <net name="adc_app_inst/pci_chan_cache[61]"/>
+        <net name="adc_app_inst/pci_chan_cache[60]"/>
+        <net name="adc_app_inst/pci_chan_cache[59]"/>
+        <net name="adc_app_inst/pci_chan_cache[58]"/>
+        <net name="adc_app_inst/pci_chan_cache[57]"/>
+        <net name="adc_app_inst/pci_chan_cache[56]"/>
+        <net name="adc_app_inst/pci_chan_cache[55]"/>
+        <net name="adc_app_inst/pci_chan_cache[54]"/>
+        <net name="adc_app_inst/pci_chan_cache[53]"/>
+        <net name="adc_app_inst/pci_chan_cache[52]"/>
+        <net name="adc_app_inst/pci_chan_cache[51]"/>
+        <net name="adc_app_inst/pci_chan_cache[50]"/>
+        <net name="adc_app_inst/pci_chan_cache[49]"/>
+        <net name="adc_app_inst/pci_chan_cache[48]"/>
+        <net name="adc_app_inst/pci_chan_cache[47]"/>
+        <net name="adc_app_inst/pci_chan_cache[46]"/>
+        <net name="adc_app_inst/pci_chan_cache[45]"/>
+        <net name="adc_app_inst/pci_chan_cache[44]"/>
+        <net name="adc_app_inst/pci_chan_cache[43]"/>
+        <net name="adc_app_inst/pci_chan_cache[42]"/>
+        <net name="adc_app_inst/pci_chan_cache[41]"/>
+        <net name="adc_app_inst/pci_chan_cache[40]"/>
+        <net name="adc_app_inst/pci_chan_cache[39]"/>
+        <net name="adc_app_inst/pci_chan_cache[38]"/>
+        <net name="adc_app_inst/pci_chan_cache[37]"/>
+        <net name="adc_app_inst/pci_chan_cache[36]"/>
+        <net name="adc_app_inst/pci_chan_cache[35]"/>
+        <net name="adc_app_inst/pci_chan_cache[34]"/>
+        <net name="adc_app_inst/pci_chan_cache[33]"/>
+        <net name="adc_app_inst/pci_chan_cache[32]"/>
+        <net name="adc_app_inst/pci_chan_cache[31]"/>
+        <net name="adc_app_inst/pci_chan_cache[30]"/>
+        <net name="adc_app_inst/pci_chan_cache[29]"/>
+        <net name="adc_app_inst/pci_chan_cache[28]"/>
+        <net name="adc_app_inst/pci_chan_cache[27]"/>
+        <net name="adc_app_inst/pci_chan_cache[26]"/>
+        <net name="adc_app_inst/pci_chan_cache[25]"/>
+        <net name="adc_app_inst/pci_chan_cache[24]"/>
+        <net name="adc_app_inst/pci_chan_cache[23]"/>
+        <net name="adc_app_inst/pci_chan_cache[22]"/>
+        <net name="adc_app_inst/pci_chan_cache[21]"/>
+        <net name="adc_app_inst/pci_chan_cache[20]"/>
+        <net name="adc_app_inst/pci_chan_cache[19]"/>
+        <net name="adc_app_inst/pci_chan_cache[18]"/>
+        <net name="adc_app_inst/pci_chan_cache[17]"/>
+        <net name="adc_app_inst/pci_chan_cache[16]"/>
+        <net name="adc_app_inst/pci_chan_cache[15]"/>
+        <net name="adc_app_inst/pci_chan_cache[14]"/>
+        <net name="adc_app_inst/pci_chan_cache[13]"/>
+        <net name="adc_app_inst/pci_chan_cache[12]"/>
+        <net name="adc_app_inst/pci_chan_cache[11]"/>
+        <net name="adc_app_inst/pci_chan_cache[10]"/>
+        <net name="adc_app_inst/pci_chan_cache[9]"/>
+        <net name="adc_app_inst/pci_chan_cache[8]"/>
+        <net name="adc_app_inst/pci_chan_cache[7]"/>
+        <net name="adc_app_inst/pci_chan_cache[6]"/>
+        <net name="adc_app_inst/pci_chan_cache[5]"/>
+        <net name="adc_app_inst/pci_chan_cache[4]"/>
+        <net name="adc_app_inst/pci_chan_cache[3]"/>
+        <net name="adc_app_inst/pci_chan_cache[2]"/>
+        <net name="adc_app_inst/pci_chan_cache[1]"/>
+        <net name="adc_app_inst/pci_chan_cache[0]"/>
+      </nets>
+    </probe>
+    <probe type="ila" busType="net" source="netlist" spec="ILA_V2_RT">
+      <probeOptions Id="DebugProbeParams">
+        <Option Id="CAPTURE_COMPARE_VALUE" value="eq1&apos;bX"/>
+        <Option Id="COMPARE_VALUE.0" value="eq1&apos;bX"/>
+        <Option Id="DISPLAY_AS_ENUM" value="1"/>
+        <Option Id="DISPLAY_HINT" value=""/>
+        <Option Id="DISPLAY_RADIX" value="HEX"/>
+        <Option Id="DISPLAY_VISIBILITY" value=""/>
+        <Option Id="HW_ILA" value="hw_ila_1"/>
+        <Option Id="LINK_TO_WAVEFORM" value="1"/>
+        <Option Id="MAP" value="probe14[0]"/>
+        <Option Id="NAME.CUSTOM" value=""/>
+        <Option Id="NAME.SELECT" value="Long"/>
+        <Option Id="SOURCE" value="netlist"/>
+        <Option Id="TRIGGER_COMPARE_VALUE" value="eq1&apos;bX"/>
+        <Option Id="WAVEFORM_STYLE" value="Digital"/>
+      </probeOptions>
+      <nets>
+        <net name="adc_app_inst/pci_chan_cached"/>
       </nets>
     </probe>
     <probe type="ila_data" busType="net" source="netlist" spec="ILA_DATA_V2_RT">
@@ -46174,7 +46280,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe23[12:0]"/>
+        <Option Id="MAP" value="probe25[12:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
@@ -46534,7 +46640,7 @@
         <Option Id="DISPLAY_VISIBILITY" value=""/>
         <Option Id="HW_ILA" value="hw_ila_1"/>
         <Option Id="LINK_TO_WAVEFORM" value="1"/>
-        <Option Id="MAP" value="probe14[2:0]"/>
+        <Option Id="MAP" value="probe16[2:0]"/>
         <Option Id="NAME.CUSTOM" value=""/>
         <Option Id="NAME.SELECT" value="Long"/>
         <Option Id="SOURCE" value="netlist"/>
