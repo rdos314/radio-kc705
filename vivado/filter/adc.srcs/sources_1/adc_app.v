@@ -231,7 +231,7 @@ module adc_app (
   wire                    pci_adc_full;
 
   reg  [12:0]             pci_chan5_size;
-  reg  [10:0]             pci_adc_thres
+  reg  [10:0]             pci_adc_thres;
 
   reg [2:0]               pci_state;
 
@@ -808,7 +808,6 @@ adc_ana ana_10 (
     .phase_diff(chan10_phase_diff)
 );
 
-/*
 
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
@@ -822,6 +821,8 @@ ila_0 ila_0_inst (
   .probe7(fifo_count),           // input wire [3:0]
   .probe8(pci_adc_empty)         // input wire [0:0]
  );
+
+/*
 
 ila_1 ila_1_inst (
   .clk(rx_clk),                 // input wire clk
@@ -1323,26 +1324,6 @@ begin : adc_app
   begin
     if (pci_reset)
     begin
-    end
-    else
-    begin
-      if (pci_wr)
-      begin
-        begin
-
-        end
-      end
-    end
-  end
-
-
-pci_adc_thres
-
-
-  always @ ( posedge pci_clk ) 
-  begin
-    if (pci_reset)
-    begin
       pci_pend <= 0;
       pci_count <= 0;
     end
@@ -1824,8 +1805,7 @@ pci_adc_thres
 
               bus_wr <= 1;
               pci_raw_count <= pci_raw_count + 1;
-              pci_report_cached <= 1;
-              bus_in[63:0] <= pci_chan_chache;
+              bus_in[63:0] <= pci_chan_cache;
               bus_in[67:64] <= pci_report_chan;
               bus_in[79:68] <= 0;
               bus_in[95:80] <= pci_report_amp;
@@ -1861,7 +1841,7 @@ pci_adc_thres
             if (pci_chan_cached)
             begin
               pci_chan_cached <= 0;
-              bus_in[63:0] <= pci_chan_chache;
+              bus_in[63:0] <= pci_chan_cache;
               bus_in[127:64] <= 0;
             end
             else
@@ -1894,35 +1874,35 @@ pci_adc_thres
                 pci_adc_rd <= 1;
                 pci_state <= ST_RAW;
 
-                bus_in[13:0] <= pci_adc_data[13:0]
+                bus_in[13:0] <= pci_adc_data[13:0];
                 bus_in[14] <= pci_adc_data[13];
                 bus_in[15] <= pci_adc_data[13];
 
-                bus_in[29:16] <= pci_adc_data[27:14]
+                bus_in[29:16] <= pci_adc_data[27:14];
                 bus_in[30] <= pci_adc_data[27];
                 bus_in[31] <= pci_adc_data[27];
 
-                bus_in[45:32] <= pci_adc_data[41:28]
+                bus_in[45:32] <= pci_adc_data[41:28];
                 bus_in[46] <= pci_adc_data[41];
                 bus_in[47] <= pci_adc_data[41];
 
-                bus_in[61:48] <= pci_adc_data[55:42]
+                bus_in[61:48] <= pci_adc_data[55:42];
                 bus_in[62] <= pci_adc_data[55];
                 bus_in[63] <= pci_adc_data[55];
 
-                bus_in[77:64] <= pci_adc_data[69:56]
+                bus_in[77:64] <= pci_adc_data[69:56];
                 bus_in[78] <= pci_adc_data[69];
                 bus_in[79] <= pci_adc_data[69];
 
-                bus_in[93:80] <= pci_adc_data[83:70]
+                bus_in[93:80] <= pci_adc_data[83:70];
                 bus_in[94] <= pci_adc_data[83];
                 bus_in[95] <= pci_adc_data[83];
 
-                bus_in[109:96] <= pci_adc_data[97:84]
+                bus_in[109:96] <= pci_adc_data[97:84];
                 bus_in[110] <= pci_adc_data[97];
                 bus_in[111] <= pci_adc_data[97];
 
-                bus_in[125:112] <= pci_adc_data[111:98]
+                bus_in[125:112] <= pci_adc_data[111:98];
                 bus_in[126] <= pci_adc_data[111];
                 bus_in[127] <= pci_adc_data[111];
               end
