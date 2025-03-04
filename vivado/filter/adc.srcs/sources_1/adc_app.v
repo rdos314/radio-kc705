@@ -241,7 +241,7 @@ module adc_app (
   wire                    bus_empty;
   wire                    bus_almost_empty;
 
-  reg  [12:0]             pci_raw_count;
+  reg  [10:0]             pci_raw_count;
 
   reg                     pci_chan_cached;
   reg  [63:0]             pci_chan_cache;
@@ -1760,7 +1760,7 @@ begin : adc_app
 
         ST_HEADER:
           begin
-            pci_read_report <= 0;
+            pci_read_report <= 1;
             pci_adc_rd <= 0;
             pci_state <= ST_CHAN;
             pci_raw_count <= 1;
@@ -1833,7 +1833,7 @@ begin : adc_app
             pci_adc_rd <= 0;
             pci_raw_count <= pci_raw_count + 1;
 
-            if (pci_raw_count == 32)
+            if (pci_raw_count == 16)
               pci_state <= ST_RAW;
             else
               pci_state <= ST_PAD;
@@ -1854,7 +1854,7 @@ begin : adc_app
           begin
             pci_read_report <= 0;
 
-            if (pci_adc_empty)
+            if (pci_adc_prog_empty)
             begin
               bus_wr <= 0;
               pci_adc_rd <= 0;
@@ -1862,8 +1862,6 @@ begin : adc_app
             end
             else
             begin
-              pci_raw_count <= pci_raw_count + 1;
-
               if (pci_raw_count == 0)
               begin
                 bus_wr <= 0;
@@ -1872,6 +1870,8 @@ begin : adc_app
               end
               else
               begin
+                pci_raw_count <= pci_raw_count + 1;
+
                 bus_wr <= 1;
                 pci_adc_rd <= 1;
                 pci_state <= ST_RAW;
