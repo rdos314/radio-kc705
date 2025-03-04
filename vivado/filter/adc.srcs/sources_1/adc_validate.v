@@ -241,6 +241,7 @@ mult_16_17 amp_phase_B_inst (
   .P(amp_phase_B)       // output wire [32 : 0] P
 );
 
+/*
 ila_2 ila_2_inst (
   .clk(clk),                // input wire clk
   .probe0(run),             // input wire [0:0]
@@ -279,6 +280,8 @@ ila_2 ila_2_inst (
   .probe33(report_phase),     // input wire [15:0]
   .probe34(report_phase_diff)    // input wire [15:0]
  );
+
+*/
 
 generate
 begin : adc_validate

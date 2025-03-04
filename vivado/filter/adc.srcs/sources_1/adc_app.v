@@ -72,11 +72,11 @@ module adc_app (
   input wire [13:0]       adc_B2,
   input wire [13:0]       adc_B3,
   
-  input wire              filt_next_address,
-  output wire  [47:0]     filt_address,
-  input wire              filt_rd,
-  output wire  [127:0]    filt_data,
-  output reg              filt_almost_empty,
+  input wire              report_next_address,
+  output wire  [47:0]     report_address,
+  input wire              report_rd,
+  output wire  [127:0]    report_data,
+  output reg              report_almost_empty,
   
   output reg              pos_issue,
   output reg [31:0]       pos_adr,
@@ -95,6 +95,14 @@ module adc_app (
   input wire [3:0]        bar1_wr_be,
   input wire              bar1_wr
 );
+
+  localparam ST_WAIT = 0;
+  localparam ST_IDLE = 1;
+  localparam ST_HEADER = 2;
+  localparam ST_CHAN = 3;
+  localparam ST_PAD = 4;
+  localparam ST_RAW = 5;
+  localparam ST_IGNORE = 6;
 
 // up domain
 
@@ -163,11 +171,9 @@ module adc_app (
   reg  [31:0]             bar_rp;
   reg                     bar_reply;
 
-  assign filt_address[47:21] = pci_phys_adr;
-  assign filt_address[20:7] = pci_out_pos;
-  assign filt_address[6:0] = 0;
-
-  assign filt_data = 0;
+  assign report_address[47:21] = pci_phys_adr;
+  assign report_address[20:7] = pci_out_pos;
+  assign report_address[6:0] = 0;
 
 
   reg  [3:0]              pci_wr_delay;
@@ -222,28 +228,24 @@ module adc_app (
   reg                     pci_adc_rd;
   wire [111:0]            pci_adc_data;
   wire                    pci_adc_empty;
+  wire                    pci_adc_full;
 
-  wire [13:0]             pci_adc_A0;
-  wire [13:0]             pci_adc_B0;
-  wire [13:0]             pci_adc_A1;
-  wire [13:0]             pci_adc_B1;
-  wire [13:0]             pci_adc_A2;
-  wire [13:0]             pci_adc_B2;
-  wire [13:0]             pci_adc_A3;
-  wire [13:0]             pci_adc_B3;
-
-  assign pci_adc_A0 = pci_adc_data[13:0];
-  assign pci_adc_B0 = pci_adc_data[27:14];
-  assign pci_adc_A1 = pci_adc_data[41:28];
-  assign pci_adc_B1 = pci_adc_data[55:42];
-  assign pci_adc_A2 = pci_adc_data[69:56];
-  assign pci_adc_B2 = pci_adc_data[83:70];
-  assign pci_adc_A3 = pci_adc_data[97:84];
-  assign pci_adc_B3 = pci_adc_data[111:98];
-
-// rx domain
+  reg [2:0]               pci_state;
 
   reg  [63:0]             time_counter;
+
+  reg  [127:0]            bus_in;
+  reg                     bus_wr;
+  wire                    bus_full;
+  wire                    bus_empty;
+  wire                    bus_almost_empty;
+
+  reg  [12:0]             pci_raw_count;
+
+  reg                     pci_chan_cached;
+  reg  [63:0]             pci_chan_cache;
+
+// rx domain
  
   reg  [10:0]             rx_req;
   reg  [10:0]             rx_init;
@@ -274,15 +276,6 @@ module adc_app (
 
   wire                    adc_fifo_full;
   wire [111:0]            adc_data;
-
-  assign adc_data[13:0] = adc_A0;
-  assign adc_data[27:14] = adc_B0;
-  assign adc_data[41:28] = adc_A1;
-  assign adc_data[55:42] = adc_B1;
-  assign adc_data[69:56] = adc_A2;
-  assign adc_data[83:70] = adc_B2;
-  assign adc_data[97:84] = adc_A3;
-  assign adc_data[111:98] = adc_B3;
 
 // channel 0
 
@@ -443,11 +436,12 @@ adc_fifo adc_fifo_inst (
   .wr_en(adc_en),                   // input wire wr_en
   .rd_en(pci_adc_rd),               // input wire rd_en
   .dout(pci_adc_data),              // output wire [111 : 0] dout
-  .full(adc_fifo_full),              // output wire full
-  .empty(),                          // output wire empty
-  .prog_empty_thresh(pci_adc_thres), // input wire [10:0] empty thresh
-  .prog_empty(pci_adc_empty)         // output wire full
+  .full(adc_fifo_full),             // output wire full
+  .empty(pci_adc_empty),            // output wire empty
+  .prog_full_thresh(pci_adc_thres), // input wire [10:0] empty thresh
+  .prog_full(pci_adc_full)          // output wire full
 );
+
 
 fifo_pci fifo_inst (
   .rst(pci_reset),          // input wire rst
@@ -460,6 +454,19 @@ fifo_pci fifo_inst (
   .full(fifo_full),         // output wire full
   .empty(fifo_empty)        // output wire empty
 );
+
+fifo_pci_bus fifo_pci_bus_inst (
+  .rst(pci_reset),            // input wire rst
+  .clk(pci_clk),              // input wire clk
+  .din(bus_in),               // input wire [127 : 0] din
+  .wr_en(bus_wr),             // input wire wr_en
+  .rd_en(report_rd),          // input wire rd_en
+  .dout(report_data),         // output wire [127 : 0] dout
+  .empty(bus_empty),          // output wire empty
+  .full(bus_full),            // output wire full
+  .prog_empty(bus_almost_empty)    // output wire empty
+);
+
 
 bram_signal bram_signal_inst (
   .clka(pci_clk),    // input wire clka
@@ -1359,7 +1366,7 @@ begin : adc_app
     if (pci_reset)
     begin
       pci_adc_on <= 0;
-      filt_almost_empty <= 1;
+      report_almost_empty <= 1;
     end
     else
     begin
@@ -1370,14 +1377,14 @@ begin : adc_app
         if (pci_adc_stop | pci_abort)
         begin
           pci_adc_on <= 0;
-          filt_almost_empty <= 1;
+          report_almost_empty <= 1;
         end
         else
         begin
           if (pci_active)
-            filt_almost_empty <= 1;
+            report_almost_empty <= bus_almost_empty;
           else
-            filt_almost_empty <= 1;
+            report_almost_empty <= 1;
         end        
       end
     end
@@ -1427,7 +1434,7 @@ begin : adc_app
       end
       else
       begin
-        if (filt_next_address)
+        if (report_next_address)
           pci_out_pos <= pci_out_pos + 1;
       end
     end
@@ -1500,7 +1507,7 @@ begin : adc_app
     end
     else
     begin
-      if (filt_next_address)
+      if (report_next_address)
       begin
         pci_block_done <= 0;
         if (pci_out_pos[3:0] == 4'b1111)
@@ -1669,6 +1676,246 @@ begin : adc_app
     end
   end
 
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+      time_counter <= 0;
+    else
+    begin
+      if (pci_active)
+        time_counter <= time_counter + 4;
+      else
+        time_counter <= 0;
+    end
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
+    if (pci_reset)
+    begin
+      pci_state <= ST_WAIT;
+      bus_wr <= 0;
+      pci_read_report <= 0;
+      pci_adc_rd <= 0;
+    end
+    else
+    begin
+      case (pci_state)
+        ST_WAIT:
+          begin
+            bus_wr <= 0;
+            pci_adc_rd <= 0;
+            pci_read_report <= 0;
+
+            if (pci_report_done)
+            begin
+              if (pci_report)
+                pci_state <= ST_IGNORE;
+              else
+              begin
+                if (pci_adc_full)
+                  pci_state <= ST_IDLE;
+                else
+                  pci_state <= ST_WAIT;
+              end
+            end
+            else
+              pci_state <= ST_IGNORE;
+          end
+
+        ST_IDLE:
+          begin
+            bus_wr <= 0;
+            pci_read_report <= 0;
+
+            if (pci_report)
+            begin
+              pci_adc_rd <= 0;
+
+              if (bus_empty)
+                pci_state <= ST_HEADER;
+              else
+                pci_state <= ST_IGNORE;
+            end
+            else
+            begin
+              pci_state <= ST_IDLE;
+
+              if (pci_adc_full)
+                pci_adc_rd <= 1;
+              else
+                pci_adc_rd <= 0;
+            end
+          end
+
+        ST_HEADER:
+          begin
+            pci_read_report <= 0;
+            pci_adc_rd <= 0;
+            pci_state <= ST_CHAN;
+            pci_raw_count <= 1;
+            pci_chan_cached <= 0;
+
+            bus_wr <= 1;
+            bus_in[63:0] <= time_counter;
+            bus_in[68:64] <= pci_report_count;
+            bus_in[79:69] <= 0;
+            bus_in[80] <= pci_use_A;
+            bus_in[95:81] <= 0;            
+            bus_in[111:96] <= pci_phase_avg;
+            bus_in[112] = pci_phase_avg[15];
+            bus_in[113] = pci_phase_avg[15];
+            bus_in[114] = pci_phase_avg[15];
+            bus_in[115] = pci_phase_avg[15];
+            bus_in[116] = pci_phase_avg[15];
+            bus_in[117] = pci_phase_avg[15];
+            bus_in[118] = pci_phase_avg[15];
+            bus_in[119] = pci_phase_avg[15];
+            bus_in[120] = pci_phase_avg[15];
+            bus_in[121] = pci_phase_avg[15];
+            bus_in[122] = pci_phase_avg[15];
+            bus_in[123] = pci_phase_avg[15];
+            bus_in[124] = pci_phase_avg[15];
+            bus_in[125] = pci_phase_avg[15];
+            bus_in[126] = pci_phase_avg[15];
+            bus_in[127] = pci_phase_avg[15];
+          end
+
+        ST_CHAN:
+          begin
+            pci_read_report <= 1;
+            pci_adc_rd <= 0;
+
+            if (pci_report_done)
+              pci_state <= ST_PAD;
+            else
+              pci_state <= ST_CHAN;
+
+            if (pci_chan_cached)
+            begin
+              pci_chan_cached <= 0;
+
+              bus_wr <= 1;
+              pci_raw_count <= pci_raw_count + 1;
+              pci_report_cached <= 1;
+              bus_in[63:0] <= pci_chan_chache;
+              bus_in[67:64] <= pci_report_chan;
+              bus_in[79:68] <= 0;
+              bus_in[95:80] <= pci_report_amp;
+              bus_in[111:96] <= pci_report_phase;
+              bus_in[127:112] <= pci_report_phase_diff;
+            end
+            else
+            begin
+              pci_chan_cached <= 1;
+
+              bus_wr <= 0;
+              pci_chan_cache[3:0] <= pci_report_chan;
+              pci_chan_cache[15:4] <= 0;
+              pci_chan_cache[31:16] <= pci_report_amp;
+              pci_chan_cache[47:32] <= pci_report_phase;
+              pci_chan_cache[63:48] <= pci_report_phase_diff;
+            end
+          end
+
+        ST_PAD:
+          begin
+            pci_read_report <= 0;
+            pci_adc_rd <= 0;
+            pci_raw_count <= pci_raw_count + 1;
+
+            if (pci_raw_count == 32)
+              pci_state <= ST_RAW;
+            else
+              pci_state <= ST_PAD;
+
+            bus_wr <= 1;
+        
+            if (pci_chan_cached)
+            begin
+              pci_chan_cached <= 0;
+              bus_in[63:0] <= pci_chan_chache;
+              bus_in[127:64] <= 0;
+            end
+            else
+              bus_in[127:0] <= 0;
+          end
+
+        ST_RAW:
+          begin
+            pci_read_report <= 0;
+
+            if (pci_adc_empty)
+            begin
+              bus_wr <= 0;
+              pci_adc_rd <= 0;
+              pci_state <= ST_RAW;
+            end
+            else
+            begin
+              pci_raw_count <= pci_raw_count + 1;
+
+              if (pci_raw_count == 0)
+              begin
+                bus_wr <= 0;
+                pci_adc_rd <= 0;
+                pci_state <= ST_WAIT;
+              end
+              else
+              begin
+                bus_wr <= 1;
+                pci_adc_rd <= 1;
+                pci_state <= ST_RAW;
+
+                bus_in[13:0] <= pci_adc_data[13:0]
+                bus_in[14] <= pci_adc_data[13];
+                bus_in[15] <= pci_adc_data[13];
+
+                bus_in[29:16] <= pci_adc_data[27:14]
+                bus_in[30] <= pci_adc_data[27];
+                bus_in[31] <= pci_adc_data[27];
+
+                bus_in[45:32] <= pci_adc_data[41:28]
+                bus_in[46] <= pci_adc_data[41];
+                bus_in[47] <= pci_adc_data[41];
+
+                bus_in[61:48] <= pci_adc_data[55:42]
+                bus_in[62] <= pci_adc_data[55];
+                bus_in[63] <= pci_adc_data[55];
+
+                bus_in[77:64] <= pci_adc_data[69:56]
+                bus_in[78] <= pci_adc_data[69];
+                bus_in[79] <= pci_adc_data[69];
+
+                bus_in[93:80] <= pci_adc_data[83:70]
+                bus_in[94] <= pci_adc_data[83];
+                bus_in[95] <= pci_adc_data[83];
+
+                bus_in[109:96] <= pci_adc_data[97:84]
+                bus_in[110] <= pci_adc_data[97];
+                bus_in[111] <= pci_adc_data[97];
+
+                bus_in[125:112] <= pci_adc_data[111:98]
+                bus_in[126] <= pci_adc_data[111];
+                bus_in[127] <= pci_adc_data[111];
+              end
+            end
+          end
+
+        ST_IGNORE:
+          begin
+            bus_wr <= 0;
+            pci_adc_rd <= 0;
+            pci_read_report <= 1;
+
+            if (pci_report_done)
+              pci_state <= ST_WAIT;
+            else
+              pci_state <= ST_IGNORE;
+          end
+      endcase
+    end
+  end
 
   always @ ( posedge rx_clk ) 
   begin
@@ -1724,19 +1971,6 @@ begin : adc_app
     rx_active_1 <= pci_active;
     rx_active_2 <= rx_active_1;
     rx_active <= rx_active_2;
-  end
-
-  always @ ( posedge rx_clk ) 
-  begin
-    if (rx_reset)
-      time_counter <= 0;
-    else
-    begin
-      if (rx_active)
-        time_counter <= time_counter + 1;
-      else
-        time_counter <= 0;
-    end
   end
 
   always @ ( posedge rx_clk ) 

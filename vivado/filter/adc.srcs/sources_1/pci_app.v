@@ -45,11 +45,11 @@ module pci_app (
   input wire [31:0]    control_base,
   output reg           control_rd,
   
-  output wire          filt_next_address,
-  input wire [47:0]    filt_address,
-  output wire          filt_rd,
-  input wire [127:0]   filt_data,
-  input wire           filt_almost_empty,
+  output wire          report_next_address,
+  input wire [47:0]    report_address,
+  output wire          report_rd,
+  input wire [127:0]   report_data,
+  input wire           report_almost_empty,
 
   input wire           pos_issue,
   input wire [31:0]    pos_adr,
@@ -521,11 +521,11 @@ pci_tx pci_tx_inst (
     .bar_wr (tx_bar_wr),                     // I
     .bar_busy (tx_bar_busy),                 // O
 
-    .filt_next_address(filt_next_address),
-    .filt_address(filt_address),
-    .filt_rd(filt_rd),
-    .filt_data(filt_data),
-    .filt_almost_empty(filt_almost_empty),
+    .report_next_address(report_next_address),
+    .report_address(report_address),
+    .report_rd(report_rd),
+    .report_data(report_data),
+    .report_almost_empty(report_almost_empty),
 
     .pos_issue(pos_issue),
     .pos_adr(pos_adr),

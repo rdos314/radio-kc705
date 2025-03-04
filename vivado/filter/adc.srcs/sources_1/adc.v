@@ -124,11 +124,11 @@ module adc (
 
   wire                 trig;
 
-  wire                 filt_next_address;
-  wire [47:0]          filt_address;
-  wire                 filt_rd;
-  wire [127:0]         filt_data;
-  wire                 filt_almost_empty;
+  wire                 report_next_address;
+  wire [47:0]          report_address;
+  wire                 report_rd;
+  wire [127:0]         report_data;
+  wire                 report_almost_empty;
  
   wire                 pos_issue;
   wire [31:0]          pos_adr;
@@ -398,11 +398,11 @@ pci_app pci_app_inst (
     .control_base(control_base),
     .control_rd(control_rd),
     
-    .filt_next_address(filt_next_address),
-    .filt_address(filt_address),
-    .filt_rd(filt_rd),
-    .filt_data(filt_data),
-    .filt_almost_empty(filt_almost_empty),
+    .report_next_address(report_next_address),
+    .report_address(report_address),
+    .report_rd(report_rd),
+    .report_data(report_data),
+    .report_almost_empty(report_almost_empty),
 
     .pos_issue(pos_issue),
     .pos_adr(pos_adr),
@@ -533,11 +533,11 @@ adc_app adc_app_inst (
     .adc_B2(adc_B2),
     .adc_B3(adc_B3),
 
-    .filt_next_address(filt_next_address),
-    .filt_address(filt_address),
-    .filt_rd(filt_rd),
-    .filt_data(filt_data),
-    .filt_almost_empty(filt_almost_empty),
+    .report_next_address(report_next_address),
+    .report_address(report_address),
+    .report_rd(report_rd),
+    .report_data(report_data),
+    .report_almost_empty(report_almost_empty),
 
     .pos_issue(pos_issue),
     .pos_adr(pos_adr),
