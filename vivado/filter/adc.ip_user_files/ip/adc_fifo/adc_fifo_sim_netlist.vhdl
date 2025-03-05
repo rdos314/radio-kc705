@@ -1,9 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
--- Date        : Tue Mar  4 17:51:16 2025
+-- Date        : Tue Mar  4 17:51:15 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim C:/radio/vivado/filter/adc.runs/adc_fifo_synth_1/adc_fifo_sim_netlist.vhdl
+-- Command     : write_vhdl -force -mode funcsim -rename_top adc_fifo -prefix
+--               adc_fifo_ adc_fifo_sim_netlist.vhdl
 -- Design      : adc_fifo
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -24,8 +25,6 @@ entity adc_fifo_xpm_cdc_gray is
   attribute DEST_SYNC_FF of adc_fifo_xpm_cdc_gray : entity is 2;
   attribute INIT_SYNC_FF : integer;
   attribute INIT_SYNC_FF of adc_fifo_xpm_cdc_gray : entity is 0;
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_xpm_cdc_gray : entity is "xpm_cdc_gray";
   attribute REG_OUTPUT : integer;
   attribute REG_OUTPUT of adc_fifo_xpm_cdc_gray : entity is 1;
   attribute SIM_ASSERT_CHK : integer;
@@ -1384,8 +1383,6 @@ entity adc_fifo_xpm_cdc_single is
   attribute DEST_SYNC_FF of adc_fifo_xpm_cdc_single : entity is 5;
   attribute INIT_SYNC_FF : integer;
   attribute INIT_SYNC_FF of adc_fifo_xpm_cdc_single : entity is 0;
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_xpm_cdc_single : entity is "xpm_cdc_single";
   attribute SIM_ASSERT_CHK : integer;
   attribute SIM_ASSERT_CHK of adc_fifo_xpm_cdc_single : entity is 0;
   attribute SRC_INPUT_REG : integer;
@@ -1579,8 +1576,6 @@ entity adc_fifo_xpm_cdc_sync_rst is
   attribute INIT of adc_fifo_xpm_cdc_sync_rst : entity is "1";
   attribute INIT_SYNC_FF : integer;
   attribute INIT_SYNC_FF of adc_fifo_xpm_cdc_sync_rst : entity is 0;
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_xpm_cdc_sync_rst : entity is "xpm_cdc_sync_rst";
   attribute SIM_ASSERT_CHK : integer;
   attribute SIM_ASSERT_CHK of adc_fifo_xpm_cdc_sync_rst : entity is 0;
   attribute VERSION : integer;
@@ -1803,8 +1798,6 @@ entity adc_fifo_blk_mem_gen_prim_wrapper is
     din : in STD_LOGIC_VECTOR ( 8 downto 0 );
     E : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_prim_wrapper : entity is "blk_mem_gen_prim_wrapper";
 end adc_fifo_blk_mem_gen_prim_wrapper;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_prim_wrapper is
@@ -3565,8 +3558,6 @@ entity adc_fifo_compare is
     RD_PNTR_WR : in STD_LOGIC_VECTOR ( 10 downto 0 );
     Q : in STD_LOGIC_VECTOR ( 10 downto 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_compare : entity is "compare";
 end adc_fifo_compare;
 
 architecture STRUCTURE of adc_fifo_compare is
@@ -3984,8 +3975,6 @@ entity adc_fifo_rd_bin_cntr is
     E : in STD_LOGIC_VECTOR ( 0 to 0 );
     rd_clk : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_rd_bin_cntr : entity is "rd_bin_cntr";
 end adc_fifo_rd_bin_cntr;
 
 architecture STRUCTURE of adc_fifo_rd_bin_cntr is
@@ -4598,8 +4587,6 @@ entity adc_fifo_rd_fwft is
     rd_en : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram\ : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_rd_fwft : entity is "rd_fwft";
 end adc_fifo_rd_fwft;
 
 architecture STRUCTURE of adc_fifo_rd_fwft is
@@ -4857,8 +4844,6 @@ entity adc_fifo_rd_pe_as is
     prog_empty_thresh : in STD_LOGIC_VECTOR ( 10 downto 0 );
     \out\ : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_rd_pe_as : entity is "rd_pe_as";
 end adc_fifo_rd_pe_as;
 
 architecture STRUCTURE of adc_fifo_rd_pe_as is
@@ -5315,8 +5300,6 @@ entity adc_fifo_wr_bin_cntr is
     E : in STD_LOGIC_VECTOR ( 0 to 0 );
     wr_clk : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_wr_bin_cntr : entity is "wr_bin_cntr";
 end adc_fifo_wr_bin_cntr;
 
 architecture STRUCTURE of adc_fifo_wr_bin_cntr is
@@ -5971,8 +5954,6 @@ entity adc_fifo_blk_mem_gen_prim_width is
     din : in STD_LOGIC_VECTOR ( 8 downto 0 );
     E : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_prim_width : entity is "blk_mem_gen_prim_width";
 end adc_fifo_blk_mem_gen_prim_width;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_prim_width is
@@ -6428,8 +6409,6 @@ entity adc_fifo_clk_x_pntrs is
     \src_gray_ff_reg[10]\ : in STD_LOGIC_VECTOR ( 10 downto 0 );
     rd_clk : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_clk_x_pntrs : entity is "clk_x_pntrs";
 end adc_fifo_clk_x_pntrs;
 
 architecture STRUCTURE of adc_fifo_clk_x_pntrs is
@@ -6521,8 +6500,6 @@ entity adc_fifo_rd_status_flags_as is
     rd_en : in STD_LOGIC;
     ram_empty_fb_i_reg_2 : in STD_LOGIC_VECTOR ( 1 downto 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_rd_status_flags_as : entity is "rd_status_flags_as";
 end adc_fifo_rd_status_flags_as;
 
 architecture STRUCTURE of adc_fifo_rd_status_flags_as is
@@ -6598,8 +6575,6 @@ entity adc_fifo_reset_blk_ramfifo is
     rd_clk : in STD_LOGIC;
     POR_B : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_reset_blk_ramfifo : entity is "reset_blk_ramfifo";
 end adc_fifo_reset_blk_ramfifo;
 
 architecture STRUCTURE of adc_fifo_reset_blk_ramfifo is
@@ -7047,8 +7022,6 @@ entity adc_fifo_wr_status_flags_as is
     Q : in STD_LOGIC_VECTOR ( 10 downto 0 );
     \gmux.gm[5].gms.ms\ : in STD_LOGIC_VECTOR ( 10 downto 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_wr_status_flags_as : entity is "wr_status_flags_as";
 end adc_fifo_wr_status_flags_as;
 
 architecture STRUCTURE of adc_fifo_wr_status_flags_as is
@@ -7139,8 +7112,6 @@ entity adc_fifo_blk_mem_gen_generic_cstr is
     \out\ : in STD_LOGIC;
     wr_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_generic_cstr : entity is "blk_mem_gen_generic_cstr";
 end adc_fifo_blk_mem_gen_generic_cstr;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_generic_cstr is
@@ -7273,8 +7244,6 @@ entity adc_fifo_rd_logic is
     ENB_dly_D : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_rd_logic : entity is "rd_logic";
 end adc_fifo_rd_logic;
 
 architecture STRUCTURE of adc_fifo_rd_logic is
@@ -7383,8 +7352,6 @@ entity adc_fifo_wr_logic is
     ram_full_fb_i_reg : in STD_LOGIC;
     RD_PNTR_WR : in STD_LOGIC_VECTOR ( 10 downto 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_wr_logic : entity is "wr_logic";
 end adc_fifo_wr_logic;
 
 architecture STRUCTURE of adc_fifo_wr_logic is
@@ -7437,8 +7404,6 @@ entity adc_fifo_blk_mem_gen_top is
     \out\ : in STD_LOGIC;
     wr_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_top : entity is "blk_mem_gen_top";
 end adc_fifo_blk_mem_gen_top;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_top is
@@ -7482,8 +7447,6 @@ entity adc_fifo_blk_mem_gen_v8_4_4_synth is
     \out\ : in STD_LOGIC;
     wr_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_v8_4_4_synth : entity is "blk_mem_gen_v8_4_4_synth";
 end adc_fifo_blk_mem_gen_v8_4_4_synth;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_v8_4_4_synth is
@@ -7527,8 +7490,6 @@ entity adc_fifo_blk_mem_gen_v8_4_4 is
     \out\ : in STD_LOGIC;
     wr_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_blk_mem_gen_v8_4_4 : entity is "blk_mem_gen_v8_4_4";
 end adc_fifo_blk_mem_gen_v8_4_4;
 
 architecture STRUCTURE of adc_fifo_blk_mem_gen_v8_4_4 is
@@ -7573,8 +7534,6 @@ entity adc_fifo_memory is
     wr_en : in STD_LOGIC;
     \goreg_bm.dout_i_reg[111]_0\ : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_memory : entity is "memory";
 end adc_fifo_memory;
 
 architecture STRUCTURE of adc_fifo_memory is
@@ -8850,8 +8809,6 @@ entity adc_fifo_fifo_generator_ramfifo is
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_fifo_generator_ramfifo : entity is "fifo_generator_ramfifo";
 end adc_fifo_fifo_generator_ramfifo;
 
 architecture STRUCTURE of adc_fifo_fifo_generator_ramfifo is
@@ -8969,8 +8926,6 @@ entity adc_fifo_fifo_generator_top is
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_fifo_generator_top : entity is "fifo_generator_top";
 end adc_fifo_fifo_generator_top;
 
 architecture STRUCTURE of adc_fifo_fifo_generator_top is
@@ -9012,8 +8967,6 @@ entity adc_fifo_fifo_generator_v13_2_5_synth is
     wr_en : in STD_LOGIC;
     rd_en : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_fifo_generator_v13_2_5_synth : entity is "fifo_generator_v13_2_5_synth";
 end adc_fifo_fifo_generator_v13_2_5_synth;
 
 architecture STRUCTURE of adc_fifo_fifo_generator_v13_2_5_synth is
@@ -9677,8 +9630,6 @@ entity adc_fifo_fifo_generator_v13_2_5 is
   attribute C_WR_PNTR_WIDTH_WRCH of adc_fifo_fifo_generator_v13_2_5 : entity is 4;
   attribute C_WR_RESPONSE_LATENCY : integer;
   attribute C_WR_RESPONSE_LATENCY of adc_fifo_fifo_generator_v13_2_5 : entity is 1;
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of adc_fifo_fifo_generator_v13_2_5 : entity is "fifo_generator_v13_2_5";
 end adc_fifo_fifo_generator_v13_2_5;
 
 architecture STRUCTURE of adc_fifo_fifo_generator_v13_2_5 is

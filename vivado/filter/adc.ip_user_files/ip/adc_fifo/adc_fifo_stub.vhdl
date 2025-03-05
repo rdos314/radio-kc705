@@ -3,7 +3,8 @@
 -- Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
 -- Date        : Tue Mar  4 17:51:15 2025
 -- Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub C:/radio/vivado/filter/adc.runs/adc_fifo_synth_1/adc_fifo_stub.vhdl
+-- Command     : write_vhdl -force -mode synth_stub -rename_top adc_fifo -prefix
+--               adc_fifo_ adc_fifo_stub.vhdl
 -- Design      : adc_fifo
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7k325tffg900-2

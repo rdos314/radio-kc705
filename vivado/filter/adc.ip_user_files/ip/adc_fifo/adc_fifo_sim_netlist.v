@@ -3,7 +3,8 @@
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
 // Date        : Tue Mar  4 17:51:15 2025
 // Host        : DESKTOP-SA3FM6F running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode funcsim C:/radio/vivado/filter/adc.runs/adc_fifo_synth_1/adc_fifo_sim_netlist.v
+// Command     : write_verilog -force -mode funcsim -rename_top adc_fifo -prefix
+//               adc_fifo_ adc_fifo_sim_netlist.v
 // Design      : adc_fifo
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -611,10 +612,9 @@ module adc_fifo
         .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* DEST_SYNC_FF = "2" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_gray" *) 
-(* REG_OUTPUT = "1" *) (* SIM_ASSERT_CHK = "0" *) (* SIM_LOSSLESS_GRAY_CHK = "0" *) 
-(* VERSION = "0" *) (* WIDTH = "11" *) (* XPM_MODULE = "TRUE" *) 
-(* xpm_cdc = "GRAY" *) 
+(* DEST_SYNC_FF = "2" *) (* INIT_SYNC_FF = "0" *) (* REG_OUTPUT = "1" *) 
+(* SIM_ASSERT_CHK = "0" *) (* SIM_LOSSLESS_GRAY_CHK = "0" *) (* VERSION = "0" *) 
+(* WIDTH = "11" *) (* XPM_MODULE = "TRUE" *) (* xpm_cdc = "GRAY" *) 
 module adc_fifo_xpm_cdc_gray
    (src_clk,
     src_in_bin,
@@ -1623,9 +1623,9 @@ module adc_fifo_xpm_cdc_gray__2
         .R(1'b0));
 endmodule
 
-(* DEST_SYNC_FF = "5" *) (* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_single" *) 
-(* SIM_ASSERT_CHK = "0" *) (* SRC_INPUT_REG = "0" *) (* VERSION = "0" *) 
-(* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SINGLE" *) 
+(* DEST_SYNC_FF = "5" *) (* INIT_SYNC_FF = "0" *) (* SIM_ASSERT_CHK = "0" *) 
+(* SRC_INPUT_REG = "0" *) (* VERSION = "0" *) (* XPM_MODULE = "TRUE" *) 
+(* xpm_cdc = "SINGLE" *) 
 module adc_fifo_xpm_cdc_single
    (src_clk,
     src_in,
@@ -1754,8 +1754,8 @@ module adc_fifo_xpm_cdc_single__2
 endmodule
 
 (* DEF_VAL = "1'b1" *) (* DEST_SYNC_FF = "5" *) (* INIT = "1" *) 
-(* INIT_SYNC_FF = "0" *) (* ORIG_REF_NAME = "xpm_cdc_sync_rst" *) (* SIM_ASSERT_CHK = "0" *) 
-(* VERSION = "0" *) (* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SYNC_RST" *) 
+(* INIT_SYNC_FF = "0" *) (* SIM_ASSERT_CHK = "0" *) (* VERSION = "0" *) 
+(* XPM_MODULE = "TRUE" *) (* xpm_cdc = "SYNC_RST" *) 
 module adc_fifo_xpm_cdc_sync_rst
    (src_rst,
     dest_clk,
@@ -1899,7 +1899,6 @@ module adc_fifo_xpm_cdc_sync_rst__2
         .R(1'b0));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_generic_cstr" *) 
 module adc_fifo_blk_mem_gen_generic_cstr
    (D,
     POR_B,
@@ -2038,7 +2037,6 @@ module adc_fifo_blk_mem_gen_generic_cstr
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
 module adc_fifo_blk_mem_gen_prim_width
    (D,
     wr_clk,
@@ -2542,7 +2540,6 @@ module adc_fifo_blk_mem_gen_prim_width__parameterized5
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
 module adc_fifo_blk_mem_gen_prim_wrapper
    (D,
     wr_clk,
@@ -4284,7 +4281,6 @@ module adc_fifo_blk_mem_gen_prim_wrapper__parameterized5
         .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_top" *) 
 module adc_fifo_blk_mem_gen_top
    (D,
     POR_B,
@@ -4347,7 +4343,6 @@ module adc_fifo_blk_mem_gen_top
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_4" *) 
 module adc_fifo_blk_mem_gen_v8_4_4
    (D,
     POR_B,
@@ -4410,7 +4405,6 @@ module adc_fifo_blk_mem_gen_v8_4_4
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_4_synth" *) 
 module adc_fifo_blk_mem_gen_v8_4_4_synth
    (D,
     POR_B,
@@ -4473,7 +4467,6 @@ module adc_fifo_blk_mem_gen_v8_4_4_synth
         .wr_en(wr_en));
 endmodule
 
-(* ORIG_REF_NAME = "clk_x_pntrs" *) 
 module adc_fifo_clk_x_pntrs
    (v1_reg,
     WR_PNTR_RD,
@@ -4556,7 +4549,6 @@ module adc_fifo_clk_x_pntrs
         .src_in_bin(\src_gray_ff_reg[10] ));
 endmodule
 
-(* ORIG_REF_NAME = "compare" *) 
 module adc_fifo_compare
    (comp1,
     RD_PNTR_WR,
@@ -4875,7 +4867,6 @@ module adc_fifo_compare_2
         .S({\NLW_gmux.gm[4].gms.ms_CARRY4_S_UNCONNECTED [3:2],ram_empty_fb_i_reg,v1_reg_0[4]}));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_ramfifo" *) 
 module adc_fifo_fifo_generator_ramfifo
    (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ,
     wr_rst_busy,
@@ -5000,7 +4991,6 @@ module adc_fifo_fifo_generator_ramfifo
         .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_top" *) 
 module adc_fifo_fifo_generator_top
    (SR,
     wr_rst_busy,
@@ -5126,7 +5116,7 @@ endmodule
 (* C_WR_DEPTH_WRCH = "16" *) (* C_WR_FREQ = "1" *) (* C_WR_PNTR_WIDTH = "11" *) 
 (* C_WR_PNTR_WIDTH_AXIS = "10" *) (* C_WR_PNTR_WIDTH_RACH = "4" *) (* C_WR_PNTR_WIDTH_RDCH = "10" *) 
 (* C_WR_PNTR_WIDTH_WACH = "4" *) (* C_WR_PNTR_WIDTH_WDCH = "10" *) (* C_WR_PNTR_WIDTH_WRCH = "4" *) 
-(* C_WR_RESPONSE_LATENCY = "1" *) (* ORIG_REF_NAME = "fifo_generator_v13_2_5" *) 
+(* C_WR_RESPONSE_LATENCY = "1" *) 
 module adc_fifo_fifo_generator_v13_2_5
    (backup,
     backup_marker,
@@ -6152,7 +6142,6 @@ module adc_fifo_fifo_generator_v13_2_5
         .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "fifo_generator_v13_2_5_synth" *) 
 module adc_fifo_fifo_generator_v13_2_5_synth
    (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_rd_rst_ic_reg ,
     wr_rst_busy,
@@ -6211,7 +6200,6 @@ module adc_fifo_fifo_generator_v13_2_5_synth
         .wr_rst_busy(wr_rst_busy));
 endmodule
 
-(* ORIG_REF_NAME = "memory" *) 
 module adc_fifo_memory
    (POR_B,
     ENB_dly_D,
@@ -7174,7 +7162,6 @@ module adc_fifo_memory
         .R(SR));
 endmodule
 
-(* ORIG_REF_NAME = "rd_bin_cntr" *) 
 module adc_fifo_rd_bin_cntr
    (S,
     Q,
@@ -7635,7 +7622,6 @@ module adc_fifo_rd_bin_cntr
         .O(S[0]));
 endmodule
 
-(* ORIG_REF_NAME = "rd_fwft" *) 
 module adc_fifo_rd_fwft
    (out,
     empty,
@@ -7846,7 +7832,6 @@ module adc_fifo_rd_fwft
         .O(p_0_out));
 endmodule
 
-(* ORIG_REF_NAME = "rd_logic" *) 
 module adc_fifo_rd_logic
    (empty,
     prog_empty,
@@ -7959,7 +7944,6 @@ module adc_fifo_rd_logic
         .v1_reg_0(\c1/v1_reg ));
 endmodule
 
-(* ORIG_REF_NAME = "rd_pe_as" *) 
 module adc_fifo_rd_pe_as
    (prog_empty,
     p_0_out,
@@ -8310,7 +8294,6 @@ module adc_fifo_rd_pe_as
         .S({1'b0,\gdiff.diff_pntr_pad_reg[11]_0 }));
 endmodule
 
-(* ORIG_REF_NAME = "rd_status_flags_as" *) 
 module adc_fifo_rd_status_flags_as
    (out,
     v1_reg,
@@ -8381,7 +8364,6 @@ module adc_fifo_rd_status_flags_as
         .S(SR));
 endmodule
 
-(* ORIG_REF_NAME = "reset_blk_ramfifo" *) 
 module adc_fifo_reset_blk_ramfifo
    (\ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 ,
     SR,
@@ -8697,7 +8679,6 @@ module adc_fifo_reset_blk_ramfifo
         .src_rst(rst));
 endmodule
 
-(* ORIG_REF_NAME = "wr_bin_cntr" *) 
 module adc_fifo_wr_bin_cntr
    (Q,
     \gic0.gc1.count_d2_reg[10]_0 ,
@@ -9179,7 +9160,6 @@ module adc_fifo_wr_bin_cntr
         .R(\gic0.gc1.count_d3_reg[0]_0 ));
 endmodule
 
-(* ORIG_REF_NAME = "wr_logic" *) 
 module adc_fifo_wr_logic
    (full,
     out,
@@ -9232,7 +9212,6 @@ module adc_fifo_wr_logic
         .wr_clk(wr_clk));
 endmodule
 
-(* ORIG_REF_NAME = "wr_status_flags_as" *) 
 module adc_fifo_wr_status_flags_as
    (full,
     out,

@@ -1763,7 +1763,7 @@ begin : adc_app
             pci_read_report <= 1;
             pci_adc_rd <= 0;
             pci_state <= ST_CHAN;
-            pci_raw_count <= 1;
+            pci_raw_count <= 0;
             pci_chan_cached <= 0;
 
             bus_wr <= 1;
@@ -1829,14 +1829,19 @@ begin : adc_app
 
         ST_PAD:
           begin
-            pci_read_report <= 0;
             pci_adc_rd <= 0;
             pci_raw_count <= pci_raw_count + 1;
 
             if (pci_raw_count == 16)
+            begin
               pci_state <= ST_RAW;
+              pci_read_report <= 1;
+            end
             else
+            begin
               pci_state <= ST_PAD;
+              pci_read_report <= 0;
+            end
 
             bus_wr <= 1;
         
@@ -1854,60 +1859,51 @@ begin : adc_app
           begin
             pci_read_report <= 0;
 
-            if (pci_adc_prog_empty)
+            if (pci_raw_count == 0)
             begin
               bus_wr <= 0;
               pci_adc_rd <= 0;
-              pci_state <= ST_RAW;
+              pci_state <= ST_WAIT;
             end
             else
             begin
-              if (pci_raw_count == 0)
-              begin
-                bus_wr <= 0;
-                pci_adc_rd <= 0;
-                pci_state <= ST_WAIT;
-              end
-              else
-              begin
-                pci_raw_count <= pci_raw_count + 1;
+              pci_raw_count <= pci_raw_count + 1;
+              
+              bus_wr <= 1;
+              pci_adc_rd <= 1;
+              pci_state <= ST_RAW;
 
-                bus_wr <= 1;
-                pci_adc_rd <= 1;
-                pci_state <= ST_RAW;
+              bus_in[13:0] <= pci_adc_data[13:0];
+              bus_in[14] <= pci_adc_data[13];
+              bus_in[15] <= pci_adc_data[13];
 
-                bus_in[13:0] <= pci_adc_data[13:0];
-                bus_in[14] <= pci_adc_data[13];
-                bus_in[15] <= pci_adc_data[13];
+              bus_in[29:16] <= pci_adc_data[27:14];
+              bus_in[30] <= pci_adc_data[27];
+              bus_in[31] <= pci_adc_data[27];
 
-                bus_in[29:16] <= pci_adc_data[27:14];
-                bus_in[30] <= pci_adc_data[27];
-                bus_in[31] <= pci_adc_data[27];
+              bus_in[45:32] <= pci_adc_data[41:28];
+              bus_in[46] <= pci_adc_data[41];
+              bus_in[47] <= pci_adc_data[41];
 
-                bus_in[45:32] <= pci_adc_data[41:28];
-                bus_in[46] <= pci_adc_data[41];
-                bus_in[47] <= pci_adc_data[41];
+              bus_in[61:48] <= pci_adc_data[55:42];
+              bus_in[62] <= pci_adc_data[55];
+              bus_in[63] <= pci_adc_data[55];
 
-                bus_in[61:48] <= pci_adc_data[55:42];
-                bus_in[62] <= pci_adc_data[55];
-                bus_in[63] <= pci_adc_data[55];
+              bus_in[77:64] <= pci_adc_data[69:56];
+              bus_in[78] <= pci_adc_data[69];
+              bus_in[79] <= pci_adc_data[69];
 
-                bus_in[77:64] <= pci_adc_data[69:56];
-                bus_in[78] <= pci_adc_data[69];
-                bus_in[79] <= pci_adc_data[69];
+              bus_in[93:80] <= pci_adc_data[83:70];
+              bus_in[94] <= pci_adc_data[83];
+              bus_in[95] <= pci_adc_data[83];
 
-                bus_in[93:80] <= pci_adc_data[83:70];
-                bus_in[94] <= pci_adc_data[83];
-                bus_in[95] <= pci_adc_data[83];
+              bus_in[109:96] <= pci_adc_data[97:84];
+              bus_in[110] <= pci_adc_data[97];
+              bus_in[111] <= pci_adc_data[97];
 
-                bus_in[109:96] <= pci_adc_data[97:84];
-                bus_in[110] <= pci_adc_data[97];
-                bus_in[111] <= pci_adc_data[97];
-
-                bus_in[125:112] <= pci_adc_data[111:98];
-                bus_in[126] <= pci_adc_data[111];
-                bus_in[127] <= pci_adc_data[111];
-              end
+              bus_in[125:112] <= pci_adc_data[111:98];
+              bus_in[126] <= pci_adc_data[111];
+              bus_in[127] <= pci_adc_data[111];
             end
           end
 

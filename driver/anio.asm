@@ -22,7 +22,7 @@
 ;
 ; KC705.ASM
 ; Xilinx ADC driver
-;ac0
+;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 INCLUDE \rdos\kernel\os\system.def
