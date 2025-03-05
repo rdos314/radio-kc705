@@ -243,8 +243,10 @@ module adc_app (
 
   reg  [10:0]             pci_raw_count;
 
-  reg                     pci_chan_cached;
-  reg  [63:0]             pci_chan_cache;
+  reg  [63:0]             bus_chan_data;
+
+  reg                     bus_chan_cached;
+  reg  [63:0]             bus_chan_cache;
 
 // rx domain
  
@@ -815,7 +817,6 @@ adc_ana ana_10 (
     .phase_diff(chan10_phase_diff)
 );
 
-
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
@@ -831,20 +832,21 @@ ila_0 ila_0_inst (
   .probe10(pci_adc_rd),       // input wire [0:0]
   .probe11(pci_adc_empty),       // input wire [0:0]
   .probe12(pci_adc_prog_empty),       // input wire [0:0]
-  .probe13(pci_chan5_size),       // input wire [12:0]
-  .probe14(pci_adc_thres),       // input wire [10:0]
-  .probe15(pci_chan_cached),          // input wire [0:0]
-  .probe16(pci_chan_cache),          // input wire [63:0]
-  .probe17(pci_state),          // input wire [2:0]
-  .probe18(bus_wr),             // input wire [0:0]
-  .probe19(bus_empty),             // input wire [0:0]
-  .probe20(bus_full),             // input wire [0:0]
-  .probe21(bus_almost_empty),        // input wire [0:0]
-  .probe22(bus_in[31:0]),            // input wire [31:0]
-  .probe23(bus_in[63:32]),           // input wire [31:0]
-  .probe24(bus_in[95:64]),           // input wire [31:0]
-  .probe25(bus_in[127:96]),          // input wire [31:0]
-  .probe26(pci_raw_count)           // input wire [12:0]
+  .probe13(bus_chan_data[31:0]),      // input wire [31:0]
+  .probe14(bus_chan_data[63:32]),     // input wire [31:0]
+  .probe15(bus_chan_cached),          // input wire [0:0]
+  .probe16(bus_chan_cache[31:0]),          // input wire [31:0]
+  .probe17(bus_chan_cache[63:32]),          // input wire [31:0]
+  .probe18(pci_state),          // input wire [2:0]
+  .probe19(bus_wr),             // input wire [0:0]
+  .probe20(bus_empty),             // input wire [0:0]
+  .probe21(bus_full),             // input wire [0:0]
+  .probe22(bus_almost_empty),        // input wire [0:0]
+  .probe23(bus_in[31:0]),            // input wire [31:0]
+  .probe24(bus_in[63:32]),           // input wire [31:0]
+  .probe25(bus_in[95:64]),           // input wire [31:0]
+  .probe26(bus_in[127:96]),          // input wire [31:0]
+  .probe27(pci_raw_count)           // input wire [12:0]
  );
 
 
@@ -1701,6 +1703,15 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
+    bus_chan_data[3:0] <= pci_report_chan;
+    bus_chan_data[15:4] <= 0;
+    bus_chan_data[31:16] <= pci_report_amp;
+    bus_chan_data[47:32] <= pci_report_phase;
+    bus_chan_data[63:48] <= pci_report_phase_diff;
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
     if (pci_reset)
     begin
       pci_state <= ST_WAIT;
@@ -1736,11 +1747,11 @@ begin : adc_app
         ST_IDLE:
           begin
             bus_wr <= 0;
-            pci_read_report <= 0;
 
             if (pci_report)
             begin
               pci_adc_rd <= 0;
+              pci_read_report <= 1;
 
               if (bus_empty)
                 pci_state <= ST_HEADER;
@@ -1750,6 +1761,7 @@ begin : adc_app
             else
             begin
               pci_state <= ST_IDLE;
+              pci_read_report <= 0;
 
               if (pci_adc_prog_empty)
                 pci_adc_rd <= 0;
@@ -1764,7 +1776,7 @@ begin : adc_app
             pci_adc_rd <= 0;
             pci_state <= ST_CHAN;
             pci_raw_count <= 0;
-            pci_chan_cached <= 0;
+            bus_chan_cached <= 0;
 
             bus_wr <= 1;
             bus_in[63:0] <= time_counter;
@@ -1801,54 +1813,47 @@ begin : adc_app
             else
               pci_state <= ST_CHAN;
 
-            if (pci_chan_cached)
+            if (bus_chan_cached)
             begin
-              pci_chan_cached <= 0;
+              bus_chan_cached <= 0;
 
               bus_wr <= 1;
               pci_raw_count <= pci_raw_count + 1;
-              bus_in[63:0] <= pci_chan_cache;
-              bus_in[67:64] <= pci_report_chan;
-              bus_in[79:68] <= 0;
-              bus_in[95:80] <= pci_report_amp;
-              bus_in[111:96] <= pci_report_phase;
-              bus_in[127:112] <= pci_report_phase_diff;
+              bus_in[63:0] <= bus_chan_cache;
+              bus_in[127:64] <= bus_chan_data;
             end
             else
             begin
-              pci_chan_cached <= 1;
+              bus_chan_cached <= 1;
 
               bus_wr <= 0;
-              pci_chan_cache[3:0] <= pci_report_chan;
-              pci_chan_cache[15:4] <= 0;
-              pci_chan_cache[31:16] <= pci_report_amp;
-              pci_chan_cache[47:32] <= pci_report_phase;
-              pci_chan_cache[63:48] <= pci_report_phase_diff;
+              bus_chan_cache <= bus_chan_data;
             end
           end
 
         ST_PAD:
           begin
-            pci_adc_rd <= 0;
             pci_raw_count <= pci_raw_count + 1;
 
-            if (pci_raw_count == 16)
+            if (pci_raw_count == 15)
             begin
+              pci_adc_rd <= 1;
               pci_state <= ST_RAW;
               pci_read_report <= 1;
             end
             else
             begin
+              pci_adc_rd <= 0;
               pci_state <= ST_PAD;
               pci_read_report <= 0;
             end
 
             bus_wr <= 1;
         
-            if (pci_chan_cached)
+            if (bus_chan_cached)
             begin
-              pci_chan_cached <= 0;
-              bus_in[63:0] <= pci_chan_cache;
+              bus_chan_cached <= 0;
+              bus_in[63:0] <= bus_chan_cache;
               bus_in[127:64] <= 0;
             end
             else
