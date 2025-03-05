@@ -161,6 +161,7 @@ module adc_app (
   reg  [26:0]             pci_phys_adr;
   reg  [13:0]             pci_out_pos;
   reg  [13:0]             pci_in_pos;
+  reg  [5:0]              pci_next_pos;
 
   reg  [19:0]             pci_pos_phys;
 
@@ -825,7 +826,7 @@ ila_0 ila_0_inst (
   .probe3(pci_report),             // input wire [0:0]
   .probe4(pci_report_count),       // input wire [4:0]
   .probe5(pci_report_done),       // input wire [0:0]
-  .probe6(pci_raw_count)           // input wire [12:0]
+  .probe6(pci_raw_count),           // input wire [12:0]
   .probe7(pci_read_report),       // input wire [0:0]
   .probe8(pci_report_amp),       // input wire [15:0]
   .probe9(pci_report_phase),       // input wire [15:0]
@@ -847,7 +848,7 @@ ila_0 ila_0_inst (
   .probe25(bus_in[31:0]),            // input wire [31:0]
   .probe26(bus_in[63:32]),           // input wire [31:0]
   .probe27(bus_in[95:64]),           // input wire [31:0]
-  .probe28(bus_in[127:96]),          // input wire [31:0]
+  .probe28(bus_in[127:96])          // input wire [31:0]
  );
 
 
@@ -1473,20 +1474,28 @@ begin : adc_app
 
   always @ ( posedge pci_clk ) 
   begin
+    if (pci_out_pos[7:0] == 0)
+      pci_next_pos <= pci_out_pos[13:8];
+    else 
+      pci_next_pos <= pci_out_pos[13:8] + 1;
+  end
+
+  always @ ( posedge pci_clk ) 
+  begin
     if (pci_reset)
       pci_full <= 0;
     else
     begin
       if (pci_in_pos[13:8] == 6'h00)
       begin
-        if (pci_out_pos[13:8] == 6'h3F)
+        if (pci_next_pos == 6'h3F)
           pci_full <= 1;
         else
           pci_full <= 0;
       end
       else
       begin
-        if (pci_out_pos[13:8] + 1 == pci_in_pos[13:8])
+        if (pci_next_pos + 1 == pci_in_pos[13:8])
           pci_full <= 1;
         else
           pci_full <= 0;
@@ -1724,9 +1733,9 @@ begin : adc_app
               else
               begin
                 if (pci_adc_prog_empty)
-                  pci_state <= ST_IDLE;
-                else
                   pci_state <= ST_WAIT;
+                else
+                  pci_state <= ST_IDLE;
               end
             end
             else
@@ -1823,18 +1832,17 @@ begin : adc_app
         ST_PAD:
           begin
             pci_raw_count <= pci_raw_count + 1;
+            pci_read_report <= 0;
 
             if (pci_raw_count == 15)
             begin
               pci_adc_rd <= 1;
               pci_state <= ST_RAW;
-              pci_read_report <= 1;
             end
             else
             begin
               pci_adc_rd <= 0;
               pci_state <= ST_PAD;
-              pci_read_report <= 0;
             end
 
             bus_wr <= 1;
