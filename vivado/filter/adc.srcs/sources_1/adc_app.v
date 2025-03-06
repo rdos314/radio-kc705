@@ -1772,7 +1772,7 @@ begin : adc_app
             pci_read_report <= 1;
             pci_adc_rd <= 0;
             pci_state <= ST_CHAN;
-            pci_raw_count <= 0;
+            pci_raw_count <= 1;
             bus_chan_cached <= 0;
 
             bus_wr <= 1;
