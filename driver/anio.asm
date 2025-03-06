@@ -70,7 +70,6 @@ sb_buf_phys       DD ?,?
 sb_pos_phys       DD ?
 sb_rd_pos         DD ?
 sb_run            DD ?
-sb_irq_delay      DD ?
 sb_amp_limit      DD ?
 sb_phase_limit    DD ?
 sb_channels       DD ?
@@ -1570,7 +1569,6 @@ rafRetry:
     GetThread
     mov ds:se_thread,ax
 ;
-    mov fs:sb_irq_delay,1
     WaitForSignal
 ;
     mov ds:se_thread,0
