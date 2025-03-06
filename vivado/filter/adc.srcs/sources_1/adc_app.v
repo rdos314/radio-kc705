@@ -821,36 +821,36 @@ adc_ana ana_10 (
 ila_0 ila_0_inst (
   .clk(pci_clk),                 // input wire clk
   .probe0(pci_adc_start),          // input wire [0:0]
-  .probe1(pci_adc_stop),         // input wire [0:0]
-  .probe2(pci_adc_on),             // input wire [0:0]
-  .probe3(pci_report),             // input wire [0:0]
-  .probe4(pci_report_count),       // input wire [4:0]
-  .probe5(pci_report_done),       // input wire [0:0]
-  .probe6(pci_raw_count),           // input wire [12:0]
-  .probe7(pci_read_report),       // input wire [0:0]
-  .probe8(pci_report_amp),       // input wire [15:0]
-  .probe9(pci_report_phase),       // input wire [15:0]
-  .probe10(pci_report_phase_diff),       // input wire [15:0]
-  .probe11(pci_adc_rd),       // input wire [0:0]
-  .probe12(pci_adc_empty),       // input wire [0:0]
-  .probe13(pci_adc_prog_empty),       // input wire [0:0]
-  .probe14(bus_chan_data[31:0]),      // input wire [31:0]
-  .probe15(bus_chan_data[63:32]),     // input wire [31:0]
-  .probe16(bus_chan_cached),          // input wire [0:0]
-  .probe17(bus_chan_cache[31:0]),          // input wire [31:0]
-  .probe18(bus_chan_cache[63:32]),          // input wire [31:0]
-  .probe19(pci_state),          // input wire [2:0]
-  .probe20(pci_full),           // input wire [0:0]
-  .probe21(bus_wr),             // input wire [0:0]
-  .probe22(bus_empty),             // input wire [0:0]
-  .probe23(bus_full),             // input wire [0:0]
-  .probe24(bus_almost_empty),        // input wire [0:0]
-  .probe25(bus_in[31:0]),            // input wire [31:0]
-  .probe26(bus_in[63:32]),           // input wire [31:0]
-  .probe27(bus_in[95:64]),           // input wire [31:0]
-  .probe28(bus_in[127:96])          // input wire [31:0]
+  .probe1(pci_adc_on),             // input wire [0:0]
+  .probe2(pci_report),             // input wire [0:0]
+  .probe3(pci_report_count),       // input wire [4:0]
+  .probe4(pci_report_done),       // input wire [0:0]
+  .probe5(pci_raw_count),           // input wire [12:0]
+  .probe6(pci_read_report),       // input wire [0:0]
+  .probe7(pci_report_amp),       // input wire [15:0]
+  .probe8(pci_report_phase),       // input wire [15:0]
+  .probe9(pci_report_phase_diff),       // input wire [15:0]
+  .probe10(pci_state),          // input wire [2:0]
+  .probe11(pci_full),           // input wire [0:0]
+  .probe12(bus_wr),             // input wire [0:0]
+  .probe13(bus_empty),             // input wire [0:0]
+  .probe14(bus_full),             // input wire [0:0]
+  .probe15(report_next_address),  // input wire [0:0]
+  .probe16(report_address),       // input wire [47:0]
+  .probe17(report_rd),            // input wire [0:0]
+  .probe18(report_data[31:0]),     // input wire [31:0]
+  .probe19(report_data[63:32]),    // input wire [31:0]
+  .probe20(report_data[95:64]),    // input wire [31:0]
+  .probe21(report_data[127:96]),   // input wire [31:0]
+  .probe22(report_almost_empty),   // input wire [0:0]
+  .probe23(pci_out_pos),           // input wire [13:0]
+  .probe24(pci_in_pos),            // input wire [13:0]
+  .probe25(pci_next_pos),          // input wire [5:0]
+  .probe26(pos_issue),           // input wire [0:0]
+  .probe27(pos_adr),             // input wire [31:0]
+  .probe28(pos_data),            // input wire [31:0]
+  .probe29(irq)                  // input wire [0:0]
  );
-
 
 /*
 
@@ -1420,8 +1420,7 @@ begin : adc_app
         else
         begin
           if (pci_active)
-            report_almost_empty <= 1;
-//            report_almost_empty <= bus_almost_empty;
+            report_almost_empty <= bus_almost_empty;
           else
             report_almost_empty <= 1;
         end        
