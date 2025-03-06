@@ -31,58 +31,45 @@
 #include "thread.h"
 #include "sigdev.h"
 
-struct TAdcRaw;
-
-struct TFilterEntry
+struct TFilterChan
 {
-    short int Amp[2];
-    short int Phase[2];
-    short int Level;
+    short int Chan;
+    short int Amp;
+    short int Phase;
     short int PhaseDiff;
+};
+
+struct TFilterRaw
+{
+    short int AmpA;
+    short int AmpB;
 };
 
 struct TFilterData
 {
     long long Time;
-    short int SizeArr[11];
-    short int TimeArr[11];
-    struct TFilterEntry *EntryArr[11];
+    short int ChanCount;
+    short int UseA;
+    int PhaseDiff;
+    struct TFilterChan ChanArr[30];
+    struct TFilterRaw RawArr[8128];
 };
 
 class TAdcAna : public TThread
 {
 public:
-    TAdcAna(int device, struct TAdcRaw *raw);
+    TAdcAna(int device);
     virtual ~TAdcAna();
 
-    void SetCutoff(int val);
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    void HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata);
-    void HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata);
-    struct TAdcRawData *CheckPost(struct TAdcRawData *outdata);
-
     virtual void Execute();
 
     int FDevice;
     int FTimeArr[11];
-    int FCutOff;
-
-    TAdcRaw *FRaw;
 
 private:
-// only for reference!
-
-    int GetPhase(int chan, struct TFilterData *data);
-    int GetMultiPhase(int chan, struct TFilterData *data);
-    bool GetOptChan(struct TFilterData *data);
-    bool GetMultiOptChan(struct TFilterData *data);
-    long double CalcRelAmp(int chan);
-    bool CalcAmp(struct TFilterData *data);
-    void FillUpData(struct TFilterData *data);
-
-
 
 };
 

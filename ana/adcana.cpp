@@ -32,7 +32,6 @@
 #include <string.h>
 #include <math.h>
 #include "str.h"
-#include "adcraw.h"
 #include "adcana.h"
 #include "base.h"
 
@@ -49,10 +48,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcAna::TAdcAna(int device, TAdcRaw *raw)
+TAdcAna::TAdcAna(int device)
 {
     FDevice = device;
-    FRaw = raw;
 }
 
 /*##########################################################################
@@ -72,22 +70,6 @@ TAdcAna::~TAdcAna()
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::SetCutoff
-#
-#   Purpose....: Set cutoff
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::SetCutoff(int val)
-{
-    FCutOff = val;
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcAna::StartUp
 #
 #   Purpose....: Start channel
@@ -102,8 +84,6 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int i;
     int freq;
 
-    FRaw->Setup(StartFreq, Incr, Periods);
-
     for (i = 0; i < 11; i++)
     {
         freq = StartFreq + i * Incr;
@@ -112,6 +92,35 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
     Start("Adc IRQ", 0x4000);
 }
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Execute
+#
+#   Purpose....: Execute
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Execute()
+{
+    struct TFilterData *data;
+
+    RdosMoveToNewCore();
+
+    RdosStartAdcFreq(0);
+
+    for (;;)
+    {
+        data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+    }
+}
+
+
+// this is only here for reference!
+
 
 /*##########################################################################
 #
@@ -124,6 +133,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata)
 {
     int chan;
@@ -167,6 +177,7 @@ void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata
         outdata->SizeArr[chan] = size;
     }
 }
+*/
 
 /*##########################################################################
 #
@@ -179,6 +190,7 @@ void TAdcAna::HandleBase(struct TFilterData *indata, struct TAdcRawData *outdata
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
 {
     int chan;
@@ -213,6 +225,7 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
         }
     }
 }
+*/
 
 /*##########################################################################
 #
@@ -225,6 +238,7 @@ void TAdcAna::HandleExt(struct TFilterData *indata, struct TAdcRawData *outdata)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 struct TAdcRawData *TAdcAna::CheckPost(struct TAdcRawData *outdata)
 {
     int i;
@@ -244,45 +258,7 @@ struct TAdcRawData *TAdcAna::CheckPost(struct TAdcRawData *outdata)
     return res;
 }
 
-/*##########################################################################
-#
-#   Name       : TAdcAna::Execute
-#
-#   Purpose....: Execute
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::Execute()
-{
-    struct TFilterData *data;
-    struct TAdcRawData *out = FRaw->Get();
-
-    RdosMoveToNewCore();
-
-    RdosStartAdcFreq(0);
-
-    data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-    if (out)
-        HandleBase(data, out);
-
-    while (out)
-    {
-        data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        HandleExt(data, out);
-        out = CheckPost(out);
-        if (out)
-            HandleBase(data, out);
-    }
-}
-
-
-// this is only here for reference!
-
-
-
+*/
 
 /*##########################################################################
 #
@@ -295,6 +271,7 @@ void TAdcAna::Execute()
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 int TAdcAna::GetPhase(int chan, struct TFilterData *data)
 {
     int i;
@@ -311,6 +288,7 @@ int TAdcAna::GetPhase(int chan, struct TFilterData *data)
 
     return sum / 2 / count;
 }
+*/
 
 /*##########################################################################
 #
@@ -323,6 +301,7 @@ int TAdcAna::GetPhase(int chan, struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 int TAdcAna::GetMultiPhase(int chan, struct TFilterData *data)
 {
     int i;
@@ -360,6 +339,7 @@ int TAdcAna::GetMultiPhase(int chan, struct TFilterData *data)
 
     return sum / 2 / count;
 }
+*/
 
 /*##########################################################################
 #
@@ -372,10 +352,9 @@ int TAdcAna::GetMultiPhase(int chan, struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 bool TAdcAna::GetOptChan(struct TFilterData *data)
 {
-/*
-
     int i;
     int phase;
     int low_phase;
@@ -453,11 +432,9 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
             return false;
     }
     else
-
-*/
-
         return false;
 }
+*/
 
 /*##########################################################################
 #
@@ -471,9 +448,9 @@ bool TAdcAna::GetOptChan(struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
 {
-/*
     int i;
     int j;
     bool done;
@@ -570,9 +547,9 @@ bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
     }
     else
 
-*/
         return false;
 }
+*/
 
 /*##########################################################################
 #
@@ -585,9 +562,9 @@ bool TAdcAna::GetMultiOptChan(struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 long double TAdcAna::CalcRelAmp(int chan)
 {
-/*
 
     long double q;
     long double f = (long double)chan * FChanDiff + FStartFreq;
@@ -596,10 +573,10 @@ long double TAdcAna::CalcRelAmp(int chan)
     q = exp(-q*q);
     return q;
 
-*/
 
     return 0;
 }
+*/
 
 /*##########################################################################
 #
@@ -612,9 +589,9 @@ long double TAdcAna::CalcRelAmp(int chan)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 bool TAdcAna::CalcAmp(struct TFilterData *data)
 {
-/*
     int chan;
     int amp;
     int diff;
@@ -678,9 +655,9 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
         return false;
     else
 
-*/
         return true;
 }
+*/
 
 /*##########################################################################
 #
@@ -693,9 +670,9 @@ bool TAdcAna::CalcAmp(struct TFilterData *data)
 #   Returns....: *
 #
 ##########################################################################*/
+/*
 void TAdcAna::FillUpData(struct TFilterData *indata)
 {
-/*
 
     struct TAnaData *outdata = FCurrAna;
     struct TFilterEntry *ein;
@@ -770,5 +747,5 @@ void TAdcAna::FillUpData(struct TFilterData *indata)
     FPendAna = outdata;
     FCurrAna = 0;
 
-*/
 }
+*/

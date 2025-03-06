@@ -31,7 +31,6 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
-#include "adcraw.h"
 #include "adcana.h"
 
 /*##########################################################################
@@ -47,16 +46,13 @@
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    TAdcRaw raw;
-    TAdcAna ana(0, &raw);
+    TAdcAna ana(0);
     int Start = 40000000;
     int Incr =   1000000;
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
-
-    ana.SetCutoff(250);
 
     ana.StartUp(Start, Incr, 30);
 
