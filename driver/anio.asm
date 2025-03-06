@@ -1530,18 +1530,7 @@ safLoop:
     loop safLoop
 ;
     mov ds:sb_run,1
-
-safRetry:
-    mov eax,es:se_rd_pos
-    mov edx,es:se_wr_pos
-    cmp eax,edx
-    jne safDone
 ;
-    mov ax,10
-    WaitMicroSec
-    jmp safRetry
-
-safDone:
     popad
     pop es
     pop ds
@@ -1572,11 +1561,6 @@ read_adc_freq       Proc far
     mov ds,eax
     mov eax,anio_adc_sel
     mov fs,eax
-    mov eax,ds:se_rd_pos
-    add eax,8000h
-    and eax,1FFFFFh
-    mov ds:se_rd_pos,eax
-    mov fs:sb_rd_pos,eax
 
 rafRetry:
     mov eax,ds:se_rd_pos
@@ -1593,8 +1577,14 @@ rafRetry:
     jmp rafRetry
 
 rafOk:
+    mov eax,ds:se_rd_pos
     mov edi,ds:se_buf_linear
     add edi,eax
+;
+    add eax,8000h
+    and eax,1FFFFFh
+    mov ds:se_rd_pos,eax
+    mov fs:sb_rd_pos,eax
 ;
     pop eax
     pop fs
