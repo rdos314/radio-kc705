@@ -1557,7 +1557,7 @@ start_adc_freq       Endp
 ;
 ;       PARAMETERS:     EBX      Device
 ;
-;       RETURNS:        EDI         2k filter buffer
+;       RETURNS:        EDI         32k filter buffer
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1567,18 +1567,13 @@ read_adc_freq       Proc far
     push ds
     push fs
     push eax
-    push ebx
-    push ecx
-    push edx
-    push esi
-    push ebp
 ;
     mov eax,anio_status_sel
     mov ds,eax
     mov eax,anio_adc_sel
     mov fs,eax
     mov eax,ds:se_rd_pos
-    add eax,800h
+    add eax,8000h
     and eax,1FFFFFh
     mov ds:se_rd_pos,eax
     mov fs:sb_rd_pos,eax
@@ -1591,41 +1586,16 @@ rafRetry:
     GetThread
     mov ds:se_thread,ax
 ;
-    mov fs:sb_irq_delay,4
+    mov fs:sb_irq_delay,1
     WaitForSignal
 ;
     mov ds:se_thread,0
     jmp rafRetry
 
 rafOk:
-    mov ebx,ds:se_buf_linear
-    add ebx,eax
-    mov ebp,ebx
-    mov esi,ebx
-    mov edi,ebx
+    mov edi,ds:se_buf_linear
+    add edi,eax
 ;
-    mov ecx,11
-    add ebx,OFFSET ae_size_arr
-    add esi,OFFSET ae_ptr_arr
-    add ebp,SIZE ana_entry
-
-rafLoop:
-    mov es:[esi],ebp
-    movzx eax,word ptr es:[ebx]
-    shl eax,2
-    add ebp,eax
-    shl eax,1
-    add ebp,eax
-;
-    add ebx,2
-    add esi,4
-    loop rafLoop
-;
-    pop ebp
-    pop esi
-    pop edx
-    pop ecx
-    pop ebx
     pop eax
     pop fs
     pop ds
