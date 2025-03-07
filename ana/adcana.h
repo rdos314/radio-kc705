@@ -55,6 +55,21 @@ struct TFilterData
     struct TFilterRaw RawArr[8128];
 };
 
+class TIir
+{
+public:
+    TIir(double ac[3], double bc[3]);
+    ~TIir();
+
+    int Add(int val);
+
+    int a[3];
+    int b[3];
+
+    int x[3];
+    int y[3];
+};
+
 class TAdcAna : public TThread
 {
 public:
@@ -64,10 +79,16 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
+    void HandleData(struct TFilterData *data);
     virtual void Execute();
 
     int FDevice;
     int FTimeArr[11];
+
+    TIir st1;
+    TIir st2;
+    TIir st3;
+    TIir st4;
 
 private:
 

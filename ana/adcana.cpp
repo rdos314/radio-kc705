@@ -37,6 +37,63 @@
 
 #define SPEED_OF_LIGHT  299792458
 
+
+double a1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
+double b1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
+
+double a2[] = {1.0, 1.778494914214068, -0.896829078263865};
+double b2[] = {0.25, -0.5, 0.25};
+
+double a3[] = {1.0, 1.738358195434566, -0.9107073228623197};
+double b3[] = {0.015625, 0.03125, 0.015625};
+
+double a4[] = {1.0, 1.8311572862904428, -0.9309943657486258};
+double b4[] = {0.25, -0.5, 0.25};
+
+TIir::TIir(double ac[3], double bc[3])
+{
+    int i;
+
+    for (i = 0; i < 3; i++)
+    {
+        x[i] = 0;
+        y[i] = 0;
+
+        a[i] = (int)(ac[i] * (double)0x40000);
+        b[i] = (int)(bc[i] * (double)0x40000);
+    }
+}
+
+TIir::~TIir()
+{
+}
+
+int TIir::Add(int val)
+{
+    int acc;
+
+    x[0] = val;
+
+    acc = x[2] * b[2];
+    acc += x[1] * b[1];
+    acc += x[0] * b[0];
+
+    x[2] = x[1];
+    x[1] = x[0];
+
+    acc += y[2] * a[2];
+    acc += y[1] * a[1];
+
+    acc = acc / 0x40000;
+
+    y[2] = y[1];
+    y[1] = acc;
+
+    return acc;
+}
+
+
+
 /*##########################################################################
 #
 #   Name       : TAdcAna::TAdcAna
@@ -49,6 +106,10 @@
 #
 ##########################################################################*/
 TAdcAna::TAdcAna(int device)
+ :  st1(a1, b1),
+    st2(a2, b2),
+    st3(a3, b3),
+    st4(a4, b4)
 {
     FDevice = device;
 }
@@ -95,6 +156,80 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
+#   Name       : TAdcAna::HandleData
+#
+#   Purpose....: Handle data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::HandleData(struct TFilterData *data)
+{
+    int i;
+    int rval;
+    int val;
+    struct TFilterRaw *raw = data->RawArr;
+    char str[30];
+    double raw_sum = 0;
+    double filt_sum = 0;
+    TFile file("log.txt", 0);
+
+    for (i = 0; i < 8128; i++)
+    {
+        if (data->UseA)
+            rval = raw->AmpA;
+        else
+            rval = raw->AmpB;
+
+        raw_sum += rval * rval;
+
+        val = st1.Add(rval);
+        val = st2.Add(val);
+        val = st3.Add(val);
+        val = st4.Add(val);
+
+        filt_sum += val * val;
+
+        raw++;
+        sprintf(str, "%d: %d, %d\r\n", i, val, rval);
+
+/*
+        switch (i % 10)
+        {
+            case 0:
+                sprintf(str, "%d: %d, ", i, val);
+                break;
+
+            case 9:
+                sprintf(str, "%d\r\n", val);
+                break;
+
+            default:
+                sprintf(str, "%d, ", val);
+                break;
+        }
+
+*/
+        file.Write(str, strlen(str));
+    }
+
+    raw_sum = raw_sum / 8128.0;
+    raw_sum = sqrt(raw_sum);
+    val = (int)raw_sum;
+    sprintf(str, "\r\nRaw: %d\r\n", val);
+    file.Write(str, strlen(str));
+
+    filt_sum = filt_sum / 8128.0;
+    filt_sum = sqrt(filt_sum);
+    val = (int)filt_sum;
+    sprintf(str, "Filt: %d\r\n", val);
+    file.Write(str, strlen(str));
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
@@ -115,6 +250,7 @@ void TAdcAna::Execute()
     for (;;)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+        HandleData(data);
     }
 }
 
