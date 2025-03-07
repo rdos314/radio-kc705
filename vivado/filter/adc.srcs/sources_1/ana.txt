@@ -1,3 +1,26 @@
+IIR filter design
+
+Butterworth low-pass filter
+
+fr = fsample / fcut
+oc = tan(pi / fr) = tan(pi * fcut / fsample)
+fcut = 50
+fsample = 750
+oc = 0,21255656167002212525959166057008
+c = 1 + oc * oc + oc * sqrt(2) = 1,3457806641941203780586830803002
+a0 = oc * oc / c = 0,03357180936764071875574909072218
+a1 = 2 * a0 = 0,06714361873528143751149818144436
+a2 = a0 = 0,03357180936764071875574909072218
+b1 = 2 * (oc * oc - 1) / c = -1,4189826522181200793642003758235
+b2 = 4 * a0 - b1 - 1 = 0,55326988968868295438719673871222
+a0 + a1 + a2 - b1 - b2 = 1 
+
+
+
+
+
+
+
 L = number of lanes (4)
 M = converters per link (2) 
 F = octets per frame (1)
