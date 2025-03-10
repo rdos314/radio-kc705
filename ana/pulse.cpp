@@ -142,10 +142,13 @@ TPulse::TPulse(struct TFilterData *data)
     lst1b(la1, lb1),
     lst2b(la2, lb2),
     lst3b(la3, lb3),
-    lst4b(la4, lb4)
+    lst4b(la4, lb4),
+    FAxisFont(15)
 {
     int i;
     struct TFilterRaw *raw = data->RawArr;
+
+    FChart = 0;
 
     for (i = 0; i < 8128; i++)
     {
@@ -186,7 +189,6 @@ void TPulse::Filter()
     int i;
     int rval;
     int val;
-    char str[30];
 
     FMaxAVal = 0;
     FMaxBVal = 0;
@@ -226,4 +228,98 @@ void TPulse::Filter()
             FMaxBInd = i;
         }
     }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CreateChart
+#
+#   Purpose....: Create chart
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CreateChart(TGraphicDevice *vbe)
+{
+    int width = vbe->GetWidth();
+    int height = vbe->GetHeight();
+
+    FXAxis = new TLinXAxis(&FAxisFont);
+    FXAxis->SetBackColor(0, 0, 0);
+    FXAxis->SetForeColor(255, 255, 255);
+
+    FYAxis = new TLinYAxis(&FAxisFont);
+    FYAxis->SetBackColor(0, 0, 0);
+    FYAxis->SetForeColor(255, 255, 255);
+
+    FChart = new TChart(vbe, FXAxis, FYAxis);
+
+    FChart->SetWindow(10, 10, width - 20, height - 20);
+    FChart->SetBackColor(0, 0, 0);
+    FChart->SetLineColor(0, 50, 200, 100);
+    FChart->SetLineColor(1, 200, 50, 100);
+    FChart->SetLineColor(2, 50, 100, 200);
+    FChart->SetLineColor(3, 100, 50, 200);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::Draw
+#
+#   Purpose....: Draw graph
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::Draw(TGraphicDevice *vbe)
+{
+    int i;
+    int midpos;
+    double maxval;
+    double x, y;
+    int width = vbe->GetWidth();
+    int height = vbe->GetHeight();
+
+    if (FMaxAVal >= FMaxBVal)
+    {
+        midpos = FMaxAInd;
+        maxval = FMaxAVal;
+    }
+    else
+    {
+        midpos = FMaxBInd;
+        maxval = FMaxBVal;
+    }
+
+    if (midpos < 100 || midpos > 8028)
+        return;
+
+    if (!FChart)
+        CreateChart(vbe);
+
+    FChart->SetXAxis(-100.0, 100.0);
+    FChart->SetYAxis(-maxval, maxval);
+    FChart->Clear();
+
+    for (i = -100; i <= 100; i++)
+    {
+        x = (double)(midpos + i);
+        y = FChanA[midpos+i];
+        FChart->Add(0, x, y);
+
+        y = FChanB[midpos+i];
+        FChart->Add(1, x, y);
+
+        y = FLowA[midpos+i];
+        FChart->Add(2, x, y);
+
+        y = FLowB[midpos+i];
+        FChart->Add(3, x, y);
+    }
+
+    FChart->Draw();
 }

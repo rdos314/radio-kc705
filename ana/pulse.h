@@ -28,6 +28,10 @@
 #ifndef _PULSE_H
 #define _PULSE_H
 
+#include "chart.h"
+#include "linxaxis.h"
+#include "linyaxis.h"
+
 struct TFilterChan
 {
     short int Chan;
@@ -74,8 +78,11 @@ public:
     virtual ~TPulse();
 
     void Filter();
+    void Draw(TGraphicDevice *vbe);
 
 protected:
+    void CreateChart(TGraphicDevice *vbe);
+
     int FChanA[8128];
     int FChanB[8128];
     int FLowA[8128];
@@ -93,6 +100,11 @@ protected:
     TIir lst2b;
     TIir lst3b;
     TIir lst4b;
+
+    TFont FAxisFont;
+    TChart *FChart;
+    TLinXAxis *FXAxis;
+    TLinYAxis *FYAxis;
 
 private:
 
