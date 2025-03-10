@@ -244,32 +244,39 @@ void TPulse::Draw(TPulseChart *pchart)
     int i;
     int midpos;
     double x, y;
+    bool useA;
     TChart *chart = pchart->FChart;
 
     if (FMaxAVal >= FMaxBVal)
+    {
         midpos = FMaxAInd;
+        useA = true;
+    }
     else
+    {
         midpos = FMaxBInd;
+        useA = false;
+    }
 
-    if (midpos < 100 || midpos > 8028)
+    if (midpos < 350 || midpos > 7500)
         return;
 
     chart->Clear();
 
-    for (i = -100; i <= 100; i++)
+    for (i = -250; i <= 250; i++)
     {
         x = (double)i;
-        y = FChanA[midpos+i];
+        if (useA)
+            y = FChanA[midpos+i];
+        else
+            y = FChanB[midpos+i];
         chart->Add(0, x, y);
 
-        y = FChanB[midpos+i];
+        if (useA)
+            y = FLowA[midpos+i+50];
+        else
+            y = FLowA[midpos+i+50];
         chart->Add(1, x, y);
-
-        y = FLowA[midpos+i];
-        chart->Add(2, x, y);
-
-        y = FLowB[midpos+i];
-        chart->Add(3, x, y);
     }
 
     chart->Draw();
