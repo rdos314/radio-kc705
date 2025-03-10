@@ -4,10 +4,10 @@ projectIdent
 VpeMain
 1
 WRect
-800
+688
 256
 7984
-9344
+9339
 2
 MProject
 3
@@ -31,7 +31,7 @@ WRect
 0
 0
 5680
-4164
+4162
 0
 0
 9
@@ -39,5 +39,5 @@ WFileName
 7
 ana.tgt
 0
-1
+0
 7

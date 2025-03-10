@@ -30,45 +30,7 @@
 
 #include "thread.h"
 #include "sigdev.h"
-
-struct TFilterChan
-{
-    short int Chan;
-    short int Amp;
-    short int Phase;
-    short int PhaseDiff;
-};
-
-struct TFilterRaw
-{
-    short int AmpA;
-    short int AmpB;
-};
-
-struct TFilterData
-{
-    long long Time;
-    short int ChanCount;
-    short int UseA;
-    int PhaseDiff;
-    struct TFilterChan ChanArr[30];
-    struct TFilterRaw RawArr[8128];
-};
-
-class TIir
-{
-public:
-    TIir(double ac[3], double bc[3]);
-    ~TIir();
-
-    int Add(int val);
-
-    int a[3];
-    int b[3];
-
-    int x[3];
-    int y[3];
-};
+#include "pulse.h"
 
 class TAdcAna : public TThread
 {
@@ -84,11 +46,6 @@ protected:
 
     int FDevice;
     int FTimeArr[11];
-
-    TIir st1;
-    TIir st2;
-    TIir st3;
-    TIir st4;
 
 private:
 
