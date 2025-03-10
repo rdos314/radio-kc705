@@ -31,6 +31,7 @@
 #include "thread.h"
 #include "sigdev.h"
 #include "pulse.h"
+#include "pchart.h"
 #include "videodev.h"
 
 class TAdcAna : public TThread
@@ -49,6 +50,7 @@ protected:
     int FTimeArr[11];
 
     TGraphicDevice *FVbe;
+    TPulseChart *FChart;
 
 private:
 

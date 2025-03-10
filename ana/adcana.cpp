@@ -50,6 +50,7 @@ TAdcAna::TAdcAna(int device)
 {
     FDevice = device;
     FVbe = new TVideoGraphicDevice(32, 1920, 1080);
+    FChart = new TPulseChart(FVbe);
 }
 
 /*##########################################################################
@@ -65,6 +66,8 @@ TAdcAna::TAdcAna(int device)
 ##########################################################################*/
 TAdcAna::~TAdcAna()
 {
+    delete FChart;
+    delete FVbe;
 }
 
 /*##########################################################################
@@ -108,7 +111,7 @@ void TAdcAna::HandleData(struct TFilterData *data)
     TPulse *pulse = new TPulse(data);
 
     pulse->Filter();
-    pulse->Draw(FVbe);
+    pulse->Draw(FChart);
     RdosWaitMilli(3000);
 }
 
