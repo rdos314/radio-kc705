@@ -67,7 +67,7 @@ TPulseChart::TPulseChart(TGraphicDevice *vbe)
     FChart->SetLineColor(1, 200, 50, 100);
     FChart->SetLineColor(2, 50, 100, 200);
     FChart->SetLineColor(3, 100, 50, 200);
-    FChart->SetXAxis(-250.0, 250.0);
+    FChart->SetXAxis(-400.0, 400.0);
     FChart->SetYAxis(-2000, 2000);
 }
 
