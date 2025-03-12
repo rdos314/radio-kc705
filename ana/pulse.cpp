@@ -37,6 +37,9 @@
 
 #define SPEED_OF_LIGHT  299792458
 
+// A: 40-50 MHz
+// B: 244-266 MHz
+
 double la1[] = {1.0, 1.6410733812092972, -0.777479477722733};
 double lb1[] = {0.022155931940104887, 0.04431186388020977, 0.022155931940104887};
 
@@ -48,6 +51,18 @@ double lb3[] = {0.5, -1, 0.5};
 
 double la4[] = {1.0, 1.8223620633817972, -0.8878849828577842};
 double lb4[] = {0.5, -1, 0.5};
+
+double ha1[] = {1.0, -0.9498217373573206, -0.8401420775208915};
+double hb1[] = {0.06116379266890102, -0.12232758533780204, 0.06116379266890102};
+
+double ha2[] = {1.0, -1.0323199305754933, -0.8449096895938146};
+double hb2[] = {0.125, 0.25, 0.125};
+
+double ha3[] = {1.0, -0.8803426293975541, -0.8782314294083088};
+double hb3[] = {0.0625, -0.125, 0.0625};
+
+double ha4[] = {1.0, -1.135591492783289, -0.8891923664491059};
+double hb4[] = {0.125, 0.25, 0.125};
 
 /*##########################################################################
 #
@@ -143,7 +158,15 @@ TPulse::TPulse(struct TFilterData *data)
     lst1b(la1, lb1),
     lst2b(la2, lb2),
     lst3b(la3, lb3),
-    lst4b(la4, lb4)
+    lst4b(la4, lb4),
+    hst1a(ha1, hb1),
+    hst2a(ha2, hb2),
+    hst3a(ha3, hb3),
+    hst4a(ha4, hb4),
+    hst1b(ha1, hb1),
+    hst2b(ha2, hb2),
+    hst3b(ha3, hb3),
+    hst4b(ha4, hb4)
 {
     int i;
     struct TFilterRaw *raw = data->RawArr;
@@ -225,6 +248,20 @@ void TPulse::Filter()
             FMaxBVal = val;
             FMaxBInd = i;
         }
+
+        rval = FChanA[i];
+        val = hst1a.Add(rval);
+        val = hst2a.Add(val);
+        val = hst3a.Add(val);
+        val = hst4a.Add(val);
+        FHighA[i] = val;
+
+        rval = FChanB[i];
+        val = hst1b.Add(rval);
+        val = hst2b.Add(val);
+        val = hst3b.Add(val);
+        val = hst4b.Add(val);
+        FHighB[i] = val;
     }
 }
 
@@ -266,11 +303,29 @@ void TPulse::Draw(TPulseChart *pchart)
     for (i = -300; i <= 300; i++)
     {
         x = 4.0 / 3.0 * (double)i;
-        y = FChanA[midpos+i];
-        chart->Add(0, x, y);
 
-        y = FChanB[midpos+i];
-        chart->Add(1, x, y);
+        if (useA)
+        {
+            y = FChanA[midpos+i];
+            chart->Add(0, x, y);
+
+            y = FLowA[midpos+i];
+            chart->Add(1, x, y);
+
+            y = FHighA[midpos+i];
+            chart->Add(2, x, y);
+        }
+        else
+        {
+            y = FChanB[midpos+i];
+            chart->Add(0, x, y);
+
+            y = FLowB[midpos+i];
+            chart->Add(1, x, y);
+
+            y = FHighB[midpos+i];
+            chart->Add(2, x, y);
+        }
     }
 
     chart->Draw();

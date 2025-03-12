@@ -83,6 +83,8 @@ protected:
     int FChanB[8128];
     int FLowA[8128];
     int FLowB[8128];
+    int FHighA[8128];
+    int FHighB[8128];
     int FMaxAVal;
     int FMaxBVal;
     int FMaxAInd;
@@ -96,6 +98,15 @@ protected:
     TIir lst2b;
     TIir lst3b;
     TIir lst4b;
+
+    TIir hst1a;
+    TIir hst2a;
+    TIir hst3a;
+    TIir hst4a;
+    TIir hst1b;
+    TIir hst2b;
+    TIir hst3b;
+    TIir hst4b;
 
 private:
 
