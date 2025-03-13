@@ -161,6 +161,8 @@ void TAdcAna::Execute()
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
         HandleData(data);
         count++;
+        if ((count % 10000) == 0)
+            printf("%d\r\n", count);
     }
 
     str = "Index; Low; High\r\n";

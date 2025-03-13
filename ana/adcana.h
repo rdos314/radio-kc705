@@ -49,8 +49,8 @@ protected:
     int FDevice;
     int FTimeArr[11];
 
-    int FLowSum[8000];
-    int FHighSum[8000];
+    long long FLowSum[8000];
+    long long FHighSum[8000];
 
     TGraphicDevice *FVbe;
     TPulseChart *FChart;
