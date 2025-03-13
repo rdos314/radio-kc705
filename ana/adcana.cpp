@@ -144,7 +144,7 @@ void TAdcAna::Execute()
     int i;
     double val;
     TString str;
-    TFile file("power.csv", 0);
+    TFile *file;
 
     RdosMoveToNewCore();
 
@@ -165,24 +165,28 @@ void TAdcAna::Execute()
             printf("%d\r\n", count);
     }
 
+    file = new TFile("power.csv", 0);
+
     str = "Index; Low; High\r\n";
-    file.Write(str.GetData(), str.GetSize());
+    file->Write(str.GetData(), str.GetSize());
 
     for (i = 0; i < 8000; i++)
     {
         str.printf("%d; ", i);
-        file.Write(str.GetData(), str.GetSize());
+        file->Write(str.GetData(), str.GetSize());
 
         val = (double)FLowSum[i] / (double)count;
         val = sqrt(val);
         str.printf("%3.1Lf; ", val);
-        file.Write(str.GetData(), str.GetSize());
+        file->Write(str.GetData(), str.GetSize());
 
         val = (double)FHighSum[i] / (double)count;
         val = sqrt(val);
         str.printf("%3.1Lf\r\n", val);
-        file.Write(str.GetData(), str.GetSize());
+        file->Write(str.GetData(), str.GetSize());
     }
+
+    delete file;
 }
 
 
