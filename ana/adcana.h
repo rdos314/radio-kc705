@@ -52,6 +52,9 @@ protected:
     long long FLowSum[8000];
     long long FHighSum[8000];
 
+    long long FLowRelSum[601];
+    long long FHighRelSum[601];
+
     TGraphicDevice *FVbe;
     TPulseChart *FChart;
 

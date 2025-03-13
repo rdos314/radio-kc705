@@ -119,6 +119,12 @@ void TAdcAna::HandleData(struct TFilterData *data)
         FHighSum[i] += pulse->GetHighPower(i + 128);
     }
 
+    for (i = -300; i <= 300; i++)
+    {
+        FLowRelSum[i + 300] += pulse->GetLowRelPower(i);
+        FHighRelSum[i + 300] += pulse->GetHighRelPower(i);
+    }
+
     delete pulse;
 
 //    pulse->Draw(FChart);
@@ -154,6 +160,12 @@ void TAdcAna::Execute()
         FHighSum[i] = 0;
     }
 
+    for (i = -300; i <= 300; i++)
+    {
+        FLowRelSum[i + 300] = 0;
+        FHighRelSum[i + 300] = 0;
+    }
+
     RdosStartAdcFreq(0);
 
     while (count < 1000000)
@@ -187,6 +199,30 @@ void TAdcAna::Execute()
     }
 
     delete file;
+
+    file = new TFile("rpower.csv", 0);
+
+    str = "Index; Low; High\r\n";
+    file->Write(str.GetData(), str.GetSize());
+
+    for (i = -300; i <= 300; i++)
+    {
+        str.printf("%d; ", i);
+        file->Write(str.GetData(), str.GetSize());
+
+        val = (double)FLowRelSum[i] / (double)count;
+        val = sqrt(val);
+        str.printf("%3.1Lf; ", val);
+        file->Write(str.GetData(), str.GetSize());
+
+        val = (double)FHighRelSum[i] / (double)count;
+        val = sqrt(val);
+        str.printf("%3.1Lf\r\n", val);
+        file->Write(str.GetData(), str.GetSize());
+    }
+
+    delete file;
+
 }
 
 
