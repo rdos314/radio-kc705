@@ -288,7 +288,7 @@ void TPulse::Draw(TPulseChart *pchart)
     double x, y;
     TChart *chart = pchart->FChart;
 
-    if (FMaxAVal >= FMaxBVal)
+    if (FUseA)
         midpos = FMaxAInd;
     else
         midpos = FMaxBInd;
@@ -371,6 +371,74 @@ int TPulse::GetHighPower(int index)
         val = FHighA[index];
     else
         val = FHighB[index];
+
+    return val * val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowRelPower
+#
+#   Purpose....: Get low frequency power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowRelPower(int index)
+{
+    int rel;
+    int val;
+
+    if (FUseA)
+        rel = index + FMaxAInd;
+    else
+        rel = index + FMaxBInd;
+
+    if (rel >= 128 && rel < 8128)
+    {
+        if (FUseA)
+            val = FLowA[rel];
+        else
+            val = FLowB[rel];
+    }
+    else
+        val = 0;
+
+    return val * val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighRelPower
+#
+#   Purpose....: Get high frequency power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighRelPower(int index)
+{
+    int rel;
+    int val;
+
+    if (FUseA)
+        rel = index + FMaxAInd;
+    else
+        rel = index + FMaxBInd;
+
+    if (rel >= 128 && rel < 8128)
+    {
+        if (FUseA)
+            val = FHighA[rel];
+        else
+            val = FHighB[rel];
+    }
+    else
+        val = 0;
 
     return val * val;
 }

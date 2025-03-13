@@ -81,6 +81,9 @@ public:
     int GetLowPower(int index);
     int GetHighPower(int index);
 
+    int GetLowRelPower(int index);
+    int GetHighRelPower(int index);
+
 protected:
     int FChanA[8128];
     int FChanB[8128];
