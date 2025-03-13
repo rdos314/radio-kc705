@@ -108,11 +108,22 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 ##########################################################################*/
 void TAdcAna::HandleData(struct TFilterData *data)
 {
+    int i;
     TPulse *pulse = new TPulse(data);
 
     pulse->Filter();
-    pulse->Draw(FChart);
-    RdosWaitMilli(3000);
+
+    for (i = 0; i < 8000; i++)
+    {
+        FLowSum[i] += pulse->GetLowPower(i + 128);
+        FHighSum[i] += pulse->GetHighPower(i + 128);
+    }
+
+    delete pulse;
+
+//    pulse->Draw(FChart);
+//    RdosWaitMilli(3000);
+
 }
 
 /*##########################################################################
@@ -129,15 +140,46 @@ void TAdcAna::HandleData(struct TFilterData *data)
 void TAdcAna::Execute()
 {
     struct TFilterData *data;
+    int count = 0;
+    int i;
+    double val;
+    TString str;
+    TFile file("power.csv", 0);
 
     RdosMoveToNewCore();
 
+    for (i = 0; i < 8000; i++)
+    {
+        FLowSum[i] = 0;
+        FHighSum[i] = 0;
+    }
+
     RdosStartAdcFreq(0);
 
-    for (;;)
+    while (count < 1000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
         HandleData(data);
+        count++;
+    }
+
+    str = "Index; Low; High\r\n";
+    file.Write(str.GetData(), str.GetSize());
+
+    for (i = 0; i < 8000; i++)
+    {
+        str.printf("%d; ", i);
+        file.Write(str.GetData(), str.GetSize());
+
+        val = (double)FLowSum[i] / (double)count;
+        val = sqrt(val);
+        str.printf("%3.1Lf; ", val);
+        file.Write(str.GetData(), str.GetSize());
+
+        val = (double)FHighSum[i] / (double)count;
+        val = sqrt(val);
+        str.printf("%3.1Lf\r\n", val);
+        file.Write(str.GetData(), str.GetSize());
     }
 }
 

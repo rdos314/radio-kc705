@@ -263,6 +263,11 @@ void TPulse::Filter()
         val = hst4b.Add(val);
         FHighB[i] = val;
     }
+
+    if (FMaxAVal >= FMaxBVal)
+        FUseA = true;
+    else
+        FUseA = false;
 }
 
 /*##########################################################################
@@ -281,19 +286,12 @@ void TPulse::Draw(TPulseChart *pchart)
     int i;
     int midpos;
     double x, y;
-    bool useA;
     TChart *chart = pchart->FChart;
 
     if (FMaxAVal >= FMaxBVal)
-    {
         midpos = FMaxAInd;
-        useA = true;
-    }
     else
-    {
         midpos = FMaxBInd;
-        useA = false;
-    }
 
     if (midpos < 500 || midpos > 7000)
         return;
@@ -304,7 +302,7 @@ void TPulse::Draw(TPulseChart *pchart)
     {
         x = 4.0 / 3.0 * (double)i;
 
-        if (useA)
+        if (FUseA)
         {
             y = FChanA[midpos+i];
             chart->Add(0, x, y);
@@ -329,4 +327,50 @@ void TPulse::Draw(TPulseChart *pchart)
     }
 
     chart->Draw();
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowPower
+#
+#   Purpose....: Get low frequency power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowPower(int index)
+{
+    int val;
+
+    if (FUseA)
+        val = FLowA[index];
+    else
+        val = FLowB[index];
+
+    return val * val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighPower
+#
+#   Purpose....: Get high frequency power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighPower(int index)
+{
+    int val;
+
+    if (FUseA)
+        val = FHighA[index];
+    else
+        val = FHighB[index];
+
+    return val * val;
 }

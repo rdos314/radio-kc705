@@ -78,6 +78,9 @@ public:
     void Filter();
     void Draw(TPulseChart *chart);
 
+    int GetLowPower(int index);
+    int GetHighPower(int index);
+
 protected:
     int FChanA[8128];
     int FChanB[8128];
@@ -107,6 +110,8 @@ protected:
     TIir hst2b;
     TIir hst3b;
     TIir hst4b;
+
+    bool FUseA;
 
 private:
 
