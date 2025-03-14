@@ -92,6 +92,20 @@ protected:
 };
 
 
+class TAnaSectPower : public TAnaBase
+{
+public:
+    TAnaSectPower(const char *filename, int low, int high);
+    virtual ~TAnaSectPower();
+
+    virtual void Add(TPulse *pulse);
+
+protected:
+    TFile FFile;
+    int FLow;
+    int FHigh;
+};
+
 class TAdcAna : public TThread
 {
 public:

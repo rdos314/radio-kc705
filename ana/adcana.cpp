@@ -341,6 +341,135 @@ void TAnaRelPower::Add(TPulse *pulse)
 
 /*##########################################################################
 #
+#   Name       : TAnaSectPower::TAnaSectPower
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaSectPower::TAnaSectPower(const char *filename, int low, int high)
+ : FFile(filename, 0)
+{
+    TString str;
+
+    str = "Index; BelowL; BelowH; WithinL; WithinH; AboveL; AboveH\r\n";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    FLow = low;
+    FHigh = high;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaSectPower::~TAnaSectPower
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaSectPower::~TAnaSectPower()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaSectPower::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaSectPower::Add(TPulse *pulse)
+{
+    int i;
+    int count;
+    int lowsum;
+    int highsum;
+    double val;
+    TString str;
+
+    count = 0;
+    lowsum = 0;
+    highsum = 0;
+
+    for (i = 0; i < FLow; i++)
+    {
+        val = pulse->GetLow(i);
+        lowsum += val * val;
+
+        val = pulse->GetHigh(i);
+        highsum += val * val;
+    }
+
+    val = (double)lowsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf; ", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    val = (double)highsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf; ", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    count = 0;
+    lowsum = 0;
+    highsum = 0;
+
+    for (i = FLow; i <= FHigh; i++)
+    {
+        val = pulse->GetLow(i);
+        lowsum += val * val;
+
+        val = pulse->GetHigh(i);
+        highsum += val * val;
+    }
+
+    val = (double)lowsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf; ", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    val = (double)highsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf; ", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    count = 0;
+    lowsum = 0;
+    highsum = 0;
+
+    for (i = FHigh + 1; i < 8000; i++)
+    {
+        val = pulse->GetLow(i);
+        lowsum += val * val;
+
+        val = pulse->GetHigh(i);
+        highsum += val * val;
+    }
+
+    val = (double)lowsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf; ", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    val = (double)highsum / (double)count;
+    val = sqrt(val);
+    str.printf("%4.2Lf\r\n", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -416,12 +545,13 @@ void TAdcAna::Execute()
 
     TAnaPower power("power.csv");
     TAnaRelPower relpower("rpower.csv");
+    TAnaSectPower sectpower("spower.csv", 3300, 4000);
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < 25000000)
+    while (count < 1000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
@@ -430,6 +560,7 @@ void TAdcAna::Execute()
 
         power.Add(pulse);
         relpower.Add(pulse);
+        sectpower.Add(pulse);
 
         delete pulse;
 
