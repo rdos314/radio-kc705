@@ -16439,11 +16439,122 @@ sin_tab:
 ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    public _GetSin
+    public GetSin_
 
-_GetSin  Proc near
+GetSin_  Proc near
     movsx eax,word ptr [2*eax].sin_tab
-    ret 4
-_GetSin    Endp
+    ret
+GetSin_    Endp
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           CalcSin
+;
+;       DESCRIPTION:    Calc sin
+;
+;       PARAMETERS:     ESI                 Data (dwords)
+;                       ECX                 Sample count
+;                       EBX                 Phase initial
+;                       EDI                 Phase incr
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcSin_
+
+CalcSin_  Proc near
+    push ebx
+    push ecx
+    push edx
+    push esi
+;
+    xor eax,eax
+    push eax
+;
+    mov eax,8000h
+    push eax
+
+csLoop:
+    mov eax,ebx
+    shr eax,14
+    movsx eax,word ptr [2 * eax].sin_tab
+    mov edx,[esi]
+    imul edx
+    add [esp],eax
+    adc [esp+4],edx
+;
+    add esi,4
+    add ebx,edi
+    loop csLoop
+;
+    pop dx
+    pop eax
+    pop dx
+;
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+CalcSin_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           CalcCos
+;
+;       DESCRIPTION:    Calc cos
+;
+;       PARAMETERS:     ESI                 Data (dwords)
+;                       ECX                 Sample count
+;                       EBX                 Phase initial
+;                       EDI                 Phase incr
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcCos_
+
+CalcCos_  Proc near
+    push ebx
+    push ecx
+    push edx
+    push esi
+;
+    xor eax,eax
+    push eax
+;
+    mov eax,8000h
+    push eax
+;
+    add ebx,40000000h
+
+ccLoop:
+    mov eax,ebx
+    shr eax,14
+    movsx eax,word ptr [2 * eax].sin_tab
+    mov edx,[esi]
+    imul edx
+    add [esp],eax
+    adc [esp+4],edx
+;
+    add esi,4
+    add ebx,edi
+    loop ccLoop
+;
+    pop dx
+    pop eax
+    pop dx
+;
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+CalcCos_    Endp
 
   END

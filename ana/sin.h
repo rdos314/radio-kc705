@@ -35,6 +35,12 @@ extern "C" {
 int GetSin(int phase);
 #pragma aux GetSin parm routine [eax] value [eax]
 
+int CalcSin(int *data, int size, int phase, int incr);
+#pragma aux CalcSin parm routine [esi] [ecx] [ebx] [edi] value [eax]
+
+int CalcCos(int *data, int size, int phase, int incr);
+#pragma aux CalcCos parm routine [esi] [ecx] [ebx] [edi] value [eax]
+
 #ifdef __cplusplus
 }
 #endif

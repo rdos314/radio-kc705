@@ -85,6 +85,8 @@ public:
     int GetRelHigh(int index);
 
 protected:
+    static double CalcFreqPower(int *data, int size, int freq);
+
     int FChanA[8128];
     int FChanB[8128];
     int FLowA[8128];

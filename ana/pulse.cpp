@@ -462,3 +462,36 @@ int TPulse::GetRelHigh(int index)
 
     return val;
 }
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcFreqPower
+#
+#   Purpose....: Get freq power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::CalcFreqPower(int *data, int size, int freq)
+{
+    long long temp;
+    int val;
+    int incr;
+    double dval;
+    long long sum = 0;
+
+    temp = (long long)freq << 32;
+    temp = temp / 750000000;
+    incr = (int)temp;
+
+    val = CalcSin(data, size, 0, incr);
+    sum += val * val; 
+
+    val = CalcCos(data, size, 0, incr);
+    sum += val * val; 
+
+    dval = (double)sum;
+    return sqrt(dval);
+}
