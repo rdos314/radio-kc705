@@ -120,8 +120,6 @@ protected:
     int FDevice;
     int FTimeArr[11];
 
-    TGraphicDevice *FVbe;
-
 private:
 
 };

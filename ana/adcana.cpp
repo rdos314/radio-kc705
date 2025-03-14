@@ -482,7 +482,6 @@ void TAnaSectPower::Add(TPulse *pulse)
 TAdcAna::TAdcAna(int device)
 {
     FDevice = device;
-    FVbe = new TVideoGraphicDevice(32, 1920, 1080);
 }
 
 /*##########################################################################
@@ -498,7 +497,6 @@ TAdcAna::TAdcAna(int device)
 ##########################################################################*/
 TAdcAna::~TAdcAna()
 {
-    delete FVbe;
 }
 
 /*##########################################################################
@@ -542,6 +540,8 @@ void TAdcAna::Execute()
     TPulse *pulse;
     struct TFilterData *data;
     int count = 0;
+
+//    TVideoGraphicDevice vbe(32, 1920, 1080);
 
     TAnaPower power("power.csv");
     TAnaRelPower relpower("rpower.csv");

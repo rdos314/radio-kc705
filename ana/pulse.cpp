@@ -33,6 +33,7 @@
 #include <math.h>
 #include "str.h"
 #include "pulse.h"
+#include "sin.h"
 
 #define SPEED_OF_LIGHT  299792458
 
