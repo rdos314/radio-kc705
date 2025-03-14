@@ -76,13 +76,15 @@ public:
     virtual ~TPulse();
 
     void Filter();
-    void Draw(TPulseChart *chart);
 
-    int GetLowPower(int index);
-    int GetHighPower(int index);
+    int GetRaw(int index);
+    int GetRelRaw(int index);
 
-    int GetLowRelPower(int index);
-    int GetHighRelPower(int index);
+    int GetLow(int index);
+    int GetRelLow(int index);
+
+    int GetHigh(int index);
+    int GetRelHigh(int index);
 
 protected:
     int FChanA[8128];

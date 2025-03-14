@@ -37,6 +37,310 @@
 
 /*##########################################################################
 #
+#   Name       : TAnaBase::TAnaBase
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaBase::TAnaBase()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaBase::~TAnaBase
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaBase::~TAnaBase()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaChart::TAnaChart
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaChart::TAnaChart(TGraphicDevice *vbe)
+  : FAxisFont(15)
+{
+    int width = vbe->GetWidth();
+    int height = vbe->GetHeight();
+
+    FXAxis = new TLinXAxis(&FAxisFont);
+    FXAxis->SetBackColor(0, 0, 0);
+    FXAxis->SetForeColor(255, 255, 255);
+
+    FYAxis = new TLinYAxis(&FAxisFont);
+    FYAxis->SetBackColor(0, 0, 0);
+    FYAxis->SetForeColor(255, 255, 255);
+
+    FChart = new TChart(vbe, FXAxis, FYAxis);
+
+    FChart->SetWindow(10, 10, width - 20, height - 20);
+    FChart->SetBackColor(0, 0, 0);
+    FChart->SetLineColor(0, 50, 200, 100);
+    FChart->SetLineColor(1, 200, 50, 100);
+    FChart->SetLineColor(2, 50, 100, 200);
+    FChart->SetLineColor(3, 100, 50, 200);
+    FChart->SetXAxis(-400.0, 400.0);
+    FChart->SetYAxis(-2000, 2000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaChart::~TAnaChart
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaChart::~TAnaChart()
+{
+    delete FChart;
+    delete FXAxis;
+    delete FYAxis;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaChart::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaChart::Add(TPulse *pulse)
+{
+    int i;
+    double x, y;
+
+    FChart->Clear();
+
+    for (i = -300; i <= 300; i++)
+    {
+        x = 4.0 / 3.0 * (double)i;
+
+        y = pulse->GetRelRaw(i);     
+        FChart->Add(0, x, y);
+
+        y = pulse->GetRelLow(i);     
+        FChart->Add(1, x, y);
+        FChart->Add(2, x, y);
+    }
+
+    FChart->Draw();
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaPower::TAnaPower
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaPower::TAnaPower(const char *filename)
+ : FFile(filename, 0)
+{
+    int i;
+
+    for (i = 0; i < 8000; i++)
+    {
+        FLowSum[i] = 0;
+        FHighSum[i] = 0;
+    }
+
+    FCount = 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaPower::~TAnaPower
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaPower::~TAnaPower()
+{
+    int i;
+    double val;
+    TString str;
+
+    if (FCount)
+    {
+        str = "Index; Low; High\r\n";
+        FFile.Write(str.GetData(), str.GetSize());
+
+        for (i = 0; i < 8000; i++)
+        {
+            str.printf("%d; ", i);
+            FFile.Write(str.GetData(), str.GetSize());
+
+            val = (double)FLowSum[i] / (double)FCount;
+            val = sqrt(val);
+            str.printf("%4.2Lf; ", val);
+            FFile.Write(str.GetData(), str.GetSize());
+
+            val = (double)FHighSum[i] / (double)FCount;
+            val = sqrt(val);
+            str.printf("%4.2Lf\r\n", val);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaPower::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaPower::Add(TPulse *pulse)
+{
+    int i;
+    int val;
+
+    for (i = 0; i < 8000; i++)
+    {
+        val = pulse->GetLow(i + 128);
+        FLowSum[i] += val * val;
+
+        val = pulse->GetHigh(i + 128);
+        FHighSum[i] += val * val;
+    }
+
+    FCount++;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaRelPower::TAnaRelPower
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaRelPower::TAnaRelPower(const char *filename)
+ : FFile(filename, 0)
+{
+    int i;
+
+    FCount = 0;
+
+    for (i = -300; i <= 300; i++)
+    {
+        FLowRelSum[i + 300] = 0;
+        FHighRelSum[i + 300] = 0;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaRelPower::~TAnaRelPower
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaRelPower::~TAnaRelPower()
+{
+    int i;
+    double val;
+    TString str;
+
+    if (FCount)
+    {
+        str = "Index; Low; High\r\n";
+        FFile.Write(str.GetData(), str.GetSize());
+
+        for (i = -300; i <= 300; i++)
+        {
+            str.printf("%d; ", i);
+            FFile.Write(str.GetData(), str.GetSize());
+
+            val = (double)FLowRelSum[i + 300] / (double)FCount;
+            val = sqrt(val);
+            str.printf("%4.2Lf; ", val);
+            FFile.Write(str.GetData(), str.GetSize());
+
+            val = (double)FHighRelSum[i + 300] / (double)FCount;
+            val = sqrt(val);
+            str.printf("%4.2Lf\r\n", val);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaRelPower::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaRelPower::Add(TPulse *pulse)
+{
+    int i;
+    int val;
+
+    for (i = -300; i <= 300; i++)
+    {
+        val = pulse->GetRelLow(i);
+        FLowRelSum[i + 300] += val * val;
+
+        val = pulse->GetRelHigh(i);
+        FHighRelSum[i + 300] += val * val;
+    }
+
+    FCount++;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -50,7 +354,6 @@ TAdcAna::TAdcAna(int device)
 {
     FDevice = device;
     FVbe = new TVideoGraphicDevice(32, 1920, 1080);
-    FChart = new TPulseChart(FVbe);
 }
 
 /*##########################################################################
@@ -66,7 +369,6 @@ TAdcAna::TAdcAna(int device)
 ##########################################################################*/
 TAdcAna::~TAdcAna()
 {
-    delete FChart;
     delete FVbe;
 }
 
@@ -97,43 +399,6 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::HandleData
-#
-#   Purpose....: Handle data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcAna::HandleData(struct TFilterData *data)
-{
-    int i;
-    TPulse *pulse = new TPulse(data);
-
-    pulse->Filter();
-
-    for (i = 0; i < 8000; i++)
-    {
-        FLowSum[i] += pulse->GetLowPower(i + 128);
-        FHighSum[i] += pulse->GetHighPower(i + 128);
-    }
-
-    for (i = -300; i <= 300; i++)
-    {
-        FLowRelSum[i + 300] += pulse->GetLowRelPower(i);
-        FHighRelSum[i + 300] += pulse->GetHighRelPower(i);
-    }
-
-    delete pulse;
-
-//    pulse->Draw(FChart);
-//    RdosWaitMilli(3000);
-
-}
-
-/*##########################################################################
-#
 #   Name       : TAdcAna::Execute
 #
 #   Purpose....: Execute
@@ -145,83 +410,33 @@ void TAdcAna::HandleData(struct TFilterData *data)
 ##########################################################################*/
 void TAdcAna::Execute()
 {
+    TPulse *pulse;
     struct TFilterData *data;
     int count = 0;
-    int i;
-    double val;
-    TString str;
-    TFile *file;
+
+    TAnaPower power("power.csv");
+    TAnaRelPower relpower("rpower.csv");
 
     RdosMoveToNewCore();
-
-    for (i = 0; i < 8000; i++)
-    {
-        FLowSum[i] = 0;
-        FHighSum[i] = 0;
-    }
-
-    for (i = -300; i <= 300; i++)
-    {
-        FLowRelSum[i + 300] = 0;
-        FHighRelSum[i + 300] = 0;
-    }
 
     RdosStartAdcFreq(0);
 
     while (count < 25000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        HandleData(data);
+
+        pulse = new TPulse(data);
+        pulse->Filter();
+
+        power.Add(pulse);
+        relpower.Add(pulse);
+
+        delete pulse;
+
         count++;
         if ((count % 10000) == 0)
             printf("%d\r\n", count);
     }
-
-    file = new TFile("power.csv", 0);
-
-    str = "Index; Low; High\r\n";
-    file->Write(str.GetData(), str.GetSize());
-
-    for (i = 0; i < 8000; i++)
-    {
-        str.printf("%d; ", i);
-        file->Write(str.GetData(), str.GetSize());
-
-        val = (double)FLowSum[i] / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf; ", val);
-        file->Write(str.GetData(), str.GetSize());
-
-        val = (double)FHighSum[i] / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf\r\n", val);
-        file->Write(str.GetData(), str.GetSize());
-    }
-
-    delete file;
-
-    file = new TFile("rpower.csv", 0);
-
-    str = "Index; Low; High\r\n";
-    file->Write(str.GetData(), str.GetSize());
-
-    for (i = -300; i <= 300; i++)
-    {
-        str.printf("%d; ", i);
-        file->Write(str.GetData(), str.GetSize());
-
-        val = (double)FLowRelSum[i + 300] / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf; ", val);
-        file->Write(str.GetData(), str.GetSize());
-
-        val = (double)FHighRelSum[i + 300] / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf\r\n", val);
-        file->Write(str.GetData(), str.GetSize());
-    }
-
-    delete file;
 
 }
 

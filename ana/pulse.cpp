@@ -272,75 +272,73 @@ void TPulse::Filter()
 
 /*##########################################################################
 #
-#   Name       : TPulse::Draw
+#   Name       : TPulse::GetRaw
 #
-#   Purpose....: Draw graph
+#   Purpose....: Get raw data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::Draw(TPulseChart *pchart)
+int TPulse::GetRaw(int index)
 {
-    int i;
-    int midpos;
-    double x, y;
-    TChart *chart = pchart->FChart;
+    int val;
 
     if (FUseA)
-        midpos = FMaxAInd;
+        val = FChanA[index];
     else
-        midpos = FMaxBInd;
+        val = FChanB[index];
 
-    if (midpos < 500 || midpos > 7000)
-        return;
-
-    chart->Clear();
-
-    for (i = -300; i <= 300; i++)
-    {
-        x = 4.0 / 3.0 * (double)i;
-
-        if (FUseA)
-        {
-            y = FChanA[midpos+i];
-            chart->Add(0, x, y);
-
-            y = FLowA[midpos+i];
-            chart->Add(1, x, y);
-
-            y = FHighA[midpos+i];
-            chart->Add(2, x, y);
-        }
-        else
-        {
-            y = FChanB[midpos+i];
-            chart->Add(0, x, y);
-
-            y = FLowB[midpos+i];
-            chart->Add(1, x, y);
-
-            y = FHighB[midpos+i];
-            chart->Add(2, x, y);
-        }
-    }
-
-    chart->Draw();
+    return val;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetLowPower
+#   Name       : TPulse::GetRelRaw
 #
-#   Purpose....: Get low frequency power
+#   Purpose....: Get relative raw data
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowPower(int index)
+int TPulse::GetRelRaw(int index)
+{
+    int rel;
+    int val;
+
+    if (FUseA)
+        rel = index + FMaxAInd;
+    else
+        rel = index + FMaxBInd;
+
+    if (rel >= 0 && rel < 8128)
+    {
+        if (FUseA)
+            val = FChanA[rel];
+        else
+            val = FChanB[rel];
+    }
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLow
+#
+#   Purpose....: Get low frequency value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLow(int index)
 {
     int val;
 
@@ -349,21 +347,21 @@ int TPulse::GetLowPower(int index)
     else
         val = FLowB[index];
 
-    return val * val;
+    return val;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetHighPower
+#   Name       : TPulse::GetHig
 #
-#   Purpose....: Get high frequency power
+#   Purpose....: Get high frequency value
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighPower(int index)
+int TPulse::GetHigh(int index)
 {
     int val;
 
@@ -372,21 +370,21 @@ int TPulse::GetHighPower(int index)
     else
         val = FHighB[index];
 
-    return val * val;
+    return val;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetLowRelPower
+#   Name       : TPulse::GetRelLow
 #
-#   Purpose....: Get low frequency power
+#   Purpose....: Get relative low frequency value
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowRelPower(int index)
+int TPulse::GetRelLow(int index)
 {
     int rel;
     int val;
@@ -406,21 +404,21 @@ int TPulse::GetLowRelPower(int index)
     else
         val = 0;
 
-    return val * val;
+    return val;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetHighRelPower
+#   Name       : TPulse::GetRelHigh
 #
-#   Purpose....: Get high frequency power
+#   Purpose....: Get relative high frequency value
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighRelPower(int index)
+int TPulse::GetRelHigh(int index)
 {
     int rel;
     int val;
@@ -440,5 +438,5 @@ int TPulse::GetHighRelPower(int index)
     else
         val = 0;
 
-    return val * val;
+    return val;
 }

@@ -31,8 +31,66 @@
 #include "thread.h"
 #include "sigdev.h"
 #include "pulse.h"
-#include "pchart.h"
 #include "videodev.h"
+#include "chart.h"
+#include "linxaxis.h"
+#include "linyaxis.h"
+
+class TAnaBase
+{
+public:
+    TAnaBase();
+    virtual ~TAnaBase();
+
+    virtual void Add(TPulse *pulse) = 0;
+
+};
+
+class TAnaChart : public TAnaBase
+{
+public:
+    TAnaChart(TGraphicDevice *vbe);
+    virtual ~TAnaChart();
+
+    virtual void Add(TPulse *pulse);
+
+protected:
+    TFont FAxisFont;
+    TChart *FChart;
+    TLinXAxis *FXAxis;
+    TLinYAxis *FYAxis;
+};
+
+class TAnaPower : public TAnaBase
+{
+public:
+    TAnaPower(const char *filename);
+    virtual ~TAnaPower();
+
+    virtual void Add(TPulse *pulse);
+
+protected:
+    TFile FFile;
+    int FCount;
+    long long FLowSum[8000];
+    long long FHighSum[8000];
+};
+
+class TAnaRelPower : public TAnaBase
+{
+public:
+    TAnaRelPower(const char *filename);
+    virtual ~TAnaRelPower();
+
+    virtual void Add(TPulse *pulse);
+
+protected:
+    TFile FFile;
+    int FCount;
+    long long FLowRelSum[601];
+    long long FHighRelSum[601];
+};
+
 
 class TAdcAna : public TThread
 {
@@ -43,17 +101,10 @@ public:
     void StartUp(int Start, int Incr, int Periods);
 
 protected:
-    void HandleData(struct TFilterData *data);
     virtual void Execute();
 
     int FDevice;
     int FTimeArr[11];
-
-    long long FLowSum[8000];
-    long long FHighSum[8000];
-
-    long long FLowRelSum[601];
-    long long FHighRelSum[601];
 
     TGraphicDevice *FVbe;
     TPulseChart *FChart;
