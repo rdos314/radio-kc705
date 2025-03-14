@@ -16474,7 +16474,7 @@ CalcSin_  Proc near
     xor eax,eax
     push eax
 ;
-    mov eax,8000h
+    mov eax,4000h
     push eax
 
 csLoop:
@@ -16490,9 +16490,9 @@ csLoop:
     add ebx,edi
     loop csLoop
 ;
-    pop dx
     pop eax
-    pop dx
+    pop edx
+    shrd eax, edx, 15
 ;
     pop esi
     pop edx
@@ -16528,7 +16528,7 @@ CalcCos_  Proc near
     xor eax,eax
     push eax
 ;
-    mov eax,8000h
+    mov eax,4000h
     push eax
 ;
     add ebx,40000000h
@@ -16546,9 +16546,9 @@ ccLoop:
     add ebx,edi
     loop ccLoop
 ;
-    pop dx
     pop eax
-    pop dx
+    pop edx
+    shrd eax, edx, 15
 ;
     pop esi
     pop edx
