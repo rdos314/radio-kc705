@@ -210,8 +210,11 @@ void TPulse::Filter()
     int rval;
     int val;
 
-    FMaxAVal = 0;
-    FMaxBVal = 0;
+    FMaxLowAVal = 0;
+    FMaxLowBVal = 0;
+
+    FMaxHighAVal = 0;
+    FMaxHighBVal = 0;
 
     for (i = 0; i < 8128; i++)
     {
@@ -225,10 +228,10 @@ void TPulse::Filter()
         if (val < 0)
             val = -val;
 
-        if (val > FMaxAVal)
+        if (val > FMaxLowAVal)
         {
-            FMaxAVal = val;
-            FMaxAInd = i;
+            FMaxLowAVal = val;
+            FMaxLowAInd = i;
         }
 
         rval = FChanB[i];
@@ -242,10 +245,10 @@ void TPulse::Filter()
         if (val < 0)
             val = -val;
 
-        if (val > FMaxBVal)
+        if (val > FMaxLowBVal)
         {
-            FMaxBVal = val;
-            FMaxBInd = i;
+            FMaxLowBVal = val;
+            FMaxLowBInd = i;
         }
 
         rval = FChanA[i];
@@ -255,15 +258,34 @@ void TPulse::Filter()
         val = hst4a.Add(val);
         FHighA[i] = val;
 
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxHighAVal)
+        {
+            FMaxHighAVal = val;
+            FMaxHighAInd = i;
+        }
+
         rval = FChanB[i];
         val = hst1b.Add(rval);
         val = hst2b.Add(val);
         val = hst3b.Add(val);
         val = hst4b.Add(val);
         FHighB[i] = val;
+
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxHighBVal)
+        {
+            FMaxHighBVal = val;
+            FMaxHighBInd = i;
+        }
+
     }
 
-    if (FMaxAVal >= FMaxBVal)
+    if (FMaxLowAVal >= FMaxLowBVal)
         FUseA = true;
     else
         FUseA = false;
@@ -309,9 +331,9 @@ int TPulse::GetRelRaw(int index)
     int val;
 
     if (FUseA)
-        rel = index + FMaxAInd;
+        rel = index + FMaxLowAInd;
     else
-        rel = index + FMaxBInd;
+        rel = index + FMaxLowBInd;
 
     if (rel >= 0 && rel < 8128)
     {
@@ -389,9 +411,9 @@ int TPulse::GetRelLow(int index)
     int val;
 
     if (FUseA)
-        rel = index + FMaxAInd;
+        rel = index + FMaxLowAInd;
     else
-        rel = index + FMaxBInd;
+        rel = index + FMaxLowBInd;
 
     if (rel >= 128 && rel < 8128)
     {
@@ -423,9 +445,9 @@ int TPulse::GetRelHigh(int index)
     int val;
 
     if (FUseA)
-        rel = index + FMaxAInd;
+        rel = index + FMaxLowAInd;
     else
-        rel = index + FMaxBInd;
+        rel = index + FMaxLowBInd;
 
     if (rel >= 128 && rel < 8128)
     {

@@ -91,10 +91,16 @@ protected:
     int FLowB[8128];
     int FHighA[8128];
     int FHighB[8128];
-    int FMaxAVal;
-    int FMaxBVal;
-    int FMaxAInd;
-    int FMaxBInd;
+
+    int FMaxLowAVal;
+    int FMaxLowBVal;
+    int FMaxLowAInd;
+    int FMaxLowBInd;
+
+    int FMaxHighAVal;
+    int FMaxHighBVal;
+    int FMaxHighAInd;
+    int FMaxHighBInd;
 
     TIir lst1a;
     TIir lst2a;
