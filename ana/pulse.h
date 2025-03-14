@@ -28,8 +28,6 @@
 #ifndef _PULSE_H
 #define _PULSE_H
 
-class TPulseChart;
-
 struct TFilterChan
 {
     short int Chan;

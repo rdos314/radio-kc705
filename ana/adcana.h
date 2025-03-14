@@ -107,7 +107,6 @@ protected:
     int FTimeArr[11];
 
     TGraphicDevice *FVbe;
-    TPulseChart *FChart;
 
 private:
 

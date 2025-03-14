@@ -33,7 +33,6 @@
 #include <math.h>
 #include "str.h"
 #include "pulse.h"
-#include "pchart.h"
 
 #define SPEED_OF_LIGHT  299792458
 
