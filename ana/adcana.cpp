@@ -168,7 +168,7 @@ void TAdcAna::Execute()
 
     RdosStartAdcFreq(0);
 
-    while (count < 1000000)
+    while (count < 25000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
         HandleData(data);
@@ -189,12 +189,12 @@ void TAdcAna::Execute()
 
         val = (double)FLowSum[i] / (double)count;
         val = sqrt(val);
-        str.printf("%3.1Lf; ", val);
+        str.printf("%4.2Lf; ", val);
         file->Write(str.GetData(), str.GetSize());
 
         val = (double)FHighSum[i] / (double)count;
         val = sqrt(val);
-        str.printf("%3.1Lf\r\n", val);
+        str.printf("%4.2Lf\r\n", val);
         file->Write(str.GetData(), str.GetSize());
     }
 
@@ -210,14 +210,14 @@ void TAdcAna::Execute()
         str.printf("%d; ", i);
         file->Write(str.GetData(), str.GetSize());
 
-        val = (double)FLowRelSum[i] / (double)count;
+        val = (double)FLowRelSum[i + 300] / (double)count;
         val = sqrt(val);
-        str.printf("%3.1Lf; ", val);
+        str.printf("%4.2Lf; ", val);
         file->Write(str.GetData(), str.GetSize());
 
-        val = (double)FHighRelSum[i] / (double)count;
+        val = (double)FHighRelSum[i + 300] / (double)count;
         val = sqrt(val);
-        str.printf("%3.1Lf\r\n", val);
+        str.printf("%4.2Lf\r\n", val);
         file->Write(str.GetData(), str.GetSize());
     }
 
