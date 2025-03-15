@@ -142,10 +142,10 @@ void TAnaChart::Add(TPulse *pulse)
     {
         x = 4.0 / 3.0 * (double)i;
 
-        y = pulse->GetRelRaw(i);     
+        y = pulse->GetRelRaw(i);
         FChart->Add(0, x, y);
 
-        y = pulse->GetRelLow(i);     
+        y = pulse->GetRelLow(i);
         FChart->Add(1, x, y);
         FChart->Add(2, x, y);
     }
@@ -355,7 +355,7 @@ TAnaSectPower::TAnaSectPower(const char *filename, int low, int high)
 {
     TString str;
 
-    str = "Index; BelowL; BelowH; WithinL; WithinH; AboveL; AboveH\r\n";
+    str = "BelowL; BelowH; WithinL; WithinH; AboveL; AboveH\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 
     FLow = low;
@@ -408,6 +408,8 @@ void TAnaSectPower::Add(TPulse *pulse)
 
         val = pulse->GetHigh(i);
         highsum += val * val;
+
+        count++;
     }
 
     val = (double)lowsum / (double)count;
@@ -431,6 +433,8 @@ void TAnaSectPower::Add(TPulse *pulse)
 
         val = pulse->GetHigh(i);
         highsum += val * val;
+
+        count++;
     }
 
     val = (double)lowsum / (double)count;
@@ -454,6 +458,8 @@ void TAnaSectPower::Add(TPulse *pulse)
 
         val = pulse->GetHigh(i);
         highsum += val * val;
+
+        count++;
     }
 
     val = (double)lowsum / (double)count;
@@ -543,9 +549,9 @@ void TAdcAna::Execute()
 
 //    TVideoGraphicDevice vbe(32, 1920, 1080);
 
-    TAnaPower power("power.csv");
-    TAnaRelPower relpower("rpower.csv");
-    TAnaSectPower sectpower("spower.csv", 3300, 4000);
+    TAnaPower *power = new TAnaPower("power.csv");
+    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
+    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 3300, 4000);
 
     RdosMoveToNewCore();
 
@@ -558,9 +564,9 @@ void TAdcAna::Execute()
         pulse = new TPulse(data);
         pulse->Filter();
 
-        power.Add(pulse);
-        relpower.Add(pulse);
-        sectpower.Add(pulse);
+        power->Add(pulse);
+        relpower->Add(pulse);
+        sectpower->Add(pulse);
 
         delete pulse;
 
@@ -568,6 +574,10 @@ void TAdcAna::Execute()
         if ((count % 10000) == 0)
             printf("%d\r\n", count);
     }
+
+    delete power;
+    delete relpower;
+    delete sectpower;
 
 }
 
