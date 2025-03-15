@@ -87,8 +87,8 @@ public:
 protected:
     TFile FFile;
     int FCount;
-    long long FLowRelSum[601];
-    long long FHighRelSum[601];
+    long long FLowRelSum[3001];
+    long long FHighRelSum[3001];
 };
 
 

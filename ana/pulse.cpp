@@ -294,6 +294,32 @@ void TPulse::Filter()
 
 /*##########################################################################
 #
+#   Name       : TPulse::IsValidRel
+#
+#   Purpose....: Check for valid rel data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::IsValidRel(int index)
+{
+    int rel;
+
+    if (FUseA)
+        rel = index + FMaxLowAInd;
+    else
+        rel = index + FMaxLowBInd;
+
+    if (rel >= 128 && rel < 8128)
+        return true;
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetRaw
 #
 #   Purpose....: Get raw data
@@ -487,10 +513,10 @@ double TPulse::CalcFreqPower(int *data, int size, int freq)
     incr = (int)temp;
 
     val = CalcSin(data, size, 0, incr);
-    sum += val * val; 
+    sum += val * val;
 
     val = CalcCos(data, size, 0, incr);
-    sum += val * val; 
+    sum += val * val;
 
     dval = (double)sum;
     return sqrt(dval);

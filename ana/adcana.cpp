@@ -236,10 +236,10 @@ void TAnaPower::Add(TPulse *pulse)
 
     for (i = 0; i < 8000; i++)
     {
-        val = pulse->GetLow(i + 128);
+        val = pulse->GetLow(i);
         FLowSum[i] += val * val;
 
-        val = pulse->GetHigh(i + 128);
+        val = pulse->GetHigh(i);
         FHighSum[i] += val * val;
     }
 
@@ -264,10 +264,10 @@ TAnaRelPower::TAnaRelPower(const char *filename)
 
     FCount = 0;
 
-    for (i = -300; i <= 300; i++)
+    for (i = -1500; i <= 1500; i++)
     {
-        FLowRelSum[i + 300] = 0;
-        FHighRelSum[i + 300] = 0;
+        FLowRelSum[i + 1500] = 0;
+        FHighRelSum[i + 1500] = 0;
     }
 }
 
@@ -293,17 +293,17 @@ TAnaRelPower::~TAnaRelPower()
         str = "Index; Low; High\r\n";
         FFile.Write(str.GetData(), str.GetSize());
 
-        for (i = -300; i <= 300; i++)
+        for (i = -1500; i <= 1500; i++)
         {
             str.printf("%d; ", i);
             FFile.Write(str.GetData(), str.GetSize());
 
-            val = (double)FLowRelSum[i + 300] / (double)FCount;
+            val = (double)FLowRelSum[i + 1500] / (double)FCount;
             val = sqrt(val);
             str.printf("%4.2Lf; ", val);
             FFile.Write(str.GetData(), str.GetSize());
 
-            val = (double)FHighRelSum[i + 300] / (double)FCount;
+            val = (double)FHighRelSum[i + 1500] / (double)FCount;
             val = sqrt(val);
             str.printf("%4.2Lf\r\n", val);
             FFile.Write(str.GetData(), str.GetSize());
@@ -327,16 +327,18 @@ void TAnaRelPower::Add(TPulse *pulse)
     int i;
     int val;
 
-    for (i = -300; i <= 300; i++)
+    if (pulse->IsValidRel(-1500) && pulse->IsValidRel(1500))
     {
-        val = pulse->GetRelLow(i);
-        FLowRelSum[i + 300] += val * val;
+        for (i = -1500; i <= 1500; i++)
+        {
+            val = pulse->GetRelLow(i);
+            FLowRelSum[i + 1500] += val * val;
 
-        val = pulse->GetRelHigh(i);
-        FHighRelSum[i + 300] += val * val;
+            val = pulse->GetRelHigh(i);
+            FHighRelSum[i + 1500] += val * val;
+        }
+        FCount++;
     }
-
-    FCount++;
 }
 
 /*##########################################################################
@@ -551,13 +553,13 @@ void TAdcAna::Execute()
 
     TAnaPower *power = new TAnaPower("power.csv");
     TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
-    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 3300, 4000);
+//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 3300, 4000);
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < 1000000)
+    while (count < 25000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
@@ -566,7 +568,7 @@ void TAdcAna::Execute()
 
         power->Add(pulse);
         relpower->Add(pulse);
-        sectpower->Add(pulse);
+//        sectpower->Add(pulse);
 
         delete pulse;
 
@@ -577,7 +579,7 @@ void TAdcAna::Execute()
 
     delete power;
     delete relpower;
-    delete sectpower;
+//    delete sectpower;
 
 }
 

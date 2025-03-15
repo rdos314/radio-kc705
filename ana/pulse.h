@@ -78,6 +78,8 @@ public:
     int GetRaw(int index);
     int GetRelRaw(int index);
 
+    bool IsValidRel(int index);
+
     int GetLow(int index);
     int GetRelLow(int index);
 
