@@ -451,6 +451,62 @@ void TAnaSectPower::Add(TPulse *pulse)
 
 /*##########################################################################
 #
+#   Name       : TAnaFreq::TAnaFreq
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaFreq::TAnaFreq(const char *filename)
+ : FFile(filename, 0)
+{
+    TString str;
+
+    str = "Freq\r\n";
+    FFile.Write(str.GetData(), str.GetSize());
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::~TAnaFreq
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaFreq::~TAnaFreq()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaFreq::Add(TPulse *pulse)
+{
+    double val;
+    TString str;
+
+    val = pulse->GetLowFreq();
+    str.printf("%4.2Lf\r\n", val);
+    FFile.Write(str.GetData(), str.GetSize());
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcAna::TAdcAna
 #
 #   Purpose....: Constructor
@@ -524,40 +580,43 @@ void TAdcAna::Execute()
 
     TVideoGraphicDevice vbe(32, 1920, 1080);
 
-    TAnaChart *chart = new TAnaChart(&vbe);
+//    TAnaChart *chart = new TAnaChart(&vbe);
 
-//    TAnaPower *power = new TAnaPower("power.csv");
-//    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
+    TAnaPower *power = new TAnaPower("power.csv");
+    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
+    TAnaFreq *freq = new TAnaFreq("freq.csv");
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < 1000000)
+    while (count < 25000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
         pulse = new TPulse(data);
         pulse->Filter();
 
-        chart->Add(pulse);
-        RdosWaitMilli(1500);
+//        chart->Add(pulse);
+//        RdosWaitMilli(1500);
 
-//        power->Add(pulse);
-//        relpower->Add(pulse);
+        power->Add(pulse);
+        relpower->Add(pulse);
+        freq->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
 
         count++;
-//        if ((count % 10000) == 0)
-//            printf("%d\r\n", count);
+        if ((count % 10000) == 0)
+            printf("%d\r\n", count);
     }
 
-    delete chart;
-//    delete power;
-//    delete relpower;
+//    delete chart;
+    delete power;
+    delete relpower;
+    delete freq;
 //    delete sectpower;
 
 }

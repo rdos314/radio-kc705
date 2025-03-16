@@ -89,8 +89,10 @@ public:
     int GetControl(int index);
     int GetRelControl(int index);
 
+    double GetLowFreq();
+
 protected:
-    void CalcLow(int periods, double arr[61]);
+    void CalcLow(int periods, double arr[11]);
     void CalcLowFreq();
 
     int FChanA[8128];
@@ -102,14 +104,15 @@ protected:
     int FControlA[8128];
     int FControlB[8128];
 
-    double FPhase19[61];
-    double FPhase18[61];
-    double FPhase17[61];
-    double FPhase16[61];
-    double FPhase15[61];
-    double FPhase14[61];
+    double FPhase19[101];
+    double FPhase18[101];
+    double FPhase17[101];
+    double FPhase16[101];
+    double FPhase15[101];
+    double FPhase14[101];
 
     double FLowFreqArr[6];
+    double FLowFreq;
 
     int FMaxLowAVal;
     int FMaxLowBVal;

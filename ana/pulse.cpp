@@ -313,6 +313,7 @@ void TPulse::Filter()
             FMaxHighBInd = i;
         }
 
+/*
         rval = FChanA[i];
         val = cst1a.Add(rval);
         val = cst2a.Add(val);
@@ -326,6 +327,7 @@ void TPulse::Filter()
         val = cst3b.Add(val);
         val = cst4b.Add(val);
         FControlB[i] = val;
+*/
     }
 
     if (FMaxLowAVal >= FMaxLowBVal)
@@ -597,6 +599,22 @@ int TPulse::GetRelControl(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetLowFreq
+#
+#   Purpose....: Get low freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetLowFreq()
+{
+    return FLowFreq;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcLow
 #
 #   Purpose....: Calc low phase
@@ -606,7 +624,7 @@ int TPulse::GetRelControl(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcLow(int periods, double arr[61])
+void TPulse::CalcLow(int periods, double arr[101])
 {
     long long temp;
     int incr;
@@ -627,19 +645,19 @@ void TPulse::CalcLow(int periods, double arr[61])
     else
         rel = FMaxLowBInd;
 
-    if (rel > 300 && rel < 7500)
+    if (rel > 150 && rel < 7800)
     {
         if (FUseA)
-            data = FLowA + rel - 300;
+            data = FLowA + rel - 50;
         else
-            data = FLowB + rel - 300;
+            data = FLowB + rel - 50;
 
         pval = 0.5;
-        for (i = -30; i <= 30; i++)
+        for (i = -50; i <= 50; i++)
         {
            sval = (double)CalcSin(data, periods, pos, incr);
            cval = (double)CalcCos(data, periods, pos, incr);
-           val = atan2(cval, sval) / PI;
+           val = atan2(sval, cval) / PI;
            if (val < 0)
                val += 1.0;
 
@@ -649,11 +667,11 @@ void TPulse::CalcLow(int periods, double arr[61])
            while (val - pval < -0.5)
                val += 1.0;
 
-           arr[i + 30] = val;
+           arr[i + 50] = val;
            pval = val;
 
-           pos += 10.0 * incr;
-           data += 10;
+           pos += incr;
+           data ++;
         }
     }
 }
@@ -672,11 +690,119 @@ void TPulse::CalcLow(int periods, double arr[61])
 void TPulse::CalcLowFreq()
 {
     double arr[6];
+    int i;
+    double val;
+    double lval;
+    double hval;
+    double min_val;
+    int min_ind;
+    double comp_val;
+    int comp_ind;
+    double min_freq;
+    double comp_freq;
+    bool done;
 
-    arr[0] = FPhase19[60] - FPhase19[1];
-    arr[1] = FPhase18[60] - FPhase18[1];
-    arr[2] = FPhase17[60] - FPhase17[1];
-    arr[3] = FPhase16[60] - FPhase16[1];
-    arr[4] = FPhase15[60] - FPhase15[1];
-    arr[5] = FPhase14[60] - FPhase14[1];
+    arr[0] = FPhase19[100] - FPhase19[1];
+    arr[1] = FPhase18[100] - FPhase18[1];
+    arr[2] = FPhase17[100] - FPhase17[1];
+    arr[3] = FPhase16[100] - FPhase16[1];
+    arr[4] = FPhase15[100] - FPhase15[1];
+    arr[5] = FPhase14[100] - FPhase14[1];
+
+    min_val = 1000000.0;
+
+    for (i = 0; i < 6; i++)
+    {
+        val = arr[i];
+        if (val < 0)
+            val = -val;
+
+        if (val < min_val)
+        {
+            min_val = val;
+            min_ind = i;
+        }
+    }
+
+    switch (min_ind)
+    {
+        case 0:
+            comp_ind = 1;
+            break;
+
+        case 5:
+            comp_ind = 4;
+            break;
+
+        default:
+            min_val = arr[min_ind];
+            done = false;
+
+            val = arr[min_ind - 1];
+
+            if (min_val < 0)
+            {
+                if (val >= 0)
+                {
+                    comp_ind = min_ind - 1;
+                    done = true;
+                }
+            }
+            else
+            {
+                if (val < 0)
+                {
+                    comp_ind = min_ind - 1;
+                    done = true;
+                }
+            }
+
+            if (!done)
+            {
+                val = arr[min_ind + 1];
+
+                if (min_val < 0)
+                {
+                    if (val >= 0)
+                    {
+                        comp_ind = min_ind + 1;
+                        done = true;
+                    }
+                }
+                else
+                {
+                    if (val < 0)
+                    {
+                        comp_ind = min_ind + 1;
+                        done = true;
+                    }
+                }
+            }
+
+            if (!done)
+            {
+                lval = arr[min_ind - 1];
+                if (lval < 0)
+                    lval = -lval;
+
+                hval = arr[min_ind + 1];
+                if (hval < 0)
+                    hval = -hval;
+
+                if (lval < hval)
+                    comp_ind = min_ind - 1;
+                else
+                    comp_ind = min_ind + 1;
+            }
+            break;
+    }
+
+    min_val = arr[min_ind];
+    comp_val = arr[comp_ind];
+
+    min_freq = FLowFreqArr[min_ind];
+    comp_freq = FLowFreqArr[comp_ind];
+
+    val =  min_val / (comp_val - min_val);
+    FLowFreq = min_freq - (comp_freq - min_freq) * val;
 }
