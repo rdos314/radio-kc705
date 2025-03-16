@@ -199,6 +199,13 @@ TPulse::TPulse(struct TFilterData *data)
         FChanB[i] = raw->AmpB;
         raw++;
     }
+
+    FLowFreqArr[0] = 750.0 / 19.0;
+    FLowFreqArr[1] = 750.0 / 18.0;
+    FLowFreqArr[2] = 750.0 / 17.0;
+    FLowFreqArr[3] = 750.0 / 16.0;
+    FLowFreqArr[4] = 750.0 / 15.0;
+    FLowFreqArr[5] = 750.0 / 14.0;
 }
 
 /*##########################################################################
@@ -326,10 +333,12 @@ void TPulse::Filter()
     else
         FUseA = false;
 
-     Calc18();
-     Calc17();
-     Calc16();
-     Calc15();
+     CalcLow(19, FPhase19);
+     CalcLow(18, FPhase18);
+     CalcLow(17, FPhase17);
+     CalcLow(16, FPhase16);
+     CalcLow(15, FPhase15);
+     CalcLow(14, FPhase14);
      CalcLowFreq();
 }
 
@@ -588,16 +597,16 @@ int TPulse::GetRelControl(int index)
 
 /*##########################################################################
 #
-#   Name       : TPulse::Calc18
+#   Name       : TPulse::CalcLow
 #
-#   Purpose....: Get freq 18
+#   Purpose....: Calc low phase
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::Calc18()
+void TPulse::CalcLow(int periods, double arr[61])
 {
     long long temp;
     int incr;
@@ -610,7 +619,7 @@ void TPulse::Calc18()
     double val;
     double pval;
 
-    temp = 0x100000000 / 18;
+    temp = 0x100000000 / periods;
     incr = (int)temp;
 
     if (FUseA)
@@ -626,10 +635,10 @@ void TPulse::Calc18()
             data = FLowB + rel - 300;
 
         pval = 0.5;
-        for (i = -300; i <= 300; i++)
+        for (i = -30; i <= 30; i++)
         {
-           sval = (double)CalcSin(data, 18, pos, incr);
-           cval = (double)CalcCos(data, 18, pos, incr);
+           sval = (double)CalcSin(data, periods, pos, incr);
+           cval = (double)CalcCos(data, periods, pos, incr);
            val = atan2(cval, sval) / PI;
            if (val < 0)
                val += 1.0;
@@ -640,212 +649,11 @@ void TPulse::Calc18()
            while (val - pval < -0.5)
                val += 1.0;
 
-           FPhase18[i + 300] = val;
+           arr[i + 30] = val;
            pval = val;
 
-           val = (sval * sval + cval * cval) / 18;
-           FPower18[i + 300] = sqrt(val);
-
-           pos += incr;
-           data++;
-        }
-    }
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::Calc17
-#
-#   Purpose....: Get freq 17
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulse::Calc17()
-{
-    long long temp;
-    int incr;
-    int rel;
-    int *data;
-    int pos = 0;
-    int i;
-    double sval;
-    double cval;
-    double val;
-    double pval;
-
-    temp = 0x100000000 / 17;
-    incr = (int)temp;
-
-    if (FUseA)
-        rel = FMaxLowAInd;
-    else
-        rel = FMaxLowBInd;
-
-    if (rel > 300 && rel < 7500)
-    {
-        if (FUseA)
-            data = FLowA + rel - 300;
-        else
-            data = FLowB + rel - 300;
-
-        pval = 0.5;
-        for (i = -300; i <= 300; i++)
-        {
-           sval = (double)CalcSin(data, 17, pos, incr);
-           cval = (double)CalcCos(data, 17, pos, incr);
-           val = atan2(cval, sval) / PI;
-           if (val < 0)
-               val += 1.0;
-
-           while (val - pval > 0.5)
-               val -= 1.0;
-
-           while (val - pval < -0.5)
-               val += 1.0;
-
-           FPhase17[i + 300] = val;
-           pval = val;
-
-           val = (sval * sval + cval * cval) / 17;
-           FPower17[i + 300] = sqrt(val);
-
-           pos += incr;
-           data++;
-        }
-    }
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::Calc16
-#
-#   Purpose....: Get freq 16
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulse::Calc16()
-{
-    long long temp;
-    int incr;
-    int rel;
-    int *data;
-    int pos = 0;
-    int i;
-    double sval;
-    double cval;
-    double val;
-    double pval;
-
-    temp = 0x100000000 / 16;
-    incr = (int)temp;
-
-    if (FUseA)
-        rel = FMaxLowAInd;
-    else
-        rel = FMaxLowBInd;
-
-    if (rel > 300 && rel < 7500)
-    {
-        if (FUseA)
-            data = FLowA + rel - 300;
-        else
-            data = FLowB + rel - 300;
-
-        pval = 0.5;
-        for (i = -300; i <= 300; i++)
-        {
-           sval = (double)CalcSin(data, 16, pos, incr);
-           cval = (double)CalcCos(data, 16, pos, incr);
-           val = atan2(cval, sval) / PI;
-           if (val < 0)
-               val += 1.0;
-
-           while (val - pval > 0.5)
-               val -= 1.0;
-
-           while (val - pval < -0.5)
-               val += 1.0;
-
-           FPhase16[i + 300] = val;
-           pval = val;
-
-           val = (sval * sval + cval * cval) / 16;
-           FPower16[i + 300] = sqrt(val);
-
-           pos += incr;
-           data++;
-        }
-    }
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::Calc15
-#
-#   Purpose....: Get freq 15
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulse::Calc15()
-{
-    long long temp;
-    int incr;
-    int rel;
-    int *data;
-    int pos = 0;
-    int i;
-    double sval;
-    double cval;
-    double val;
-    double pval;
-
-    temp = 0x100000000 / 15;
-    incr = (int)temp;
-
-    if (FUseA)
-        rel = FMaxLowAInd;
-    else
-        rel = FMaxLowBInd;
-
-    if (rel > 300 && rel < 7500)
-    {
-        if (FUseA)
-            data = FLowA + rel - 300;
-        else
-            data = FLowB + rel - 300;
-
-        pval = 0.5;
-        for (i = -300; i <= 300; i++)
-        {
-           sval = (double)CalcSin(data, 15, pos, incr);
-           cval = (double)CalcCos(data, 15, pos, incr);
-           val = atan2(cval, sval) / PI;
-           if (val < 0)
-               val += 1.0;
-
-           while (val - pval > 0.5)
-               val -= 1.0;
-
-           while (val - pval < -0.5)
-               val += 1.0;
-
-           FPhase15[i + 300] = val;
-           pval = val;
-
-           val = (sval * sval + cval * cval) / 15;
-           FPower15[i + 300] = sqrt(val);
-
-           pos += incr;
-           data++;
+           pos += 10.0 * incr;
+           data += 10;
         }
     }
 }
@@ -863,23 +671,12 @@ void TPulse::Calc15()
 ##########################################################################*/
 void TPulse::CalcLowFreq()
 {
-    double *p18 = FPhase18 + 5;
-    double *p17 = FPhase17 + 5;
-    double *p16 = FPhase16 + 5;
-    double *p15 = FPhase15 + 5;
-    double arr[4];
-    int i;
+    double arr[6];
 
-    for (i = -59; i < 59; i++)
-    {
-        arr[0] = p18[5] - p18[0];
-        arr[1] = p17[5] - p17[0];
-        arr[2] = p16[5] - p16[0];
-        arr[3] = p15[5] - p15[0];
-
-        p18 += 5;
-        p17 += 5;
-        p16 += 5;
-        p15 += 5;
-    }
+    arr[0] = FPhase19[60] - FPhase19[1];
+    arr[1] = FPhase18[60] - FPhase18[1];
+    arr[2] = FPhase17[60] - FPhase17[1];
+    arr[3] = FPhase16[60] - FPhase16[1];
+    arr[4] = FPhase15[60] - FPhase15[1];
+    arr[5] = FPhase14[60] - FPhase14[1];
 }
