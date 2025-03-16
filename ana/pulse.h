@@ -90,7 +90,11 @@ public:
     int GetRelControl(int index);
 
 protected:
-    static double CalcFreqPower(int *data, int size, int freq);
+    void Calc18();
+    void Calc17();
+    void Calc16();
+    void Calc15();
+    void CalcLowFreq();
 
     int FChanA[8128];
     int FChanB[8128];
@@ -100,6 +104,18 @@ protected:
     int FHighB[8128];
     int FControlA[8128];
     int FControlB[8128];
+
+    double FPower18[601];   // 41.6667 MHz
+    double FPhase18[601];
+
+    double FPower17[601];   // 44.1176 MHz
+    double FPhase17[601];
+
+    double FPower16[601];   // 46.875 MHz
+    double FPhase16[601];
+
+    double FPower15[601];   // 50 MHz
+    double FPhase15[601];
 
     int FMaxLowAVal;
     int FMaxLowBVal;
