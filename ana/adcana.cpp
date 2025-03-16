@@ -501,8 +501,12 @@ void TAnaFreq::Add(TPulse *pulse)
     TString str;
 
     val = pulse->GetLowFreq();
-    str.printf("%4.2Lf\r\n", val);
-    FFile.Write(str.GetData(), str.GetSize());
+
+    if (val > 40.0 && val < 55.0)
+    {
+        str.printf("%4.2Lf\r\n", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
 }
 
 /*##########################################################################
@@ -585,7 +589,7 @@ void TAdcAna::Execute()
     TAnaPower *power = new TAnaPower("power.csv");
     TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-    TAnaFreq *freq = new TAnaFreq("freq.csv");
+//    TAnaFreq *freq = new TAnaFreq("freq.csv");
 
     RdosMoveToNewCore();
 
@@ -603,7 +607,7 @@ void TAdcAna::Execute()
 
         power->Add(pulse);
         relpower->Add(pulse);
-        freq->Add(pulse);
+//        freq->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
@@ -616,7 +620,7 @@ void TAdcAna::Execute()
 //    delete chart;
     delete power;
     delete relpower;
-    delete freq;
+//    delete freq;
 //    delete sectpower;
 
 }

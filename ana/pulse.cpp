@@ -335,6 +335,8 @@ void TPulse::Filter()
     else
         FUseA = false;
 
+
+/*
      CalcLow(19, FPhase19);
      CalcLow(18, FPhase18);
      CalcLow(17, FPhase17);
@@ -342,6 +344,7 @@ void TPulse::Filter()
      CalcLow(15, FPhase15);
      CalcLow(14, FPhase14);
      CalcLowFreq();
+*/
 }
 
 /*##########################################################################
