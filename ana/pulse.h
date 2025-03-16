@@ -86,6 +86,9 @@ public:
     int GetHigh(int index);
     int GetRelHigh(int index);
 
+    int GetControl(int index);
+    int GetRelControl(int index);
+
 protected:
     static double CalcFreqPower(int *data, int size, int freq);
 
@@ -95,6 +98,8 @@ protected:
     int FLowB[8128];
     int FHighA[8128];
     int FHighB[8128];
+    int FControlA[8128];
+    int FControlB[8128];
 
     int FMaxLowAVal;
     int FMaxLowBVal;
@@ -123,6 +128,15 @@ protected:
     TIir hst2b;
     TIir hst3b;
     TIir hst4b;
+
+    TIir cst1a;
+    TIir cst2a;
+    TIir cst3a;
+    TIir cst4a;
+    TIir cst1b;
+    TIir cst2b;
+    TIir cst3b;
+    TIir cst4b;
 
     bool FUseA;
 

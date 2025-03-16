@@ -39,6 +39,7 @@
 
 // A: 40-50 MHz
 // B: 244-266 MHz
+// control: 202-240 MHz
 
 double la1[] = {1.0, 1.6410733812092972, -0.777479477722733};
 double lb1[] = {0.022155931940104887, 0.04431186388020977, 0.022155931940104887};
@@ -63,6 +64,18 @@ double hb3[] = {0.0625, -0.125, 0.0625};
 
 double ha4[] = {1.0, -1.135591492783289, -0.8891923664491059};
 double hb4[] = {0.125, 0.25, 0.125};
+
+double ca1[] = {1.0, -0.4198703151177198, -0.7469443380908365};
+double cb1[] = {0.09955976703938907, -0.19911953407877814, 0.09955976703938907};
+
+double ca2[] = {1.0, -0.5669975724155465, -0.752534167409702};
+double cb2[] = {0.25, 0.5, 0.25};
+
+double ca3[] = {1.0, -0.274349381457563, -0.8079107068706469};
+double cb3[] = {0.125, -0.25, 0.125};
+
+double ca4[] = {1.0, -0.7346925700987601, -0.8209030614081384};
+double cb4[] = {0.125, 0.25, 0.125};
 
 /*##########################################################################
 #
@@ -166,7 +179,15 @@ TPulse::TPulse(struct TFilterData *data)
     hst1b(ha1, hb1),
     hst2b(ha2, hb2),
     hst3b(ha3, hb3),
-    hst4b(ha4, hb4)
+    hst4b(ha4, hb4),
+    cst1a(ca1, cb1),
+    cst2a(ca2, cb2),
+    cst3a(ca3, cb3),
+    cst4a(ca4, cb4),
+    cst1b(ca1, cb1),
+    cst2b(ca2, cb2),
+    cst3b(ca3, cb3),
+    cst4b(ca4, cb4)
 {
     int i;
     struct TFilterRaw *raw = data->RawArr;
@@ -284,6 +305,19 @@ void TPulse::Filter()
             FMaxHighBInd = i;
         }
 
+        rval = FChanA[i];
+        val = cst1a.Add(rval);
+        val = cst2a.Add(val);
+        val = cst3a.Add(val);
+        val = cst4a.Add(val);
+        FControlA[i] = val;
+
+        rval = FChanB[i];
+        val = cst1b.Add(rval);
+        val = cst2b.Add(val);
+        val = cst3b.Add(val);
+        val = cst4b.Add(val);
+        FControlB[i] = val;
     }
 
     if (FMaxLowAVal >= FMaxLowBVal)
@@ -423,6 +457,28 @@ int TPulse::GetHigh(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetControl
+#
+#   Purpose....: Get control frequency value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetControl(int index)
+{
+    int val;
+
+    if (FUseA)
+        val = FControlA[index];
+    else
+        val = FControlB[index];
+
+    return val;
+}
+/*##########################################################################
+#
 #   Name       : TPulse::GetRelLow
 #
 #   Purpose....: Get relative low frequency value
@@ -482,6 +538,40 @@ int TPulse::GetRelHigh(int index)
             val = FHighA[rel];
         else
             val = FHighB[rel];
+    }
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelControl
+#
+#   Purpose....: Get relative control frequency value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelControl(int index)
+{
+    int rel;
+    int val;
+
+    if (FUseA)
+        rel = index + FMaxLowAInd;
+    else
+        rel = index + FMaxLowBInd;
+
+    if (rel >= 128 && rel < 8128)
+    {
+        if (FUseA)
+            val = FControlA[rel];
+        else
+            val = FControlB[rel];
     }
     else
         val = 0;

@@ -99,7 +99,7 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe)
     FChart->SetLineColor(2, 50, 100, 200);
     FChart->SetLineColor(3, 100, 50, 200);
     FChart->SetXAxis(-400.0, 400.0);
-    FChart->SetYAxis(-2000, 2000);
+    FChart->SetYAxis(-500, 500);
 }
 
 /*##########################################################################
@@ -147,7 +147,12 @@ void TAnaChart::Add(TPulse *pulse)
 
         y = pulse->GetRelLow(i);
         FChart->Add(1, x, y);
+
+        y = pulse->GetRelHigh(i);
         FChart->Add(2, x, y);
+
+        y = pulse->GetRelControl(i);
+        FChart->Add(3, x, y);
     }
 
     FChart->Draw();
@@ -352,16 +357,13 @@ void TAnaRelPower::Add(TPulse *pulse)
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaSectPower::TAnaSectPower(const char *filename, int low, int high)
+TAnaSectPower::TAnaSectPower(const char *filename)
  : FFile(filename, 0)
 {
     TString str;
 
-    str = "BelowL; BelowH; WithinL; WithinH; AboveL; AboveH\r\n";
+    str = "L0; H0; C0; L1; H1; C1; L2; H2; C2; L3; H3; C3; L4; H4; C4; L5; H5; C5; L6; H6; C6; L7; H7; C7; L9; H8; C8; L9; H9; C9\r\n";
     FFile.Write(str.GetData(), str.GetSize());
-
-    FLow = low;
-    FHigh = high;
 }
 
 /*##########################################################################
@@ -393,87 +395,58 @@ TAnaSectPower::~TAnaSectPower()
 void TAnaSectPower::Add(TPulse *pulse)
 {
     int i;
+    int ns;
     int count;
-    int lowsum;
-    int highsum;
+    int lsum;
+    int hsum;
+    int csum;
+    int base;
+    int ind;
     double val;
     TString str;
 
-    count = 0;
-    lowsum = 0;
-    highsum = 0;
-
-    for (i = 0; i < FLow; i++)
+    for (ns = 0; ns < 10; ns++)
     {
-        val = pulse->GetLow(i);
-        lowsum += val * val;
+        count = 0;
+        lsum = 0;
+        hsum = 0;
+        csum = 0;
+        base = 100 + 750 * ns;
 
-        val = pulse->GetHigh(i);
-        highsum += val * val;
+        for (i = 0; i < 750; i++)
+        {
+            ind = i + base;
 
-        count++;
+            val = pulse->GetLow(ind);
+            lsum += val * val;
+
+            val = pulse->GetHigh(ind);
+            hsum += val * val;
+
+            val = pulse->GetControl(ind);
+            csum += val * val;
+
+            count++;
+        }
+
+        val = (double)lsum / (double)count;
+        val = sqrt(val);
+        str.printf("%4.2Lf; ", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        val = (double)hsum / (double)count;
+        val = sqrt(val);
+        str.printf("%4.2Lf; ", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        val = (double)csum / (double)count;
+        val = sqrt(val);
+        if (ns == 9)
+            str.printf("%4.2Lf\r\n", val);
+        else
+            str.printf("%4.2Lf; ", val);
+        FFile.Write(str.GetData(), str.GetSize());
     }
-
-    val = (double)lowsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf; ", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
-    val = (double)highsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf; ", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
-    count = 0;
-    lowsum = 0;
-    highsum = 0;
-
-    for (i = FLow; i <= FHigh; i++)
-    {
-        val = pulse->GetLow(i);
-        lowsum += val * val;
-
-        val = pulse->GetHigh(i);
-        highsum += val * val;
-
-        count++;
-    }
-
-    val = (double)lowsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf; ", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
-    val = (double)highsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf; ", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
-    count = 0;
-    lowsum = 0;
-    highsum = 0;
-
-    for (i = FHigh + 1; i < 8000; i++)
-    {
-        val = pulse->GetLow(i);
-        lowsum += val * val;
-
-        val = pulse->GetHigh(i);
-        highsum += val * val;
-
-        count++;
-    }
-
-    val = (double)lowsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf; ", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
-    val = (double)highsum / (double)count;
-    val = sqrt(val);
-    str.printf("%4.2Lf\r\n", val);
-    FFile.Write(str.GetData(), str.GetSize());
-
 }
 
 /*##########################################################################
@@ -549,36 +522,42 @@ void TAdcAna::Execute()
     struct TFilterData *data;
     int count = 0;
 
-//    TVideoGraphicDevice vbe(32, 1920, 1080);
+    TVideoGraphicDevice vbe(32, 1920, 1080);
 
-    TAnaPower *power = new TAnaPower("power.csv");
-    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
-//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 3300, 4000);
+    TAnaChart *chart = new TAnaChart(&vbe);
+
+//    TAnaPower *power = new TAnaPower("power.csv");
+//    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
+//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < 25000000)
+    while (count < 1000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
         pulse = new TPulse(data);
         pulse->Filter();
 
-        power->Add(pulse);
-        relpower->Add(pulse);
+        chart->Add(pulse);
+        RdosWaitMilli(1500);
+
+//        power->Add(pulse);
+//        relpower->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
 
         count++;
-        if ((count % 10000) == 0)
-            printf("%d\r\n", count);
+//        if ((count % 10000) == 0)
+//            printf("%d\r\n", count);
     }
 
-    delete power;
-    delete relpower;
+    delete chart;
+//    delete power;
+//    delete relpower;
 //    delete sectpower;
 
 }
