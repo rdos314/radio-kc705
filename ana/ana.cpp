@@ -146,6 +146,7 @@ int Calc(int *data, int samples, double freq)
     int perr;
     int diff;
     int i;
+    bool change = true;
 
     val = freq / 750.0;
     val = val * (double)0x100000000L;
@@ -156,8 +157,10 @@ int Calc(int *data, int samples, double freq)
     val = val * (double)0x7FFFFFFF;
     phase = (int)val;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < 5 && change; i++)
     {
+        change = false;
+
         err = CalcMse(data, samples, amp, phase, incr);
         val = (double)err / (double)samples;
         val = sqrt(val);
@@ -172,6 +175,7 @@ int Calc(int *data, int samples, double freq)
             {
                 amp -= diff;
                 perr = err;
+                change = true;
             }
             else
             {
@@ -180,6 +184,7 @@ int Calc(int *data, int samples, double freq)
                 {
                     amp += diff;
                     perr = err;
+                    change = true;
                 }
             }
             diff = diff * 3 / 4;
@@ -194,6 +199,7 @@ int Calc(int *data, int samples, double freq)
             {
                 phase -= diff;
                 perr = err;
+                change = true;
             }
             else
             {
@@ -202,6 +208,7 @@ int Calc(int *data, int samples, double freq)
                 {
                     phase += diff;
                     perr = err;
+                    change = true;
                 }
             }
             diff = diff >> 1;
@@ -243,7 +250,7 @@ void TestSin()
     for (i = 0; i < 8; i++)
     {
         CreateSignal(data, samples, 500, phase, incr);
-        err = Calc(data, samples, 45.0);
+        err = Calc(data, samples, 40.0);
         phase += 0x20000000;
     }
 }
