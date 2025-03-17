@@ -110,6 +110,7 @@ void TestSin()
     int data[17];
     int incr;
     int phase = 0;
+    int p;
     double val;
     int i;
     int err;
@@ -118,13 +119,15 @@ void TestSin()
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
-    CreateSignal(data, 17, 500, phase, incr);
-    err = CalcMse(data, 17, 500, phase, incr);
-
     for (i = 0; i < 8; i++)
     {
         CreateSignal(data, 17, 500, phase, incr);
-        val = CalcPhase(data, 17, phase, incr);    
+
+        val = CalcPhase(data, 17, 0, incr);    
+        val = val * (double)0x7FFFFFFF;
+        p = (int)val;
+        err = CalcMse(data, 17, 500, p, incr);
+
         phase += 0x20000000;
     }
 }
