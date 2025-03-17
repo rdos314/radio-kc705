@@ -465,7 +465,7 @@ TAnaFreq::TAnaFreq(const char *filename)
 {
     TString str;
 
-    str = "Low Freq; Low Amp; High Freq; High Amp\r\n";
+    str = "Low Freq; Low Amp; Low Error; High Freq; High Amp; High Error\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 }
 
@@ -499,11 +499,9 @@ void TAnaFreq::Add(TPulse *pulse)
 {
     int ival;
     int amp;
+    int error;
     double val;
     TString str;
-
-    pulse->CalcLowFreq();
-    pulse->CalcHighFreq();
 
     ival = pulse->GetLowFreq();
 
@@ -511,10 +509,11 @@ void TAnaFreq::Add(TPulse *pulse)
     {
         val = (double)ival / 1000000.0;
         amp = pulse->GetLowAmp();
-        str.printf("%4.2Lf; %d; ", val, amp);
+        error = pulse->GetLowError();
+        str.printf("%4.2Lf; %d; %d; ", val, amp, error);
     }
     else
-        str = ";;";
+        str = ";;;";
 
     FFile.Write(str.GetData(), str.GetSize());
 
@@ -524,10 +523,11 @@ void TAnaFreq::Add(TPulse *pulse)
     {
         val = (double)ival / 1000000.0;
         amp = pulse->GetHighAmp();
-        str.printf("%4.2Lf; %d\r\n", val, amp);
+        error = pulse->GetHighError();
+        str.printf("%4.2Lf; %d; %d\r\n", val, amp, error);
     }
     else
-        str = ";\r\n";
+        str = ";;\r\n";
 
     FFile.Write(str.GetData(), str.GetSize());
 }
