@@ -465,7 +465,7 @@ TAnaFreq::TAnaFreq(const char *filename)
 {
     TString str;
 
-    str = "Freq\r\n";
+    str = "Raw; Low; High\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 }
 
@@ -500,13 +500,32 @@ void TAnaFreq::Add(TPulse *pulse)
     double val;
     TString str;
 
+    val = (double)pulse->GetRawFreq() / 1000000.0;
+
+    if (val > 40.0 && val < 55.0)
+        str.printf("%4.2Lf; ", val);
+    else
+        str = "; ";
+
+    FFile.Write(str.GetData(), str.GetSize());
+
     val = (double)pulse->GetLowFreq() / 1000000.0;
 
     if (val > 40.0 && val < 55.0)
-    {
+        str.printf("%4.2Lf; ", val);
+    else
+        str = "; ";
+
+    FFile.Write(str.GetData(), str.GetSize());
+
+    val = (double)pulse->GetHighFreq() / 1000000.0;
+
+    if (val > 240.0 && val < 270.0)
         str.printf("%4.2Lf\r\n", val);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
+    else
+        str = "\r\n";
+
+    FFile.Write(str.GetData(), str.GetSize());
 }
 
 /*##########################################################################
@@ -589,13 +608,13 @@ void TAdcAna::Execute()
     TAnaPower *power = new TAnaPower("power.csv");
     TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-//    TAnaFreq *freq = new TAnaFreq("freq.csv");
+    TAnaFreq *freq = new TAnaFreq("freq.csv");
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < 25000000)
+    while (count < 250000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
@@ -607,7 +626,7 @@ void TAdcAna::Execute()
 
         power->Add(pulse);
         relpower->Add(pulse);
-//        freq->Add(pulse);
+        freq->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
@@ -620,7 +639,7 @@ void TAdcAna::Execute()
 //    delete chart;
     delete power;
     delete relpower;
-//    delete freq;
+    delete freq;
 //    delete sectpower;
 
 }
