@@ -41,6 +41,9 @@ int CalcSin(int *data, int size, int phase, int incr);
 int CalcCos(int *data, int size, int phase, int incr);
 #pragma aux CalcCos parm routine [esi] [ecx] [ebx] [edi] value [eax]
 
+int CalcMse(int *data, int size, int amp, int phase, int incr);
+#pragma aux CalcMse parm routine [esi] [ecx] [eax] [ebx] [edi] value [eax]
+
 #ifdef __cplusplus
 }
 #endif

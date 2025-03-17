@@ -16557,4 +16557,59 @@ ccLoop:
     ret
 CalcCos_    Endp
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           CalcMse
+;
+;       DESCRIPTION:    Calc MSE
+;
+;       PARAMETERS:     ESI                 Data (dwords)
+;                       ECX                 Sample count
+;                       EAX                 Amp
+;                       EBX                 Phase initial
+;                       EDI                 Phase incr
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcMse_
+
+CalcMse_  Proc near
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push ebp
+;
+    mov ebp,eax
+;
+    xor eax,eax
+    push eax
+
+cmLoop:
+    mov eax,ebx
+    shr eax,14
+    movsx eax,word ptr [2 * eax].sin_tab
+    imul ebp
+    sar eax,15
+    sub eax,[esi]
+    imul eax
+    add [esp],eax
+;
+    add esi,4
+    add ebx,edi
+    loop cmLoop
+;
+    pop eax
+;
+    pop ebp
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+CalcMse_    Endp
+
   END

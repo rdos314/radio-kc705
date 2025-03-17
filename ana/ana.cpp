@@ -112,10 +112,14 @@ void TestSin()
     int phase = 0;
     double val;
     int i;
+    int err;
 
     val = 45.0 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
+
+    CreateSignal(data, 17, 500, phase, incr);
+    err = CalcMse(data, 17, 500, phase, incr);
 
     for (i = 0; i < 8; i++)
     {
