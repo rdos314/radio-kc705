@@ -500,7 +500,7 @@ void TAnaFreq::Add(TPulse *pulse)
     double val;
     TString str;
 
-    val = pulse->GetLowFreq();
+    val = (double)pulse->GetLowFreq() / 1000000.0;
 
     if (val > 40.0 && val < 55.0)
     {
