@@ -32,6 +32,98 @@
 #include <math.h>
 #include "rdos.h"
 #include "adcana.h"
+#include "sin.h"
+
+#define PI 3.1415926373
+
+/*##########################################################################
+#
+#   Name       : CreateSignal
+#
+#   Purpose....: Create signal
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void CreateSignal(int *data, int samples, int amp, int phase, int incr)
+{
+    int i;
+    double val;
+    double rel;
+    double p;
+    double d;
+    double a = (double)amp;
+
+    rel = (double)phase / (double)0x7FFFFFFF;
+    p = rel * PI;
+
+    rel = (double)incr / (double)0x7FFFFFFF;
+    d = rel * PI;
+
+    for (i = 0; i < samples; i++)
+    {
+        val = a * sin(p);
+        data[i] = (int)(val + 0.5);
+        p += d;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : CalcPhase
+#
+#   Purpose....: Calc phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double CalcPhase(int *data, int samples, int phase, int incr)
+{
+    double sval;
+    double cval;
+    double val;
+
+    sval = (double)CalcSin(data, samples, phase, incr);
+    cval = (double)CalcCos(data, samples, phase, incr);
+    val = atan2(cval, sval) / PI;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TestSin
+#
+#   Purpose....: Test sin functions
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TestSin()
+{
+    int data[17];
+    int incr;
+    int phase = 0;
+    double val;
+    int i;
+
+    val = 45.0 / 750.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    for (i = 0; i < 8; i++)
+    {
+        CreateSignal(data, 17, 500, phase, incr);
+        val = CalcPhase(data, 17, phase, incr);    
+        phase += 0x20000000;
+    }
+}
 
 /*##########################################################################
 #
@@ -49,6 +141,8 @@ int main(int argc, char **argv)
     TAdcAna ana(0);
     int Start = 40000000;
     int Incr =   1000000;
+
+    TestSin();
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
