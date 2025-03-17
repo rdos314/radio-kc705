@@ -199,13 +199,6 @@ TPulse::TPulse(struct TFilterData *data)
         FChanB[i] = raw->AmpB;
         raw++;
     }
-
-    FLowFreqArr[0] = 750.0 / 19.0;
-    FLowFreqArr[1] = 750.0 / 18.0;
-    FLowFreqArr[2] = 750.0 / 17.0;
-    FLowFreqArr[3] = 750.0 / 16.0;
-    FLowFreqArr[4] = 750.0 / 15.0;
-    FLowFreqArr[5] = 750.0 / 14.0;
 }
 
 /*##########################################################################
@@ -334,17 +327,6 @@ void TPulse::Filter()
         FUseA = true;
     else
         FUseA = false;
-
-
-/*
-     CalcLow(19, FPhase19);
-     CalcLow(18, FPhase18);
-     CalcLow(17, FPhase17);
-     CalcLow(16, FPhase16);
-     CalcLow(15, FPhase15);
-     CalcLow(14, FPhase14);
-     CalcLowFreq();
-*/
 }
 
 /*##########################################################################
@@ -602,22 +584,6 @@ int TPulse::GetRelControl(int index)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetLowFreq
-#
-#   Purpose....: Get low freq
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-double TPulse::GetLowFreq()
-{
-    return FLowFreq;
-}
-
-/*##########################################################################
-#
 #   Name       : TPulse::CalcPower
 #
 #   Purpose....: Calc power
@@ -833,16 +799,16 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcLowFreq
+#   Name       : TPulse::GetLowFreq
 #
-#   Purpose....: Calc low freq
+#   Purpose....: Get low freq
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcLowFreq()
+int TPulse::GetLowFreq()
 {
     int *data;
     int rel;
@@ -859,8 +825,8 @@ void TPulse::CalcLowFreq()
         else
             data = FLowB + rel - 5;
 
-        FLowFreq = CalcFreq(data, 11, 40, 11);
+        return CalcFreq(data, 11, 40, 11);
     }
     else
-        FLowFreq = 0;
+        return 0;
 }

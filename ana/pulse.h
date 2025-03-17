@@ -89,15 +89,13 @@ public:
     int GetControl(int index);
     int GetRelControl(int index);
 
-    double GetLowFreq();
+    int GetLowFreq();
 
 protected:
     static int CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
     static int CalcFreqError(int *data, int samples, int incr);
     static int CalcFreq(int *data, int samples, int base, int count);
-
-    void CalcLowFreq();
 
     int FChanA[8128];
     int FChanB[8128];
@@ -107,16 +105,6 @@ protected:
     int FHighB[8128];
     int FControlA[8128];
     int FControlB[8128];
-
-    double FPhase19[101];
-    double FPhase18[101];
-    double FPhase17[101];
-    double FPhase16[101];
-    double FPhase15[101];
-    double FPhase14[101];
-
-    double FLowFreqArr[6];
-    double FLowFreq;
 
     int FMaxLowAVal;
     int FMaxLowBVal;
