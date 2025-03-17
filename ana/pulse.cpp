@@ -36,7 +36,7 @@
 #include "sin.h"
 
 #define SPEED_OF_LIGHT  299792458
-#define PI              3.1415926
+#define PI              3.1415926535897932384626433832795028841971693993751
 
 // A: 40-50 MHz
 // B: 244-266 MHz
@@ -738,7 +738,7 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
 ##########################################################################*/
 int TPulse::CalcFreq(int *data, int samples, int base, int count)
 {
-    int f;
+    int i;
     double val;
     int phase;
     int err;
@@ -748,9 +748,9 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
 
     perr = CalcMse(data, samples, 0, 0, 0);
 
-    for (f = base; f < base + count; f++)
+    for (i = 0; i < count; i++)
     {
-        val = (double)f / 750.0;
+        val = (double)(base + i) / 750.0;
         val = val * (double)0x100000000L;
         phase = (int)(val + 0.5);
 
@@ -758,11 +758,11 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
         if (err < perr)
         {
             perr = err;
-            freq = 1000 * f;
+            freq = base + i;
         }
     }
 
-    val = (double)freq / 750000.0;
+    val = (double)freq / 750.0;
     val = val * (double)0x100000000L;
     phase = (int)(val + 0.5);
 
