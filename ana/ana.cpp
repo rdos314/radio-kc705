@@ -250,36 +250,39 @@ int Calc(int *data, int samples)
         }
     }
 
-    incr = 750000;
+    val = (double)freq / 750000000.0;
+    val = val * (double)0x100000000L;
+    phase = (int)(val + 0.5);
 
-    while (incr > 1000)
+    val = 750000.0 / 750000000.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    while (incr > 0x10000 && perr > 1)
     {
-        val = (double)(freq + incr) / 750000000.0;
-        val = val * (double)0x100000000L;
-        phase = (int)(val + 0.5);
-
-        err = CalcFreqError(data, samples, phase);
+        err = CalcFreqError(data, samples, phase + incr);
         if (err < perr)
         {
             perr = err;
-            freq += incr;
+            phase += incr;
         }
         else
         {
-            val = (double)(freq - incr) / 750000000.0;
-            val = val * (double)0x100000000L;
-            phase = (int)(val + 0.5);
-
-            err = CalcFreqError(data, samples, phase);
+            err = CalcFreqError(data, samples, phase - incr);
             if (err < perr)
             {
                 perr = err;
-                freq -= incr;
+                phase -= incr;
             }
         }
 
         incr = incr * 2 / 3;
     }
+
+    val = (double)phase / (double)0x100000000L;
+    val = val * 750000.0;
+    freq = (int)(val + 0.5);
+    freq = 1000 * freq;
 
     return freq;
 }
