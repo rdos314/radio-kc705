@@ -89,7 +89,9 @@ public:
     int GetControl(int index);
     int GetRelControl(int index);
 
+    int GetRawFreq();
     int GetLowFreq();
+    int GetHighFreq();
 
 protected:
     static int CalcPower(int *data, int samples);
@@ -105,6 +107,11 @@ protected:
     int FHighB[8128];
     int FControlA[8128];
     int FControlB[8128];
+
+    int FMaxRawAVal;
+    int FMaxRawBVal;
+    int FMaxRawAInd;
+    int FMaxRawBInd;
 
     int FMaxLowAVal;
     int FMaxLowBVal;

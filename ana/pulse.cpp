@@ -233,6 +233,9 @@ void TPulse::Filter()
     int rval;
     int val;
 
+    FMaxRawAVal = 0;
+    FMaxRawBVal = 0;
+
     FMaxLowAVal = 0;
     FMaxLowBVal = 0;
 
@@ -242,6 +245,16 @@ void TPulse::Filter()
     for (i = 0; i < 8128; i++)
     {
         rval = FChanA[i];
+
+        if (rval < 0)
+            rval = -rval;
+
+        if (rval > FMaxRawAVal)
+        {
+            FMaxRawAVal = rval;
+            FMaxRawAInd = i;
+        }
+
         val = lst1a.Add(rval);
         val = lst2a.Add(val);
         val = lst3a.Add(val);
@@ -258,6 +271,16 @@ void TPulse::Filter()
         }
 
         rval = FChanB[i];
+
+        if (rval < 0)
+            rval = -rval;
+
+        if (rval > FMaxRawBVal)
+        {
+            FMaxRawBVal = rval;
+            FMaxRawBInd = i;
+        }
+
         val = lst1b.Add(rval);
         val = lst2b.Add(val);
         val = lst3b.Add(val);
@@ -799,6 +822,40 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetRawFreq
+#
+#   Purpose....: Get raw freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawFreq()
+{
+    int *data;
+    int rel;
+
+    if (FUseA)
+        rel = FMaxRawAInd;
+    else
+        rel = FMaxRawBInd;
+
+    if (rel > 150 && rel < 7800)
+    {
+        if (FUseA)
+            data = FChanA + rel - 15;
+        else
+            data = FChanB + rel - 15;
+
+        return CalcFreq(data, 31, 40, 11);
+    }
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetLowFreq
 #
 #   Purpose....: Get low freq
@@ -826,6 +883,40 @@ int TPulse::GetLowFreq()
             data = FLowB + rel - 5;
 
         return CalcFreq(data, 11, 40, 11);
+    }
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighFreq
+#
+#   Purpose....: Get high freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighFreq()
+{
+    int *data;
+    int rel;
+
+    if (FUseA)
+        rel = FMaxHighAInd;
+    else
+        rel = FMaxHighBInd;
+
+    if (rel > 150 && rel < 7800)
+    {
+        if (FUseA)
+            data = FHighA + rel - 5;
+        else
+            data = FHighB + rel - 5;
+
+        return CalcFreq(data, 11, 245, 21);
     }
     else
         return 0;
