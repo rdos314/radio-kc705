@@ -246,17 +246,15 @@ int Calc(int *data, int samples)
         if (err < perr)
         {
             perr = err;
-            freq = 1000000 * f;
+            freq = 1000 * f;
         }
     }
 
-    val = (double)freq / 750000000.0;
+    val = (double)freq / 750000.0;
     val = val * (double)0x100000000L;
     phase = (int)(val + 0.5);
 
-    val = 750000.0 / 750000000.0;
-    val = val * (double)0x100000000L;
-    incr = (int)(val + 0.5);
+    incr = 0x80000000 / 500;
 
     while (incr > 0x10000 && perr > 1)
     {
@@ -337,7 +335,7 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
 
-    TestSin();
+//    TestSin();
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);

@@ -618,65 +618,217 @@ double TPulse::GetLowFreq()
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcLow
+#   Name       : TPulse::CalcPower
 #
-#   Purpose....: Calc low phase
+#   Purpose....: Calc power
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcLow(int periods, double arr[101])
+int TPulse::CalcPower(int *data, int samples)
 {
-    long long temp;
-    int incr;
-    int rel;
-    int *data;
-    int pos = 0;
     int i;
+    int sum = 0;
+    int val;
+    double dval;
+
+    for (i = 0; i < samples; i++)
+    {
+        val = data[i];
+        sum += val * val;
+    }
+
+    dval = (double)sum / (double)samples;
+    dval = sqrt(2.0 * dval);
+    val = (int)(dval + 0.5);
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcPhase
+#
+#   Purpose....: Calc phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
+{
     double sval;
     double cval;
     double val;
-    double pval;
 
-    temp = 0x100000000 / periods;
-    incr = (int)temp;
+    sval = (double)CalcSin(data, samples, phase, incr);
+    cval = (double)CalcCos(data, samples, phase, incr);
+    val = atan2(cval, sval) / PI;
 
-    if (FUseA)
-        rel = FMaxLowAInd;
-    else
-        rel = FMaxLowBInd;
+    return val;
+}
 
-    if (rel > 150 && rel < 7800)
+/*##########################################################################
+#
+#   Name       : TPulse::CalcFreqError
+#
+#   Purpose....: Calc freq error
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::CalcFreqError(int *data, int samples, int incr)
+{
+    int amp;
+    double val;
+    int phase;
+    int err;
+    int perr;
+    int diff;
+    int i;
+    bool change = true;
+
+    amp = CalcPower(data, samples);
+    val = CalcPhase(data, samples, 0, incr);    
+    val = val * (double)0x7FFFFFFF;
+    phase = (int)val;
+
+    for (i = 0; i < 5 && change; i++)
     {
-        if (FUseA)
-            data = FLowA + rel - 50;
-        else
-            data = FLowB + rel - 50;
+        change = false;
 
-        pval = 0.5;
-        for (i = -50; i <= 50; i++)
+        err = CalcMse(data, samples, amp, phase, incr);
+        val = (double)err / (double)samples;
+        val = sqrt(val);
+        diff = (int)(val + 0.5);
+
+        perr = err;
+
+        while (diff)
         {
-           sval = (double)CalcSin(data, periods, pos, incr);
-           cval = (double)CalcCos(data, periods, pos, incr);
-           val = atan2(sval, cval) / PI;
-           if (val < 0)
-               val += 1.0;
+            err = CalcMse(data, samples, amp - diff, phase, incr);
+            if (err < perr)
+            {
+                amp -= diff;
+                perr = err;
+                change = true;
+            }
+            else
+            {
+                err = CalcMse(data, samples, amp + diff, phase, incr);
+                if (err < perr)
+                {
+                    amp += diff;
+                    perr = err;
+                    change = true;
+                }
+            }
+            diff = diff * 3 / 4;
+        }
 
-           while (val - pval > 0.5)
-               val -= 1.0;
+        diff = 0x20000000;
 
-           while (val - pval < -0.5)
-               val += 1.0;
-
-           arr[i + 50] = val;
-           pval = val;
-
-           pos += incr;
-           data ++;
+        while (diff >= 0x40000)
+        {
+            err = CalcMse(data, samples, amp, phase - diff, incr);
+            if (err < perr)
+            {
+                phase -= diff;
+                perr = err;
+                change = true;
+            }
+            else
+            {
+                err = CalcMse(data, samples, amp, phase + diff, incr);
+                if (err < perr)
+                {
+                    phase += diff;
+                    perr = err;
+                    change = true;
+                }
+            }
+            diff = diff >> 1;
         }
     }
+
+    return perr;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcFreq
+#
+#   Purpose....: Calc frequency
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::CalcFreq(int *data, int samples, int base, int count)
+{
+    int f;
+    double val;
+    int phase;
+    int err;
+    int perr;
+    int freq;
+    int incr;    
+
+    perr = CalcMse(data, samples, 0, 0, 0);
+
+    for (f = base; f < base + count; f++)
+    {
+        val = (double)f / 750.0;
+        val = val * (double)0x100000000L;
+        phase = (int)(val + 0.5);
+
+        err = CalcFreqError(data, samples, phase);
+        if (err < perr)
+        {
+            perr = err;
+            freq = 1000 * f;
+        }
+    }
+
+    val = (double)freq / 750000.0;
+    val = val * (double)0x100000000L;
+    phase = (int)(val + 0.5);
+
+    incr = 0x80000000 / 500;
+
+    while (incr > 0x10000 && perr > 1)
+    {
+        err = CalcFreqError(data, samples, phase + incr);
+        if (err < perr)
+        {
+            perr = err;
+            phase += incr;
+        }
+        else
+        {
+            err = CalcFreqError(data, samples, phase - incr);
+            if (err < perr)
+            {
+                perr = err;
+                phase -= incr;
+            }
+        }
+
+        incr = incr * 2 / 3;
+    }
+
+    val = (double)phase / (double)0x100000000L;
+    val = val * 750000.0;
+    freq = (int)(val + 0.5);
+    freq = 1000 * freq;
+
+    return freq;
 }
 
 /*##########################################################################
@@ -692,120 +844,23 @@ void TPulse::CalcLow(int periods, double arr[101])
 ##########################################################################*/
 void TPulse::CalcLowFreq()
 {
-    double arr[6];
-    int i;
-    double val;
-    double lval;
-    double hval;
-    double min_val;
-    int min_ind;
-    double comp_val;
-    int comp_ind;
-    double min_freq;
-    double comp_freq;
-    bool done;
+    int *data;
+    int rel;
 
-    arr[0] = FPhase19[100] - FPhase19[1];
-    arr[1] = FPhase18[100] - FPhase18[1];
-    arr[2] = FPhase17[100] - FPhase17[1];
-    arr[3] = FPhase16[100] - FPhase16[1];
-    arr[4] = FPhase15[100] - FPhase15[1];
-    arr[5] = FPhase14[100] - FPhase14[1];
+    if (FUseA)
+        rel = FMaxLowAInd;
+    else
+        rel = FMaxLowBInd;
 
-    min_val = 1000000.0;
-
-    for (i = 0; i < 6; i++)
+    if (rel > 150 && rel < 7800)
     {
-        val = arr[i];
-        if (val < 0)
-            val = -val;
+        if (FUseA)
+            data = FLowA + rel - 5;
+        else
+            data = FLowB + rel - 5;
 
-        if (val < min_val)
-        {
-            min_val = val;
-            min_ind = i;
-        }
+        FLowFreq = CalcFreq(data, 11, 40, 11);
     }
-
-    switch (min_ind)
-    {
-        case 0:
-            comp_ind = 1;
-            break;
-
-        case 5:
-            comp_ind = 4;
-            break;
-
-        default:
-            min_val = arr[min_ind];
-            done = false;
-
-            val = arr[min_ind - 1];
-
-            if (min_val < 0)
-            {
-                if (val >= 0)
-                {
-                    comp_ind = min_ind - 1;
-                    done = true;
-                }
-            }
-            else
-            {
-                if (val < 0)
-                {
-                    comp_ind = min_ind - 1;
-                    done = true;
-                }
-            }
-
-            if (!done)
-            {
-                val = arr[min_ind + 1];
-
-                if (min_val < 0)
-                {
-                    if (val >= 0)
-                    {
-                        comp_ind = min_ind + 1;
-                        done = true;
-                    }
-                }
-                else
-                {
-                    if (val < 0)
-                    {
-                        comp_ind = min_ind + 1;
-                        done = true;
-                    }
-                }
-            }
-
-            if (!done)
-            {
-                lval = arr[min_ind - 1];
-                if (lval < 0)
-                    lval = -lval;
-
-                hval = arr[min_ind + 1];
-                if (hval < 0)
-                    hval = -hval;
-
-                if (lval < hval)
-                    comp_ind = min_ind - 1;
-                else
-                    comp_ind = min_ind + 1;
-            }
-            break;
-    }
-
-    min_val = arr[min_ind];
-    comp_val = arr[comp_ind];
-
-    min_freq = FLowFreqArr[min_ind];
-    comp_freq = FLowFreqArr[comp_ind];
-
-    val =  min_val / (comp_val - min_val);
-    FLowFreq = min_freq - (comp_freq - min_freq) * val;
+    else
+        FLowFreq = 0;
 }

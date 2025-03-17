@@ -92,7 +92,11 @@ public:
     double GetLowFreq();
 
 protected:
-    void CalcLow(int periods, double arr[11]);
+    static int CalcPower(int *data, int samples);
+    static double CalcPhase(int *data, int samples, int phase, int incr);
+    static int CalcFreqError(int *data, int samples, int incr);
+    static int CalcFreq(int *data, int samples, int base, int count);
+
     void CalcLowFreq();
 
     int FChanA[8128];
