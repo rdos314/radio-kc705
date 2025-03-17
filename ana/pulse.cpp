@@ -242,6 +242,9 @@ void TPulse::Filter()
     FMaxHighAVal = 0;
     FMaxHighBVal = 0;
 
+    FLowFreq = 0;
+    FHighFreq = 0;
+
     for (i = 0; i < 8128; i++)
     {
         rval = FChanA[i];
@@ -607,6 +610,70 @@ int TPulse::GetRelControl(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetLowFreq
+#
+#   Purpose....: Get low freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowFreq()
+{
+    return FLowFreq;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowAmp
+#
+#   Purpose....: Get low amplitude
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowAmp()
+{
+    return FLowAmp;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighFreq
+#
+#   Purpose....: Get high freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighFreq()
+{
+    return FHighFreq;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighAmp
+#
+#   Purpose....: Get high amplitude
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighAmp()
+{
+    return FHighAmp;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcPower
 #
 #   Purpose....: Calc power
@@ -683,9 +750,12 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
     bool change = true;
 
     amp = CalcPower(data, samples);
-    val = CalcPhase(data, samples, 0, incr);    
+    FCurrAmp = amp;
+
+    val = CalcPhase(data, samples, 0, incr);
     val = val * (double)0x7FFFFFFF;
     phase = (int)val;
+    FCurrPhase = phase;
 
     for (i = 0; i < 5 && change; i++)
     {
@@ -704,6 +774,7 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
             if (err < perr)
             {
                 amp -= diff;
+                FCurrAmp = amp;
                 perr = err;
                 change = true;
             }
@@ -713,6 +784,7 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
                 if (err < perr)
                 {
                     amp += diff;
+                    FCurrAmp = amp;
                     perr = err;
                     change = true;
                 }
@@ -728,6 +800,7 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
             if (err < perr)
             {
                 phase -= diff;
+                FCurrPhase = phase;
                 perr = err;
                 change = true;
             }
@@ -737,6 +810,7 @@ int TPulse::CalcFreqError(int *data, int samples, int incr)
                 if (err < perr)
                 {
                     phase += diff;
+                    FCurrPhase = phase;
                     perr = err;
                     change = true;
                 }
@@ -767,7 +841,7 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
     int err;
     int perr;
     int freq;
-    int incr;    
+    int incr;
 
     perr = CalcMse(data, samples, 0, 0, 0);
 
@@ -780,6 +854,9 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
         err = CalcFreqError(data, samples, phase);
         if (err < perr)
         {
+            FAmp = FCurrAmp;
+            FPhase = FCurrPhase;
+
             perr = err;
             freq = base + i;
         }
@@ -796,6 +873,9 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
         err = CalcFreqError(data, samples, phase + incr);
         if (err < perr)
         {
+            FAmp = FCurrAmp;
+            FPhase = FCurrPhase;
+
             perr = err;
             phase += incr;
         }
@@ -804,6 +884,9 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
             err = CalcFreqError(data, samples, phase - incr);
             if (err < perr)
             {
+                FAmp = FCurrAmp;
+                FPhase = FCurrPhase;
+
                 perr = err;
                 phase -= incr;
             }
@@ -822,50 +905,16 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetRawFreq
+#   Name       : TPulse::CalcLowFreq
 #
-#   Purpose....: Get raw freq
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetRawFreq()
-{
-    int *data;
-    int rel;
-
-    if (FUseA)
-        rel = FMaxRawAInd;
-    else
-        rel = FMaxRawBInd;
-
-    if (rel > 150 && rel < 7800)
-    {
-        if (FUseA)
-            data = FChanA + rel - 15;
-        else
-            data = FChanB + rel - 15;
-
-        return CalcFreq(data, 31, 40, 11);
-    }
-    else
-        return 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::GetLowFreq
-#
-#   Purpose....: Get low freq
+#   Purpose....: Calc low freq
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowFreq()
+void TPulse::CalcLowFreq()
 {
     int *data;
     int rel;
@@ -882,24 +931,25 @@ int TPulse::GetLowFreq()
         else
             data = FLowB + rel - 5;
 
-        return CalcFreq(data, 11, 40, 11);
+        FLowFreq = CalcFreq(data, 11, 40, 11);
+        FLowAmp = FAmp;
     }
     else
-        return 0;
+        FLowFreq = 0;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetHighFreq
+#   Name       : TPulse::CalcHighFreq
 #
-#   Purpose....: Get high freq
+#   Purpose....: Calc high freq
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighFreq()
+void TPulse::CalcHighFreq()
 {
     int *data;
     int rel;
@@ -916,8 +966,9 @@ int TPulse::GetHighFreq()
         else
             data = FHighB + rel - 5;
 
-        return CalcFreq(data, 11, 245, 21);
+        FHighFreq = CalcFreq(data, 11, 245, 21);
+        FHighAmp = FAmp;
     }
     else
-        return 0;
+        FHighFreq = 0;
 }

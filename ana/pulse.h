@@ -74,6 +74,8 @@ public:
     virtual ~TPulse();
 
     void Filter();
+    void CalcLowFreq();
+    void CalcHighFreq();
 
     int GetRaw(int index);
     int GetRelRaw(int index);
@@ -89,15 +91,17 @@ public:
     int GetControl(int index);
     int GetRelControl(int index);
 
-    int GetRawFreq();
     int GetLowFreq();
     int GetHighFreq();
+
+    int GetLowAmp();
+    int GetHighAmp();
 
 protected:
     static int CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
-    static int CalcFreqError(int *data, int samples, int incr);
-    static int CalcFreq(int *data, int samples, int base, int count);
+    int CalcFreqError(int *data, int samples, int incr);
+    int CalcFreq(int *data, int samples, int base, int count);
 
     int FChanA[8128];
     int FChanB[8128];
@@ -122,6 +126,17 @@ protected:
     int FMaxHighBVal;
     int FMaxHighAInd;
     int FMaxHighBInd;
+
+    int FCurrAmp;
+    int FCurrPhase;
+
+    int FAmp;
+    int FPhase;
+
+    int FLowAmp;
+    int FHighAmp;
+    int FLowFreq;
+    int FHighFreq;
 
     TIir lst1a;
     TIir lst2a;

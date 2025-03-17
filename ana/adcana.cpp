@@ -465,7 +465,7 @@ TAnaFreq::TAnaFreq(const char *filename)
 {
     TString str;
 
-    str = "Raw; Low; High\r\n";
+    str = "Low Freq; Low Amp; High Freq; High Amp\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 }
 
@@ -497,33 +497,37 @@ TAnaFreq::~TAnaFreq()
 ##########################################################################*/
 void TAnaFreq::Add(TPulse *pulse)
 {
+    int ival;
+    int amp;
     double val;
     TString str;
 
-    val = (double)pulse->GetRawFreq() / 1000000.0;
+    pulse->CalcLowFreq();
+    pulse->CalcHighFreq();
 
-    if (val > 40.0 && val < 55.0)
-        str.printf("%4.2Lf; ", val);
+    ival = pulse->GetLowFreq();
+
+    if (ival)
+    {
+        val = (double)ival / 1000000.0;
+        amp = pulse->GetLowAmp();
+        str.printf("%4.2Lf; %d; ", val, amp);
+    }
     else
-        str = "; ";
+        str = ";;";
 
     FFile.Write(str.GetData(), str.GetSize());
 
-    val = (double)pulse->GetLowFreq() / 1000000.0;
+    ival = pulse->GetHighFreq();
 
-    if (val > 40.0 && val < 55.0)
-        str.printf("%4.2Lf; ", val);
+    if (ival)
+    {
+        val = (double)ival / 1000000.0;
+        amp = pulse->GetHighAmp();
+        str.printf("%4.2Lf; %d\r\n", val, amp);
+    }
     else
-        str = "; ";
-
-    FFile.Write(str.GetData(), str.GetSize());
-
-    val = (double)pulse->GetHighFreq() / 1000000.0;
-
-    if (val > 240.0 && val < 270.0)
-        str.printf("%4.2Lf\r\n", val);
-    else
-        str = "\r\n";
+        str = ";\r\n";
 
     FFile.Write(str.GetData(), str.GetSize());
 }
@@ -614,7 +618,7 @@ void TAdcAna::Execute()
 
     RdosStartAdcFreq(0);
 
-    while (count < 250000)
+    while (count < 1000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
