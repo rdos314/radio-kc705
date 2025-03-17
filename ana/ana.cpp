@@ -72,6 +72,37 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
 
 /*##########################################################################
 #
+#   Name       : CalcPower
+#
+#   Purpose....: Calc power
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int CalcPower(int *data, int samples)
+{
+    int i;
+    int sum = 0;
+    int val;
+    double dval;
+
+    for (i = 0; i < samples; i++)
+    {
+        val = data[i];
+        sum += val * val;
+    }
+
+    dval = (double)sum / (double)samples;
+    dval = sqrt(2.0 * dval);
+    val = (int)(dval + 0.5);
+
+    return val;
+}
+
+/*##########################################################################
+#
 #   Name       : CalcPhase
 #
 #   Purpose....: Calc phase
@@ -96,6 +127,96 @@ double CalcPhase(int *data, int samples, int phase, int incr)
 
 /*##########################################################################
 #
+#   Name       : Calc
+#
+#   Purpose....: Calc optimal params
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int Calc(int *data, int samples, double freq)
+{
+    int amp;
+    double val;
+    int incr;
+    int phase;
+    int err;
+    int perr;
+    int diff;
+    int i;
+
+    val = freq / 750.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    amp = CalcPower(data, samples);
+    val = CalcPhase(data, samples, 0, incr);    
+    val = val * (double)0x7FFFFFFF;
+    phase = (int)val;
+
+    for (i = 0; i < 5; i++)
+    {
+        err = CalcMse(data, samples, amp, phase, incr);
+        val = (double)err / (double)samples;
+        val = sqrt(val);
+        diff = (int)(val + 0.5);
+
+        perr = err;
+
+        while (diff)
+        {
+            err = CalcMse(data, samples, amp - diff, phase, incr);
+            if (err < perr)
+            {
+                amp -= diff;
+                perr = err;
+            }
+            else
+            {
+                err = CalcMse(data, samples, amp + diff, phase, incr);
+                if (err < perr)
+                {
+                    amp += diff;
+                    perr = err;
+                }
+            }
+            diff = diff * 3 / 4;
+        }
+
+        diff = 0x20000000;
+
+        while (diff >= 0x40000)
+        {
+            err = CalcMse(data, samples, amp, phase - diff, incr);
+            if (err < perr)
+            {
+                phase -= diff;
+                perr = err;
+            }
+            else
+            {
+                err = CalcMse(data, samples, amp, phase + diff, incr);
+                if (err < perr)
+                {
+                    phase += diff;
+                    perr = err;
+                }
+            }
+            diff = diff >> 1;
+        }
+    }
+
+    val = (double)perr / (double)samples;
+    val = sqrt(val);
+    err = (int)(val + 0.5);
+        
+    return err;
+}
+
+/*##########################################################################
+#
 #   Name       : TestSin
 #
 #   Purpose....: Test sin functions
@@ -110,10 +231,10 @@ void TestSin()
     int data[17];
     int incr;
     int phase = 0;
-    int p;
     double val;
     int i;
     int err;
+    int samples = 11;
 
     val = 45.0 / 750.0;
     val = val * (double)0x100000000L;
@@ -121,13 +242,8 @@ void TestSin()
 
     for (i = 0; i < 8; i++)
     {
-        CreateSignal(data, 17, 500, phase, incr);
-
-        val = CalcPhase(data, 17, 0, incr);    
-        val = val * (double)0x7FFFFFFF;
-        p = (int)val;
-        err = CalcMse(data, 17, 500, p, incr);
-
+        CreateSignal(data, samples, 500, phase, incr);
+        err = Calc(data, samples, 45.0);
         phase += 0x20000000;
     }
 }
