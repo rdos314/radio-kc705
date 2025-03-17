@@ -618,7 +618,7 @@ void TAdcAna::Execute()
 
     RdosStartAdcFreq(0);
 
-    while (count < 1000000)
+    while (count < 10000000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
