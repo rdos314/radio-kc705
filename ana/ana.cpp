@@ -127,30 +127,25 @@ double CalcPhase(int *data, int samples, int phase, int incr)
 
 /*##########################################################################
 #
-#   Name       : Calc
+#   Name       : CalcFreqError
 #
-#   Purpose....: Calc optimal params
+#   Purpose....: Calc freq error
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int Calc(int *data, int samples, double freq)
+int CalcFreqError(int *data, int samples, int incr)
 {
     int amp;
     double val;
-    int incr;
     int phase;
     int err;
     int perr;
     int diff;
     int i;
     bool change = true;
-
-    val = freq / 750.0;
-    val = val * (double)0x100000000L;
-    incr = (int)(val + 0.5);
 
     amp = CalcPower(data, samples);
     val = CalcPhase(data, samples, 0, incr);    
@@ -215,11 +210,35 @@ int Calc(int *data, int samples, double freq)
         }
     }
 
-    val = (double)perr / (double)samples;
-    val = sqrt(val);
-    err = (int)(val + 0.5);
-        
-    return err;
+    return perr;
+}
+
+/*##########################################################################
+#
+#   Name       : Calc
+#
+#   Purpose....: Calc optimal params
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void Calc(int *data, int samples)
+{
+    double freq;
+    int f;
+    double val;
+    int phase;
+    int err[11];
+
+    for (f = 40; f <= 50; f++)
+    {
+        val = (double)f / 750.0;
+        val = val * (double)0x100000000L;
+        phase = (int)(val + 0.5);
+        err[f-40] = CalcFreqError(data, samples, phase);
+    }
 }
 
 /*##########################################################################
@@ -240,7 +259,6 @@ void TestSin()
     int phase = 0;
     double val;
     int i;
-    int err;
     int samples = 11;
 
     val = 45.0 / 750.0;
@@ -250,7 +268,8 @@ void TestSin()
     for (i = 0; i < 8; i++)
     {
         CreateSignal(data, samples, 500, phase, incr);
-        err = Calc(data, samples, 40.0);
+        Calc(data, samples);
+
         phase += 0x20000000;
     }
 }
