@@ -224,21 +224,64 @@ int CalcFreqError(int *data, int samples, int incr)
 #   Returns....: *
 #
 ##########################################################################*/
-void Calc(int *data, int samples)
+int Calc(int *data, int samples)
 {
-    double freq;
     int f;
     double val;
     int phase;
-    int err[11];
+    int err;
+    int perr;
+    int freq;
+    int incr;    
+
+    perr = CalcMse(data, samples, 0, 0, 0);
 
     for (f = 40; f <= 50; f++)
     {
         val = (double)f / 750.0;
         val = val * (double)0x100000000L;
         phase = (int)(val + 0.5);
-        err[f-40] = CalcFreqError(data, samples, phase);
+
+        err = CalcFreqError(data, samples, phase);
+        if (err < perr)
+        {
+            perr = err;
+            freq = 1000000 * f;
+        }
     }
+
+    incr = 750000;
+
+    while (incr > 1000)
+    {
+        val = (double)(freq + incr) / 750000000.0;
+        val = val * (double)0x100000000L;
+        phase = (int)(val + 0.5);
+
+        err = CalcFreqError(data, samples, phase);
+        if (err < perr)
+        {
+            perr = err;
+            freq += incr;
+        }
+        else
+        {
+            val = (double)(freq - incr) / 750000000.0;
+            val = val * (double)0x100000000L;
+            phase = (int)(val + 0.5);
+
+            err = CalcFreqError(data, samples, phase);
+            if (err < perr)
+            {
+                perr = err;
+                freq -= incr;
+            }
+        }
+
+        incr = incr * 2 / 3;
+    }
+
+    return freq;
 }
 
 /*##########################################################################
@@ -261,7 +304,7 @@ void TestSin()
     int i;
     int samples = 11;
 
-    val = 45.0 / 750.0;
+    val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
