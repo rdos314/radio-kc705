@@ -99,7 +99,7 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe)
     FChart->SetLineColor(2, 50, 100, 200);
     FChart->SetLineColor(3, 100, 50, 200);
     FChart->SetXAxis(-400.0, 400.0);
-    FChart->SetYAxis(-500, 500);
+    FChart->SetYAxis(-1000, 1000);
 }
 
 /*##########################################################################
@@ -151,8 +151,8 @@ void TAnaChart::Add(TPulse *pulse)
         y = pulse->GetRelHigh(i);
         FChart->Add(2, x, y);
 
-        y = pulse->GetRelControl(i);
-        FChart->Add(3, x, y);
+//        y = pulse->GetRelControl(i);
+//        FChart->Add(3, x, y);
     }
 
     FChart->Draw();
@@ -466,9 +466,6 @@ TAnaFreq::TAnaFreq(const char *filename)
     int i;
     TString str;
 
-    str = "Freq; Amp; Error; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
     for (i = -50; i < 0; i++)
     {
         str.printf("An%d; ", -i);
@@ -543,25 +540,17 @@ void TAnaFreq::Add(TPulse *pulse)
 
     if (ival)
     {
-        freq = (double)ival / 1000000.0;
-        amp = pulse->GetLowAmp(0);
-        error = pulse->GetLowError(0);
-        str.printf("%4.1Lf; %d; %d; ", freq, amp, error);
-        FFile.Write(str.GetData(), str.GetSize());
-
         for (i = -50; i <= 50; i++)
         {
-            ival = pulse->GetLowAmp(i);
-            val = (double)ival / (double)amp;
-            str.printf("%4.2Lf; ", val);
+            ival = pulse->GetHighAmp(i);
+            str.printf("%d; ", ival);
             FFile.Write(str.GetData(), str.GetSize());
         }
 
         for (i = -50; i <= 50; i++)
         {
-            ival = pulse->GetLowFreq(i);
+            ival = pulse->GetHighFreq(i);
             val = (double)ival / 1000000.0;
-            val = val - freq;
             if (i == 50)
                 str.printf("%4.1Lf\r\n", val);
             else
@@ -646,12 +635,12 @@ void TAdcAna::Execute()
 
     TVideoGraphicDevice vbe(32, 1920, 1080);
 
-//    TAnaChart *chart = new TAnaChart(&vbe);
+    TAnaChart *chart = new TAnaChart(&vbe);
 
     TAnaPower *power = new TAnaPower("power.csv");
     TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-    TAnaFreq *freq = new TAnaFreq("freq.csv");
+//    TAnaFreq *freq = new TAnaFreq("freq.csv");
 
     RdosMoveToNewCore();
 
@@ -664,12 +653,12 @@ void TAdcAna::Execute()
         pulse = new TPulse(data);
         pulse->Filter();
 
-//        chart->Add(pulse);
-//        RdosWaitMilli(1500);
+        chart->Add(pulse);
+        RdosWaitMilli(4500);
 
         power->Add(pulse);
         relpower->Add(pulse);
-        freq->Add(pulse);
+//        freq->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
@@ -679,10 +668,10 @@ void TAdcAna::Execute()
             printf("%d\r\n", count);
     }
 
-//    delete chart;
+    delete chart;
     delete power;
     delete relpower;
-    delete freq;
+//    delete freq;
 //    delete sectpower;
 
 }

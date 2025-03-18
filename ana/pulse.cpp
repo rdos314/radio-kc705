@@ -1099,11 +1099,11 @@ void TPulse::CalcLowFreq()
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FLowA + rel - 5;
+            data = FLowA + rel - 15;
         else
-            data = FLowB + rel - 5;
+            data = FLowB + rel - 15;
 
-        incr = CalcFreq(data, 11, 40, 11);
+        incr = CalcFreq(data, 31, 40, 11);
         amp = FAmp;
         phase = FPhase;
         err = FError;
@@ -1120,12 +1120,12 @@ void TPulse::CalcLowFreq()
         for (i = 1; i <= 50; i++)
         {
             data++;
-//            incr = CalcFreq(data, 11, 40, 11);
-//            amp = FAmp;
-//            phase = FPhase;
-//            err = FError;
+            incr = CalcFreq(data, 31, 40, 11);
+            amp = FAmp;
+            phase = FPhase;
+            err = FError;
 
-            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1138,9 +1138,9 @@ void TPulse::CalcLowFreq()
         }
 
         if (FUseA)
-            data = FLowA + rel - 5;
+            data = FLowA + rel - 15;
         else
-            data = FLowB + rel - 5;
+            data = FLowB + rel - 15;
 
         amp = FAmp;
         phase = FPhase;
@@ -1149,12 +1149,12 @@ void TPulse::CalcLowFreq()
         for (i = 1; i <= 50; i++)
         {
             data--;
-//            incr = CalcFreq(data, 11, 40, 11);
-//            amp = FAmp;
-//            phase = FPhase;
-//            err = FError;
+            incr = CalcFreq(data, 31, 40, 11);
+            amp = FAmp;
+            phase = FPhase;
+            err = FError;
 
-            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1224,7 +1224,11 @@ void TPulse::CalcHighFreq()
         for (i = 1; i <= 50; i++)
         {
             data++;
-            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            incr = CalcFreq(data, 11, 245, 21);
+            amp = FAmp;
+            phase = FPhase;
+            err = FError;
+//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1248,7 +1252,11 @@ void TPulse::CalcHighFreq()
         for (i = 1; i <= 50; i++)
         {
             data--;
-            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            incr = CalcFreq(data, 11, 245, 21);
+            amp = FAmp;
+            phase = FPhase;
+            err = FError;
+//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
