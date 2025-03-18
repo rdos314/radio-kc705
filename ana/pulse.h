@@ -103,7 +103,7 @@ protected:
     static double CalcPhase(int *data, int samples, int phase, int incr);
     int CalcFreqError(int *data, int samples, int incr);
     int CalcFreq(int *data, int samples, int base, int count);
-    int AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr, int perr);
+    int AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr);
     void CalcLowFreq();
     void CalcHighFreq();
 
@@ -141,14 +141,14 @@ protected:
     bool FHasLowFreq;
     bool FHasHighFreq;
 
-    int FLowFreqArr[201];
-    int FHighFreqArr[201];
+    int FLowFreqArr[101];
+    int FHighFreqArr[101];
 
-    int FLowAmpArr[201];
-    int FHighAmpArr[201];
+    int FLowAmpArr[101];
+    int FHighAmpArr[101];
 
-    int FLowErrorArr[201];
-    int FHighErrorArr[201];
+    int FLowErrorArr[101];
+    int FHighErrorArr[101];
 
     TIir lst1a;
     TIir lst2a;
