@@ -1061,7 +1061,9 @@ int TPulse::AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr)
         }
     }
 
-    return perr;
+    val = (double)perr / (double)samples;
+    val = sqrt(val);
+    return (int)(val + 0.5);
 }
 
 /*##########################################################################
@@ -1118,12 +1120,12 @@ void TPulse::CalcLowFreq()
         for (i = 1; i <= 50; i++)
         {
             data++;
-            incr = CalcFreq(data, 11, 40, 11);
-            amp = FAmp;
-            phase = FPhase;
-            err = FError;
+//            incr = CalcFreq(data, 11, 40, 11);
+//            amp = FAmp;
+//            phase = FPhase;
+//            err = FError;
 
-//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1147,12 +1149,12 @@ void TPulse::CalcLowFreq()
         for (i = 1; i <= 50; i++)
         {
             data--;
-            incr = CalcFreq(data, 11, 40, 11);
-            amp = FAmp;
-            phase = FPhase;
-            err = FError;
+//            incr = CalcFreq(data, 11, 40, 11);
+//            amp = FAmp;
+//            phase = FPhase;
+//            err = FError;
 
-//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1222,12 +1224,7 @@ void TPulse::CalcHighFreq()
         for (i = 1; i <= 50; i++)
         {
             data++;
-            incr = CalcFreq(data, 11, 245, 21);
-            amp = FAmp;
-            phase = FPhase;
-            err = FError;
-
-//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
@@ -1251,12 +1248,7 @@ void TPulse::CalcHighFreq()
         for (i = 1; i <= 50; i++)
         {
             data--;
-            incr = CalcFreq(data, 11, 245, 21);
-            amp = FAmp;
-            phase = FPhase;
-            err = FError;
-
-//            err = AdjustFreq(data, 11, &amp, &phase, &incr);
+            err = AdjustFreq(data, 11, &amp, &phase, &incr);
 
             val = (double)incr / (double)0x100000000L;
             val = val * 750000.0;
