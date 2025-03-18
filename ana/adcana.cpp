@@ -463,10 +463,44 @@ void TAnaSectPower::Add(TPulse *pulse)
 TAnaFreq::TAnaFreq(const char *filename)
  : FFile(filename, 0)
 {
+    int i;
     TString str;
 
-    str = "Low Freq; Low Amp; Low Error; High Freq; High Amp; High Error\r\n";
+    str = "Freq; Amp; Error; ";
     FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = -50; i < 0; i++)
+    {
+        str.printf("An%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "A0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 50; i++)
+    {
+        str.printf("Ap%d; ", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -50; i < 0; i++)
+    {
+        str.printf("Fn%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "F0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 50 ; i++)
+    {
+        if (i == 50)
+            str.printf("Fp%d\r\n", i);
+        else
+            str.printf("Fp%d; ", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
 }
 
 /*##########################################################################
@@ -501,35 +535,40 @@ void TAnaFreq::Add(TPulse *pulse)
     int amp;
     int error;
     double val;
+    double freq;
     TString str;
+    int i;
 
     ival = pulse->GetLowFreq(0);
 
     if (ival)
     {
-        val = (double)ival / 1000000.0;
+        freq = (double)ival / 1000000.0;
         amp = pulse->GetLowAmp(0);
         error = pulse->GetLowError(0);
-        str.printf("%4.2Lf; %d; %d; ", val, amp, error);
+        str.printf("%4.1Lf; %d; %d; ", freq, amp, error);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        for (i = -50; i <= 50; i++)
+        {
+            ival = pulse->GetLowAmp(i);
+            val = (double)ival / (double)amp;
+            str.printf("%4.2Lf; ", val);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+
+        for (i = -50; i <= 50; i++)
+        {
+            ival = pulse->GetLowFreq(i);
+            val = (double)ival / 1000000.0;
+            val = val - freq;
+            if (i == 50)
+                str.printf("%4.1Lf\r\n", val);
+            else
+                str.printf("%4.1Lf; ", val);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
     }
-    else
-        str = ";;;";
-
-    FFile.Write(str.GetData(), str.GetSize());
-
-    ival = pulse->GetHighFreq(0);
-
-    if (ival)
-    {
-        val = (double)ival / 1000000.0;
-        amp = pulse->GetHighAmp(0);
-        error = pulse->GetHighError(0);
-        str.printf("%4.2Lf; %d; %d\r\n", val, amp, error);
-    }
-    else
-        str = ";;\r\n";
-
-    FFile.Write(str.GetData(), str.GetSize());
 }
 
 /*##########################################################################
@@ -618,7 +657,7 @@ void TAdcAna::Execute()
 
     RdosStartAdcFreq(0);
 
-    while (count < 10000000)
+    while (count < 1000)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
