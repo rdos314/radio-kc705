@@ -944,6 +944,116 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
 
 /*##########################################################################
 #
+#   Name       : TPulse::AdjustFreq
+#
+#   Purpose....: Make small adjustments for new sample data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr, int perr)
+{
+    double val;
+    int err;
+    int lerr;
+    int diff;
+    int i;
+    bool change = true;
+
+    for (i = 0; i < 5 && change; i++)
+    {
+        change = false;
+
+        err = CalcMse(data, samples, *amp, *phase, *incr);
+        val = (double)err / (double)samples;
+        val = sqrt(val);
+        diff = (int)(val + 0.5);
+
+        lerr = err;
+
+        while (diff && lerr > perr)
+        {
+            err = CalcMse(data, samples, *amp - diff, *phase, *incr);
+            if (err < lerr)
+            {
+                *amp -= diff;
+                lerr = err;
+                change = true;
+            }
+            else
+            {
+                err = CalcMse(data, samples, *amp + diff, *phase, *incr);
+                if (err < lerr)
+                {
+                    *amp += diff;
+                    lerr = err;
+                    change = true;
+                }
+            }
+            diff = diff * 3 / 4;
+        }
+
+        diff = 0x1000000;
+
+        while (diff >= 0x40000 && lerr > perr)
+        {
+            err = CalcMse(data, samples, *amp, *phase - diff, *incr);
+            if (err < lerr)
+            {
+                *phase -= diff;
+                FCurrPhase = *phase;
+                lerr = err;
+                change = true;
+            }
+            else
+            {
+                err = CalcMse(data, samples, *amp, *phase + diff, *incr);
+                if (err < lerr)
+                {
+                    *phase += diff;
+                    lerr = err;
+                    change = true;
+                }
+            }
+            diff = diff >> 1;
+        }
+
+        diff = 0x1000000;
+
+        while (diff >= 0x40000 && lerr > perr)
+        {
+            err = CalcMse(data, samples, *amp, *phase, *incr - diff);
+            if (err < lerr)
+            {
+                *incr -= diff;
+                lerr = err;
+                change = true;
+            }
+            else
+            {
+                err = CalcMse(data, samples, *amp, *phase, *incr + diff);
+                if (err < lerr)
+                {
+                    *incr += diff;
+                    lerr = err;
+                    change = true;
+                }
+            }
+            diff = diff >> 1;
+        }
+
+
+        if (lerr <= perr)
+            change = false;
+    }
+
+    return lerr;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcLowFreq
 #
 #   Purpose....: Calc low freq
