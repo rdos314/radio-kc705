@@ -503,13 +503,13 @@ void TAnaFreq::Add(TPulse *pulse)
     double val;
     TString str;
 
-    ival = pulse->GetLowFreq();
+    ival = pulse->GetLowFreq(0);
 
     if (ival)
     {
         val = (double)ival / 1000000.0;
-        amp = pulse->GetLowAmp();
-        error = pulse->GetLowError();
+        amp = pulse->GetLowAmp(0);
+        error = pulse->GetLowError(0);
         str.printf("%4.2Lf; %d; %d; ", val, amp, error);
     }
     else
@@ -517,13 +517,13 @@ void TAnaFreq::Add(TPulse *pulse)
 
     FFile.Write(str.GetData(), str.GetSize());
 
-    ival = pulse->GetHighFreq();
+    ival = pulse->GetHighFreq(0);
 
     if (ival)
     {
         val = (double)ival / 1000000.0;
-        amp = pulse->GetHighAmp();
-        error = pulse->GetHighError();
+        amp = pulse->GetHighAmp(0);
+        error = pulse->GetHighError(0);
         str.printf("%4.2Lf; %d; %d\r\n", val, amp, error);
     }
     else

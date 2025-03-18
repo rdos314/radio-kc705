@@ -242,8 +242,8 @@ void TPulse::Filter()
     FMaxHighAVal = 0;
     FMaxHighBVal = 0;
 
-    FLowFreq = 0;
-    FHighFreq = 0;
+    FHasLowFreq = false;
+    FHasHighFreq = false;
 
     for (i = 0; i < 8128; i++)
     {
@@ -622,9 +622,12 @@ int TPulse::GetRelControl(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowFreq()
+int TPulse::GetLowFreq(int index)
 {
-    return FLowFreq;
+    if (FHasLowFreq && index >= -100 && index <= 100)
+        return FLowFreqArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -638,9 +641,12 @@ int TPulse::GetLowFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowAmp()
+int TPulse::GetLowAmp(int index)
 {
-    return FLowAmp;
+    if (FHasLowFreq && index >= -100 && index <= 100)
+        return FLowAmpArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -654,9 +660,12 @@ int TPulse::GetLowAmp()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowError()
+int TPulse::GetLowError(int index)
 {
-    return FLowError;
+    if (FHasLowFreq && index >= -100 && index <= 100)
+        return FLowErrorArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -670,9 +679,12 @@ int TPulse::GetLowError()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighFreq()
+int TPulse::GetHighFreq(int index)
 {
-    return FHighFreq;
+    if (FHasHighFreq && index >= -100 && index <= 100)
+        return FHighFreqArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -686,9 +698,12 @@ int TPulse::GetHighFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighAmp()
+int TPulse::GetHighAmp(int index)
 {
-    return FHighAmp;
+    if (FHasHighFreq && index >= -100 && index <= 100)
+        return FHighAmpArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -702,9 +717,12 @@ int TPulse::GetHighAmp()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighError()
+int TPulse::GetHighError(int index)
 {
-    return FHighError;
+    if (FHasHighFreq && index >= -100 && index <= 100)
+        return FHighErrorArr[100 + index];
+    else
+        return 0;
 }
 
 /*##########################################################################
@@ -934,12 +952,7 @@ int TPulse::CalcFreq(int *data, int samples, int base, int count)
     val = sqrt(val);
     FError = (int)(val + 0.5);
 
-    val = (double)phase / (double)0x100000000L;
-    val = val * 750000.0;
-    freq = (int)(val + 0.5);
-    freq = 1000 * freq;
-
-    return freq;
+    return phase;
 }
 
 /*##########################################################################
@@ -1067,6 +1080,13 @@ void TPulse::CalcLowFreq()
 {
     int *data;
     int rel;
+    int i;
+    double val;
+    int amp;
+    int phase;
+    int incr;
+    int freq;
+    int err;
 
     if (FUseA)
         rel = FMaxLowAInd;
@@ -1075,17 +1095,70 @@ void TPulse::CalcLowFreq()
 
     if (rel > 150 && rel < 7800)
     {
+        FHasLowFreq = true;
+
         if (FUseA)
             data = FLowA + rel - 5;
         else
             data = FLowB + rel - 5;
 
-        FLowFreq = CalcFreq(data, 11, 40, 11);
-        FLowAmp = FAmp;
-        FLowError = FError;
+        incr = CalcFreq(data, 11, 40, 11);
+        amp = FAmp;
+        phase = FPhase;
+        err = FError;
+
+        val = (double)incr / (double)0x100000000L;
+        val = val * 750000.0;
+        freq = (int)(val + 0.5);
+        freq = 1000 * freq;
+
+        FLowAmpArr[100] = amp;
+        FLowFreqArr[100] = freq;
+        FLowErrorArr[100] = err;
+
+        for (i = 1; i <= 100; i++)
+        {
+            data += 3;
+            phase += 3 * incr;
+            err = AdjustFreq(data, 11, &amp, &phase, &incr, err);
+
+            val = (double)incr / (double)0x100000000L;
+            val = val * 750000.0;
+            freq = (int)(val + 0.5);
+            freq = 1000 * freq;
+
+            FLowAmpArr[100+i] = amp;
+            FLowFreqArr[100+i] = freq;
+            FLowErrorArr[100+i] = err;
+        }
+
+        if (FUseA)
+            data = FLowA + rel - 5;
+        else
+            data = FLowB + rel - 5;
+
+        amp = FAmp;
+        phase = FPhase;
+        err = FError;
+
+        for (i = 1; i <= 100; i++)
+        {
+            data -= 3;
+            phase -= 3 * incr;
+            err = AdjustFreq(data, 11, &amp, &phase, &incr, err);
+
+            val = (double)incr / (double)0x100000000L;
+            val = val * 750000.0;
+            freq = (int)(val + 0.5);
+            freq = 1000 * freq;
+
+            FLowAmpArr[100-i] = amp;
+            FLowFreqArr[100-i] = freq;
+            FLowErrorArr[100-i] = err;
+        }
     }
     else
-        FLowFreq = 0;
+        FHasLowFreq = false;
 }
 
 /*##########################################################################
@@ -1103,6 +1176,13 @@ void TPulse::CalcHighFreq()
 {
     int *data;
     int rel;
+    int i;
+    double val;
+    int amp;
+    int phase;
+    int incr;
+    int freq;
+    int err;
 
     if (FUseA)
         rel = FMaxHighAInd;
@@ -1111,15 +1191,68 @@ void TPulse::CalcHighFreq()
 
     if (rel > 150 && rel < 7800)
     {
+        FHasHighFreq = true;
+
         if (FUseA)
             data = FHighA + rel - 5;
         else
             data = FHighB + rel - 5;
 
-        FHighFreq = CalcFreq(data, 11, 245, 21);
-        FHighAmp = FAmp;
-        FHighError = FError;
+        incr = CalcFreq(data, 11, 245, 21);
+        amp = FAmp;
+        phase = FPhase;
+        err = FError;
+
+        val = (double)incr / (double)0x100000000L;
+        val = val * 750000.0;
+        freq = (int)(val + 0.5);
+        freq = 1000 * freq;
+
+        FHighAmpArr[100] = amp;
+        FHighFreqArr[100] = freq;
+        FHighErrorArr[100] = err;
+
+        for (i = 1; i <= 100; i++)
+        {
+            data += 3;
+            phase += 3 * incr;
+            err = AdjustFreq(data, 11, &amp, &phase, &incr, err);
+
+            val = (double)incr / (double)0x100000000L;
+            val = val * 750000.0;
+            freq = (int)(val + 0.5);
+            freq = 1000 * freq;
+
+            FHighAmpArr[100+i] = amp;
+            FHighFreqArr[100+i] = freq;
+            FHighErrorArr[100+i] = err;
+        }
+
+        if (FUseA)
+            data = FHighA + rel - 5;
+        else
+            data = FHighB + rel - 5;
+
+        amp = FAmp;
+        phase = FPhase;
+        err = FError;
+
+        for (i = 1; i <= 100; i++)
+        {
+            data -= 3;
+            phase -= 3 * incr;
+            err = AdjustFreq(data, 11, &amp, &phase, &incr, err);
+
+            val = (double)incr / (double)0x100000000L;
+            val = val * 750000.0;
+            freq = (int)(val + 0.5);
+            freq = 1000 * freq;
+
+            FHighAmpArr[100-i] = amp;
+            FHighFreqArr[100-i] = freq;
+            FHighErrorArr[100-i] = err;
+        }
     }
     else
-        FHighFreq = 0;
+        FHasHighFreq = false;
 }
