@@ -64,6 +64,8 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
 
     for (i = 0; i < samples; i++)
     {
+        a = 225.0 + (double)amp * (double)i / (double)samples;
+
         val = a * sin(p);
         data[i] = (int)(val + 0.5);
         p += d;
@@ -172,7 +174,7 @@ int CalcAmp(int *data, int samples, int incr)
     val = sval * sval + cval * cval;
 
     dval = (double)val / (double)samples;
-    dval = sqrt(dval);
+    dval = sqrt(dval / 2.0);
 
     return (int)(dval + 0.5);
 }
@@ -410,6 +412,127 @@ void CalcAmp(int *data, int samples, int freq, int phase, int incr, int *amp)
 
 }
 
+
+/*##########################################################################
+#
+#   Name       : SetupLinear
+#
+#   Purpose....: Setup linear
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void SetupLinear(int *buf, int samples, int low, int high)
+{
+    int diff;
+    int i;
+
+    diff = high - low;
+                 
+    for (i = 0; i < samples; i++)
+        buf[i] = low + diff * i / samples;
+}
+
+/*##########################################################################
+#
+#   Name       : UpdateLinearAmp
+#
+#   Purpose....: Update linear amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf)
+{
+    int sum;
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int low, high;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    sum = 0;
+
+    for (i = 0; i < samples; i++)
+        sum += amp[i];
+
+    val = sum / samples;
+
+    cerr = CalcMse(data, samples, val, phase, incr);
+
+    dval = (double)cerr / (double)samples;
+    dval = sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        err = CalcMse(data, samples, val - diff, phase, incr);
+        if (err < cerr)
+        {
+            val -= diff;
+            cerr = err;
+        }
+        else
+        {
+            err = CalcMse(data, samples, val + diff, phase, incr);
+            if (err < cerr)
+            {
+                val += diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    low = val;
+    high = val;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        SetupLinear(tbuf, samples, low - diff, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupLinear(tbuf, samples, low + diff, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupLinear(amp, samples, low, high);
+        return true;
+    }
+    else
+        return false;
+}
+
 /*##########################################################################
 #
 #   Name       : TestSin
@@ -425,6 +548,7 @@ void TestSin()
 {
     static int data[601];
     static int amp[601];
+    static int tbuf[601];
     int incr;
     int phase = 0;
     double val;
@@ -448,6 +572,7 @@ void TestSin()
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
+        UpdateLinearAmp(data, samples, ph, finc, amp, tbuf);
 
         phase += 0x20000000;
     }
