@@ -271,6 +271,67 @@ int CalcFreq(int *data, int samples, int freq)
 
 /*##########################################################################
 #
+#   Name       : FreqToIncr
+#
+#   Purpose....: Convert freq to incr
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int FreqToIncr(int freq)
+{
+    double val;
+    int f = freq / 1000;
+
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    return (int)(val + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : AdjustSamples
+#
+#   Purpose....: Adjust samples to nearest period
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int AdjustSamples(int samples, int freq)
+{
+    int periods;
+    int f = freq / 1000;
+
+    periods = samples * f / 750000;
+    return periods * 750000 / f;
+}
+
+/*##########################################################################
+#
+#   Name       : CalcPhase
+#
+#   Purpose....: Calc phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int CalcPhase(int *data, int samples, int incr)
+{
+    double val;
+
+    val = CalcPhase(data, samples, 0, incr);
+    val = val * (double)0x7FFFFFFF;
+    return (int)val;
+}
+
+/*##########################################################################
+#
 #   Name       : TestSin
 #
 #   Purpose....: Test sin functions
@@ -283,12 +344,16 @@ int CalcFreq(int *data, int samples, int freq)
 void TestSin()
 {
     static int data[601];
+    static int amp[601];
     int incr;
     int phase = 0;
     double val;
     int i;
     int samples = 601;
     int freq;
+    int finc;
+    int size;
+    int ph;
 
     val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -299,6 +364,9 @@ void TestSin()
         CreateSignal(data, 601, 500, phase, incr);
         freq = SelectFreq(data, samples);
         freq = CalcFreq(data, samples, freq);
+        size = AdjustSamples(samples, freq);
+        finc = FreqToIncr(freq);
+        ph = CalcPhase(data, size, finc);
 
         phase += 0x20000000;
     }
