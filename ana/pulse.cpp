@@ -941,6 +941,8 @@ void TPulse::CalcAmp(int freq, int *amp)
     int incr = FCalcIncr;
 
     size = 750000 / f / 2;
+    if (size < 8)
+         size = 8;
     intervals = samples / size - 1;
 
     pos = size / 2;
@@ -955,7 +957,7 @@ void TPulse::CalcAmp(int freq, int *amp)
     {
         val = CalcAmp(data, size, incr);
         diff = val - base;
-                 
+
         for (j = 0; j < size; j++)
             amp[pos+j] = base + diff * j / size;
 
@@ -985,10 +987,10 @@ void TPulse::SetupLinear(int *buf, int low, int high)
     int diff;
     int i;
     int val;
-    int samples = FCalcSize; 
+    int samples = FCalcSize;
 
     diff = high - low;
-                 
+
     for (i = 0; i < samples; i++)
     {
         val = low + diff * i / samples;
@@ -1014,7 +1016,7 @@ void TPulse::SetupExp(int *buf, int start, double fact)
 {
     int i;
     double val = (double)start;
-    int samples = FCalcSize; 
+    int samples = FCalcSize;
 
     for (i = 0; i < samples; i++)
     {
@@ -1052,7 +1054,7 @@ bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
     int *data = FCalcData + pos;
     int samples;
     int phase;
-    int incr = FCalcIncr; 
+    int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     if (size < FCalcSize)
@@ -1160,7 +1162,7 @@ bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
     int *data = FCalcData;
     int samples;
     int phase;
-    int incr = FCalcIncr; 
+    int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     if (size < FCalcSize)
@@ -1236,7 +1238,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
     int *data = FCalcData;
     int samples;
     int phase;
-    int incr = FCalcIncr; 
+    int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     if (size < FCalcSize)
@@ -1255,7 +1257,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
     cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
     while (changed)
-    { 
+    {
         changed = false;
         mult = 0.5;
 
@@ -1342,7 +1344,7 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
     int *data = FCalcData;
     int samples;
     int phase;
-    int incr = FCalcIncr; 
+    int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     if (size < FCalcSize)
@@ -1458,7 +1460,7 @@ int TPulse::SelectHighFreq(int *data, int samples)
 
     for (f = 245; f <= 265; f++)
     {
-         
+
         val = (double)f / 750.0;
         val = val * (double)0x100000000L;
         incr = (int)(val + 0.5);
