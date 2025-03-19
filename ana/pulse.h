@@ -101,9 +101,16 @@ public:
 protected:
     static int CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
+    int CalcAmp2(int *data, int samples, int incr);
+    int CalckHzAmp2(int *data, int samples, int f);
+    int CalcFreq(int *data, int samples, int freq);
+
+/*
     int CalcFreqError(int *data, int samples, int incr);
     int CalcFreq(int *data, int samples, int base, int count);
     int AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr);
+*/
+
     void CalcLowFreq();
     void CalcHighFreq();
 
