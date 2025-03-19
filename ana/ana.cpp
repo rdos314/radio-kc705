@@ -67,7 +67,7 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
         val = a * sin(p);
         data[i] = (int)(val + 0.5);
         p += d;
-        a = a * 0.99;
+        a -= 0.62;
     }
 }
 
@@ -567,6 +567,69 @@ bool UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int 
 
 /*##########################################################################
 #
+#   Name       : FixedLinearAmp
+#
+#   Purpose....: Fixed linear amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool FixedLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int high;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    cerr = CalcMse(data, samples, start, phase, incr);
+
+    high = start;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        SetupLinear(tbuf, samples, start, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupLinear(tbuf, samples, start, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                high -= diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupLinear(amp, samples, start, high);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : UpdateExpAmp
 #
 #   Purpose....: Update exponential amp
@@ -768,7 +831,7 @@ void TestSin()
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
-        FixedExpAmp(data, samples, ph, finc, amp, tbuf, 500);
+        FixedLinearAmp(data, samples, ph, finc, amp, tbuf, 500);
 
         phase += 0x20000000;
     }
