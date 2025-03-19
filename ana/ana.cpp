@@ -151,6 +151,34 @@ int CalcAmp2(int *data, int samples, int incr)
 
 /*##########################################################################
 #
+#   Name       : CalcAmp
+#
+#   Purpose....: Calc amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int CalcAmp(int *data, int samples, int incr)
+{
+    long long sval;
+    long long cval;
+    long long val;
+    double dval;
+
+    sval = CalcSin(data, samples, 0, incr);
+    cval = CalcCos(data, samples, 0, incr);
+    val = sval * sval + cval * cval;
+
+    dval = (double)val / (double)samples;
+    dval = sqrt(dval);
+
+    return (int)(dval + 0.5);
+}
+
+/*##########################################################################
+#
 #   Name       : CalckHzAmp2
 #
 #   Purpose....: Calc squared amp
@@ -332,6 +360,58 @@ int CalcPhase(int *data, int samples, int incr)
 
 /*##########################################################################
 #
+#   Name       : CalcAmp
+#
+#   Purpose....: Calc amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void CalcAmp(int *data, int samples, int freq, int phase, int incr, int *amp)
+{
+    int size;
+    int pos;
+    int intervals;
+    int val;
+    int diff;
+    int base;
+    int i;
+    int j;
+    int f = freq / 1000;
+
+    size = 750000 / f / 2;
+    intervals = samples / size - 1;
+
+    pos = size / 2;
+    val = CalcAmp(data, pos, incr);
+    for (i = 0; i < pos; i++)
+        amp[i] = val;
+
+    data += size;
+    base = val;
+
+    for (i = 0; i < intervals; i++)
+    {
+        val = CalcAmp(data, size, incr);
+        diff = val - base;
+                 
+        for (j = 0; j < size; j++)
+            amp[pos+j] = base + diff * j / size;
+
+        base = val;
+        pos += size;
+        data += size;
+    }
+
+    for (i = pos; i < samples; i++)
+        amp[i] = base;
+
+}
+
+/*##########################################################################
+#
 #   Name       : TestSin
 #
 #   Purpose....: Test sin functions
@@ -367,6 +447,7 @@ void TestSin()
         size = AdjustSamples(samples, freq);
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
+        CalcAmp(data, samples, freq, ph, finc, amp);
 
         phase += 0x20000000;
     }
