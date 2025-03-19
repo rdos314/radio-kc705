@@ -107,10 +107,10 @@ protected:
     void CalcAmp(int freq, int *amp);
     void SetupLinear(int *buf, int low, int high);
     void SetupExp(int *buf, int start, double fact);
-    bool UpdateLinearAmp(int *amp);
-    bool FixedLinearAmp(int *amp, int start);
-    bool UpdateExpAmp(int *amp);
-    bool FixedExpAmp(int *amp, int start);
+    bool UpdateLinearAmp(int *amp, int pos, int size);
+    bool LeftLinearAmp(int *amp, int pos, int size, int left);
+    bool UpdateExpAmp(int *amp, int pos, int size);
+    bool FixedExpAmp(int *amp, int pos, int size, int start);
 
 /*
     int CalcFreqError(int *data, int samples, int incr);

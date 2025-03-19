@@ -1038,7 +1038,7 @@ void TPulse::SetupExp(int *buf, int start, double fact)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::UpdateLinearAmp(int *amp)
+bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
 {
     int sum;
     int val;
@@ -1049,11 +1049,18 @@ bool TPulse::UpdateLinearAmp(int *amp)
     int diff;
     int low, high;
     double dval;
-    int *data = FCalcData;
-    int samples = FCalcSize;
-    int phase = FCalcPhase;
+    int *data = FCalcData + pos;
+    int samples;
+    int phase;
     int incr = FCalcIncr; 
     int *tbuf = FCalcArr;
+
+    if (size < FCalcSize)
+        samples = size;
+    else
+        samples = FCalcSize;
+
+    phase = FCalcPhase + pos * incr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1132,16 +1139,16 @@ bool TPulse::UpdateLinearAmp(int *amp)
 
 /*##########################################################################
 #
-#   Name       : TPulse::FixedLinearAmp
+#   Name       : TPulse::LeftLinearAmp
 #
-#   Purpose....: Fixed linear amp
+#   Purpose....: Linear amp with fixed left point
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::FixedLinearAmp(int *amp, int start)
+bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
 {
     int val;
     int i;
@@ -1151,11 +1158,19 @@ bool TPulse::FixedLinearAmp(int *amp, int start)
     int diff;
     int high;
     double dval;
+    int start = left;
     int *data = FCalcData;
-    int samples = FCalcSize;
-    int phase = FCalcPhase;
+    int samples;
+    int phase;
     int incr = FCalcIncr; 
     int *tbuf = FCalcArr;
+
+    if (size < FCalcSize)
+        samples = size;
+    else
+        samples = FCalcSize;
+
+    phase = FCalcPhase + pos * incr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1209,7 +1224,7 @@ bool TPulse::FixedLinearAmp(int *amp, int start)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::UpdateExpAmp(int *amp)
+bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
 {
     int val;
     int i;
@@ -1223,10 +1238,17 @@ bool TPulse::UpdateExpAmp(int *amp)
     double dval;
     bool changed = true;
     int *data = FCalcData;
-    int samples = FCalcSize;
-    int phase = FCalcPhase;
+    int samples;
+    int phase;
     int incr = FCalcIncr; 
     int *tbuf = FCalcArr;
+
+    if (size < FCalcSize)
+        samples = size;
+    else
+        samples = FCalcSize;
+
+    phase = FCalcPhase + pos * incr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1314,7 +1336,7 @@ bool TPulse::UpdateExpAmp(int *amp)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::FixedExpAmp(int *amp, int start)
+bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 {
     int val;
     int i;
@@ -1325,10 +1347,17 @@ bool TPulse::FixedExpAmp(int *amp, int start)
     double mult;
     double dval;
     int *data = FCalcData;
-    int samples = FCalcSize;
-    int phase = FCalcPhase;
+    int samples;
+    int phase;
     int incr = FCalcIncr; 
     int *tbuf = FCalcArr;
+
+    if (size < FCalcSize)
+        samples = size;
+    else
+        samples = FCalcSize;
+
+    phase = FCalcPhase + pos * incr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
