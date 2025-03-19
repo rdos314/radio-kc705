@@ -16612,4 +16612,60 @@ cmLoop:
     ret
 CalcMse_    Endp
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           CalcAmMse
+;
+;       DESCRIPTION:    Calc MSE with AM modulation
+;
+;       PARAMETERS:     ESI                 Data (dwords)
+;                       ECX                 Sample count
+;                       EAX                 Amp array
+;                       EBX                 Phase initial
+;                       EDI                 Phase incr
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcAmMse_
+
+CalcAmMse_  Proc near
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push ebp
+;
+    mov ebp,eax
+;
+    xor eax,eax
+    push eax
+
+camLoop:
+    mov eax,ebx
+    shr eax,14
+    movsx eax,word ptr [2 * eax].sin_tab
+    imul dword ptr [ebp]
+    sar eax,15
+    sub eax,[esi]
+    imul eax
+    add [esp],eax
+;
+    add esi,4
+    add ebp,4
+    add ebx,edi
+    loop camLoop
+;
+    pop eax
+;
+    pop ebp
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+CalcAmMse_    Endp
+
   END
