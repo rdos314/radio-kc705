@@ -667,6 +667,70 @@ bool UpdateExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tb
 
 /*##########################################################################
 #
+#   Name       : FixedExpAmp
+#
+#   Purpose....: Fixed exponential amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool FixedExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    double fact;
+    double mult;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    fact = 1.0;
+    mult = 0.5;
+
+    SetupExp(tbuf, samples, start, fact);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
+
+    while (mult < 0.99999)
+    {
+        SetupExp(tbuf, samples, start, fact * mult);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            fact = fact * mult;
+            cerr = err;
+        }
+        else
+        {
+            if (fact <= mult)
+            {
+                SetupExp(tbuf, samples, start, fact / mult);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    fact = fact / mult;
+                    cerr = err;
+                }
+            }
+        }
+        mult = sqrt(mult);
+    }
+
+    if (cerr < perr)
+    {
+        SetupExp(amp, samples, start, fact);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : TestSin
 #
 #   Purpose....: Test sin functions
@@ -704,7 +768,7 @@ void TestSin()
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
-        UpdateExpAmp(data, samples, ph, finc, amp, tbuf);
+        FixedExpAmp(data, samples, ph, finc, amp, tbuf, 500);
 
         phase += 0x20000000;
     }
