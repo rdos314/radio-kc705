@@ -164,7 +164,7 @@ int TIir::Add(int val)
 #   Returns....: *
 #
 ##########################################################################*/
-TPulse::TPulse(struct TFilterData *data)
+TPulse::TPulse(struct TFilterData *data, int base, int incr)
  :  lst1a(la1, lb1),
     lst2a(la2, lb2),
     lst3a(la3, lb3),
@@ -191,7 +191,10 @@ TPulse::TPulse(struct TFilterData *data)
     cst4b(ca4, cb4)
 {
     int i;
+    int max_amp = 0;
+    int max_ind;
     struct TFilterRaw *raw = data->RawArr;
+    struct TFilterChan *chan = data->ChanArr;
 
     for (i = 0; i < 8128; i++)
     {
@@ -199,6 +202,18 @@ TPulse::TPulse(struct TFilterData *data)
         FChanB[i] = raw->AmpB;
         raw++;
     }
+
+    for (i = 0; i < data->ChanCount; i++)
+    {
+        if (chan->Amp > max_amp)
+        {
+            max_amp = chan->Amp;
+            max_ind = i;
+        }
+        chan++;
+    }
+
+    FLowFreq = base + data->ChanArr[max_ind].Chan * incr;
 }
 
 /*##########################################################################
@@ -845,8 +860,6 @@ int TPulse::CalckHzAmp2(int *data, int samples, int f)
 int TPulse::CalcFreq(int *data, int samples, int freq)
 {
     int f;
-    double val;
-    int incr;
     int amp;
     int max_amp;
     int diff;
@@ -900,18 +913,65 @@ void TPulse::CalcLowFreq()
     else
         rel = FMaxLowBInd;
 
-    if (rel > 150 && rel < 7800)
+    if (rel > 300 && rel < 7500)
     {
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FLowA + rel - 15;
+            data = FLowA + rel - 300;
         else
-            data = FLowB + rel - 15;
+            data = FLowB + rel - 300;
+
+        FLowFreq = CalcFreq(data, 601, FLowFreq);
 
     }
     else
         FHasLowFreq = false;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SelectHighFreq
+#
+#   Purpose....: Select initial freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::SelectHighFreq(int *data, int samples)
+{
+    int f;
+    double val;
+    int incr;
+    int amp;
+    int max_amp;
+    int freq;
+    int periods;
+    int size;
+
+    max_amp = 0;
+
+    for (f = 245; f <= 265; f++)
+    {
+         
+        val = (double)f / 750.0;
+        val = val * (double)0x100000000L;
+        incr = (int)(val + 0.5);
+
+        periods = samples * f / 750;
+        size = periods * 750 / f;
+
+        amp = CalcAmp2(data, size, incr);
+        if (amp > max_amp)
+        {
+            max_amp = amp;
+            freq = 1000 * f;
+        }
+    }
+
+    return 1000 * freq;
 }
 
 /*##########################################################################
@@ -929,6 +989,7 @@ void TPulse::CalcHighFreq()
 {
     int *data;
     int rel;
+    int freq;
 
     if (FUseA)
         rel = FMaxHighAInd;
@@ -940,10 +1001,12 @@ void TPulse::CalcHighFreq()
         FHasHighFreq = true;
 
         if (FUseA)
-            data = FHighA + rel - 5;
+            data = FHighA + rel - 300;
         else
-            data = FHighB + rel - 5;
+            data = FHighB + rel - 300;
 
+        freq = SelectHighFreq(data, 601);
+        freq = CalcFreq(data, 601, freq);
     }
     else
         FHasHighFreq = false;

@@ -128,6 +128,8 @@ protected:
     virtual void Execute();
 
     int FDevice;
+    int FStartFreq;
+    int FIncrFreq;
     int FTimeArr[11];
 
 private:

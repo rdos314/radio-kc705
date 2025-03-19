@@ -70,7 +70,7 @@ public:
 class TPulse
 {
 public:
-    TPulse(struct TFilterData *data);
+    TPulse(struct TFilterData *data, int base, int incr);
     virtual ~TPulse();
 
     void Filter();
@@ -103,6 +103,7 @@ protected:
     static double CalcPhase(int *data, int samples, int phase, int incr);
     int CalcAmp2(int *data, int samples, int incr);
     int CalckHzAmp2(int *data, int samples, int f);
+    int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
 
 /*
@@ -144,6 +145,8 @@ protected:
     int FAmp;
     int FPhase;
     int FError;
+
+    int FLowFreq;
 
     bool FHasLowFreq;
     bool FHasHighFreq;

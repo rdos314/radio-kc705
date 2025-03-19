@@ -607,6 +607,9 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
     int i;
     int freq;
 
+    FStartFreq = StartFreq;
+    FIncrFreq = Incr;
+
     for (i = 0; i < 11; i++)
     {
         freq = StartFreq + i * Incr;
@@ -650,7 +653,7 @@ void TAdcAna::Execute()
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
-        pulse = new TPulse(data);
+        pulse = new TPulse(data, FStartFreq, FIncrFreq);
         pulse->Filter();
 
         chart->Add(pulse);
