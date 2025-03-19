@@ -1150,8 +1150,6 @@ bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
 ##########################################################################*/
 bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
 {
-    int val;
-    int i;
     int err;
     int cerr;
     int perr;
@@ -1226,8 +1224,6 @@ bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
 ##########################################################################*/
 bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
 {
-    int val;
-    int i;
     int err;
     int cerr;
     int perr;
@@ -1338,14 +1334,11 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
 ##########################################################################*/
 bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 {
-    int val;
-    int i;
     int err;
     int cerr;
     int perr;
     double fact;
     double mult;
-    double dval;
     int *data = FCalcData;
     int samples;
     int phase;

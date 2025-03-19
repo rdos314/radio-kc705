@@ -517,10 +517,7 @@ TAnaFreq::~TAnaFreq()
 void TAnaFreq::Add(TPulse *pulse)
 {
     int ival;
-    int amp;
-    int error;
     double val;
-    double freq;
     TString str;
     int i;
 
