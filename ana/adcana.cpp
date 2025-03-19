@@ -466,7 +466,10 @@ TAnaFreq::TAnaFreq(const char *filename)
     int i;
     TString str;
 
-    for (i = -50; i < 0; i++)
+    str = "Freq; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = -150; i < 0; i++)
     {
         str.printf("An%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
@@ -475,27 +478,12 @@ TAnaFreq::TAnaFreq(const char *filename)
     str = "A0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 50; i++)
+    for (i = 1; i <= 150; i++)
     {
-        str.printf("Ap%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -50; i < 0; i++)
-    {
-        str.printf("Fn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "F0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 50 ; i++)
-    {
-        if (i == 50)
-            str.printf("Fp%d\r\n", i);
+        if (i == 150)
+            str.printf("Ap%d\r\n", i);
         else
-            str.printf("Fp%d; ", i);
+            str.printf("Ap%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 }
@@ -536,25 +524,20 @@ void TAnaFreq::Add(TPulse *pulse)
     TString str;
     int i;
 
-    ival = pulse->GetLowFreq(0);
+    ival = pulse->GetLowFreq();
 
     if (ival)
     {
-        for (i = -50; i <= 50; i++)
+        val = (double)ival / 1000000.0;
+        str.printf("%4.2Lf\r\n", val);
+
+        for (i = -150; i <= 150; i++)
         {
             ival = pulse->GetHighAmp(i);
-            str.printf("%d; ", ival);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        for (i = -50; i <= 50; i++)
-        {
-            ival = pulse->GetHighFreq(i);
-            val = (double)ival / 1000000.0;
-            if (i == 50)
-                str.printf("%4.1Lf\r\n", val);
+            if (i == 150)
+                str.printf("%d\r\n", ival);
             else
-                str.printf("%4.1Lf; ", val);
+                str.printf("%d; ", ival);
             FFile.Write(str.GetData(), str.GetSize());
         }
     }

@@ -637,10 +637,10 @@ int TPulse::GetRelControl(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowFreq(int index)
+int TPulse::GetLowFreq()
 {
-    if (FHasLowFreq && index >= -50 && index <= 50)
-        return FLowFreqArr[50 + index];
+    if (FHasLowFreq)
+        return FLowFreq;
     else
         return 0;
 }
@@ -658,27 +658,8 @@ int TPulse::GetLowFreq(int index)
 ##########################################################################*/
 int TPulse::GetLowAmp(int index)
 {
-    if (FHasLowFreq && index >= -50 && index <= 50)
-        return FLowAmpArr[50 + index];
-    else
-        return 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::GetLowError
-#
-#   Purpose....: Get low error
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetLowError(int index)
-{
-    if (FHasLowFreq && index >= -50 && index <= 50)
-        return FLowErrorArr[50 + index];
+    if (FHasLowFreq && index >= -150 && index <= 150)
+        return FLowAmpArr[150 + index];
     else
         return 0;
 }
@@ -694,10 +675,10 @@ int TPulse::GetLowError(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighFreq(int index)
+int TPulse::GetHighFreq()
 {
-    if (FHasHighFreq && index >= -50 && index <= 50)
-        return FHighFreqArr[50 + index];
+    if (FHasHighFreq)
+        return FHighFreq;
     else
         return 0;
 }
@@ -715,27 +696,8 @@ int TPulse::GetHighFreq(int index)
 ##########################################################################*/
 int TPulse::GetHighAmp(int index)
 {
-    if (FHasHighFreq && index >= -50 && index <= 50)
-        return FHighAmpArr[50 + index];
-    else
-        return 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::GetHighError
-#
-#   Purpose....: Get high error
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetHighError(int index)
-{
-    if (FHasHighFreq && index >= -50 && index <= 50)
-        return FHighErrorArr[50 + index];
+    if (FHasHighFreq && index >= -150 && index <= 150)
+        return FHighAmpArr[150 + index];
     else
         return 0;
 }
@@ -1436,12 +1398,13 @@ void TPulse::CalcLowFreq()
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FLowA + rel - 300;
+            data = FLowA + rel - 150;
         else
-            data = FLowB + rel - 300;
+            data = FLowB + rel - 150;
 
-        FLowFreq = CalcFreq(data, 601, FLowFreq);
-
+        FLowFreq = CalcFreq(data, 301, FLowFreq);
+        Setup(data, 301, FLowFreq);
+        CalcAmp(FLowFreq, FLowAmpArr);
     }
     else
         FHasLowFreq = false;
@@ -1507,7 +1470,6 @@ void TPulse::CalcHighFreq()
 {
     int *data;
     int rel;
-    int freq;
 
     if (FUseA)
         rel = FMaxHighAInd;
@@ -1519,12 +1481,14 @@ void TPulse::CalcHighFreq()
         FHasHighFreq = true;
 
         if (FUseA)
-            data = FHighA + rel - 300;
+            data = FHighA + rel - 150;
         else
-            data = FHighB + rel - 300;
+            data = FHighB + rel - 150;
 
-        freq = SelectHighFreq(data, 601);
-        freq = CalcFreq(data, 601, freq);
+        FHighFreq = SelectHighFreq(data, 301);
+        FHighFreq = CalcFreq(data, 301, FHighFreq);
+        Setup(data, 301, FHighFreq);
+        CalcAmp(FHighFreq, FHighAmpArr);
     }
     else
         FHasHighFreq = false;

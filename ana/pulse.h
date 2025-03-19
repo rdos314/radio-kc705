@@ -89,14 +89,11 @@ public:
     int GetControl(int index);
     int GetRelControl(int index);
 
-    int GetLowFreq(int index);
-    int GetHighFreq(int index);
+    int GetLowFreq();
+    int GetHighFreq();
 
     int GetLowAmp(int index);
     int GetHighAmp(int index);
-
-    int GetLowError(int index);
-    int GetHighError(int index);
 
 protected:
     static int CalcPower(int *data, int samples);
@@ -155,25 +152,20 @@ protected:
     int FPhase;
     int FError;
 
-    int FLowFreq;
-
-    bool FHasLowFreq;
-    bool FHasHighFreq;
-
     int FCalcArr[301];
     int *FCalcData;
     int FCalcSize;
     int FCalcPhase;
     int FCalcIncr;
 
-    int FLowFreqArr[301];
-    int FHighFreqArr[301];
+    int FLowFreq;
+    int FHighFreq;
+
+    bool FHasLowFreq;
+    bool FHasHighFreq;
 
     int FLowAmpArr[301];
     int FHighAmpArr[301];
-
-    int FLowErrorArr[301];
-    int FHighErrorArr[301];
 
     TIir lst1a;
     TIir lst2a;
