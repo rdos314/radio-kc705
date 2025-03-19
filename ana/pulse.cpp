@@ -855,7 +855,7 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
     int diff;
 
     f = freq / 1000;
-    diff = 750;
+    diff = 2500;
 
     max_amp = CalckHzAmp2(data, samples, f);
 
