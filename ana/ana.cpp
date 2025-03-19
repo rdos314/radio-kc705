@@ -127,162 +127,146 @@ double CalcPhase(int *data, int samples, int phase, int incr)
 
 /*##########################################################################
 #
-#   Name       : CalcFreqError
+#   Name       : CalcAmp2
 #
-#   Purpose....: Calc freq error
+#   Purpose....: Calc squared amp
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int CalcFreqError(int *data, int samples, int incr)
+int CalcAmp2(int *data, int samples, int incr)
 {
-    int amp;
-    double val;
-    int phase;
-    int err;
-    int perr;
-    int diff;
-    int i;
-    bool change = true;
+    long long sval;
+    long long cval;
+    long long val;
 
-    amp = CalcPower(data, samples);
-    val = CalcPhase(data, samples, 0, incr);    
-    val = val * (double)0x7FFFFFFF;
-    phase = (int)val;
+    sval = CalcSin(data, samples, 0, incr);
+    cval = CalcCos(data, samples, 0, incr);
+    val = (sval * sval + cval * cval) / samples;
 
-    for (i = 0; i < 5 && change; i++)
-    {
-        change = false;
-
-        err = CalcMse(data, samples, amp, phase, incr);
-        val = (double)err / (double)samples;
-        val = sqrt(val);
-        diff = (int)(val + 0.5);
-
-        perr = err;
-
-        while (diff)
-        {
-            err = CalcMse(data, samples, amp - diff, phase, incr);
-            if (err < perr)
-            {
-                amp -= diff;
-                perr = err;
-                change = true;
-            }
-            else
-            {
-                err = CalcMse(data, samples, amp + diff, phase, incr);
-                if (err < perr)
-                {
-                    amp += diff;
-                    perr = err;
-                    change = true;
-                }
-            }
-            diff = diff * 3 / 4;
-        }
-
-        diff = 0x20000000;
-
-        while (diff >= 0x40000)
-        {
-            err = CalcMse(data, samples, amp, phase - diff, incr);
-            if (err < perr)
-            {
-                phase -= diff;
-                perr = err;
-                change = true;
-            }
-            else
-            {
-                err = CalcMse(data, samples, amp, phase + diff, incr);
-                if (err < perr)
-                {
-                    phase += diff;
-                    perr = err;
-                    change = true;
-                }
-            }
-            diff = diff >> 1;
-        }
-    }
-
-    return perr;
+    return (int)val;
 }
 
 /*##########################################################################
 #
-#   Name       : Calc
+#   Name       : CalckHzAmp2
 #
-#   Purpose....: Calc optimal params
+#   Purpose....: Calc squared amp
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int Calc(int *data, int samples)
+int CalckHzAmp2(int *data, int samples, int f)
+{
+    double val;
+    int incr;
+    int periods;
+    int size;
+
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    periods = samples * f / 750000;
+    size = periods * 750000 / f;
+    return CalcAmp2(data, size, incr);
+}
+
+/*##########################################################################
+#
+#   Name       : SelectFreq
+#
+#   Purpose....: Select initial freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int SelectFreq(int *data, int samples)
 {
     int f;
     double val;
-    int phase;
-    int err;
-    int perr;
+    int incr;
+    int amp;
+    int max_amp;
     int freq;
-    int incr;    
+    int periods;
+    int size;
 
-    perr = CalcMse(data, samples, 0, 0, 0);
+    max_amp = 0;
 
     for (f = 40; f <= 50; f++)
     {
+         
         val = (double)f / 750.0;
         val = val * (double)0x100000000L;
-        phase = (int)(val + 0.5);
+        incr = (int)(val + 0.5);
 
-        err = CalcFreqError(data, samples, phase);
-        if (err < perr)
+        periods = samples * f / 750;
+        size = periods * 750 / f;
+
+        amp = CalcAmp2(data, size, incr);
+        if (amp > max_amp)
         {
-            perr = err;
+            max_amp = amp;
             freq = 1000 * f;
         }
     }
 
-    val = (double)freq / 750000.0;
-    val = val * (double)0x100000000L;
-    phase = (int)(val + 0.5);
+    return 1000 * freq;
+}
 
-    incr = 0x80000000 / 500;
+/*##########################################################################
+#
+#   Name       : CalcFreq
+#
+#   Purpose....: Calc freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int CalcFreq(int *data, int samples, int freq)
+{
+    int f;
+    double val;
+    int incr;
+    int amp;
+    int max_amp;
+    int diff;
 
-    while (incr > 0x10000 && perr > 1)
+    f = freq / 1000;
+    diff = 750;
+
+    max_amp = CalckHzAmp2(data, samples, f);
+
+    while (diff)
     {
-        err = CalcFreqError(data, samples, phase + incr);
-        if (err < perr)
+        amp = CalckHzAmp2(data, samples, f + diff);
+        if (amp > max_amp)
         {
-            perr = err;
-            phase += incr;
+            max_amp = amp;
+            f += diff;
         }
         else
         {
-            err = CalcFreqError(data, samples, phase - incr);
-            if (err < perr)
+            amp = CalckHzAmp2(data, samples, f - diff);
+            if (amp > max_amp)
             {
-                perr = err;
-                phase -= incr;
+                max_amp = amp;
+                f -= diff;
             }
         }
-
-        incr = incr * 2 / 3;
+        diff = diff * 2 / 3;
     }
 
-    val = (double)phase / (double)0x100000000L;
-    val = val * 750000.0;
-    freq = (int)(val + 0.5);
-    freq = 1000 * freq;
-
-    return freq;
+    return 1000 * f;
 }
 
 /*##########################################################################
@@ -298,12 +282,13 @@ int Calc(int *data, int samples)
 ##########################################################################*/
 void TestSin()
 {
-    int data[17];
+    static int data[601];
     int incr;
     int phase = 0;
     double val;
     int i;
-    int samples = 11;
+    int samples = 601;
+    int freq;
 
     val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -311,8 +296,9 @@ void TestSin()
 
     for (i = 0; i < 8; i++)
     {
-        CreateSignal(data, samples, 500, phase, incr);
-        Calc(data, samples);
+        CreateSignal(data, 601, 500, phase, incr);
+        freq = SelectFreq(data, samples);
+        freq = CalcFreq(data, samples, freq);
 
         phase += 0x20000000;
     }
@@ -335,7 +321,7 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
 
-//    TestSin();
+    TestSin();
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
