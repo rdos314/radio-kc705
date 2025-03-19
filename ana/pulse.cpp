@@ -821,6 +821,34 @@ int TPulse::CalcAmp2(int *data, int samples, int incr)
 
 /*##########################################################################
 #
+#   Name       : TPulse::CalcAmp
+#
+#   Purpose....: Calc amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::CalcAmp(int *data, int samples, int incr)
+{
+    long long sval;
+    long long cval;
+    long long val;
+    double dval;
+
+    sval = CalcSin(data, samples, 0, incr);
+    cval = CalcCos(data, samples, 0, incr);
+    val = sval * sval + cval * cval;
+
+    dval = (double)val / (double)samples;
+    dval = sqrt(dval / 2.0);
+
+    return (int)(dval + 0.5);
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalckHzAmp2
 #
 #   Purpose....: Calc squared amp
@@ -890,6 +918,500 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
     }
 
     return 1000 * f;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::FreqToIncr
+#
+#   Purpose....: Convert freq to incr
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::FreqToIncr(int freq)
+{
+    double val;
+    int f = freq / 1000;
+
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    return (int)(val + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::AdjustSamples
+#
+#   Purpose....: Adjust samples to nearest period
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::AdjustSamples(int samples, int freq)
+{
+    int periods;
+    int f = freq / 1000;
+
+    periods = samples * f / 750000;
+    return periods * 750000 / f;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcPhase
+#
+#   Purpose....: Calc phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::CalcPhase(int *data, int samples, int incr)
+{
+    double val;
+
+    val = CalcPhase(data, samples, 0, incr);
+    val = val * (double)0x7FFFFFFF;
+    return (int)val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcAmp
+#
+#   Purpose....: Calc amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcAmp(int *data, int samples, int freq, int phase, int incr, int *amp)
+{
+    int size;
+    int pos;
+    int intervals;
+    int val;
+    int diff;
+    int base;
+    int i;
+    int j;
+    int f = freq / 1000;
+
+    size = 750000 / f / 2;
+    intervals = samples / size - 1;
+
+    pos = size / 2;
+    val = CalcAmp(data, pos, incr);
+    for (i = 0; i < pos; i++)
+        amp[i] = val;
+
+    data += size;
+    base = val;
+
+    for (i = 0; i < intervals; i++)
+    {
+        val = CalcAmp(data, size, incr);
+        diff = val - base;
+                 
+        for (j = 0; j < size; j++)
+            amp[pos+j] = base + diff * j / size;
+
+        base = val;
+        pos += size;
+        data += size;
+    }
+
+    for (i = pos; i < samples; i++)
+        amp[i] = base;
+
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SetupLinear
+#
+#   Purpose....: Setup linear
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupLinear(int *buf, int samples, int low, int high)
+{
+    int diff;
+    int i;
+    int val;
+
+    diff = high - low;
+                 
+    for (i = 0; i < samples; i++)
+    {
+        val = low + diff * i / samples;
+        if (val > 0)
+            buf[i] = val;
+        else
+            buf[i] = 0;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SetupExp
+#
+#   Purpose....: Setup exp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupExp(int *buf, int samples, int start, double fact)
+{
+    int i;
+    double val = (double)start;
+
+    for (i = 0; i < samples; i++)
+    {
+        if (val > 0 && fact <= 1.0)
+            buf[i] = (int)(val + 0.5);
+        else
+            buf[i] = 0;
+
+        val = val * fact;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateLinearAmp
+#
+#   Purpose....: Update linear amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf)
+{
+    int sum;
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int low, high;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    sum = 0;
+
+    for (i = 0; i < samples; i++)
+        sum += amp[i];
+
+    val = sum / samples;
+
+    cerr = CalcMse(data, samples, val, phase, incr);
+
+    dval = (double)cerr / (double)samples;
+    dval = sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        err = CalcMse(data, samples, val - diff, phase, incr);
+        if (err < cerr)
+        {
+            val -= diff;
+            cerr = err;
+        }
+        else
+        {
+            err = CalcMse(data, samples, val + diff, phase, incr);
+            if (err < cerr)
+            {
+                val += diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    low = val;
+    high = val;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        SetupLinear(tbuf, samples, low - diff, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupLinear(tbuf, samples, low + diff, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupLinear(amp, samples, low, high);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::FixedLinearAmp
+#
+#   Purpose....: Fixed linear amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::FixedLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int high;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    cerr = CalcMse(data, samples, start, phase, incr);
+
+    high = start;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        SetupLinear(tbuf, samples, start, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupLinear(tbuf, samples, start, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                high -= diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupLinear(amp, samples, start, high);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateExpAmp
+#
+#   Purpose....: Update exponential amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::UpdateExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int start;
+    int diff;
+    double fact;
+    double mult;
+    double dval;
+    bool changed = true;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    start = amp[0];
+    fact = 1.0;
+
+    SetupExp(tbuf, samples, start, fact);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
+
+    while (changed)
+    { 
+        changed = false;
+        mult = 0.5;
+
+        dval = (double)cerr / (double)samples;
+        dval = 2.0 * sqrt(dval);
+        diff = (int)dval;
+
+        while (diff)
+        {
+            SetupExp(tbuf, samples, start + diff, fact);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                start += diff;
+                cerr = err;
+                changed = true;
+            }
+            else
+            {
+                SetupExp(tbuf, samples, start - diff, fact);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    start -= diff;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+            diff = diff * 2 / 3;
+
+            SetupExp(tbuf, samples, start, fact * mult);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                fact = fact * mult;
+                cerr = err;
+                changed = true;
+            }
+            else
+            {
+                if (fact <= mult)
+                {
+                    SetupExp(tbuf, samples, start, fact / mult);
+                    err = CalcAmMse(data, samples, tbuf, phase, incr);
+                    if (err < cerr)
+                    {
+                        fact = fact / mult;
+                        cerr = err;
+                        changed = true;
+                    }
+                }
+            }
+            mult = sqrt(mult);
+        }
+    }
+
+    if (cerr < perr)
+    {
+        SetupExp(amp, samples, start, fact);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::FixedExpAmp
+#
+#   Purpose....: Fixed exponential amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::FixedExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    double fact;
+    double mult;
+    double dval;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    fact = 1.0;
+    mult = 0.5;
+
+    SetupExp(tbuf, samples, start, fact);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
+
+    while (mult < 0.99999)
+    {
+        SetupExp(tbuf, samples, start, fact * mult);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            fact = fact * mult;
+            cerr = err;
+        }
+        else
+        {
+            if (fact <= mult)
+            {
+                SetupExp(tbuf, samples, start, fact / mult);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    fact = fact / mult;
+                    cerr = err;
+                }
+            }
+        }
+        mult = sqrt(mult);
+    }
+
+    if (cerr < perr)
+    {
+        SetupExp(amp, samples, start, fact);
+        return true;
+    }
+    else
+        return false;
 }
 
 /*##########################################################################

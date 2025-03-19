@@ -102,9 +102,20 @@ protected:
     static int CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
     int CalcAmp2(int *data, int samples, int incr);
+    int CalcAmp(int *data, int samples, int incr);
     int CalckHzAmp2(int *data, int samples, int f);
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
+    int FreqToIncr(int freq);
+    int AdjustSamples(int samples, int freq);
+    int CalcPhase(int *data, int samples, int incr);
+    void CalcAmp(int *data, int samples, int freq, int phase, int incr, int *amp);
+    void SetupLinear(int *buf, int samples, int low, int high);
+    void SetupExp(int *buf, int samples, int start, double fact);
+    bool UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf);
+    bool FixedLinearAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start);
+    bool UpdateExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf);
+    bool FixedExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf, int start);
 
 /*
     int CalcFreqError(int *data, int samples, int incr);
