@@ -1398,6 +1398,63 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetPeak
+#
+#   Purpose....: Get peek position
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int *TPulse::GetPeak(int *data)
+{
+    int i;
+    int max_ind;
+    int start;
+    int val;
+    int max_val = 0;
+
+    for (i = 1900; i < 2000; i++)
+        FCalcArr[i] = 0;
+
+    FLowFreq = CalcFreq(data, 2000, FLowFreq);
+    Setup(data, 2000, FLowFreq);
+    CalcAmp(FLowFreq, FCalcArr);
+
+    for (i = 0; i < 2000; i++)
+    {
+        if (FCalcArr[i] > max_val)
+        {
+            max_val = FCalcArr[i];
+            max_ind = i;
+        }
+    }
+
+    max_val = 0;
+    start = max_ind - 15;
+
+    for (i = 0; i < 30; i++)
+    {
+        val = data[start + i];
+        if (val < 0)
+            val = -val;
+
+        if (val > max_val)
+        {
+            max_val = val;
+            max_ind = i;
+        }
+    }
+
+    max_ind += start;
+    max_ind -= 150;
+
+    return data + max_ind;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcLowFreq
 #
 #   Purpose....: Calc low freq
@@ -1410,28 +1467,19 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 void TPulse::CalcLowFreq()
 {
     int *data;
-    int rel;
 
     if (FUseA)
-        rel = FMaxLowAInd;
+        data = FChanA + 3000;
     else
-        rel = FMaxLowBInd;
+        data = FChanB + 3000;
 
-    if (rel > 300 && rel < 7500)
-    {
-        FHasLowFreq = true;
+    data = GetPeak(data);
 
-        if (FUseA)
-            data = FLowA + rel - 150;
-        else
-            data = FLowB + rel - 150;
+    FLowFreq = CalcFreq(data, 301, FLowFreq);
+    Setup(data, 301, FLowFreq);
+    CalcAmp(FLowFreq, FLowAmpArr);
 
-        FLowFreq = CalcFreq(data, 301, FLowFreq);
-        Setup(data, 301, FLowFreq);
-        CalcAmp(FLowFreq, FLowAmpArr);
-    }
-    else
-        FHasLowFreq = false;
+    FHasLowFreq = true;
 }
 
 /*##########################################################################

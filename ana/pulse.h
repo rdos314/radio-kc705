@@ -51,7 +51,6 @@ struct TFilterData
     struct TFilterChan ChanArr[30];
     struct TFilterRaw RawArr[8128];
 };
-
 class TIir
 {
 public:
@@ -111,6 +110,7 @@ protected:
     bool LeftLinearAmp(int *amp, int pos, int size, int left);
     bool UpdateExpAmp(int *amp, int pos, int size);
     bool FixedExpAmp(int *amp, int pos, int size, int start);
+    int *GetPeak(int *data);
 
 /*
     int CalcFreqError(int *data, int samples, int incr);
@@ -152,7 +152,7 @@ protected:
     int FPhase;
     int FError;
 
-    int FCalcArr[301];
+    int FCalcArr[2048];
     int *FCalcData;
     int FCalcSize;
     int FCalcPhase;
