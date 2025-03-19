@@ -64,11 +64,10 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
 
     for (i = 0; i < samples; i++)
     {
-        a = 225.0 + (double)amp * (double)i / (double)samples;
-
         val = a * sin(p);
         data[i] = (int)(val + 0.5);
         p += d;
+        a = a * 0.99;
     }
 }
 
@@ -412,7 +411,6 @@ void CalcAmp(int *data, int samples, int freq, int phase, int incr, int *amp)
 
 }
 
-
 /*##########################################################################
 #
 #   Name       : SetupLinear
@@ -428,11 +426,45 @@ void SetupLinear(int *buf, int samples, int low, int high)
 {
     int diff;
     int i;
+    int val;
 
     diff = high - low;
                  
     for (i = 0; i < samples; i++)
-        buf[i] = low + diff * i / samples;
+    {
+        val = low + diff * i / samples;
+        if (val > 0)
+            buf[i] = val;
+        else
+            buf[i] = 0;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : SetupExp
+#
+#   Purpose....: Setup exp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void SetupExp(int *buf, int samples, int start, double fact)
+{
+    int i;
+    double val = (double)start;
+
+    for (i = 0; i < samples; i++)
+    {
+        if (val > 0 && fact <= 1.0)
+            buf[i] = (int)(val + 0.5);
+        else
+            buf[i] = 0;
+
+        val = val * fact;
+    }
 }
 
 /*##########################################################################
@@ -535,6 +567,106 @@ bool UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int 
 
 /*##########################################################################
 #
+#   Name       : UpdateExpAmp
+#
+#   Purpose....: Update exponential amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool UpdateExpAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf)
+{
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int start;
+    int diff;
+    double fact;
+    double mult;
+    double dval;
+    bool changed = true;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    start = amp[0];
+    fact = 1.0;
+
+    SetupExp(tbuf, samples, start, fact);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
+
+    while (changed)
+    { 
+        changed = false;
+        mult = 0.5;
+
+        dval = (double)cerr / (double)samples;
+        dval = 2.0 * sqrt(dval);
+        diff = (int)dval;
+
+        while (diff)
+        {
+            SetupExp(tbuf, samples, start + diff, fact);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                start += diff;
+                cerr = err;
+                changed = true;
+            }
+            else
+            {
+                SetupExp(tbuf, samples, start - diff, fact);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    start -= diff;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+            diff = diff * 2 / 3;
+
+            SetupExp(tbuf, samples, start, fact * mult);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                fact = fact * mult;
+                cerr = err;
+                changed = true;
+            }
+            else
+            {
+                if (fact <= mult)
+                {
+                    SetupExp(tbuf, samples, start, fact / mult);
+                    err = CalcAmMse(data, samples, tbuf, phase, incr);
+                    if (err < cerr)
+                    {
+                        fact = fact / mult;
+                        cerr = err;
+                        changed = true;
+                    }
+                }
+            }
+            mult = sqrt(mult);
+        }
+    }
+
+    if (cerr < perr)
+    {
+        SetupExp(amp, samples, start, fact);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
 #   Name       : TestSin
 #
 #   Purpose....: Test sin functions
@@ -572,7 +704,7 @@ void TestSin()
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
-        UpdateLinearAmp(data, samples, ph, finc, amp, tbuf);
+        UpdateExpAmp(data, samples, ph, finc, amp, tbuf);
 
         phase += 0x20000000;
     }
