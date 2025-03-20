@@ -110,7 +110,7 @@ protected:
     bool LeftLinearAmp(int *amp, int pos, int size, int left);
     bool UpdateExpAmp(int *amp, int pos, int size);
     bool FixedExpAmp(int *amp, int pos, int size, int start);
-    int *GetPeak(int *data);
+    int *FindPeak(int *data);
 
 /*
     int CalcFreqError(int *data, int samples, int incr);

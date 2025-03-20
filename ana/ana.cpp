@@ -67,7 +67,11 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
         val = a * sin(p);
         data[i] = (int)(val + 0.5);
         p += d;
-        a -= 0.62;
+
+        if (i < 200)
+            a += 1.56;
+        else
+            a -= 0.62;
     }
 }
 
@@ -248,6 +252,56 @@ int SelectFreq(int *data, int samples)
     }
 
     return 1000 * freq;
+}
+
+/*##########################################################################
+#
+#   Name       : FindPeak
+#
+#   Purpose....: Find peek position
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int *FindPeak(int *data, int *amp, int samples)
+{
+    int i;
+    int max_ind;
+    int start;
+    int val;
+    int max_val = 0;
+
+    for (i = 0; i < samples; i++)
+    {
+        if (amp[i] > max_val)
+        {
+            max_val = amp[i];
+            max_ind = i;
+        }
+    }
+
+    max_val = 0;
+    start = max_ind - 100;
+
+    for (i = 0; i < 200; i++)
+    {
+        val = data[start + i];
+        if (val < 0)
+            val = -val;
+
+        if (val > max_val)
+        {
+            max_val = val;
+            max_ind = i;
+        }
+    }
+
+    max_ind += start;
+    max_ind -= 10;
+
+    return data + max_ind;
 }
 
 /*##########################################################################
@@ -817,6 +871,7 @@ void TestSin()
     int finc;
     int size;
     int ph;
+    int *dptr;
 
     val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -831,6 +886,8 @@ void TestSin()
         finc = FreqToIncr(freq);
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
+        dptr = FindPeak(data, amp, 601);
+
         FixedLinearAmp(data, samples, ph, finc, amp, tbuf, 500);
 
         phase += 0x20000000;

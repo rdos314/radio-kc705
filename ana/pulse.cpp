@@ -1398,16 +1398,16 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetPeak
+#   Name       : TPulse::FindPeak
 #
-#   Purpose....: Get peek position
+#   Purpose....: Find peek position
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int *TPulse::GetPeak(int *data)
+int *TPulse::FindPeak(int *data)
 {
     int i;
     int max_ind;
@@ -1473,7 +1473,7 @@ void TPulse::CalcLowFreq()
     else
         data = FChanB + 3000;
 
-    data = GetPeak(data);
+    data = FindPeak(data);
 
     FLowFreq = CalcFreq(data, 301, FLowFreq);
     Setup(data, 301, FLowFreq);
