@@ -68,7 +68,7 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
         data[i] = (int)(val + 0.5);
         p += d;
 
-        if (i < 200)
+        if (i < 205)
             a += 1.56;
         else
             a -= 0.62;
@@ -496,6 +496,56 @@ void SetupLinear(int *buf, int samples, int low, int high)
 
 /*##########################################################################
 #
+#   Name       : SetupPeak
+#
+#   Purpose....: Setup peak
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void SetupPeak(int *buf, int samples, int mpos, int low, int mid, int high)
+{
+    int diff;
+    int i;
+    int val;
+
+    if (mpos <= 0)
+        SetupLinear(buf, samples, low, high);
+    else
+    {
+        if (mpos >= samples)
+            SetupLinear(buf, samples, low, high);
+        else
+        { 
+            diff = mid - low;
+                 
+            for (i = 0; i < mpos; i++)
+            {
+                val = low + diff * i / mpos;
+                if (val > 0)
+                    buf[i] = val;
+                else
+                    buf[i] = 0;
+            }
+
+            diff = high - mid;
+                 
+            for (i = mpos; i < samples; i++)
+            {
+                val = mid + diff * (i - mpos) / (samples - mpos);
+                if (val > 0)
+                    buf[i] = val;
+                else
+                    buf[i] = 0;
+            }
+        }
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : SetupExp
 #
 #   Purpose....: Setup exp
@@ -613,6 +663,179 @@ bool UpdateLinearAmp(int *data, int samples, int phase, int incr, int *amp, int 
     if (cerr < perr)
     {
         SetupLinear(amp, samples, low, high);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : UpdatePeakAmp
+#
+#   Purpose....: Update peak amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool UpdatePeakAmp(int *data, int samples, int phase, int incr, int *amp, int *tbuf)
+{
+    int sum;
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int low, high, mid;
+    int mpos = samples / 2;
+    double dval;
+    bool changed;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    sum = 0;
+
+    for (i = 0; i < samples; i++)
+        sum += amp[i];
+
+    val = sum / samples;
+
+    cerr = CalcMse(data, samples, val, phase, incr);
+
+    dval = (double)cerr / (double)samples;
+    dval = sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        err = CalcMse(data, samples, val - diff, phase, incr);
+        if (err < cerr)
+        {
+            val -= diff;
+            cerr = err;
+        }
+        else
+        {
+            err = CalcMse(data, samples, val + diff, phase, incr);
+            if (err < cerr)
+            {
+                val += diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    low = val;
+    mid = val;
+    high = val;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        changed = true;
+
+        while (changed)
+        {
+            changed = false;
+
+            if (mpos)
+            {
+                SetupPeak(tbuf, samples, mpos - 1, low, mid, high);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    mpos--;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+
+            if (mpos + 1 < samples)
+            {
+                SetupPeak(tbuf, samples, mpos + 1, low, mid, high);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    mpos++;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low - diff, mid + diff, high);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            mid += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low + diff, mid - diff, high);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                mid -= diff;
+                cerr = err;
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low - diff, mid, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low + diff, mid, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low, mid - diff, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            mid -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low, mid + diff, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                mid += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupPeak(tbuf, samples, mpos, low, mid, high);
         return true;
     }
     else
@@ -872,6 +1095,7 @@ void TestSin()
     int size;
     int ph;
     int *dptr;
+    int diff;
 
     val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -887,8 +1111,9 @@ void TestSin()
         ph = CalcPhase(data, size, finc);
         CalcAmp(data, samples, freq, ph, finc, amp);
         dptr = FindPeak(data, amp, 601);
-
-        FixedLinearAmp(data, samples, ph, finc, amp, tbuf, 500);
+        diff = dptr - data;
+        ph += diff * finc;
+        UpdatePeakAmp(dptr, 20, ph, finc, amp, tbuf);
 
         phase += 0x20000000;
     }
@@ -911,7 +1136,7 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
 
-    TestSin();
+//    TestSin();
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
