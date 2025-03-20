@@ -1087,19 +1087,19 @@ void TPulse::SetupExp(int *buf, int samples, int start, double fact)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp)
+bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, bool force)
 {
     int sum;
     int val;
-    int i;
-    int err;
-    int cerr;
-    int perr;
-    int diff;
+    unsigned int err;
+    unsigned int cerr;
+    unsigned int perr;
     int low, high;
-    double dval;
     int incr = FCalcIncr;
     int *tbuf = FCalcArr;
+    bool changed = true;
+    bool hchg;
+    int i;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1110,64 +1110,75 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp)
 
     val = sum / samples;
 
-    cerr = CalcMse(data, samples, val, phase, incr);
-
-    dval = (double)cerr / (double)samples;
-    dval = sqrt(dval);
-    diff = (int)dval;
-
-    while (diff)
-    {
-        err = CalcMse(data, samples, val - diff, phase, incr);
-        if (err < cerr && val > diff)
-        {
-            val -= diff;
-            cerr = err;
-        }
-        else
-        {
-            err = CalcMse(data, samples, val + diff, phase, incr);
-            if (err < cerr)
-            {
-                val += diff;
-                cerr = err;
-            }
-        }
-        diff = diff * 2 / 3;
-    }
-
     low = val;
     high = val;
 
-    dval = (double)cerr / (double)samples;
-    dval = 2.0 * sqrt(dval);
-    diff = (int)dval;
+    SetupLinear(tbuf, samples, low, high);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
-    while (diff)
+    for (i = 0; i < 10 && changed; i++)
     {
-        SetupLinear(tbuf, samples, low - diff, high + diff);
+        changed = false;
+
+        SetupLinear(tbuf, samples, low - 1, high);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        if (err < cerr && low > diff)
+        while (err < cerr && low)
         {
-            low -= diff;
-            high += diff;
+            low--;
             cerr = err;
-        }
-        else
-        {
-            SetupLinear(tbuf, samples, low + diff, high - diff);
+            changed = true;
+
+            SetupLinear(tbuf, samples, low - 1, high);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr && high > diff)
+        }
+
+        if (!changed)
+        {
+            SetupLinear(tbuf, samples, low + 1, high);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            while (err < cerr)
             {
-                low += diff;
-                high -= diff;
+                low++;
                 cerr = err;
+                changed = true;
+
+                SetupLinear(tbuf, samples, low + 1, high);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
             }
         }
-        diff = diff * 2 / 3;
+
+        hchg = false;
+
+        SetupLinear(tbuf, samples, low, high - 1);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        while (err < cerr && high)
+        {
+            high--;
+            cerr = err;
+            changed = true;
+            hchg = true;
+
+            SetupLinear(tbuf, samples, low, high - 1);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+        }
+
+        if (!hchg)
+        {
+            SetupLinear(tbuf, samples, low, high + 1);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            while (err < cerr)
+            {
+                high++;
+                cerr = err;
+                changed = true;
+
+                SetupLinear(tbuf, samples, low, high + 1);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+            }
+        }
     }
 
-    if (cerr < perr)
+    if (force || cerr < perr)
     {
         SetupLinear(amp, samples, low, high);
         return true;
@@ -1187,51 +1198,62 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::LeftLinearAmp(int *data, int samples, int phase, int *amp)
+bool TPulse::LeftLinearAmp(int *data, int samples, int phase, int *amp, bool force)
 {
-    int err;
-    int cerr;
-    int perr;
-    int diff;
-    int high;
-    double dval;
+    int i;
+    unsigned int err;
+    unsigned int cerr;
+    unsigned int perr;
+    bool changed = true;
     int start = amp[0];
+    int high = amp[samples - 1];
     int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
-    cerr = CalcMse(data, samples, start, phase, incr);
+    SetupLinear(tbuf, samples, start, high);
+    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
-    high = start;
-
-    dval = (double)cerr / (double)samples;
-    dval = 2.0 * sqrt(dval);
-    diff = (int)dval;
-
-    while (diff)
+    for (i = 0; i < 10 && changed; i++)
     {
-        SetupLinear(tbuf, samples, start, high + diff);
+        changed = false;
+
+        SetupLinear(tbuf, samples, start, high - 1);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        if (err < cerr)
+        while (err < cerr && high)
         {
-            high += diff;
+            high--;
             cerr = err;
-        }
-        else
-        {
-            SetupLinear(tbuf, samples, start, high - diff);
+            changed = true;
+
+            SetupLinear(tbuf, samples, start, high - 1);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr && high > diff)
+        }
+
+        if (!changed)
+        {
+            SetupLinear(tbuf, samples, start, high + 1);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            while (err < cerr)
             {
-                high -= diff;
+                high++;
                 cerr = err;
+                changed = true;
+
+                SetupLinear(tbuf, samples, start, high + 1);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
             }
         }
-        diff = diff * 2 / 3;
     }
 
-    SetupLinear(amp, samples, start, high);
+    if (force || cerr < perr)
+    {
+        SetupLinear(amp, samples, start, high);
+        return true;
+    }
+    else
+        return false;
 }
 
 /*##########################################################################
@@ -1250,9 +1272,9 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
     int sum;
     int val;
     int i;
-    int err;
-    int cerr;
-    int perr;
+    unsigned int err;
+    unsigned int cerr;
+    unsigned int perr;
     int diff;
     int low, high, mid;
     int mpos = samples / 2;
@@ -1422,9 +1444,9 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
 ##########################################################################*/
 bool TPulse::UpdateExpAmp(int *amp, int phase, int pos, int size)
 {
-    int err;
-    int cerr;
-    int perr;
+    unsigned int err;
+    unsigned int cerr;
+    unsigned int perr;
     int start;
     int diff;
     double fact;
@@ -1531,9 +1553,9 @@ bool TPulse::UpdateExpAmp(int *amp, int phase, int pos, int size)
 ##########################################################################*/
 bool TPulse::FixedExpAmp(int *amp, int phase, int pos, int size, int start)
 {
-    int err;
-    int cerr;
-    int perr;
+    unsigned int err;
+    unsigned int cerr;
+    unsigned int perr;
     double fact;
     double mult;
     int *data = FCalcData;
@@ -1603,8 +1625,8 @@ bool TPulse::FixedExpAmp(int *amp, int phase, int pos, int size, int start)
 ##########################################################################*/
 int TPulse::UpdatePhase(int *data, int samples, int phase, int *amp)
 {
-    int err;
-    int perr;
+    unsigned int err;
+    unsigned int perr;
     int diff;
     int incr = FCalcIncr;
     bool changed;
@@ -1716,6 +1738,9 @@ void TPulse::CalcLowFreq()
     int pos;
     int i;
     int tries;
+    unsigned int err;
+    double dval;
+    bool changed = true;
 
     if (FUseA)
         data = FChanA + 3000;
@@ -1728,21 +1753,60 @@ void TPulse::CalcLowFreq()
     phase = Setup(data, 301, FLowFreq);
     CalcAmp(FLowFreq, FLowAmpArr);
 
-    for (tries = 0; tries < 20; tries++)
+    pos = 0;
+
+    for (i = 0; i < 30; i++)
     {
+        ph = phase + pos * FCalcIncr;
+        UpdateLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, true);
+        pos += 10;
+    }
+
+    pos = 0;
+
+    for (i = 0; i < 10; i++)
+    {
+        ph = phase + pos * FCalcIncr;
+        LeftLinearAmp(data + pos, 31, ph, FLowAmpArr + pos, false);
+        pos += 30;
+    }
+
+    pos = 10;
+
+    for (i = 0; i < 9; i++)
+    {
+        ph = phase + pos * FCalcIncr;
+        LeftLinearAmp(data + pos, 31, ph, FLowAmpArr + pos, false);
+        pos += 30;
+    }
+
+    pos = 20;
+
+    for (i = 0; i < 9; i++)
+    {
+        ph = phase + pos * FCalcIncr;
+        LeftLinearAmp(data + pos, 31, ph, FLowAmpArr + pos, false);
+        pos += 30;
+    }
+
+    changed = true;
+
+    for (tries = 0; tries < 100 && changed; tries++)
+    {
+        changed = false;
+
         pos = 0;
 
         ph = phase + pos * FCalcIncr;
         ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-        UpdateLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
-
+        changed |= UpdateLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
         pos += 10;
 
         for (i = 0; i < 29; i++)
         {
             ph = phase + pos * FCalcIncr;
             ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
             pos += 10;
         }
 
@@ -1752,7 +1816,7 @@ void TPulse::CalcLowFreq()
         {
             ph = phase + pos * FCalcIncr;
             ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
             pos += 10;
          }
 
@@ -1762,7 +1826,7 @@ void TPulse::CalcLowFreq()
         {
             ph = phase + pos * FCalcIncr;
             ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
             pos += 10;
          }
 
@@ -1772,10 +1836,44 @@ void TPulse::CalcLowFreq()
         {
             ph = phase + pos * FCalcIncr;
             ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
             pos += 10;
          }
+
+        pos = 4;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
+            pos += 10;
+        }
+
+        pos = 9;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
+            pos += 10;
+        }
+
+        pos = 0;
+
+        for (i = 0; i < 30; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            changed |= LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos, false);
+            pos += 10;
+        }
     }
+
+    err = CalcAmMse(data, 301, FLowAmpArr, phase, FCalcIncr);
+    dval = (double)err / 301.0;
+    dval = sqrt(dval);
 
     pos = 0;
 
@@ -1783,7 +1881,11 @@ void TPulse::CalcLowFreq()
     {
         ph = phase + pos * FCalcIncr;
         ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
-        LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+        err = CalcAmMse(data + pos, 11, FLowAmpArr + pos, ph, FCalcIncr);
+
+        dval = (double)err / 11.0;
+        dval = sqrt(dval);
+
         pos += 10;
     }
 

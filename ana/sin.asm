@@ -16652,14 +16652,21 @@ camLoop:
     sub eax,[esi]
     imul eax
     add [esp],eax
+    jnc camOk
 ;
+    pop eax
+    mov eax,-1
+    jmp camDone
+
+camOk:
     add esi,4
     add ebp,4
     add ebx,edi
     loop camLoop
 ;
     pop eax
-;
+
+camDone:
     pop ebp
     pop esi
     pop edx
