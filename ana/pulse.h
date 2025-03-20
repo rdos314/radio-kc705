@@ -111,7 +111,7 @@ protected:
     void SetupExp(int *buf, int sample, int start, double fact);
 
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp);
-    bool LeftLinearAmp(int *amp, int phase, int pos, int size, int left);
+    void LeftLinearAmp(int *data, int samples, int phase, int *amp);
     bool UpdateExpAmp(int *amp, int phase, int pos, int size);
     bool FixedExpAmp(int *amp, int phase, int pos, int size, int start);
     bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);

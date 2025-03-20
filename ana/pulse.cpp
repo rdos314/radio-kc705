@@ -1187,7 +1187,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::LeftLinearAmp(int *amp, int phase, int pos, int size, int left)
+void TPulse::LeftLinearAmp(int *data, int samples, int phase, int *amp)
 {
     int err;
     int cerr;
@@ -1195,18 +1195,9 @@ bool TPulse::LeftLinearAmp(int *amp, int phase, int pos, int size, int left)
     int diff;
     int high;
     double dval;
-    int start = left;
-    int *data = FCalcData;
-    int samples;
+    int start = amp[0];
     int incr = FCalcIncr;
     int *tbuf = FCalcArr;
-
-    if (size < FCalcSize)
-        samples = size;
-    else
-        samples = FCalcSize;
-
-    phase += pos * incr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1231,7 +1222,7 @@ bool TPulse::LeftLinearAmp(int *amp, int phase, int pos, int size, int left)
         {
             SetupLinear(tbuf, samples, start, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr)
+            if (err < cerr && high > diff)
             {
                 high -= diff;
                 cerr = err;
@@ -1240,13 +1231,7 @@ bool TPulse::LeftLinearAmp(int *amp, int phase, int pos, int size, int left)
         diff = diff * 2 / 3;
     }
 
-    if (cerr < perr)
-    {
-        SetupLinear(amp, samples, start, high);
-        return true;
-    }
-    else
-        return false;
+    SetupLinear(amp, samples, start, high);
 }
 
 /*##########################################################################
@@ -1729,6 +1714,8 @@ void TPulse::CalcLowFreq()
     int phase;
     int ph;
     int pos;
+    int i;
+    int tries;
 
     if (FUseA)
         data = FChanA + 3000;
@@ -1741,19 +1728,64 @@ void TPulse::CalcLowFreq()
     phase = Setup(data, 301, FLowFreq);
     CalcAmp(FLowFreq, FLowAmpArr);
 
-    pos = 150 + 10;
-    ph = phase + pos * FCalcIncr;
-    ph = UpdatePhase(data, 21, ph, FLowAmpArr + pos);
-    UpdateLinearAmp(data + pos, 21, ph, FLowAmpArr + pos);
+    for (tries = 0; tries < 20; tries++)
+    {
+        pos = 0;
 
-    pos = 150 - 30;
-    ph = phase + pos * FCalcIncr;
-    ph = UpdatePhase(data, 21, ph, FLowAmpArr + pos);
-    UpdateLinearAmp(data + pos, 21, ph, FLowAmpArr + pos);
+        ph = phase + pos * FCalcIncr;
+        ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+        UpdateLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
 
-    pos = 150 - 10;
-    ph = phase + pos * FCalcIncr;
-    UpdatePeakAmp(data + pos, 21, ph, FLowAmpArr + pos);
+        pos += 10;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            pos += 10;
+        }
+
+        pos = 5;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            pos += 10;
+         }
+
+        pos = 2;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            pos += 10;
+         }
+
+        pos = 7;
+
+        for (i = 0; i < 29; i++)
+        {
+            ph = phase + pos * FCalcIncr;
+            ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+            LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+            pos += 10;
+         }
+    }
+
+    pos = 0;
+
+    for (i = 0; i < 30; i++)
+    {
+        ph = phase + pos * FCalcIncr;
+        ph = UpdatePhase(data, 11, ph, FLowAmpArr + pos);
+        LeftLinearAmp(data + pos, 11, ph, FLowAmpArr + pos);
+        pos += 10;
+    }
 
     FHasLowFreq = true;
 }
