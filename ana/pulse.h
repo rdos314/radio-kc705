@@ -104,13 +104,17 @@ protected:
     int CalcFreq(int *data, int samples, int freq);
     void Setup(int *data, int samples, int freq);
     void CalcAmp(int freq, int *amp);
-    void SetupLinear(int *buf, int low, int high);
-    void SetupExp(int *buf, int start, double fact);
+
+    void SetupLinear(int *buf, int samples, int low, int high);
+    void SetupPeak(int *buf, int samples, int mpos, int low, int mid, int high);
+    void SetupExp(int *buf, int sample, int start, double fact);
+
     bool UpdateLinearAmp(int *amp, int pos, int size);
     bool LeftLinearAmp(int *amp, int pos, int size, int left);
     bool UpdateExpAmp(int *amp, int pos, int size);
     bool FixedExpAmp(int *amp, int pos, int size, int start);
     int *FindPeak(int *data);
+    bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);
 
 /*
     int CalcFreqError(int *data, int samples, int incr);

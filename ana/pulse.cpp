@@ -982,12 +982,11 @@ void TPulse::CalcAmp(int freq, int *amp)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::SetupLinear(int *buf, int low, int high)
+void TPulse::SetupLinear(int *buf, int samples, int low, int high)
 {
     int diff;
     int i;
     int val;
-    int samples = FCalcSize;
 
     diff = high - low;
 
@@ -1003,6 +1002,56 @@ void TPulse::SetupLinear(int *buf, int low, int high)
 
 /*##########################################################################
 #
+#   Name       : TPulse::SetupPeak
+#
+#   Purpose....: Setup peak
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupPeak(int *buf, int samples, int mpos, int low, int mid, int high)
+{
+    int diff;
+    int i;
+    int val;
+
+    if (mpos <= 0)
+        SetupLinear(buf, samples, low, high);
+    else
+    {
+        if (mpos >= samples)
+            SetupLinear(buf, samples, low, high);
+        else
+        { 
+            diff = mid - low;
+                 
+            for (i = 0; i < mpos; i++)
+            {
+                val = low + diff * i / mpos;
+                if (val > 0)
+                    buf[i] = val;
+                else
+                    buf[i] = 0;
+            }
+
+            diff = high - mid;
+                 
+            for (i = mpos; i < samples; i++)
+            {
+                val = mid + diff * (i - mpos) / (samples - mpos);
+                if (val > 0)
+                    buf[i] = val;
+                else
+                    buf[i] = 0;
+            }
+        }
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::SetupExp
 #
 #   Purpose....: Setup exp
@@ -1012,11 +1061,10 @@ void TPulse::SetupLinear(int *buf, int low, int high)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::SetupExp(int *buf, int start, double fact)
+void TPulse::SetupExp(int *buf, int samples, int start, double fact)
 {
     int i;
     double val = (double)start;
-    int samples = FCalcSize;
 
     for (i = 0; i < samples; i++)
     {
@@ -1108,7 +1156,7 @@ bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
 
     while (diff)
     {
-        SetupLinear(tbuf, low - diff, high + diff);
+        SetupLinear(tbuf, samples, low - diff, high + diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
         if (err < cerr)
         {
@@ -1118,7 +1166,7 @@ bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
         }
         else
         {
-            SetupLinear(tbuf, low + diff, high - diff);
+            SetupLinear(tbuf, samples, low + diff, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
             if (err < cerr)
             {
@@ -1132,7 +1180,7 @@ bool TPulse::UpdateLinearAmp(int *amp, int pos, int size)
 
     if (cerr < perr)
     {
-        SetupLinear(amp, low, high);
+        SetupLinear(amp, samples, low, high);
         return true;
     }
     else
@@ -1184,7 +1232,7 @@ bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
 
     while (diff)
     {
-        SetupLinear(tbuf, start, high + diff);
+        SetupLinear(tbuf, samples, start, high + diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
         if (err < cerr)
         {
@@ -1193,7 +1241,7 @@ bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
         }
         else
         {
-            SetupLinear(tbuf, start, high - diff);
+            SetupLinear(tbuf, samples, start, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
             if (err < cerr)
             {
@@ -1206,7 +1254,182 @@ bool TPulse::LeftLinearAmp(int *amp, int pos, int size, int left)
 
     if (cerr < perr)
     {
-        SetupLinear(amp, start, high);
+        SetupLinear(amp, samples, start, high);
+        return true;
+    }
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::UpdatePeakAmp
+#
+#   Purpose....: Update peak amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
+{
+    int sum;
+    int val;
+    int i;
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int low, high, mid;
+    int mpos = samples / 2;
+    double dval;
+    bool changed;
+    int incr = FCalcIncr;
+    int *tbuf = FCalcArr;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    sum = 0;
+
+    for (i = 0; i < samples; i++)
+        sum += amp[i];
+
+    val = sum / samples;
+
+    cerr = CalcMse(data, samples, val, phase, incr);
+
+    dval = (double)cerr / (double)samples;
+    dval = sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        err = CalcMse(data, samples, val - diff, phase, incr);
+        if (err < cerr)
+        {
+            val -= diff;
+            cerr = err;
+        }
+        else
+        {
+            err = CalcMse(data, samples, val + diff, phase, incr);
+            if (err < cerr)
+            {
+                val += diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    low = val;
+    mid = val;
+    high = val;
+
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        changed = true;
+
+        while (changed)
+        {
+            changed = false;
+
+            if (mpos)
+            {
+                SetupPeak(tbuf, samples, mpos - 1, low, mid, high);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    mpos--;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+
+            if (mpos + 1 < samples)
+            {
+                SetupPeak(tbuf, samples, mpos + 1, low, mid, high);
+                err = CalcAmMse(data, samples, tbuf, phase, incr);
+                if (err < cerr)
+                {
+                    mpos++;
+                    cerr = err;
+                    changed = true;
+                }
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low - diff, mid + diff, high);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            mid += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low + diff, mid - diff, high);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                mid -= diff;
+                cerr = err;
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low - diff, mid, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            low -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low + diff, mid, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                low += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+
+        SetupPeak(tbuf, samples, mpos, low, mid - diff, high + diff);
+        err = CalcAmMse(data, samples, tbuf, phase, incr);
+        if (err < cerr)
+        {
+            mid -= diff;
+            high += diff;
+            cerr = err;
+        }
+        else
+        {
+            SetupPeak(tbuf, samples, mpos, low, mid + diff, high - diff);
+            err = CalcAmMse(data, samples, tbuf, phase, incr);
+            if (err < cerr)
+            {
+                mid += diff;
+                high -= diff;
+                cerr = err;
+            }
+        }
+
+        diff = diff * 2 / 3;
+    }
+
+    if (cerr < perr)
+    {
+        SetupPeak(tbuf, samples, mpos, low, mid, high);
         return true;
     }
     else
@@ -1253,7 +1476,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
     start = amp[0];
     fact = 1.0;
 
-    SetupExp(tbuf, start, fact);
+    SetupExp(tbuf, samples, start, fact);
     cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
     while (changed)
@@ -1267,7 +1490,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
 
         while (diff)
         {
-            SetupExp(tbuf, start + diff, fact);
+            SetupExp(tbuf, samples, start + diff, fact);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
             if (err < cerr)
             {
@@ -1277,7 +1500,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
             }
             else
             {
-                SetupExp(tbuf, start - diff, fact);
+                SetupExp(tbuf, samples, start - diff, fact);
                 err = CalcAmMse(data, samples, tbuf, phase, incr);
                 if (err < cerr)
                 {
@@ -1288,7 +1511,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
             }
             diff = diff * 2 / 3;
 
-            SetupExp(tbuf, start, fact * mult);
+            SetupExp(tbuf, samples, start, fact * mult);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
             if (err < cerr)
             {
@@ -1300,7 +1523,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
             {
                 if (fact <= mult)
                 {
-                    SetupExp(tbuf, start, fact / mult);
+                    SetupExp(tbuf, samples, start, fact / mult);
                     err = CalcAmMse(data, samples, tbuf, phase, incr);
                     if (err < cerr)
                     {
@@ -1316,7 +1539,7 @@ bool TPulse::UpdateExpAmp(int *amp, int pos, int size)
 
     if (cerr < perr)
     {
-        SetupExp(amp, start, fact);
+        SetupExp(amp, samples, start, fact);
         return true;
     }
     else
@@ -1359,12 +1582,12 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
     fact = 1.0;
     mult = 0.5;
 
-    SetupExp(tbuf, start, fact);
+    SetupExp(tbuf, samples, start, fact);
     cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
     while (mult < 0.99999)
     {
-        SetupExp(tbuf, start, fact * mult);
+        SetupExp(tbuf, samples, start, fact * mult);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
         if (err < cerr)
         {
@@ -1375,7 +1598,7 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
         {
             if (fact <= mult)
             {
-                SetupExp(tbuf, start, fact / mult);
+                SetupExp(tbuf, samples, start, fact / mult);
                 err = CalcAmMse(data, samples, tbuf, phase, incr);
                 if (err < cerr)
                 {
@@ -1389,7 +1612,7 @@ bool TPulse::FixedExpAmp(int *amp, int pos, int size, int start)
 
     if (cerr < perr)
     {
-        SetupExp(amp, start, fact);
+        SetupExp(amp, samples, start, fact);
         return true;
     }
     else
