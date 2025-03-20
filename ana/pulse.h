@@ -102,18 +102,18 @@ protected:
     int CalckHzAmp2(int *data, int samples, int f);
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
-    void Setup(int *data, int samples, int freq);
+    int Setup(int *data, int samples, int freq);
     void CalcAmp(int freq, int *amp);
+    int *FindPeak(int *data);
 
     void SetupLinear(int *buf, int samples, int low, int high);
     void SetupPeak(int *buf, int samples, int mpos, int low, int mid, int high);
     void SetupExp(int *buf, int sample, int start, double fact);
 
-    bool UpdateLinearAmp(int *amp, int pos, int size);
-    bool LeftLinearAmp(int *amp, int pos, int size, int left);
-    bool UpdateExpAmp(int *amp, int pos, int size);
-    bool FixedExpAmp(int *amp, int pos, int size, int start);
-    int *FindPeak(int *data);
+    bool UpdateLinearAmp(int *amp, int phase, int pos, int size);
+    bool LeftLinearAmp(int *amp, int phase, int pos, int size, int left);
+    bool UpdateExpAmp(int *amp, int phase, int pos, int size);
+    bool FixedExpAmp(int *amp, int phase, int pos, int size, int start);
     bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);
 
 /*
@@ -159,7 +159,6 @@ protected:
     int FCalcArr[2048];
     int *FCalcData;
     int FCalcSize;
-    int FCalcPhase;
     int FCalcIncr;
 
     int FLowFreq;
