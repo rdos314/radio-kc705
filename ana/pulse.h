@@ -116,6 +116,8 @@ protected:
     bool FixedExpAmp(int *amp, int phase, int pos, int size, int start);
     bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);
 
+    int UpdatePhase(int *data, int samples, int phase, int *amp);
+
 /*
     int CalcFreqError(int *data, int samples, int incr);
     int CalcFreq(int *data, int samples, int base, int count);

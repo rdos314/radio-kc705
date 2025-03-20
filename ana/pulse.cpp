@@ -1023,9 +1023,9 @@ void TPulse::SetupPeak(int *buf, int samples, int mpos, int low, int mid, int hi
         if (mpos >= samples)
             SetupLinear(buf, samples, low, high);
         else
-        { 
+        {
             diff = mid - low;
-                 
+
             for (i = 0; i < mpos; i++)
             {
                 val = low + diff * i / mpos;
@@ -1036,7 +1036,7 @@ void TPulse::SetupPeak(int *buf, int samples, int mpos, int low, int mid, int hi
             }
 
             diff = high - mid;
-                 
+
             for (i = mpos; i < samples; i++)
             {
                 val = mid + diff * (i - mpos) / (samples - mpos);
@@ -1303,7 +1303,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
     while (diff)
     {
         err = CalcMse(data, samples, val - diff, phase, incr);
-        if (err < cerr)
+        if (err < cerr && val > diff)
         {
             val -= diff;
             cerr = err;
@@ -1363,7 +1363,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
 
         SetupPeak(tbuf, samples, mpos, low - diff, mid + diff, high);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        if (err < cerr)
+        if (err < cerr && low > diff)
         {
             low -= diff;
             mid += diff;
@@ -1373,7 +1373,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
         {
             SetupPeak(tbuf, samples, mpos, low + diff, mid - diff, high);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr)
+            if (err < cerr && mid > diff)
             {
                 low += diff;
                 mid -= diff;
@@ -1383,7 +1383,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
 
         SetupPeak(tbuf, samples, mpos, low - diff, mid, high + diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        if (err < cerr)
+        if (err < cerr && low > diff)
         {
             low -= diff;
             high += diff;
@@ -1393,7 +1393,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
         {
             SetupPeak(tbuf, samples, mpos, low + diff, mid, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr)
+            if (err < cerr && high > diff)
             {
                 low += diff;
                 high -= diff;
@@ -1403,7 +1403,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
 
         SetupPeak(tbuf, samples, mpos, low, mid - diff, high + diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        if (err < cerr)
+        if (err < cerr && mid > diff)
         {
             mid -= diff;
             high += diff;
@@ -1413,7 +1413,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
         {
             SetupPeak(tbuf, samples, mpos, low, mid + diff, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            if (err < cerr)
+            if (err < cerr && high > diff)
             {
                 mid += diff;
                 high -= diff;
@@ -1426,7 +1426,7 @@ bool TPulse::UpdatePeakAmp(int *data, int samples, int phase, int *amp)
 
     if (cerr < perr)
     {
-        SetupPeak(tbuf, samples, mpos, low, mid, high);
+        SetupPeak(amp, samples, mpos, low, mid, high);
         return true;
     }
     else
@@ -1616,6 +1616,56 @@ bool TPulse::FixedExpAmp(int *amp, int phase, int pos, int size, int start)
 
 /*##########################################################################
 #
+#   Name       : TPulse::UpdatePhase
+#
+#   Purpose....: Update phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::UpdatePhase(int *data, int samples, int phase, int *amp)
+{
+    int err;
+    int perr;
+    int diff;
+    int incr = FCalcIncr;
+    bool changed;
+
+    perr = CalcAmMse(data, samples, amp, phase, incr);
+
+    diff = 0x200000;
+
+    while (diff > 0x4000)
+    {
+        changed = false;
+        err = CalcAmMse(data, samples, amp, phase + diff, incr);
+        if (err < perr)
+        {
+            phase -= diff;
+            perr = err;
+            changed = true;
+        }
+        else
+        {
+            err = CalcAmMse(data, samples, amp, phase - diff, incr);
+            if (err < perr)
+            {
+                phase += diff;
+                perr = err;
+                changed = true;
+            }
+        }
+        if (!changed)
+            diff = diff >> 1;
+    }
+
+    return phase;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::FindPeak
 #
 #   Purpose....: Find peek position
@@ -1686,6 +1736,8 @@ void TPulse::CalcLowFreq()
 {
     int *data;
     int phase;
+    int ph;
+    int pos;
 
     if (FUseA)
         data = FChanA + 3000;
@@ -1698,10 +1750,11 @@ void TPulse::CalcLowFreq()
     phase = Setup(data, 301, FLowFreq);
     CalcAmp(FLowFreq, FLowAmpArr);
 
-//        diff = dptr - data;
-//        ph += diff * finc;
-//        UpdatePeakAmp(dptr, 20, ph, finc, amp, tbuf);
-    
+    pos = 150 - 10;
+    phase += pos * FCalcIncr;
+    UpdatePeakAmp(data + pos, 21, phase, FLowAmpArr + pos);
+    phase = UpdatePhase(data + pos, 21, phase, FLowAmpArr + pos);
+    UpdatePeakAmp(data + pos, 21, phase, FLowAmpArr + pos);
 
     FHasLowFreq = true;
 }
