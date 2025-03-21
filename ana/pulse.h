@@ -100,6 +100,7 @@ protected:
     int CalcAmp2(int *data, int samples, int incr);
     int CalcAmp(int *data, int samples, int incr);
     int CalckHzAmp2(int *data, int samples, int f);
+    int SelectLowFreq(int *data, int samples);
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
     int Setup(int *data, int samples, int freq);
