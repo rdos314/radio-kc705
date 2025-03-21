@@ -16597,13 +16597,20 @@ cmLoop:
     sub eax,[esi]
     imul eax
     add [esp],eax
+    jc cmOv
 ;
     add esi,4
     add ebx,edi
     loop cmLoop
 ;
     pop eax
-;
+    jmp cmDone
+
+cmOv:
+    pop eax
+    mov eax,-1
+
+cmDone:
     pop ebp
     pop esi
     pop edx
@@ -16652,19 +16659,19 @@ camLoop:
     sub eax,[esi]
     imul eax
     add [esp],eax
-    jnc camOk
+    jc camOv
 ;
-    pop eax
-    mov eax,-1
-    jmp camDone
-
-camOk:
     add esi,4
     add ebp,4
     add ebx,edi
     loop camLoop
 ;
     pop eax
+    jmp camDone
+
+camOv:
+    pop eax
+    mov eax,-1
 
 camDone:
     pop ebp
@@ -16674,5 +16681,57 @@ camDone:
     pop ebx
     ret
 CalcAmMse_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
+;       NAME:           CalcSignalMse
+;
+;       DESCRIPTION:    Calc MSE between two signals
+;
+;       PARAMETERS:     ESI                 Signal 1 (dwords)
+;                       EDI                 Signal 2 (dwords)
+;                       ECX                 Sample count
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcSignalMse_
+
+CalcSignalMse_  Proc near
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+;
+    xor ebx,ebx
+
+csmLoop:
+    mov eax,[esi]
+    sub eax,[edi]
+    imul eax
+    add ebx,eax
+    jc csmOv
+;
+    add esi,4
+    add edi,4
+    loop csmLoop
+;
+    mov eax,ebx
+    jmp csmDone
+
+csmOv:
+    mov eax,-1
+
+csmDone:
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+CalcSignalMse_    Endp
 
   END
