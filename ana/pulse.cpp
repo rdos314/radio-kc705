@@ -1091,15 +1091,15 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, bool f
 {
     int sum;
     int val;
+    int i;
+    int diff;
     unsigned int err;
     unsigned int cerr;
     unsigned int perr;
     int low, high;
+    double dval;
     int incr = FCalcIncr;
     int *tbuf = FCalcArr;
-    bool changed = true;
-    bool hchg;
-    int i;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
@@ -1110,74 +1110,78 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, bool f
 
     val = sum / samples;
 
+    cerr = CalcMse(data, samples, val, phase, incr);
+
+    dval = (double)cerr / (double)samples;
+    dval = sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
+    {
+        err = CalcMse(data, samples, val - diff, phase, incr);
+        if (err < cerr)
+        {
+            val -= diff;
+            cerr = err;
+        }
+        else
+        {
+            err = CalcMse(data, samples, val + diff, phase, incr);
+            if (err < cerr)
+            {
+                val += diff;
+                cerr = err;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
     low = val;
     high = val;
 
-    SetupLinear(tbuf, samples, low, high);
-    cerr = CalcAmMse(data, samples, tbuf, phase, incr);
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
 
-    for (i = 0; i < 10 && changed; i++)
+    while (diff)
     {
-        changed = false;
-
-        SetupLinear(tbuf, samples, low - 1, high);
+        SetupLinear(tbuf, samples, low - diff, high);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        while (err < cerr && low)
+        if (err < cerr && low > diff)
         {
-            low--;
+            low -= diff;
             cerr = err;
-            changed = true;
-
-            SetupLinear(tbuf, samples, low - 1, high);
-            err = CalcAmMse(data, samples, tbuf, phase, incr);
         }
-
-        if (!changed)
+        else
         {
-            SetupLinear(tbuf, samples, low + 1, high);
+            SetupLinear(tbuf, samples, low + diff, high);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            while (err < cerr)
+            if (err < cerr)
             {
-                low++;
+                low += diff;
                 cerr = err;
-                changed = true;
-
-                SetupLinear(tbuf, samples, low + 1, high);
-                err = CalcAmMse(data, samples, tbuf, phase, incr);
             }
         }
 
-        hchg = false;
-
-        SetupLinear(tbuf, samples, low, high - 1);
+        SetupLinear(tbuf, samples, low, high - diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        while (err < cerr && high)
+        if (err < cerr && high > diff)
         {
-            high--;
+            high -= diff;
             cerr = err;
-            changed = true;
-            hchg = true;
-
-            SetupLinear(tbuf, samples, low, high - 1);
-            err = CalcAmMse(data, samples, tbuf, phase, incr);
         }
-
-        if (!hchg)
+        else
         {
-            SetupLinear(tbuf, samples, low, high + 1);
+            SetupLinear(tbuf, samples, low, high + diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            while (err < cerr)
+            if (err < cerr)
             {
-                high++;
+                high += diff;
                 cerr = err;
-                changed = true;
-
-                SetupLinear(tbuf, samples, low, high + 1);
-                err = CalcAmMse(data, samples, tbuf, phase, incr);
             }
         }
+        diff = diff * 2 / 3;
     }
-
     if (force || cerr < perr)
     {
         SetupLinear(amp, samples, low, high);
