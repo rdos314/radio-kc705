@@ -1204,56 +1204,50 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, bool f
 ##########################################################################*/
 bool TPulse::LeftLinearAmp(int *data, int samples, int phase, int *amp, bool force)
 {
-    int i;
-    unsigned int err;
-    unsigned int cerr;
-    unsigned int perr;
-    bool changed = true;
-    int start = amp[0];
+    int err;
+    int cerr;
+    int perr;
+    int diff;
+    int low = amp[0];
     int high = amp[samples - 1];
+    double dval;
     int incr = FCalcIncr;
     int *tbuf = FCalcArr;
 
     perr = CalcAmMse(data, samples, amp, phase, incr);
 
-    SetupLinear(tbuf, samples, start, high);
+    SetupLinear(tbuf, samples, low, high);
     cerr = CalcAmMse(data, samples, tbuf, phase, incr);
 
-    for (i = 0; i < 10 && changed; i++)
+    dval = (double)cerr / (double)samples;
+    dval = 2.0 * sqrt(dval);
+    diff = (int)dval;
+
+    while (diff)
     {
-        changed = false;
-
-        SetupLinear(tbuf, samples, start, high - 1);
+        SetupLinear(tbuf, samples, low, high + diff);
         err = CalcAmMse(data, samples, tbuf, phase, incr);
-        while (err < cerr && high)
+        if (err < cerr)
         {
-            high--;
+            high += diff;
             cerr = err;
-            changed = true;
-
-            SetupLinear(tbuf, samples, start, high - 1);
-            err = CalcAmMse(data, samples, tbuf, phase, incr);
         }
-
-        if (!changed)
+        else
         {
-            SetupLinear(tbuf, samples, start, high + 1);
+            SetupLinear(tbuf, samples, low, high - diff);
             err = CalcAmMse(data, samples, tbuf, phase, incr);
-            while (err < cerr)
+            if (err < cerr)
             {
-                high++;
+                high -= diff;
                 cerr = err;
-                changed = true;
-
-                SetupLinear(tbuf, samples, start, high + 1);
-                err = CalcAmMse(data, samples, tbuf, phase, incr);
             }
         }
+        diff = diff * 2 / 3;
     }
 
     if (force || cerr < perr)
     {
-        SetupLinear(amp, samples, start, high);
+        SetupLinear(amp, samples, low, high);
         return true;
     }
     else
