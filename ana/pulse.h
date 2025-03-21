@@ -104,7 +104,7 @@ protected:
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
     int Setup(int *data, int samples, int freq);
-    void CalcAmp(int freq, int *amp);
+    void CalcAmp(int *data, int samples, int size, int intervals, int *amp);
     int *FindPeak(int *data);
 
     void SetupLinear(int *buf, int samples, int low, int high);
@@ -113,8 +113,8 @@ protected:
 
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp, bool force);
     bool LeftLinearAmp(int *data, int samples, int phase, int *amp, bool force);
-    bool UpdateExpAmp(int *amp, int phase, int pos, int size);
-    bool FixedExpAmp(int *amp, int phase, int pos, int size, int start);
+    bool UpdateExpAmp(int *data, int samples, int phase, int *amp);
+    bool FixedExpAmp(int *data, int samples, int phase, int start, int *amp);
     bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);
 
     int UpdatePhase(int *data, int samples, int phase, int *amp);
@@ -160,7 +160,6 @@ protected:
     int FError;
 
     int FCalcArr[2048];
-    int *FCalcData;
     int FCalcSize;
     int FCalcIncr;
 
@@ -170,8 +169,8 @@ protected:
     bool FHasLowFreq;
     bool FHasHighFreq;
 
-    int FLowAmpArr[301];
-    int FHighAmpArr[301];
+    int FLowAmpArr[400];
+    int FHighAmpArr[400];
 
     TIir lst1a;
     TIir lst2a;
