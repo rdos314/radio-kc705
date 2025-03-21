@@ -1779,10 +1779,12 @@ void TPulse::CalcLowFreq()
     int phase;
     int ph;
     int pos;
+    int posA, posB;
     int i;
     int rel;
     int tries;
     unsigned int err;
+    unsigned int cerr;
     double dval;
     bool changed = true;
 
@@ -1915,6 +1917,29 @@ void TPulse::CalcLowFreq()
  
             pos += 10;
         }
+
+        posA = rel - 150;
+        cerr = CalcSignalMse(data, FChanA + posA, 301);
+
+        err = CalcSignalMse(data, FChanA + posA - 1, 301);
+        while (err < cerr)
+        {
+            posA--;
+            cerr = err;
+            err = CalcSignalMse(data, FChanA + posA - 1, 301);
+        }
+
+        posB = rel - 150;
+        cerr = CalcSignalMse(data, FChanB + posB, 301);
+
+        err = CalcSignalMse(data, FChanB + posB - 1, 301);
+        while (err < cerr)
+        {
+            posB--;
+            cerr = err;
+            err = CalcSignalMse(data, FChanB + posB - 1, 301);
+        }
+
     }
 }
 
