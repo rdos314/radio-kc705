@@ -104,7 +104,7 @@ protected:
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
     int Setup(int *data, int samples, int freq);
-    void CalcAmp(int *data, int samples, int size, int intervals, int *amp);
+    void CalcAmp(int *data, int samples, int size, int intervals, int *amp, int *pharr);
     int *FindPeak(int *data);
 
     void SetupLinear(int *buf, int samples, int low, int high);
@@ -170,6 +170,8 @@ protected:
 
     int FLowAmpArr[400];
     int FHighAmpArr[400];
+    int FLowPhaseArr[400];
+    int FHighPhaseArr[400];
 
     TIir lst1a;
     TIir lst2a;

@@ -919,22 +919,28 @@ int TPulse::Setup(int *data, int samples, int freq)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcAmp(int *data, int samples, int size, int intervals, int *amp)
+void TPulse::CalcAmp(int *indata, int samples, int size, int intervals, int *amp, int *phase)
 {
+    int *data;
     int pos;
     int val;
     int diff;
     int base;
+    int ph;
+    double dval;
+    int ref_phase;
     int i;
     int j;
     int incr = FIncr;
+
+    data = indata;
 
     pos = size / 2;
     val = CalcAmp(data, pos, incr);
     for (i = 0; i < pos; i++)
         amp[i] = val;
 
-    data += samples;
+    data += size;
     base = val;
 
     for (i = 0; i < intervals - 1; i++)
@@ -953,6 +959,42 @@ void TPulse::CalcAmp(int *data, int samples, int size, int intervals, int *amp)
     for (i = pos; i < samples; i++)
         amp[i] = base;
 
+    pos = 0;
+    data = indata;
+
+    dval = CalcPhase(data, samples, 0, incr);
+    dval = dval * (double)0x7FFFFFFF;
+    ref_phase = (int)dval;
+;
+    dval = CalcPhase(data, size, 0, incr);
+    dval = dval * (double)0x7FFFFFFF;
+    base = (int)dval;
+    base -= ref_phase;
+
+    for (i = 0; i < intervals; i++)
+    {
+        data += size;
+        for (j = 0; j < size; j++)
+            ref_phase += incr;
+
+        dval = CalcPhase(data, size, 0, incr);
+        dval = dval * (double)0x7FFFFFFF;
+        val = (int)dval;
+        val -= ref_phase;
+
+        diff = val - base;
+        diff = diff / size;
+        ph = base;
+
+        for (j = 0; j < size; j++)
+        {
+            phase[pos+j] = ph;
+            ph += diff;
+        }
+
+        base = val;
+        pos += size;
+    }
 }
 
 /*##########################################################################
@@ -1651,7 +1693,7 @@ int *TPulse::FindPeak(int *data)
 
     FLowFreq = CalcFreq(data, 2000, FLowFreq);
     Setup(data, 2000, FLowFreq);
-    CalcAmp(data, 2000, 10, FLowFreq, FTempArr);
+    CalcAmp(data, 2000, 10, FLowFreq, FTempArr, FTempArr);
 
     for (i = 0; i < 2000; i++)
     {
@@ -1787,7 +1829,7 @@ void TPulse::CalcLowFreq()
             data = FLowB + rel - samples / 2;
 
         phase = Setup(data, samples, FLowFreq);
-        CalcAmp(data, samples + 1, size, intervals, FLowAmpArr);
+        CalcAmp(data, samples + 1, size, intervals, FLowAmpArr, FLowPhaseArr);
 
         for (tries = 0; tries < 100 && changed; tries++)
         {
