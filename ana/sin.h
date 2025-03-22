@@ -47,6 +47,9 @@ unsigned int CalcMse(int *data, int size, int amp, int phase, int incr);
 unsigned int CalcAmMse(int *data, int size, int *amp, int phase, int incr);
 #pragma aux CalcAmMse parm routine [esi] [ecx] [eax] [ebx] [edi] value [eax]
 
+unsigned int CalcFmMse(int *data, int size, int *amp, int *perr, int iphase, int incr);
+#pragma aux CalcFmMse parm routine [esi] [ecx] [eax] [edi] [ebx] [edx] value [eax]
+
 unsigned int CalcSignalMse(int *data1, int *data2, int size);
 #pragma aux CalcSignalMse parm routine [esi] [edi] [ecx] value [eax]
 

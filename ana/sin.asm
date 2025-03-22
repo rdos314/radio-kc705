@@ -16685,6 +16685,83 @@ CalcAmMse_    Endp
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;
 ;
+;       NAME:           CalcFmMse
+;
+;       DESCRIPTION:    Calc MSE with AM & FM modulation
+;
+;       PARAMETERS:     ESI                 Data (dwords)
+;                       ECX                 Sample count
+;                       EAX                 Amp array
+;                       EDI                 Phase difference array
+;                       EBX                 Phase initial
+;                       EDX                 Phase increment
+;
+;       RETURNS:        EAX                 Result
+;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    public CalcFmMse_
+
+CalcFmMse_  Proc near
+    push ebx
+    push ecx
+    push esi
+    push edi
+    push ebp
+;
+    mov ebp,eax
+    push edx
+;
+    xor eax,eax
+    push eax
+
+; ecx count
+; ebx curr phase
+; esi data arr
+; ebp amp arr
+; edi phase arr    
+; esp result
+; esp+4 phase incr
+
+cfmLoop:
+    mov eax,ebx
+    add eax,[edi]
+    shr eax,14
+    movsx eax,word ptr [2*eax].sin_tab
+    imul dword ptr [ebp]
+    sar eax,15
+    sub eax,[esi]
+    imul eax
+    add [esp],eax
+    jc cfmOv
+;
+    add esi,4
+    add edi,4
+    add ebp,4
+    add ebx,[esp+4]
+    loop cfmLoop
+;
+    pop eax
+    jmp cfmDone
+
+cfmOv:
+    pop eax
+    mov eax,-1
+
+cfmDone:
+    pop edx
+;
+    pop ebp
+    pop edi
+    pop esi
+    pop ecx
+    pop ebx
+    ret
+CalcFmMse_    Endp
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;
+;
 ;       NAME:           CalcSignalMse
 ;
 ;       DESCRIPTION:    Calc MSE between two signals

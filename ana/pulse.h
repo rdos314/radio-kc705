@@ -159,9 +159,8 @@ protected:
     int FPhase;
     int FError;
 
-    int FCalcArr[2048];
-    int FCalcSize;
-    int FCalcIncr;
+    int FTempArr[2048];
+    int FIncr;
 
     int FLowFreq;
     int FHighFreq;
