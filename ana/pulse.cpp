@@ -264,12 +264,14 @@ void TPulse::Filter()
     {
         rval = FChanA[i];
 
-        if (rval < 0)
-            rval = -rval;
+        val = rval;
 
-        if (rval > FMaxRawAVal)
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxRawAVal)
         {
-            FMaxRawAVal = rval;
+            FMaxRawAVal = val;
             FMaxRawAInd = i;
         }
 
@@ -290,12 +292,14 @@ void TPulse::Filter()
 
         rval = FChanB[i];
 
-        if (rval < 0)
-            rval = -rval;
+        val = rval;
 
-        if (rval > FMaxRawBVal)
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxRawBVal)
         {
-            FMaxRawBVal = rval;
+            FMaxRawBVal = val;
             FMaxRawBInd = i;
         }
 
@@ -995,6 +999,9 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int intervals, int *amp
         base = val;
         pos += size;
     }
+
+     for (i = pos; i < samples; i++)
+        phase[i] = base;
 }
 
 /*##########################################################################
@@ -1013,16 +1020,20 @@ void TPulse::SetupLinear(int *buf, int samples, int low, int high)
     int diff;
     int i;
     int val;
+    int size = samples - 1;
 
-    diff = high - low;
-
-    for (i = 0; i < samples; i++)
+    if (size > 0)
     {
-        val = low + diff * i / samples;
-        if (val > 0)
-            buf[i] = val;
-        else
-            buf[i] = 0;
+        diff = high - low;
+
+        for (i = 0; i < samples; i++)
+        {
+            val = low + diff * i / size;
+            if (val > 0)
+               buf[i] = val;
+            else
+                buf[i] = 0;
+        }
     }
 }
 

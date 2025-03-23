@@ -626,12 +626,12 @@ void TAdcAna::Execute()
 
     TVideoGraphicDevice vbe(32, 1920, 1080);
 
-//    TAnaChart *chart = new TAnaChart(&vbe);
+    TAnaChart *chart = new TAnaChart(&vbe);
 
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-    TAnaFreq *freq = new TAnaFreq("freq.csv");
+//    TAnaFreq *freq = new TAnaFreq("freq.csv");
 
     RdosMoveToNewCore();
 
@@ -644,12 +644,12 @@ void TAdcAna::Execute()
         pulse = new TPulse(data, FStartFreq, FIncrFreq);
         pulse->Filter();
 
-//        chart->Add(pulse);
-//        RdosWaitMilli(4500);
+        chart->Add(pulse);
+        RdosWaitMilli(4500);
 
 //        power->Add(pulse);
 //       relpower->Add(pulse);
-        freq->Add(pulse);
+//        freq->Add(pulse);
 //        sectpower->Add(pulse);
 
         delete pulse;
@@ -659,10 +659,10 @@ void TAdcAna::Execute()
             printf("%d\r\n", count);
     }
 
-//    delete chart;
+    delete chart;
 //    delete power;
 //    delete relpower;
-    delete freq;
+//    delete freq;
 //    delete sectpower;
 
 }
