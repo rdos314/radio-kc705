@@ -165,13 +165,12 @@ protected:
     int FLowFreq;
     int FHighFreq;
 
+    int FLowAmpArr[17];
+    int FLowPhaseArr[17];
+    int FLowErrorArr[17];
+
     bool FHasLowFreq;
     bool FHasHighFreq;
-
-    int FLowAmpArr[400];
-    int FHighAmpArr[400];
-    int FLowPhaseArr[400];
-    int FHighPhaseArr[400];
 
     TIir lst1a;
     TIir lst2a;
