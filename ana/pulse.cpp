@@ -1798,18 +1798,18 @@ void TPulse::CalcLowFreq()
     int *pp;
 
     if (FUseA)
-        rel = FMaxLowAInd;
+        rel = FMaxRawAInd;
     else
-        rel = FMaxLowBInd;
+        rel = FMaxRawBInd;
 
     if (rel > 150 && rel < 7800)
     {
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FLowA + rel - 150;
+            data = FChanA + rel - 150;
         else
-            data = FLowB + rel - 150;
+            data = FChanB + rel - 150;
 
         FLowFreq = SelectLowFreq(data, 301);
         FLowFreq = CalcFreq(data, 301, FLowFreq);
@@ -1820,9 +1820,9 @@ void TPulse::CalcLowFreq()
         samples = size * intervals;
 
         if (FUseA)
-            data = FLowA + rel - samples / 2;
+            data = FChanA + rel - samples / 2;
         else
-            data = FLowB + rel - samples / 2;
+            data = FChanB + rel - samples / 2;
 
         amp_arr = new int[samples+1];
         phase_arr = new int[samples+1];
