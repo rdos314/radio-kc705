@@ -423,9 +423,6 @@ void TAnaSectPower::Add(TPulse *pulse)
             val = pulse->GetHigh(ind);
             hsum += val * val;
 
-            val = pulse->GetControl(ind);
-            csum += val * val;
-
             count++;
         }
 

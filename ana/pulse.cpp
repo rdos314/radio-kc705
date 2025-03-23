@@ -373,6 +373,7 @@ void TPulse::Filter()
         FUseA = false;
 
     CalcLowFreq();
+    CalcRawLowFreq();
     CalcHighFreq();
 }
 
@@ -507,28 +508,6 @@ int TPulse::GetHigh(int index)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetControl
-#
-#   Purpose....: Get control frequency value
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetControl(int index)
-{
-    int val;
-
-    if (FUseA)
-        val = FControlA[index];
-    else
-        val = FControlB[index];
-
-    return val;
-}
-/*##########################################################################
-#
 #   Name       : TPulse::GetRelLow
 #
 #   Purpose....: Get relative low frequency value
@@ -601,40 +580,6 @@ int TPulse::GetRelHigh(int index)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetRelControl
-#
-#   Purpose....: Get relative control frequency value
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetRelControl(int index)
-{
-    int rel;
-    int val;
-
-    if (FUseA)
-        rel = index + FMaxLowAInd;
-    else
-        rel = index + FMaxLowBInd;
-
-    if (rel >= 128 && rel < 8128)
-    {
-        if (FUseA)
-            val = FControlA[rel];
-        else
-            val = FControlB[rel];
-    }
-    else
-        val = 0;
-
-    return val;
-}
-
-/*##########################################################################
-#
 #   Name       : TPulse::GetLowFreq
 #
 #   Purpose....: Get low freq
@@ -654,6 +599,25 @@ int TPulse::GetLowFreq()
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetRawLowFreq
+#
+#   Purpose....: Get low freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawLowFreq()
+{
+    if (FHasRawLowFreq)
+        return FRawLowFreq;
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetLowAmp
 #
 #   Purpose....: Get low amplitude
@@ -665,9 +629,112 @@ int TPulse::GetLowFreq()
 ##########################################################################*/
 int TPulse::GetLowAmp(int index)
 {
-//    if (FHasLowFreq && index >= -150 && index <= 150)
-//        return FLowAmpArr[150 + index];
-//    else
+    if (FHasLowFreq && index >= -8 && index <= 8)
+        return FLowAmpArr[8 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowPhase
+#
+#   Purpose....: Get low phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetLowPhase(int index)
+{
+    int val = 0;
+    double dval;
+
+    if (FHasLowFreq && index >= -8 && index <= 8)
+        val = FLowPhaseArr[8 + index];
+
+    dval = (double)val / (double)0x100000000L;
+    return dval;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowError
+#
+#   Purpose....: Get low error
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowError(int index)
+{
+    if (FHasLowFreq && index >= -8 && index <= 8)
+        return FLowErrorArr[8 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRawLowAmp
+#
+#   Purpose....: Get low amplitude
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawLowAmp(int index)
+{
+    if (FHasRawLowFreq && index >= -8 && index <= 8)
+        return FRawLowAmpArr[8 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRawLowPhase
+#
+#   Purpose....: Get low phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetRawLowPhase(int index)
+{
+    int val = 0;
+    double dval;
+
+    if (FHasRawLowFreq && index >= -8 && index <= 8)
+        val = FRawLowPhaseArr[8 + index];
+
+    dval = (double)val / (double)0x100000000L;
+    return dval;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRawLowError
+#
+#   Purpose....: Get low error
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawLowError(int index)
+{
+    if (FHasRawLowFreq && index >= -8 && index <= 8)
+        return FRawLowErrorArr[8 + index];
+    else
         return 0;
 }
 
@@ -687,25 +754,6 @@ int TPulse::GetHighFreq()
     if (FHasHighFreq)
         return FHighFreq;
     else
-        return 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::GetHighAmp
-#
-#   Purpose....: Get high amplitude
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::GetHighAmp(int index)
-{
-//    if (FHasHighFreq && index >= -150 && index <= 150)
-//        return FHighAmpArr[150 + index];
-//    else
         return 0;
 }
 
@@ -1798,18 +1846,18 @@ void TPulse::CalcLowFreq()
     int *pp;
 
     if (FUseA)
-        rel = FMaxRawAInd;
+        rel = FMaxLowAInd;
     else
-        rel = FMaxRawBInd;
+        rel = FMaxLowBInd;
 
     if (rel > 150 && rel < 7800)
     {
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FChanA + rel - 150;
+            data = FLowA + rel - 150;
         else
-            data = FChanB + rel - 150;
+            data = FLowB + rel - 150;
 
         FLowFreq = SelectLowFreq(data, 301);
         FLowFreq = CalcFreq(data, 301, FLowFreq);
@@ -1820,9 +1868,9 @@ void TPulse::CalcLowFreq()
         samples = size * intervals;
 
         if (FUseA)
-            data = FChanA + rel - samples / 2;
+            data = FLowA + rel - samples / 2;
         else
-            data = FChanB + rel - samples / 2;
+            data = FLowB + rel - samples / 2;
 
         amp_arr = new int[samples+1];
         phase_arr = new int[samples+1];
@@ -1908,6 +1956,163 @@ void TPulse::CalcLowFreq()
 
             val = phase_arr[pos + 7];
             FLowPhaseArr[i] = val;
+
+            ph += phsize;
+            pos += 15;
+        }
+
+        delete amp_arr;
+        delete phase_arr;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcRawLowFreq
+#
+#   Purpose....: Calc low freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcRawLowFreq()
+{
+    int *data;
+    int phase;
+    int ph;
+    int pos;
+    int posA, posB;
+    int i;
+    int rel;
+    int tries;
+    unsigned int err;
+    unsigned int cerr;
+    double dval;
+    int val;
+    int f;
+    int size;
+    int samples;
+    int intervals;
+    bool changed = true;
+    int phsize;
+    int *amp_arr;
+    int *phase_arr;
+    int *ap;
+    int *pp;
+
+    if (FUseA)
+        rel = FMaxRawAInd;
+    else
+        rel = FMaxRawBInd;
+
+    if (rel > 150 && rel < 7800)
+    {
+        FHasRawLowFreq = true;
+
+        if (FUseA)
+            data = FChanA + rel - 150;
+        else
+            data = FChanB + rel - 150;
+
+        FRawLowFreq = SelectLowFreq(data, 301);
+        FRawLowFreq = CalcFreq(data, 301, FRawLowFreq);
+
+        f = FRawLowFreq / 1000;
+        size = 750000 / f;
+        intervals = 301 / size - 1;
+        samples = size * intervals;
+
+        if (FUseA)
+            data = FChanA + rel - samples / 2;
+        else
+            data = FChanB + rel - samples / 2;
+
+        amp_arr = new int[samples+1];
+        phase_arr = new int[samples+1];
+
+        phase = Setup(data, samples, FRawLowFreq);
+        CalcAmp(data, samples + 1, size, intervals, amp_arr, phase_arr);
+
+        phsize = 0;
+        for (i = 0; i < size; i++)
+            phsize += FIncr;
+
+        for (tries = 0; tries < 100 && changed; tries++)
+        {
+            changed = false;
+
+            pos = size / 2;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = size / 4;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = 3 * size / 4;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = 0;
+            ph = phase;
+
+            for (i = 0; i < intervals; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+        }
+
+        err = CalcFmMse(data, samples, amp_arr, phase_arr, phase, FIncr);
+        dval = (double)err / (double)samples;
+        dval = sqrt(dval);
+
+        pos = samples / 2 - 127;
+        ph = phase + pos * FIncr;
+
+        phsize = 0;
+        for (i = 0; i < 15; i++)
+            phsize += FIncr;
+
+        for (i = 0; i < 17; i++)
+        {
+            err = CalcFmMse(data + pos, size + 1, amp_arr + pos, phase_arr + pos, ph, FIncr);
+
+            dval = (double)err / (double)size;
+            dval = sqrt(dval);
+            val = (int)(dval + 0.5);
+            FRawLowErrorArr[i] = val;
+
+            val = amp_arr[pos + 7];
+            FRawLowAmpArr[i] = val;
+
+            val = phase_arr[pos + 7];
+            FRawLowPhaseArr[i] = val;
 
             ph += phsize;
             pos += 15;

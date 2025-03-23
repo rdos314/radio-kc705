@@ -85,14 +85,17 @@ public:
     int GetHigh(int index);
     int GetRelHigh(int index);
 
-    int GetControl(int index);
-    int GetRelControl(int index);
-
     int GetLowFreq();
+    int GetRawLowFreq();
     int GetHighFreq();
 
     int GetLowAmp(int index);
-    int GetHighAmp(int index);
+    double GetLowPhase(int index);
+    int GetLowError(int index);
+
+    int GetRawLowAmp(int index);
+    double GetRawLowPhase(int index);
+    int GetRawLowError(int index);
 
 protected:
     static int CalcPower(int *data, int samples);
@@ -126,6 +129,7 @@ protected:
 */
 
     void CalcLowFreq();
+    void CalcRawLowFreq();
     void CalcHighFreq();
 
     int FChanA[8128];
@@ -163,13 +167,19 @@ protected:
     int FIncr;
 
     int FLowFreq;
+    int FRawLowFreq;
     int FHighFreq;
 
     int FLowAmpArr[17];
     int FLowPhaseArr[17];
     int FLowErrorArr[17];
 
+    int FRawLowAmpArr[17];
+    int FRawLowPhaseArr[17];
+    int FRawLowErrorArr[17];
+
     bool FHasLowFreq;
+    bool FHasRawLowFreq;
     bool FHasHighFreq;
 
     TIir lst1a;
