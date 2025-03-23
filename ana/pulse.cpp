@@ -53,7 +53,6 @@ double lb3[] = {0.5, -1, 0.5};
 
 double la4[] = {1.0, 1.8223620633817972, -0.8878849828577842};
 double lb4[] = {0.5, -1, 0.5};
-
 double ha1[] = {1.0, -0.9498217373573206, -0.8401420775208915};
 double hb1[] = {0.06116379266890102, -0.12232758533780204, 0.06116379266890102};
 
@@ -549,6 +548,8 @@ int TPulse::GetRelLow(int index)
     else
         rel = index + FMaxLowBInd;
 
+    rel += 36;
+
     if (rel >= 128 && rel < 8128)
     {
         if (FUseA)
@@ -582,6 +583,8 @@ int TPulse::GetRelHigh(int index)
         rel = index + FMaxLowAInd;
     else
         rel = index + FMaxLowBInd;
+
+    rel += 36;
 
     if (rel >= 128 && rel < 8128)
     {
