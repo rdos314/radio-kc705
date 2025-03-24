@@ -53,18 +53,6 @@ public:
 
 };
 
-class TAnaSectPower : public TAnaBase
-{
-public:
-    TAnaSectPower(const char *filename);
-    virtual ~TAnaSectPower();
-
-    virtual void Add(TPulse *pulse);
-
-protected:
-    TFile FFile;
-};
-
 class TAnaFreq : public TAnaBase
 {
 public:
