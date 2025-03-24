@@ -192,7 +192,7 @@ int main(int argc, char **argv)
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
-    handler.Start(30);
+    handler.StartUp(30);
     inp.StartUp(Start, Incr, 30);
 
     for(;;)

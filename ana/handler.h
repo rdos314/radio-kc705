@@ -32,29 +32,35 @@
 #include "sigdev.h"
 #include "pulse.h"
 #include "adccore.h"
-#include "videodev.h"
-#include "chart.h"
-#include "linxaxis.h"
-#include "linyaxis.h"
 
-class TAdcHandler
+#define ANA_QUEUE_SIZE  128
+
+class TAdcHandler : public TThread
 {
 public:
     TAdcHandler(int device);
     virtual ~TAdcHandler();
 
-    void Start(int cores);
+    void StartUp(int cores);
     void Notify(TPulse *pulse);
     void Notify(TAdcCore *core, TPulse *pulse);
 
 protected:
     void Add(TAdcCore *core);
 
+    virtual void Execute();
+
     TSection FSection;
     int FFreeBitmap;
 
     TAdcCore *FCoreArr[32];
     int FDevice;
+
+    TSignalDevice FSignal;
+
+    TPulse *FQueue[ANA_QUEUE_SIZE];
+    int FReadIndex;
+    int FWriteIndex;
 
 private:
 

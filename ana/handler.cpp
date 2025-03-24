@@ -54,6 +54,9 @@ TAdcHandler::TAdcHandler(int device)
     FDevice = device;
     FFreeBitmap = 0;
 
+    FReadIndex = 0;
+    FWriteIndex = 0;
+
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
 }
@@ -80,7 +83,7 @@ TAdcHandler::~TAdcHandler()
 
 /*##########################################################################
 #
-#   Name       : TAdcHandler::Start
+#   Name       : TAdcHandler::StartUp
 #
 #   Purpose....: Start cores
 #
@@ -89,7 +92,7 @@ TAdcHandler::~TAdcHandler()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcHandler::Start(int cores)
+void TAdcHandler::StartUp(int cores)
 {
     int i;
     TAdcCore *core;
@@ -99,6 +102,8 @@ void TAdcHandler::Start(int cores)
         core = new TAdcCore(FDevice, i);
         Add(core);
     }
+
+    Start("ADC Handler", 0x4000);
 }
 
 /*##########################################################################
@@ -137,6 +142,26 @@ void TAdcHandler::Add(TAdcCore *core)
 ##########################################################################*/
 void TAdcHandler::Notify(TPulse *pulse)
 {
+    int NextIndex;
+    bool notify = false;
+
+    FSection.Enter();
+
+    NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+
+    if (NextIndex == FReadIndex)
+        delete pulse;
+    else
+    {
+        FQueue[FWriteIndex] = pulse;
+        FWriteIndex = NextIndex;
+        notify = true;
+    }
+
+    FSection.Leave();
+
+    if (notify)
+        FSignal.Signal();
 }
 
 /*##########################################################################
@@ -158,6 +183,54 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     delete pulse;
 
     FSection.Enter();
-    FFreeBitmap &= ~bit;
+    FFreeBitmap |= bit;
     FSection.Leave();
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcHandler::Execute
+#
+#   Purpose....: Execute
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcHandler::Execute()
+{
+    TAdcCore *core;
+    TPulse *pulse;
+    int i;
+    int mask;
+
+    while (FInstalled)
+    {
+        if (FReadIndex == FWriteIndex || FFreeBitmap == 0)
+            FSignal.WaitForever();
+        else
+        {
+            FSection.Enter();
+
+            pulse = FQueue[FReadIndex];
+            FReadIndex = (FReadIndex + 1) % ANA_QUEUE_SIZE;
+
+            mask = 1;
+            for (i = 0; i < 32; i++)
+            {
+                if (mask & FFreeBitmap)
+                {
+                    FFreeBitmap &= ~mask;
+                    core = FCoreArr[i];
+                    core->Add(pulse);
+                    break;
+                }
+                else
+                    mask = mask << 1;
+            }
+
+            FSection.Leave();
+        }
+    }
 }
