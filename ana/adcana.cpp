@@ -844,6 +844,12 @@ void TAdcAna::Add(TAdcCore *core)
 ##########################################################################*/
 void TAdcAna::Completed(TAdcCore *core)
 {
+    int index = core->GetIndex();
+    int bit = 1 << index;
+
+    FSection.Enter();
+    FFreeBitmap &= ~bit;
+    FSection.Leave();
 }
 
 /*##########################################################################
