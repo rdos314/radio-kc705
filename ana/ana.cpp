@@ -112,6 +112,13 @@ void CreateSignal(int *data, double phase)
 
         if (i > 2200 && i < 2600)
             a -= 0.62;
+
+        if (i > 2100 && i < 2300)
+            ah += 1.78;
+
+        if (i > 2300 && i < 2800)
+            ah -= 0.75;
+
     }
 }
 

@@ -179,6 +179,10 @@ protected:
     int FRawLowPhaseArr[17];
     int FRawLowErrorArr[17];
 
+    int FHighAmpArr[17];
+    int FHighPhaseArr[17];
+    int FHighErrorArr[17];
+
     bool FHasLowFreq;
     bool FHasRawLowFreq;
     bool FHasHighFreq;
