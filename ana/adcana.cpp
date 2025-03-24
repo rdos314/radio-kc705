@@ -67,6 +67,36 @@ TAnaBase::~TAnaBase()
 
 /*##########################################################################
 #
+#   Name       : TAnaNotify::TAnaNotify
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaNotify::TAnaNotify()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaNotify::~TAnaNotify
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaNotify::~TAnaNotify()
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TAnaChart::TAnaChart
 #
 #   Purpose....: Constructor
