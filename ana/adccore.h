@@ -32,6 +32,16 @@
 #include "sigdev.h"
 #include "pulse.h"
 
+class TAdcNotify
+{
+public:
+    TAdcNotify();
+    virtual ~TAdcNotify();
+
+    virtual void Completed(TPulse *pulse) = 0;
+
+};
+
 class TAdcCore : public TThread
 {
 public:
@@ -39,6 +49,7 @@ public:
     virtual ~TAdcCore();
 
     void StartUp();
+    void AddNotify(TAdcNotify *notify);
 
 protected:
     virtual void Execute();

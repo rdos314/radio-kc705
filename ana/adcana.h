@@ -47,16 +47,6 @@ public:
 
 };
 
-class TAnaNotify
-{
-public:
-    TAnaNotify();
-    virtual ~TAnaNotify();
-
-    virtual void Completed(TPulse *pulse) = 0;
-
-};
-
 class TAnaChart : public TAnaBase
 {
 public:

@@ -37,6 +37,36 @@
 
 /*##########################################################################
 #
+#   Name       : TAdcNotify::TAdcNotify
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotify::TAdcNotify()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcNotify::~TAdcNotify
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAdcNotify::~TAdcNotify()
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcCore::TAdcCore
 #
 #   Purpose....: Constructor
@@ -85,6 +115,21 @@ void TAdcCore::StartUp()
     sprintf(str, "ADC Core %d.%d", FDevice, FIndex);
 
     Start(str, 0x4000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcCore::AddNotify
+#
+#   Purpose....: Add notify
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcCore::AddNotify(TAdcNotify *notify)
+{
 }
 
 /*##########################################################################
