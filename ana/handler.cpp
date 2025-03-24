@@ -135,6 +135,21 @@ void TAdcHandler::Add(TAdcCore *core)
 #   Returns....: *
 #
 ##########################################################################*/
+void TAdcHandler::Notify(TPulse *pulse)
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcHandler::Notify
+#
+#   Purpose....: Notify completed analysis
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
 void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 {
     int index = core->GetIndex();
@@ -146,4 +161,3 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     FFreeBitmap &= ~bit;
     FSection.Leave();
 }
-

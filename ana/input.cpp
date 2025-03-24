@@ -34,6 +34,7 @@
 #include "str.h"
 #include "pulse.h"
 #include "input.h"
+#include "handler.h"
 
 /*##########################################################################
 #
@@ -122,7 +123,7 @@ void TAdcInput::Execute()
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
         pulse = new TPulse(data, FStartFreq, FIncrFreq);
-        delete pulse;
+        FHandler->Notify(pulse);
 
         count++;
         if ((count % 10000) == 0)

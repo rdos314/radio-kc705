@@ -44,6 +44,7 @@ public:
     virtual ~TAdcHandler();
 
     void Start(int cores);
+    void Notify(TPulse *pulse);
     void Notify(TAdcCore *core, TPulse *pulse);
 
 protected:
