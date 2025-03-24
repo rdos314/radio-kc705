@@ -47,30 +47,70 @@
 #   Returns....: *
 #
 ##########################################################################*/
-void CreateSignal(int *data, int samples, int amp, int phase, int incr)
+void CreateSignal(int *data, double phase)
 {
     int i;
     double val;
     double rel;
     double p;
     double d;
-    double a = (double)amp;
+    double pd;
+    double a;
+    int incr;
+    double ph;
+    double dh;
+    double ah;
 
-    rel = (double)phase / (double)0x7FFFFFFF;
+    val = 44.367 / 750.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    rel = phase;
+
+    while (rel > 0.5)
+        rel -= 1.0;
+
     p = rel * PI;
+    pd = 0.0;
+
+    a = 50.0;
 
     rel = (double)incr / (double)0x7FFFFFFF;
     d = rel * PI;
 
-    for (i = 0; i < samples; i++)
+    val = 244.367 / 750.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    rel = phase;
+
+    while (rel > 0.5)
+        rel -= 1.0;
+
+    ph = rel * PI;
+
+    rel = (double)incr / (double)0x7FFFFFFF;
+    dh = rel * PI;
+
+    ah = 75.0;
+
+    for (i = 0; i < 8192; i++)
     {
-        val = a * sin(p);
+        val = a * sin(p + pd) + ah * sin(ph);
         data[i] = (int)(val + 0.5);
         p += d;
+        ph += dh;
 
-        if (i < 205)
+        if (i > 2080 && i < 2280)
+            pd += 0.01;
+
+        if (i > 2280 && i < 2480)
+            pd -= 0.01;
+
+        if (i > 2000 && i < 2200)
             a += 1.56;
-        else
+
+        if (i > 2200 && i < 2600)
             a -= 0.62;
     }
 }
@@ -90,26 +130,20 @@ void TestSin()
 {
     int *data;
     TPulse *pulse;
-    int incr;
-    int phase = 0;
-    double val;
+    double phase = 0.0;
     int i;
 
     data = new int[8192];
 
-    val = 44.367 / 750.0;
-    val = val * (double)0x100000000L;
-    incr = (int)(val + 0.5);
-
     for (i = 0; i < 8; i++)
     {
-        CreateSignal(data, 8192, 500, phase, incr);
+        CreateSignal(data, phase);
 
         pulse = new TPulse(data, 44000000);
         pulse->Filter();
         delete pulse;
 
-        phase += 0x20000000;
+        phase += 0.125;
     }
 
     delete data;
@@ -132,7 +166,7 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
 
-//    TestSin();
+    TestSin();
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
