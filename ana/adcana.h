@@ -146,6 +146,9 @@ protected:
     void Completed(TAdcCore *core);
     virtual void Execute();
 
+    TSection FSection;
+    int FFreeBitmap;
+
     TAdcCore *FCoreArr[32];
 
     int FDevice;

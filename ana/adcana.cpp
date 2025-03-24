@@ -754,10 +754,12 @@ void TAnaFreq::Add(TPulse *pulse)
 #
 ##########################################################################*/
 TAdcAna::TAdcAna(int device)
+  : FSection("Ana Sect")
 {
     int i;
 
     FDevice = device;
+    FFreeBitmap = 0;
 
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
@@ -823,6 +825,10 @@ void TAdcAna::Add(TAdcCore *core)
 
     FCoreArr[index] = core;
     core->StartUp();
+
+    FSection.Enter();
+    FFreeBitmap |= 1 << index;
+    FSection.Leave();
 }
 
 /*##########################################################################
