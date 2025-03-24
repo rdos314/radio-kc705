@@ -32,22 +32,13 @@
 #include "sigdev.h"
 #include "pulse.h"
 #include "adccore.h"
+#include "anabase.h"
 #include "videodev.h"
 #include "chart.h"
 #include "linxaxis.h"
 #include "linyaxis.h"
 
 class TAdcAna;
-
-class TAnaBase
-{
-public:
-    TAnaBase();
-    virtual ~TAnaBase();
-
-    virtual void Add(TPulse *pulse) = 0;
-
-};
 
 class TAnaCompleted : public TAdcNotify
 {
