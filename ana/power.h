@@ -28,8 +28,8 @@
 #ifndef _ANA_POWER_H
 #define _ANA_POWER_H
 
+#include "file.h"
 #include "pulse.h"
-#include "adccore.h"
 #include "anabase.h"
 
 class TAnaPower : public TAnaBase

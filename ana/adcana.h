@@ -53,22 +53,6 @@ public:
 
 };
 
-class TAnaRelPower : public TAnaBase
-{
-public:
-    TAnaRelPower(const char *filename);
-    virtual ~TAnaRelPower();
-
-    virtual void Add(TPulse *pulse);
-
-protected:
-    TFile FFile;
-    int FCount;
-    long long FLowRelSum[3001];
-    long long FHighRelSum[3001];
-};
-
-
 class TAnaSectPower : public TAnaBase
 {
 public:
