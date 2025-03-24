@@ -54,6 +54,8 @@ TAdcHandler::TAdcHandler(int device)
     FDevice = device;
     FFreeBitmap = 0;
 
+    FAnaCount = 0;
+
     FReadIndex = 0;
     FWriteIndex = 0;
 
@@ -104,6 +106,23 @@ void TAdcHandler::StartUp(int cores)
     }
 
     Start("ADC Handler", 0x4000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcHandler::Add
+#
+#   Purpose....: Add analyser
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcHandler::Add(TAnaBase *ana)
+{
+    FAnaArr[FAnaCount] = ana;
+    FAnaCount++;
 }
 
 /*##########################################################################
@@ -177,6 +196,14 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 {
     int index = core->GetIndex();
     int bit = 1 << index;
+    int i;
+    TAnaBase *ana;
+
+    for (i = 0; i < FAnaCount; i++)
+    {
+        ana = FAnaArr[i];
+        ana->Add(pulse);
+    }
 
     delete pulse;
 

@@ -31,6 +31,8 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
+#include "videodev.h"
+#include "anachart.h"
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
@@ -174,13 +176,13 @@ int main(int argc, char **argv)
     int Incr =   1000000;
     TAdcHandler handler(0);
     TAdcInput inp(0, &handler, 1000000);
+    TGraphicDevice *vbe;
 
 //    TestSin();
 
-
-//    FVbe(32, 1920, 1080)
-
-//    TAnaChart *chart = new TAnaChart(&vbe);
+    vbe = new TVideoGraphicDevice(32, 1920, 1080);
+    TAnaChart *chart = new TAnaChart(vbe);
+    handler.Add(chart);
 
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");

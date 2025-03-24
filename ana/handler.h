@@ -32,6 +32,7 @@
 #include "sigdev.h"
 #include "pulse.h"
 #include "adccore.h"
+#include "anabase.h"
 
 #define ANA_QUEUE_SIZE  128
 
@@ -44,11 +45,15 @@ public:
     void StartUp(int cores);
     void Notify(TPulse *pulse);
     void Notify(TAdcCore *core, TPulse *pulse);
+    void Add(TAnaBase *ana);
 
 protected:
     void Add(TAdcCore *core);
 
     virtual void Execute();
+
+    int FAnaCount;
+    TAnaBase *FAnaArr[16];
 
     TSection FSection;
     int FFreeBitmap;
