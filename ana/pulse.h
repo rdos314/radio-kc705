@@ -70,6 +70,7 @@ class TPulse
 {
 public:
     TPulse(struct TFilterData *data, int base, int incr);
+    TPulse(int *data, int freq);
     virtual ~TPulse();
 
     void Filter();

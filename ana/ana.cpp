@@ -88,11 +88,14 @@ void CreateSignal(int *data, int samples, int amp, int phase, int incr)
 ##########################################################################*/
 void TestSin()
 {
-    static int data[601];
+    int *data;
+    TPulse *pulse;
     int incr;
     int phase = 0;
     double val;
     int i;
+
+    data = new int[8192];
 
     val = 44.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -100,9 +103,16 @@ void TestSin()
 
     for (i = 0; i < 8; i++)
     {
-        CreateSignal(data, 601, 500, phase, incr);
+        CreateSignal(data, 8192, 500, phase, incr);
+
+        pulse = new TPulse(data, 44000000);
+        pulse->Filter();
+        delete pulse;
+
         phase += 0x20000000;
     }
+
+    delete data;
 }
 
 /*##########################################################################

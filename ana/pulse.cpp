@@ -217,6 +217,54 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
 
 /*##########################################################################
 #
+#   Name       : TPulse::TPulse
+#
+#   Purpose....: Constructor for test data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulse::TPulse(int *data, int freq)
+ :  lst1a(la1, lb1),
+    lst2a(la2, lb2),
+    lst3a(la3, lb3),
+    lst4a(la4, lb4),
+    lst1b(la1, lb1),
+    lst2b(la2, lb2),
+    lst3b(la3, lb3),
+    lst4b(la4, lb4),
+    hst1a(ha1, hb1),
+    hst2a(ha2, hb2),
+    hst3a(ha3, hb3),
+    hst4a(ha4, hb4),
+    hst1b(ha1, hb1),
+    hst2b(ha2, hb2),
+    hst3b(ha3, hb3),
+    hst4b(ha4, hb4),
+    cst1a(ca1, cb1),
+    cst2a(ca2, cb2),
+    cst3a(ca3, cb3),
+    cst4a(ca4, cb4),
+    cst1b(ca1, cb1),
+    cst2b(ca2, cb2),
+    cst3b(ca3, cb3),
+    cst4b(ca4, cb4)
+{
+    int i;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = data[i];
+        FChanB[i] = data[i];
+    }
+
+    FLowFreq = freq;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::~TPulse
 #
 #   Purpose....: Destructor
