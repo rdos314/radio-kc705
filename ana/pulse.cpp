@@ -2079,9 +2079,9 @@ void TPulse::CalcRawLowFreq()
     int *phase_arr;
 
     if (FUseA)
-        rel = FMaxRawAInd;
+        rel = FMaxLowAInd - 57;
     else
-        rel = FMaxRawBInd;
+        rel = FMaxLowBInd - 57;
 
     if (rel > 150 && rel < 7800)
     {
