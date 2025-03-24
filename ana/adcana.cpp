@@ -822,6 +822,7 @@ void TAdcAna::Add(TAdcCore *core)
     int index = core->GetIndex();
 
     FCoreArr[index] = core;
+    core->StartUp();
 }
 
 /*##########################################################################
