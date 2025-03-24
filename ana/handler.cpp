@@ -155,13 +155,11 @@ void TAdcHandler::Notify(TPulse *pulse)
     {
         FQueue[FWriteIndex] = pulse;
         FWriteIndex = NextIndex;
-        notify = true;
     }
 
     FSection.Leave();
 
-    if (notify)
-        FSignal.Signal();
+    FSignal.Signal();
 }
 
 /*##########################################################################
