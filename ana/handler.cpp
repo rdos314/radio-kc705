@@ -46,33 +46,16 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcHandler::TAdcHandler(int device, int cores)
+TAdcHandler::TAdcHandler(int device)
   : FSection("Ana Handler Sect")
 {
     int i;
-    TAdcCore *core;
 
     FDevice = device;
     FFreeBitmap = 0;
 
-    for (i = 0; i < cores; i++)
-    {
-        core = new TAdcCore(device, i);
-        Add(core);
-    }
-
-    for (i = cores; i < 32; i++)
+    for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
-
-//    FVbe(32, 1920, 1080)
-
-//    TAnaChart *chart = new TAnaChart(&vbe);
-
-//    TAnaPower *power = new TAnaPower("power.csv");
-//    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
-//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-//    TAnaFreq *freq = new TAnaFreq("freq.csv");
-
 }
 
 /*##########################################################################
@@ -93,6 +76,29 @@ TAdcHandler::~TAdcHandler()
     for (i = 0; i < 32; i++)
         if (FCoreArr[i])
             delete FCoreArr[i];
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcHandler::Start
+#
+#   Purpose....: Start cores
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcHandler::Start(int cores)
+{
+    int i;
+    TAdcCore *core;
+
+    for (i = 0; i < cores; i++)
+    {
+        core = new TAdcCore(FDevice, i);
+        Add(core);
+    }
 }
 
 /*##########################################################################
@@ -133,11 +139,6 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 {
     int index = core->GetIndex();
     int bit = 1 << index;
-
-//        power->Add(pulse);
-//       relpower->Add(pulse);
-//        freq->Add(pulse);
-//        sectpower->Add(pulse);
 
     delete pulse;
 

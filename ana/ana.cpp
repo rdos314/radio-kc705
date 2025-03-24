@@ -31,8 +31,8 @@
 #include <string.h>
 #include <math.h>
 #include "rdos.h"
-#include "adcana.h"
-#include "adccore.h"
+#include "input.h"
+#include "handler.h"
 #include "sin.h"
 
 #define PI 3.1415926373
@@ -170,25 +170,30 @@ void TestSin()
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int i;
-    TAdcCore *cores[30];
-    TAdcAna ana(0);
     int Start = 40000000;
     int Incr =   1000000;
+    TAdcHandler handler(0);
+    TAdcInput inp(0, &handler, 1000000);
 
 //    TestSin();
 
-    for (i = 0; i < 30; i++)
-    {
-        cores[i] = new TAdcCore(0, i);
-        ana.Add(cores[i]);
-    }
+
+//    FVbe(32, 1920, 1080)
+
+//    TAnaChart *chart = new TAnaChart(&vbe);
+
+//    TAnaPower *power = new TAnaPower("power.csv");
+//    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
+//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
+//    TAnaFreq *freq = new TAnaFreq("freq.csv");
+
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
-    ana.StartUp(Start, Incr, 30);
+    handler.Start(30);
+    inp.StartUp(Start, Incr, 30);
 
     for(;;)
         RdosWaitMilli(500);

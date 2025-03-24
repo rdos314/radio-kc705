@@ -40,9 +40,10 @@
 class TAdcHandler
 {
 public:
-    TAdcHandler(int device, int cores);
+    TAdcHandler(int device);
     virtual ~TAdcHandler();
 
+    void Start(int cores);
     void Notify(TAdcCore *core, TPulse *pulse);
 
 protected:
