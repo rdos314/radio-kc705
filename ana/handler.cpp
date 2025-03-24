@@ -47,7 +47,8 @@
 #
 ##########################################################################*/
 TAdcHandler::TAdcHandler(int device)
-  : FSection("Ana Handler Sect")
+  : FSection("Handler.Sect"),
+    FNotifySection("Handler.Notify.Sect")
 {
     int i;
 
@@ -199,7 +200,7 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     int i;
     TAnaBase *ana;
 
-    FSection.Enter();
+    FNotifySection.Enter();
 
     for (i = 0; i < FAnaCount; i++)
     {
@@ -207,6 +208,9 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
         ana->Add(pulse);
     }
 
+    FNotifySection.Leave();
+
+    FSection.Enter();
     FFreeBitmap |= bit;
     FSection.Leave();
 

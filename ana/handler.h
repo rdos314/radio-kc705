@@ -52,6 +52,7 @@ protected:
 
     virtual void Execute();
 
+    TSection FNotifySection;
     int FAnaCount;
     TAnaBase *FAnaArr[16];
 
