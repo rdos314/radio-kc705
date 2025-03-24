@@ -429,6 +429,44 @@ void TPulse::Filter()
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetRawLowPos
+#
+#   Purpose....: Get raw low pos
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawLowPos()
+{
+    if (FUseA)
+        return FMaxRawAInd;
+    else
+        return FMaxRawBInd;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowPos
+#
+#   Purpose....: Get low pos
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowPos()
+{
+    if (FUseA)
+        return FMaxLowAInd;
+    else
+        return FMaxLowBInd;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::IsValidRel
 #
 #   Purpose....: Check for valid rel data

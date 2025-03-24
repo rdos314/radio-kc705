@@ -75,6 +75,9 @@ public:
 
     void Filter();
 
+    int GetRawLowPos();
+    int GetLowPos();
+
     int GetRaw(int index);
     int GetRelRaw(int index);
 
