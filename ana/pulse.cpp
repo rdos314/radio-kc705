@@ -951,7 +951,6 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
 int TPulse::Setup(int *data, int samples, int freq)
 {
     double val;
-    int periods;
     int f = freq / 1000;
 
     val = (double)f / 750000.0;
@@ -1297,9 +1296,6 @@ bool TPulse::UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr
 ##########################################################################*/
 bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *pherr)
 {
-    int sum;
-    int val;
-    int i;
     int diff;
     unsigned int err;
     unsigned int cerr;
@@ -1826,12 +1822,10 @@ void TPulse::CalcLowFreq()
     int phase;
     int ph;
     int pos;
-    int posA, posB;
     int i;
     int rel;
     int tries;
     unsigned int err;
-    unsigned int cerr;
     double dval;
     int val;
     int f;
@@ -1842,8 +1836,6 @@ void TPulse::CalcLowFreq()
     int phsize;
     int *amp_arr;
     int *phase_arr;
-    int *ap;
-    int *pp;
 
     if (FUseA)
         rel = FMaxLowAInd;
@@ -1983,12 +1975,10 @@ void TPulse::CalcRawLowFreq()
     int phase;
     int ph;
     int pos;
-    int posA, posB;
     int i;
     int rel;
     int tries;
     unsigned int err;
-    unsigned int cerr;
     double dval;
     int val;
     int f;
@@ -1999,8 +1989,6 @@ void TPulse::CalcRawLowFreq()
     int phsize;
     int *amp_arr;
     int *phase_arr;
-    int *ap;
-    int *pp;
 
     if (FUseA)
         rel = FMaxRawAInd;
