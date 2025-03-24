@@ -53,18 +53,6 @@ public:
 
 };
 
-class TAnaFreq : public TAnaBase
-{
-public:
-    TAnaFreq(const char *filename);
-    virtual ~TAnaFreq();
-
-    virtual void Add(TPulse *pulse);
-
-protected:
-    TFile FFile;
-};
-
 class TAdcAna : public TThread
 {
 friend class TAnaCompleted;
