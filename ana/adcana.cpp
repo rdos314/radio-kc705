@@ -67,6 +67,68 @@ TAnaBase::~TAnaBase()
 
 /*##########################################################################
 #
+#   Name       : TAnaCompleted::TAnaCompleted
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaCompleted::TAnaCompleted(TAdcAna *ana)
+{
+    FAna = ana;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaCompleted::~TAnaCompleted
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaCompleted::~TAnaCompleted()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaCompleted::Completed
+#
+#   Purpose....: Completed
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaCompleted::Completed(TAdcCore *core)
+{
+    FAna->Completed(core);
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaCompleted::Done
+#
+#   Purpose....: Done
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaCompleted::Done(TPulse *pulse)
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TAnaChart::TAnaChart
 #
 #   Purpose....: Constructor
@@ -751,6 +813,21 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 #
 ##########################################################################*/
 void TAdcAna::AddCore(TAdcCore *core)
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcAna::Completed
+#
+#   Purpose....: Analysis completed
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcAna::Completed(TAdcCore *core)
 {
 }
 

@@ -37,6 +37,8 @@
 #include "linxaxis.h"
 #include "linyaxis.h"
 
+class TAdcAna;
+
 class TAnaBase
 {
 public:
@@ -44,6 +46,19 @@ public:
     virtual ~TAnaBase();
 
     virtual void Add(TPulse *pulse) = 0;
+
+};
+
+class TAnaCompleted : public TAdcNotify
+{
+public:
+    TAnaCompleted(TAdcAna *ana);
+    virtual ~TAnaCompleted();
+
+    virtual void Completed(TAdcCore *core);
+    virtual void Done(TPulse *pulse);
+
+    TAdcAna *FAna;
 
 };
 
@@ -119,6 +134,7 @@ protected:
 
 class TAdcAna : public TThread
 {
+friend class TAnaCompleted;
 public:
     TAdcAna(int device);
     virtual ~TAdcAna();
@@ -127,6 +143,7 @@ public:
     void AddCore(TAdcCore *core);
 
 protected:
+    void Completed(TAdcCore *core);
     virtual void Execute();
 
     int FDevice;
