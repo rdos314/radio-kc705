@@ -80,6 +80,8 @@ TAdcCore::TAdcCore(int device, int index)
 {
     FDevice = device;
     FIndex = index;
+    FNotifyCount = 0;
+    FPulse = 0;
 }
 
 /*##########################################################################
@@ -119,7 +121,7 @@ void TAdcCore::StartUp()
 
 /*##########################################################################
 #
-#   Name       : TAdcCore::AddNotify
+#   Name       : TAdcCore::Add
 #
 #   Purpose....: Add notify
 #
@@ -128,8 +130,27 @@ void TAdcCore::StartUp()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcCore::AddNotify(TAdcNotify *notify)
+void TAdcCore::Add(TAdcNotify *notify)
 {
+    FNotifyArr[FNotifyCount] = notify;
+    FNotifyCount++;
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcCore::Add
+#
+#   Purpose....: Add pulse
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcCore::Add(TPulse *pulse)
+{
+    FPulse = pulse;
+    FSignal.Signal();
 }
 
 /*##########################################################################
@@ -145,9 +166,32 @@ void TAdcCore::AddNotify(TAdcNotify *notify)
 ##########################################################################*/
 void TAdcCore::Execute()
 {
+    int i;
+    TPulse *pulse;
+    TAdcNotify *notify;
     RdosMoveToNewCore();
 
     for (;;)
-        RdosWaitMilli(500);
-
+    {
+        if (FPulse)
+        {
+            pulse = FPulse;
+            FPulse = 0;
+            pulse->Filter();
+            
+            for (i = 0; i < FNotifyCount; i++)
+            {
+                notify = FNotifyArr[i];
+                notify->Completed(this);
+            }
+   
+            for (i = 0; i < FNotifyCount; i++)
+            {
+                notify = FNotifyArr[i];
+                notify->Done(pulse);
+            }
+        }
+        else
+            FSignal.WaitForever();
+    }
 }

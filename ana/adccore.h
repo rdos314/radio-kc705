@@ -32,13 +32,16 @@
 #include "sigdev.h"
 #include "pulse.h"
 
+class TAdcCore;
+
 class TAdcNotify
 {
 public:
     TAdcNotify();
     virtual ~TAdcNotify();
 
-    virtual void Completed(TPulse *pulse) = 0;
+    virtual void Completed(TAdcCore *core) = 0;
+    virtual void Done(TPulse *pulse) = 0;
 
 };
 
@@ -49,13 +52,21 @@ public:
     virtual ~TAdcCore();
 
     void StartUp();
-    void AddNotify(TAdcNotify *notify);
+    void Add(TAdcNotify *notify);
+    void Add(TPulse *pulse);
 
 protected:
     virtual void Execute();
 
     int FDevice;
     int FIndex;
+
+    TPulse *FPulse;
+
+    int FNotifyCount;
+    TAdcNotify *FNotifyArr[4];
+
+    TSignalDevice FSignal;
 
 private:
 
