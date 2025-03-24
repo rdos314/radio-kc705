@@ -308,6 +308,7 @@ void TPulse::Filter()
     FHasLowFreq = false;
     FHasHighFreq = false;
 
+
     for (i = 0; i < 8128; i++)
     {
         rval = FChanA[i];
@@ -329,13 +330,16 @@ void TPulse::Filter()
         val = lst4a.Add(val);
         FLowA[i] = val;
 
-        if (val < 0)
-            val = -val;
-
-        if (val > FMaxLowAVal)
+        if (i > 3300 && i < 4200)
         {
-            FMaxLowAVal = val;
-            FMaxLowAInd = i;
+            if (val < 0)
+                val = -val;
+
+            if (val > FMaxLowAVal)
+            {
+                FMaxLowAVal = val;
+                FMaxLowAInd = i;
+            }
         }
 
         rval = FChanB[i];
@@ -358,13 +362,16 @@ void TPulse::Filter()
 
         FLowB[i] = val;
 
-        if (val < 0)
-            val = -val;
-
-        if (val > FMaxLowBVal)
+        if (i > 3300 && i < 4200)
         {
-            FMaxLowBVal = val;
-            FMaxLowBInd = i;
+            if (val < 0)
+                val = -val;
+
+            if (val > FMaxLowBVal)
+            {
+                FMaxLowBVal = val;
+                FMaxLowBInd = i;
+            }
         }
 
         rval = FChanA[i];
@@ -2079,9 +2086,9 @@ void TPulse::CalcRawLowFreq()
     int *phase_arr;
 
     if (FUseA)
-        rel = FMaxLowAInd - 57;
+        rel = FMaxLowAInd - 43;
     else
-        rel = FMaxLowBInd - 57;
+        rel = FMaxLowBInd - 43;
 
     if (rel > 150 && rel < 7800)
     {
