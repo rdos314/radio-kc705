@@ -31,6 +31,7 @@
 #include "thread.h"
 #include "sigdev.h"
 #include "pulse.h"
+#include "adccore.h"
 #include "videodev.h"
 #include "chart.h"
 #include "linxaxis.h"
@@ -123,6 +124,7 @@ public:
     virtual ~TAdcAna();
 
     void StartUp(int Start, int Incr, int Periods);
+    void AddCore(TAdcCore *core);
 
 protected:
     virtual void Execute();

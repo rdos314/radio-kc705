@@ -32,6 +32,7 @@
 #include <math.h>
 #include "rdos.h"
 #include "adcana.h"
+#include "adccore.h"
 #include "sin.h"
 
 #define PI 3.1415926373
@@ -169,11 +170,19 @@ void TestSin()
 ##########################################################################*/
 int main(int argc, char **argv)
 {
+    int i;
+    TAdcCore *cores[30];
     TAdcAna ana(0);
     int Start = 40000000;
     int Incr =   1000000;
 
-    TestSin();
+//    TestSin();
+
+    for (i = 0; i < 30; i++)
+    {
+        cores[i] = new TAdcCore(0, i);
+        ana.AddCore(cores[i]);
+    }
 
     RdosSetAdcAmpLimit(0, 250);
     RdosSetAdcPhaseLimit(0, 3500);
