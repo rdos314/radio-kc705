@@ -199,17 +199,19 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     int i;
     TAnaBase *ana;
 
+    FSection.Enter();
+
     for (i = 0; i < FAnaCount; i++)
     {
         ana = FAnaArr[i];
         ana->Add(pulse);
     }
 
-    delete pulse;
-
-    FSection.Enter();
     FFreeBitmap |= bit;
     FSection.Leave();
+
+    delete pulse;
+
 }
 
 /*##########################################################################

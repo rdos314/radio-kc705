@@ -126,4 +126,5 @@ void TAnaChart::Add(TPulse *pulse)
     }
 
     FChart->Draw();
+    RdosWaitMilli(1000);
 }
