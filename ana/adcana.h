@@ -53,21 +53,6 @@ public:
 
 };
 
-class TAnaChart : public TAnaBase
-{
-public:
-    TAnaChart(TGraphicDevice *vbe);
-    virtual ~TAnaChart();
-
-    virtual void Add(TPulse *pulse);
-
-protected:
-    TFont FAxisFont;
-    TChart *FChart;
-    TLinXAxis *FXAxis;
-    TLinYAxis *FYAxis;
-};
-
 class TAnaPower : public TAnaBase
 {
 public:
