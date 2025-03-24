@@ -755,7 +755,12 @@ void TAnaFreq::Add(TPulse *pulse)
 ##########################################################################*/
 TAdcAna::TAdcAna(int device)
 {
+    int i;
+
     FDevice = device;
+
+    for (i = 0; i < 32; i++)
+        FCoreArr[i] = 0;
 }
 
 /*##########################################################################
@@ -803,7 +808,7 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 
 /*##########################################################################
 #
-#   Name       : TAdcAna::AddCore
+#   Name       : TAdcAna::Add
 #
 #   Purpose....: Add core
 #
@@ -812,8 +817,11 @@ void TAdcAna::StartUp(int StartFreq, int Incr, int Periods)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcAna::AddCore(TAdcCore *core)
+void TAdcAna::Add(TAdcCore *core)
 {
+    int index = core->GetIndex();
+
+    FCoreArr[index] = core;
 }
 
 /*##########################################################################

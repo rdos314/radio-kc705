@@ -140,11 +140,13 @@ public:
     virtual ~TAdcAna();
 
     void StartUp(int Start, int Incr, int Periods);
-    void AddCore(TAdcCore *core);
+    void Add(TAdcCore *core);
 
 protected:
     void Completed(TAdcCore *core);
     virtual void Execute();
+
+    TAdcCore *FCoreArr[32];
 
     int FDevice;
     int FStartFreq;

@@ -181,7 +181,7 @@ int main(int argc, char **argv)
     for (i = 0; i < 30; i++)
     {
         cores[i] = new TAdcCore(0, i);
-        ana.AddCore(cores[i]);
+        ana.Add(cores[i]);
     }
 
     RdosSetAdcAmpLimit(0, 250);

@@ -51,6 +51,8 @@ public:
     TAdcCore(int device, int index);
     virtual ~TAdcCore();
 
+    int GetIndex();
+
     void StartUp();
     void Add(TAdcNotify *notify);
     void Add(TPulse *pulse);

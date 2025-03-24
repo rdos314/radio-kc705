@@ -121,6 +121,22 @@ void TAdcCore::StartUp()
 
 /*##########################################################################
 #
+#   Name       : TAdcCore::GetIndex
+#
+#   Purpose....: Get index
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TAdcCore::GetIndex()
+{
+    return FIndex;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcCore::Add
 #
 #   Purpose....: Add notify
