@@ -424,6 +424,7 @@ void TPulse::Filter()
     CalcLowFreq();
     CalcRawLowFreq();
     CalcHighFreq();
+    CalcRawHighFreq();
 }
 
 /*##########################################################################
@@ -2348,6 +2349,161 @@ void TPulse::CalcHighFreq()
 
             val = phase_arr[pos + 7];
             FHighPhaseArr[i] = val;
+
+            ph += phsize;
+            pos += 15;
+        }
+
+        delete amp_arr;
+        delete phase_arr;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcRawHighFreq
+#
+#   Purpose....: Calc raw high freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcRawHighFreq()
+{
+    int *data;
+    int phase;
+    int ph;
+    int pos;
+    int i;
+    int rel;
+    int tries;
+    unsigned int err;
+    double dval;
+    int val;
+    int f;
+    int size;
+    int samples;
+    int intervals;
+    bool changed = true;
+    int phsize;
+    int *amp_arr;
+    int *phase_arr;
+
+    if (FUseA)
+        rel = FMaxHighAInd;
+    else
+        rel = FMaxHighBInd;
+
+    rel -= 35;
+
+    if (rel > 150 && rel < 7800)
+    {
+        FHasRawHighFreq = true;
+
+        if (FUseA)
+            data = FChanA + rel - 150;
+        else
+            data = FChanB + rel - 150;
+
+        FRawHighFreq = SelectHighFreq(data, 301);
+        FRawHighFreq = CalcFreq(data, 301, FRawHighFreq);
+
+        f = FRawHighFreq / 5000;
+        size = 750000 / f;
+        intervals = 301 / size - 1;
+        samples = size * intervals;
+
+        if (FUseA)
+            data = FChanA + rel - samples / 2;
+        else
+            data = FChanB + rel - samples / 2;
+
+        amp_arr = new int[samples+1];
+        phase_arr = new int[samples+1];
+
+        phase = Setup(data, samples, FRawHighFreq);
+        CalcAmp(data, samples + 1, size, intervals, amp_arr, phase_arr);
+
+        phsize = 0;
+        for (i = 0; i < size; i++)
+            phsize += FIncr;
+
+        for (tries = 0; tries < 100 && changed; tries++)
+        {
+            changed = false;
+
+            pos = size / 2;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = size / 4;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = 3 * size / 4;
+            ph = phase + pos * FIncr;
+
+            for (i = 0; i < intervals - 1; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+
+            pos = 0;
+            ph = phase;
+
+            for (i = 0; i < intervals; i++)
+            {
+                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+                ph += phsize;
+                pos += size;
+            }
+        }
+
+        err = CalcFmMse(data, samples, amp_arr, phase_arr, phase, FIncr);
+        dval = (double)err / (double)samples;
+        dval = sqrt(dval);
+
+        pos = samples / 2 - 127;
+        ph = phase + pos * FIncr;
+
+        phsize = 0;
+        for (i = 0; i < 15; i++)
+            phsize += FIncr;
+
+        for (i = 0; i < 17; i++)
+        {
+            err = CalcFmMse(data + pos, size + 1, amp_arr + pos, phase_arr + pos, ph, FIncr);
+
+            dval = (double)err / (double)size;
+            dval = sqrt(dval);
+            val = (int)(dval + 0.5);
+            FRawHighErrorArr[i] = val;
+
+            val = amp_arr[pos + 7];
+            FRawHighAmpArr[i] = val;
+
+            val = phase_arr[pos + 7];
+            FRawHighPhaseArr[i] = val;
 
             ph += phsize;
             pos += 15;

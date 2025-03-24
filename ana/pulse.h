@@ -132,6 +132,7 @@ protected:
     void CalcLowFreq();
     void CalcRawLowFreq();
     void CalcHighFreq();
+    void CalcRawHighFreq();
 
     int FChanA[8128];
     int FChanB[8128];
@@ -170,6 +171,7 @@ protected:
     int FLowFreq;
     int FRawLowFreq;
     int FHighFreq;
+    int FRawHighFreq;
 
     int FLowAmpArr[17];
     int FLowPhaseArr[17];
@@ -183,9 +185,14 @@ protected:
     int FHighPhaseArr[17];
     int FHighErrorArr[17];
 
+    int FRawHighAmpArr[17];
+    int FRawHighPhaseArr[17];
+    int FRawHighErrorArr[17];
+
     bool FHasLowFreq;
     bool FHasRawLowFreq;
     bool FHasHighFreq;
+    bool FHasRawHighFreq;
 
     TIir lst1a;
     TIir lst2a;
