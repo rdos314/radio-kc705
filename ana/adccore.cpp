@@ -34,36 +34,7 @@
 #include "str.h"
 #include "adccore.h"
 #include "pulse.h"
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::TAdcNotify
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcNotify::TAdcNotify()
-{
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcNotify::~TAdcNotify
-#
-#   Purpose....: Destructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TAdcNotify::~TAdcNotify()
-{
-}
+#include "handler.h"
 
 /*##########################################################################
 #
@@ -76,11 +47,11 @@ TAdcNotify::~TAdcNotify()
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcCore::TAdcCore(int device, int index)
+TAdcCore::TAdcCore(int device, int index, TAdcHandler *handler)
 {
     FDevice = device;
     FIndex = index;
-    FNotifyCount = 0;
+    FHandler = handler;
     FPulse = 0;
 }
 
@@ -139,23 +110,6 @@ int TAdcCore::GetIndex()
 #
 #   Name       : TAdcCore::Add
 #
-#   Purpose....: Add notify
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TAdcCore::Add(TAdcNotify *notify)
-{
-    FNotifyArr[FNotifyCount] = notify;
-    FNotifyCount++;
-}
-
-/*##########################################################################
-#
-#   Name       : TAdcCore::Add
-#
 #   Purpose....: Add pulse
 #
 #   In params..: *
@@ -184,7 +138,7 @@ void TAdcCore::Execute()
 {
     int i;
     TPulse *pulse;
-    TAdcNotify *notify;
+
     RdosMoveToNewCore();
 
     for (;;)
@@ -194,18 +148,7 @@ void TAdcCore::Execute()
             pulse = FPulse;
             FPulse = 0;
             pulse->Filter();
-            
-            for (i = 0; i < FNotifyCount; i++)
-            {
-                notify = FNotifyArr[i];
-                notify->Completed(this);
-            }
-   
-            for (i = 0; i < FNotifyCount; i++)
-            {
-                notify = FNotifyArr[i];
-                notify->Done(pulse);
-            }
+            FHandler->Notify(this, pulse);
         }
         else
             FSignal.WaitForever();

@@ -99,7 +99,7 @@ void TAdcHandler::StartUp(int cores)
 
     for (i = 0; i < cores; i++)
     {
-        core = new TAdcCore(FDevice, i);
+        core = new TAdcCore(FDevice, i, this);
         Add(core);
     }
 

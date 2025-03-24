@@ -32,29 +32,17 @@
 #include "sigdev.h"
 #include "pulse.h"
 
-class TAdcCore;
-
-class TAdcNotify
-{
-public:
-    TAdcNotify();
-    virtual ~TAdcNotify();
-
-    virtual void Completed(TAdcCore *core) = 0;
-    virtual void Done(TPulse *pulse) = 0;
-
-};
+class TAdcHandler;
 
 class TAdcCore : public TThread
 {
 public:
-    TAdcCore(int device, int index);
+    TAdcCore(int device, int index, TAdcHandler *handler);
     virtual ~TAdcCore();
 
     int GetIndex();
 
     void StartUp();
-    void Add(TAdcNotify *notify);
     void Add(TPulse *pulse);
 
 protected:
@@ -63,10 +51,8 @@ protected:
     int FDevice;
     int FIndex;
 
+    TAdcHandler *FHandler;
     TPulse *FPulse;
-
-    int FNotifyCount;
-    TAdcNotify *FNotifyArr[4];
 
     TSignalDevice FSignal;
 
