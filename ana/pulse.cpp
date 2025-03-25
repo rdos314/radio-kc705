@@ -702,8 +702,8 @@ int TPulse::GetLowFreq()
 ##########################################################################*/
 int TPulse::GetLowAmp(int index)
 {
-    if (FHasLowFreq && index >= -127 && index <= 127)
-        return FLowAmpArr[127 + index];
+    if (FHasLowFreq && index >= -50 && index <= 50)
+        return FLowAmpArr[50 + index];
     else
         return 0;
 }
@@ -724,8 +724,8 @@ double TPulse::GetLowPhase(int index)
     int val = 0;
     double dval;
 
-    if (FHasLowFreq && index >= -127 && index <= 127)
-        val = FLowPhaseArr[127 + index];
+    if (FHasLowFreq && index >= -50 && index <= 50)
+        val = FLowPhaseArr[50 + index];
 
     dval = (double)val / (double)0x100000000L;
     return dval;
@@ -763,8 +763,8 @@ int TPulse::GetHighFreq()
 ##########################################################################*/
 int TPulse::GetHighAmp(int index)
 {
-    if (FHasHighFreq && index >= -127 && index <= 127)
-        return FHighAmpArr[127 + index];
+    if (FHasHighFreq && index >= -50 && index <= 50)
+        return FHighAmpArr[50 + index];
     else
         return 0;
 }
@@ -785,8 +785,8 @@ double TPulse::GetHighPhase(int index)
     int val = 0;
     double dval;
 
-    if (FHasHighFreq && index >= -127 && index <= 127)
-        val = FHighPhaseArr[127 + index];
+    if (FHasHighFreq && index >= -50 && index <= 50)
+        val = FHighPhaseArr[50 + index];
 
     dval = (double)val / (double)0x100000000L;
     return dval;
@@ -1391,6 +1391,7 @@ void TPulse::CalcLowFreq()
     unsigned int err;
     double dval;
     int val;
+    long long lval;
     int f;
     int size;
     int samples;
@@ -1399,6 +1400,8 @@ void TPulse::CalcLowFreq()
     int phsize;
     int *amp_arr;
     int *phase_arr;
+    int maxval;
+    int diff;
 
     if (FUseA)
         rel = FMaxLowAInd - 43;
@@ -1419,7 +1422,7 @@ void TPulse::CalcLowFreq()
 
         f = FLowFreq / 1000;
         size = 750000 / f;
-        intervals = 301 / size - 1;
+        intervals = 451 / size - 1;
         samples = size * intervals;
 
         if (FUseA)
@@ -1486,16 +1489,35 @@ void TPulse::CalcLowFreq()
             }
         }
 
-        pos = samples / 2 - 127;
+        pos = samples / 2 - 31;
+        maxval = 0;
+        diff = 0;
 
-        for (i = 0; i < 255; i++)
+        for (i = 0; i < 63; i++)
         {
             val = amp_arr[pos];
+            if (val > maxval)
+            {
+                maxval = val;
+                diff = i - 31;
+            }
+            pos++;
+        }
+
+        pos = samples / 2 - 150 + diff;
+
+        for (i = 0; i < 101; i++)
+        {
+            val = (amp_arr[pos-1] + 2 * amp_arr[pos] + amp_arr[pos+1]) / 4;
             FLowAmpArr[i] = val;
 
-            val = phase_arr[pos];
+            lval = phase_arr[pos-1];
+            lval += phase_arr[pos];
+            lval += phase_arr[pos];
+            lval += phase_arr[pos+1];
+            val = (int)(lval / 4);
             FLowPhaseArr[i] = val;
-            pos++;
+            pos += 3;
         }
 
         delete amp_arr;
@@ -1571,6 +1593,7 @@ void TPulse::CalcHighFreq()
     unsigned int err;
     double dval;
     int val;
+    long long lval;
     int f;
     int size;
     int samples;
@@ -1579,6 +1602,8 @@ void TPulse::CalcHighFreq()
     int phsize;
     int *amp_arr;
     int *phase_arr;
+    int maxval;
+    int diff;
 
     if (FUseA)
         rel = FMaxHighAInd;
@@ -1601,7 +1626,7 @@ void TPulse::CalcHighFreq()
 
         f = FHighFreq / 5000;
         size = 750000 / f;
-        intervals = 301 / size - 1;
+        intervals = 451 / size - 1;
         samples = size * intervals;
 
         if (FUseA)
@@ -1668,17 +1693,36 @@ void TPulse::CalcHighFreq()
             }
         }
 
-        pos = samples / 2 - 127;
 
-        for (i = 0; i < 255; i++)
+        pos = samples / 2 - 31;
+        maxval = 0;
+        diff = 0;
+
+        for (i = 0; i < 63; i++)
         {
             val = amp_arr[pos];
+            if (val > maxval)
+            {
+                maxval = val;
+                diff = i - 31;
+            }
+            pos++;
+        }
+
+        pos = samples / 2 - 150 + diff;
+
+        for (i = 0; i < 101; i++)
+        {
+            val = (amp_arr[pos-1] + 2 * amp_arr[pos] + amp_arr[pos+1]) / 4;
             FHighAmpArr[i] = val;
 
-            val = phase_arr[pos];
+            lval = phase_arr[pos-1];
+            lval += phase_arr[pos];
+            lval += phase_arr[pos];
+            lval += phase_arr[pos+1];
+            val = (int)(lval / 4);
             FHighPhaseArr[i] = val;
-
-            pos++;
+            pos += 3;
         }
 
         delete amp_arr;

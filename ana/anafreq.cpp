@@ -56,7 +56,7 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "F; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = -127; i < 0; i++)
+    for (i = -50; i < 0; i++)
     {
         str.printf("An%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
@@ -65,13 +65,13 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "A0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 127; i++)
+    for (i = 1; i <= 50; i++)
     {
         str.printf("Ap%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    for (i = -127; i < 0; i++)
+    for (i = -50; i < 0; i++)
     {
         str.printf("Pn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
@@ -80,9 +80,9 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "P0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 127; i++)
+    for (i = 1; i <= 50; i++)
     {
-        if (i == 127)
+        if (i == 50)
             str.printf("Pp%d\r\n", i);
         else
             str.printf("Pp%d; ", i);
@@ -159,7 +159,7 @@ bool TAnaFreq::Add(TPulse *pulse)
     if (use)
     {
         max = 1.2 * (double)pulse->GetLowAmp(0);
-        for (i = -127; i <= 127; i++)
+        for (i = -50; i <= 50; i++)
         {
             val = (double)pulse->GetLowAmp(i);
             if (val > max)
@@ -175,24 +175,20 @@ bool TAnaFreq::Add(TPulse *pulse)
         FFile.Write(str.GetData(), str.GetSize());
 
         max = (double)pulse->GetLowAmp(0);
-        for (i = -127; i <= 127; i++)
+        for (i = -50; i <= 50; i++)
         {
             val = (double)pulse->GetLowAmp(i);
             str.printf("%4.3Lf;", val / max);
             FFile.Write(str.GetData(), str.GetSize());
         }
 
-        for (i = -127; i <= 127; i++)
+        for (i = -50; i <= 50; i++)
         {
-            val = (double)pulse->GetLowAmp(i);
-            if (val > 20.0)
-            {
-                phase = 360.0 * pulse->GetLowPhase(i);
-                str.printf("%4.1Lf", val);
-                FFile.Write(str.GetData(), str.GetSize());
-            }
+            phase = 360.0 * pulse->GetLowPhase(i);
+            str.printf("%4.1Lf", phase);
+            FFile.Write(str.GetData(), str.GetSize());
 
-            if (i == 127)
+            if (i == 50)
                 str = "\r\n";
             else
                 str = ";";
