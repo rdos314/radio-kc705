@@ -122,7 +122,7 @@ void TAdcInput::Execute()
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
         pulse = new TPulse(data, FStartFreq, FIncrFreq);
-        done = FHandler->Notify(pulse);
+        done = !FHandler->Notify(pulse);
 
 //        count++;
 //        if ((count % 10000) == 0)
