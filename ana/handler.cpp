@@ -160,26 +160,35 @@ void TAdcHandler::Add(TAdcCore *core)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcHandler::Notify(TPulse *pulse)
+bool TAdcHandler::Notify(TPulse *pulse)
 {
+    bool ok;
     int NextIndex;
     bool notify = false;
 
     FSection.Enter();
 
-    NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
-
-    if (NextIndex == FReadIndex)
-        delete pulse;
-    else
+    if (FAnaCount)
     {
-        FQueue[FWriteIndex] = pulse;
-        FWriteIndex = NextIndex;
+        NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+
+        if (NextIndex == FReadIndex)
+            delete pulse;
+        else
+        {
+            FQueue[FWriteIndex] = pulse;
+            FWriteIndex = NextIndex;
+        }
+        ok = true;
     }
+    else
+        ok = false;
 
     FSection.Leave();
 
     FSignal.Signal();
+
+    return ok;
 }
 
 /*##########################################################################

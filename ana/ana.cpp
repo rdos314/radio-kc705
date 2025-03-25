@@ -176,7 +176,7 @@ int main(int argc, char **argv)
     int Start = 40000000;
     int Incr =   1000000;
     TAdcHandler handler(0);
-    TAdcInput inp(0, &handler, 1000000);
+    TAdcInput inp(0, &handler);
     TGraphicDevice *vbe;
 
 //    TestSin();

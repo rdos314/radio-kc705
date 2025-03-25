@@ -38,7 +38,7 @@ class TAdcHandler;
 class TAdcInput : public TThread
 {
 public:
-    TAdcInput(int device, TAdcHandler *handler, int counter);
+    TAdcInput(int device, TAdcHandler *handler);
     virtual ~TAdcInput();
 
     void StartUp(int Start, int Incr, int Periods);
@@ -47,7 +47,6 @@ protected:
     virtual void Execute();
 
     TAdcHandler *FHandler;
-    int FCounter;
 
     int FDevice;
     int FStartFreq;

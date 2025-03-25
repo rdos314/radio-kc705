@@ -47,11 +47,10 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAdcInput::TAdcInput(int device, TAdcHandler *handler, int count)
+TAdcInput::TAdcInput(int device, TAdcHandler *handler)
 {
     FDevice = device;
     FHandler = handler;
-    FCounter = count;
 }
 
 /*##########################################################################
@@ -112,22 +111,21 @@ void TAdcInput::Execute()
 {
     TPulse *pulse;
     struct TFilterData *data;
-    int count = 0;
+    bool done = false;
 
     RdosMoveToNewCore();
 
     RdosStartAdcFreq(0);
 
-    while (count < FCounter)
+    while (!done)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
         pulse = new TPulse(data, FStartFreq, FIncrFreq);
-        FHandler->Notify(pulse);
+        done = FHandler->Notify(pulse);
 
-        count++;
-        if ((count % 10000) == 0)
-            printf("%d\r\n", count);
+//        count++;
+//        if ((count % 10000) == 0)
+//            printf("%d\r\n", count);
     }
 }
-

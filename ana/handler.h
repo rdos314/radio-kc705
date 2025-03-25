@@ -43,7 +43,7 @@ public:
     virtual ~TAdcHandler();
 
     void StartUp(int cores);
-    void Notify(TPulse *pulse);
+    bool Notify(TPulse *pulse);
     void Notify(TAdcCore *core, TPulse *pulse);
     void Add(TAnaBase *ana);
 
