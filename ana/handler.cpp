@@ -170,7 +170,8 @@ void TAdcHandler::Abort()
         for (i = 0; i < 32; i++)
         {
             core = FCoreArr[i];
-            core->Stop();
+            if (core)
+                core->Stop();
         }
 
         RdosWaitMilli(100);
@@ -178,7 +179,8 @@ void TAdcHandler::Abort()
         for (i = 0; i < 32; i++)
         {
             core = FCoreArr[i];
-            delete core;
+            if (core)
+                delete core;
             FCoreArr[i] = 0;
         }
     }
@@ -213,7 +215,7 @@ bool TAdcHandler::Notify(TPulse *pulse)
         if (FAnaCount)
         {
             use = false;
-   
+
             for (i = 0; i < FAnaCount; i++)
             {
                 ana = FAnaArr[i];
@@ -249,7 +251,7 @@ bool TAdcHandler::Notify(TPulse *pulse)
         Abort();
 
     FSignal.Signal();
-    
+
 
     return ok;
 }
@@ -292,7 +294,7 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
                     ana = FAnaArr[j];
                     FAnaArr[j - 1] = ana;
                 }
-    
+
                 i--;
                 FAnaCount--;
             }
