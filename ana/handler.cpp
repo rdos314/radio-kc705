@@ -202,6 +202,9 @@ bool TAdcHandler::Notify(TPulse *pulse)
     bool ok;
     int NextIndex;
     bool notify = false;
+    bool use;
+    TAnaBase *ana;
+    int i;
 
     if (FActive)
     {
@@ -209,15 +212,29 @@ bool TAdcHandler::Notify(TPulse *pulse)
 
         if (FAnaCount)
         {
-            NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
-
-            if (NextIndex == FReadIndex)
-                delete pulse;
-            else
+            use = false;
+   
+            for (i = 0; i < FAnaCount; i++)
             {
-                FQueue[FWriteIndex] = pulse;
-                FWriteIndex = NextIndex;
+                ana = FAnaArr[i];
+                use |= ana->Check(pulse);
             }
+
+            if (use)
+            {
+                NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+
+                if (NextIndex == FReadIndex)
+                    delete pulse;
+                else
+                {
+                    FQueue[FWriteIndex] = pulse;
+                    FWriteIndex = NextIndex;
+                }
+            }
+            else
+                delete pulse;
+
             ok = true;
         }
         else
