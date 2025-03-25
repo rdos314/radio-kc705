@@ -46,8 +46,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaPos::TAnaPos(const char *filename)
- : FFile(filename, 0)
+TAnaPos::TAnaPos(const char *filename, int count)
+  : TAnaBase(count),
+    FFile(filename, 0)
 {
     int i;
     TString str;
@@ -82,11 +83,13 @@ TAnaPos::~TAnaPos()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAnaPos::Add(TPulse *pulse)
+bool TAnaPos::Add(TPulse *pulse)
 {
     int pos = pulse->GetLowPos() - pulse->GetRawLowPos();
     TString str;
 
     str.printf("%d\r\n", pos);
     FFile.Write(str.GetData(), str.GetSize());
+
+    return TAnaBase::Add(pulse);
 }

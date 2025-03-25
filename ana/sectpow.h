@@ -35,10 +35,10 @@
 class TAnaSectPower : public TAnaBase
 {
 public:
-    TAnaSectPower(const char *filename);
+    TAnaSectPower(const char *filename, int count);
     virtual ~TAnaSectPower();
 
-    virtual void Add(TPulse *pulse);
+    virtual bool Add(TPulse *pulse);
 
 protected:
     TFile FFile;

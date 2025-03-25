@@ -46,8 +46,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaFreq::TAnaFreq(const char *filename)
- : FFile(filename, 0)
+TAnaFreq::TAnaFreq(const char *filename, int count)
+  : TAnaBase(count),
+    FFile(filename, 0)
 {
     int i;
     TString str;
@@ -179,7 +180,7 @@ TAnaFreq::~TAnaFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAnaFreq::Add(TPulse *pulse)
+bool TAnaFreq::Add(TPulse *pulse)
 {
     int ival;
     double val;
@@ -267,4 +268,5 @@ void TAnaFreq::Add(TPulse *pulse)
             FFile.Write(str.GetData(), str.GetSize());
         }
     }
+    return TAnaBase::Add(pulse);
 }

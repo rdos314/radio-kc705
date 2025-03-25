@@ -46,8 +46,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaSectPower::TAnaSectPower(const char *filename)
- : FFile(filename, 0)
+TAnaSectPower::TAnaSectPower(const char *filename, int count)
+  : TAnaBase(count),
+    FFile(filename, 0)
 {
     TString str;
 
@@ -81,7 +82,7 @@ TAnaSectPower::~TAnaSectPower()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAnaSectPower::Add(TPulse *pulse)
+bool TAnaSectPower::Add(TPulse *pulse)
 {
     int i;
     int ns;
@@ -133,4 +134,5 @@ void TAnaSectPower::Add(TPulse *pulse)
             str.printf("%4.2Lf; ", val);
         FFile.Write(str.GetData(), str.GetSize());
     }
+    return TAnaBase::Add(pulse);
 }

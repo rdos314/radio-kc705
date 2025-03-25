@@ -38,8 +38,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaBase::TAnaBase()
+TAnaBase::TAnaBase(int count)
 {
+    FCount = count;
 }
 
 /*##########################################################################
@@ -57,3 +58,24 @@ TAnaBase::~TAnaBase()
 {
 }
 
+/*##########################################################################
+#
+#   Name       : TAnaBase::TAnaBase
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaBase::Add(TPulse *pulse)
+{
+    if (FCount)
+    {
+        FCount--;
+        return true;
+    }
+    else
+        return false;
+}

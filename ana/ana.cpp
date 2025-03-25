@@ -182,7 +182,7 @@ int main(int argc, char **argv)
 //    TestSin();
 
     vbe = new TVideoGraphicDevice(32, 1920, 1080);
-    TAnaChart *chart = new TAnaChart(vbe);
+    TAnaChart *chart = new TAnaChart(vbe, 1000);
     handler.Add(chart);
 
 //     TAnaPos *pos = new TAnaPos("pos.csv");

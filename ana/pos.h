@@ -35,10 +35,10 @@
 class TAnaPos : public TAnaBase
 {
 public:
-    TAnaPos(const char *filename);
+    TAnaPos(const char *filename, int count);
     virtual ~TAnaPos();
 
-    virtual void Add(TPulse *pulse);
+    virtual bool Add(TPulse *pulse);
 
 protected:
     TFile FFile;

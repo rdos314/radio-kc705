@@ -33,10 +33,13 @@
 class TAnaBase
 {
 public:
-    TAnaBase();
+    TAnaBase(int count);
     virtual ~TAnaBase();
 
-    virtual void Add(TPulse *pulse) = 0;
+    virtual bool Add(TPulse *pulse);
+
+protected:
+    int FCount;
 
 };
 

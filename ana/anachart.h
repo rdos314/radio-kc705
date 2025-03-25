@@ -37,10 +37,10 @@
 class TAnaChart : public TAnaBase
 {
 public:
-    TAnaChart(TGraphicDevice *vbe);
+    TAnaChart(TGraphicDevice *vbe, int count);
     virtual ~TAnaChart();
 
-    virtual void Add(TPulse *pulse);
+    virtual bool Add(TPulse *pulse);
 
 protected:
     TFont FAxisFont;

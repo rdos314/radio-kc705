@@ -46,8 +46,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaChart::TAnaChart(TGraphicDevice *vbe)
-  : FAxisFont(15)
+TAnaChart::TAnaChart(TGraphicDevice *vbe, int count)
+  : TAnaBase(count),
+    FAxisFont(15)
 {
     int width = vbe->GetWidth();
     int height = vbe->GetHeight();
@@ -101,7 +102,7 @@ TAnaChart::~TAnaChart()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAnaChart::Add(TPulse *pulse)
+bool TAnaChart::Add(TPulse *pulse)
 {
     int i;
     double x, y;
@@ -127,4 +128,6 @@ void TAnaChart::Add(TPulse *pulse)
 
     FChart->Draw();
     RdosWaitMilli(2500);
+
+    return TAnaBase::Add(pulse);
 }

@@ -35,10 +35,10 @@
 class TAnaPower : public TAnaBase
 {
 public:
-    TAnaPower(const char *filename);
+    TAnaPower(const char *filename, int count);
     virtual ~TAnaPower();
 
-    virtual void Add(TPulse *pulse);
+    virtual bool Add(TPulse *pulse);
 
 protected:
     TFile FFile;

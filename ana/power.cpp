@@ -46,8 +46,9 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaPower::TAnaPower(const char *filename)
- : FFile(filename, 0)
+TAnaPower::TAnaPower(const char *filename, int count)
+  : TAnaBase(count),
+    FFile(filename, 0)
 {
     int i;
 
@@ -111,7 +112,7 @@ TAnaPower::~TAnaPower()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAnaPower::Add(TPulse *pulse)
+bool TAnaPower::Add(TPulse *pulse)
 {
     int i;
     int val;
@@ -126,4 +127,6 @@ void TAnaPower::Add(TPulse *pulse)
     }
 
     FCount++;
+
+    return TAnaBase::Add(pulse);
 }
