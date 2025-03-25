@@ -56,7 +56,7 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "F; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = -8; i < 0; i++)
+    for (i = -127; i < 0; i++)
     {
         str.printf("An%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
@@ -65,13 +65,13 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "A0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 8; i++)
+    for (i = 1; i <= 127; i++)
     {
         str.printf("Ap%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    for (i = -8; i < 0; i++)
+    for (i = -127; i < 0; i++)
     {
         str.printf("Pn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
@@ -80,78 +80,14 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "P0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 8; i++)
+    for (i = 1; i <= 127; i++)
     {
-        str.printf("Pp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -8; i < 0; i++)
-    {
-        str.printf("En%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "E0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 8; i++)
-    {
-        str.printf("Ep%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "RF; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = -8; i < 0; i++)
-    {
-        str.printf("RAn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "RA0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 8; i++)
-    {
-        str.printf("RAp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -8; i < 0; i++)
-    {
-        str.printf("RPn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "RP0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 8; i++)
-    {
-        str.printf("RPp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -8; i < 0; i++)
-    {
-        str.printf("REn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "RE0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 8; i++)
-    {
-        if (i == 8)
-            str.printf("REp%d\r\n", i);
+        if (i == 127)
+            str.printf("Pp%d\r\n", i);
         else
-            str.printf("REp%d; ", i);
+            str.printf("Pp%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
-
 }
 
 /*##########################################################################
@@ -208,6 +144,7 @@ bool TAnaFreq::Add(TPulse *pulse)
 {
     int ival;
     double val;
+    double phase;
     double max;
     TString str;
     int i;
@@ -216,18 +153,15 @@ bool TAnaFreq::Add(TPulse *pulse)
     if (!pulse->GetLowFreq())
         use = false;
 
-    if (!pulse->GetRawLowFreq())
-        use = false;
-
     if (pulse->GetLowFreq() >= 50000000)
         use = false;
 
     if (use)
     {
-        max = 1.2 * (double)pulse->GetRawLowAmp(0);
-        for (i = -8; i <= 8; i++)
+        max = 1.2 * (double)pulse->GetLowAmp(0);
+        for (i = -127; i <= 127; i++)
         {
-            val = (double)pulse->GetRawLowAmp(i);
+            val = (double)pulse->GetLowAmp(i);
             if (val > max)
                 use = false;
         }
@@ -237,58 +171,31 @@ bool TAnaFreq::Add(TPulse *pulse)
     {
         ival = pulse->GetLowFreq();
         val = (double)ival / 1000000.0;
-        str.printf("%4.3Lf; ", val);
+        str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
 
         max = (double)pulse->GetLowAmp(0);
-        for (i = -8; i <= 8; i++)
+        for (i = -127; i <= 127; i++)
         {
             val = (double)pulse->GetLowAmp(i);
-            str.printf("%4.3Lf; ", val / max);
+            str.printf("%4.3Lf;", val / max);
             FFile.Write(str.GetData(), str.GetSize());
         }
 
-        for (i = -8; i <= 8; i++)
+        for (i = -127; i <= 127; i++)
         {
-            val = 360.0 * pulse->GetLowPhase(i);
-            str.printf("%4.1Lf; ", val);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
+            val = (double)pulse->GetLowAmp(i);
+            if (val > 20.0)
+            {
+                phase = 360.0 * pulse->GetLowPhase(i);
+                str.printf("%4.1Lf", val);
+                FFile.Write(str.GetData(), str.GetSize());
+            }
 
-        for (i = -8; i <= 8; i++)
-        {
-            ival = pulse->GetLowError(i);
-            str.printf("%d; ", ival);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        ival = pulse->GetRawLowFreq();
-        val = (double)ival / 1000000.0;
-        str.printf("%4.2Lf; ", val);
-        FFile.Write(str.GetData(), str.GetSize());
-
-        max = (double)pulse->GetRawLowAmp(0);
-        for (i = -8; i <= 8; i++)
-        {
-            val = (double)pulse->GetRawLowAmp(i);
-            str.printf("%4.3Lf; ", val / max);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        for (i = -8; i <= 8; i++)
-        {
-            val = 360.0 * pulse->GetRawLowPhase(i);
-            str.printf("%4.1Lf; ", val);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        for (i = -8; i <= 8; i++)
-        {
-            ival = pulse->GetRawLowError(i);
-            if (i == 8)
-                str.printf("%d\r\n", ival);
+            if (i == 127)
+                str = "\r\n";
             else
-                str.printf("%d; ", ival);
+                str = ";";
             FFile.Write(str.GetData(), str.GetSize());
         }
     }

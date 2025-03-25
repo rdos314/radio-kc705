@@ -90,16 +90,13 @@ public:
     int GetRelHigh(int index);
 
     int GetLowFreq();
-    int GetRawLowFreq();
     int GetHighFreq();
 
     int GetLowAmp(int index);
     double GetLowPhase(int index);
-    int GetLowError(int index);
 
-    int GetRawLowAmp(int index);
-    double GetRawLowPhase(int index);
-    int GetRawLowError(int index);
+    int GetHighAmp(int index);
+    double GetHighPhase(int index);
 
 protected:
     static int CalcPower(int *data, int samples);
@@ -112,30 +109,15 @@ protected:
     int CalcFreq(int *data, int samples, int freq);
     int Setup(int *data, int samples, int freq);
     void CalcAmp(int *data, int samples, int size, int intervals, int *amp, int *pharr);
-    int *FindPeak(int *data);
 
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
-    void SetupPeak(int *buf, int samples, int mpos, int low, int mid, int high);
-    void SetupExp(int *buf, int sample, int start, double fact);
 
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *pherr);
-    bool UpdateExpAmp(int *data, int samples, int phase, int *amp);
-    bool FixedExpAmp(int *data, int samples, int phase, int start, int *amp);
-    bool UpdatePeakAmp(int *data, int samples, int phase, int *amp);
-
     bool UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr);
 
-/*
-    int CalcFreqError(int *data, int samples, int incr);
-    int CalcFreq(int *data, int samples, int base, int count);
-    int AdjustFreq(int *data, int samples, int *amp, int *phase, int *incr);
-*/
-
     void CalcLowFreq();
-    void CalcRawLowFreq();
     void CalcHighFreq();
-    void CalcRawHighFreq();
 
     int FChanA[8128];
     int FChanB[8128];
@@ -172,30 +154,18 @@ protected:
     int FIncr;
 
     int FLowFreq;
-    int FRawLowFreq;
     int FHighFreq;
-    int FRawHighFreq;
 
-    int FLowAmpArr[17];
-    int FLowPhaseArr[17];
-    int FLowErrorArr[17];
+    int FLowAmpArr[255];
+    int FLowPhaseArr[255];
+    int FLowErrorArr[255];
 
-    int FRawLowAmpArr[17];
-    int FRawLowPhaseArr[17];
-    int FRawLowErrorArr[17];
-
-    int FHighAmpArr[17];
-    int FHighPhaseArr[17];
-    int FHighErrorArr[17];
-
-    int FRawHighAmpArr[17];
-    int FRawHighPhaseArr[17];
-    int FRawHighErrorArr[17];
+    int FHighAmpArr[255];
+    int FHighPhaseArr[255];
+    int FHighErrorArr[255];
 
     bool FHasLowFreq;
-    bool FHasRawLowFreq;
     bool FHasHighFreq;
-    bool FHasRawHighFreq;
 
     TIir lst1a;
     TIir lst2a;
