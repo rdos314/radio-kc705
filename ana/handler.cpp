@@ -62,6 +62,8 @@ TAdcHandler::TAdcHandler(int device)
 
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
+
+    FActive = false;
 }
 
 /*##########################################################################
@@ -77,11 +79,7 @@ TAdcHandler::TAdcHandler(int device)
 ##########################################################################*/
 TAdcHandler::~TAdcHandler()
 {
-    int i;
-
-    for (i = 0; i < 32; i++)
-        if (FCoreArr[i])
-            delete FCoreArr[i];
+    Abort();
 }
 
 /*##########################################################################
@@ -105,6 +103,8 @@ void TAdcHandler::StartUp(int cores)
         core = new TAdcCore(FDevice, i, this);
         Add(core);
     }
+
+    FActive = true;
 
     Start("ADC Handler", 0x4000);
 }
@@ -151,6 +151,43 @@ void TAdcHandler::Add(TAdcCore *core)
 
 /*##########################################################################
 #
+#   Name       : TAdcHandler::Abort
+#
+#   Purpose....: Stop analyser & core threads
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcHandler::Abort()
+{
+    int i;
+    TAdcCore *core;
+
+    if (FActive)
+    {
+        for (i = 0; i < 32; i++)
+        {
+            core = FCoreArr[i];
+            core->Stop();
+        }
+
+        RdosWaitMilli(100);
+
+        for (i = 0; i < 32; i++)
+        {
+            core = FCoreArr[i];
+            delete core;
+            FCoreArr[i] = 0;
+        }
+    }
+
+    FActive = false;
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcHandler::Notify
 #
 #   Purpose....: Notify new analysis
@@ -166,27 +203,36 @@ bool TAdcHandler::Notify(TPulse *pulse)
     int NextIndex;
     bool notify = false;
 
-    FSection.Enter();
-
-    if (FAnaCount)
+    if (FActive)
     {
-        NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+        FSection.Enter();
 
-        if (NextIndex == FReadIndex)
-            delete pulse;
-        else
+        if (FAnaCount)
         {
-            FQueue[FWriteIndex] = pulse;
-            FWriteIndex = NextIndex;
+            NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+
+            if (NextIndex == FReadIndex)
+                delete pulse;
+            else
+            {
+                FQueue[FWriteIndex] = pulse;
+                FWriteIndex = NextIndex;
+            }
+            ok = true;
         }
-        ok = true;
+        else
+            ok = false;
+
+        FSection.Leave();
     }
     else
         ok = false;
 
-    FSection.Leave();
+    if (!ok && FActive)
+        Abort();
 
     FSignal.Signal();
+    
 
     return ok;
 }
@@ -211,33 +257,36 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     TAnaBase *ana;
     bool ok;
 
-    FNotifySection.Enter();
-
-    for (i = 0; i < FAnaCount; i++)
+    if (FActive)
     {
-        ana = FAnaArr[i];
-        ok = ana->Add(pulse);
+        FNotifySection.Enter();
 
-        if (!ok)
+        for (i = 0; i < FAnaCount; i++)
         {
-            delete ana;
+            ana = FAnaArr[i];
+            ok = ana->Add(pulse);
 
-            for (j = i + 1; j < FAnaCount; j++)
+            if (!ok)
             {
-                ana = FAnaArr[j];
-                FAnaArr[j - 1] = ana;
+                delete ana;
+
+                for (j = i + 1; j < FAnaCount; j++)
+                {
+                    ana = FAnaArr[j];
+                    FAnaArr[j - 1] = ana;
+                }
+    
+                i--;
+                FAnaCount--;
             }
-
-            i--;
-            FAnaCount--;
         }
+
+        FNotifySection.Leave();
+
+        FSection.Enter();
+        FFreeBitmap |= bit;
+        FSection.Leave();
     }
-
-    FNotifySection.Leave();
-
-    FSection.Enter();
-    FFreeBitmap |= bit;
-    FSection.Leave();
 
     delete pulse;
 
@@ -261,7 +310,7 @@ void TAdcHandler::Execute()
     int i;
     int mask;
 
-    while (FInstalled)
+    while (FActive)
     {
         if (FReadIndex == FWriteIndex || FFreeBitmap == 0)
             FSignal.WaitForever();

@@ -45,6 +45,8 @@ public:
     void StartUp();
     void Add(TPulse *pulse);
 
+    virtual void Stop();
+
 protected:
     virtual void Execute();
 
@@ -54,6 +56,7 @@ protected:
     TAdcHandler *FHandler;
     TPulse *FPulse;
 
+    bool FActive;
     TSignalDevice FSignal;
 
 private:

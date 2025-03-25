@@ -49,6 +49,7 @@ public:
 
 protected:
     void Add(TAdcCore *core);
+    void Abort();
 
     virtual void Execute();
 
@@ -62,6 +63,7 @@ protected:
     TAdcCore *FCoreArr[32];
     int FDevice;
 
+    bool FActive;
     TSignalDevice FSignal;
 
     TPulse *FQueue[ANA_QUEUE_SIZE];

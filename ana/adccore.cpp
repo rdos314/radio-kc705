@@ -53,6 +53,7 @@ TAdcCore::TAdcCore(int device, int index, TAdcHandler *handler)
     FIndex = index;
     FHandler = handler;
     FPulse = 0;
+    FActive = false;
 }
 
 /*##########################################################################
@@ -86,6 +87,8 @@ void TAdcCore::StartUp()
     char str[40];
 
     sprintf(str, "ADC Core %d.%d", FDevice, FIndex);
+
+    FActive = true;
 
     Start(str, 0x4000);
 }
@@ -125,6 +128,23 @@ void TAdcCore::Add(TPulse *pulse)
 
 /*##########################################################################
 #
+#   Name       : TAdcCore::Stop
+#
+#   Purpose....: Stop
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcCore::Stop()
+{
+    FActive = false;
+    FSignal.Signal();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcCore::Execute
 #
 #   Purpose....: Execute
@@ -141,7 +161,7 @@ void TAdcCore::Execute()
 
     RdosMoveToNewCore();
 
-    for (;;)
+    while (FActive)
     {
         if (FPulse)
         {
