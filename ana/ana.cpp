@@ -33,6 +33,7 @@
 #include "rdos.h"
 #include "videodev.h"
 #include "anachart.h"
+#include "anafreq.h"
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
@@ -182,7 +183,7 @@ int main(int argc, char **argv)
 //    TestSin();
 
     vbe = new TVideoGraphicDevice(32, 1920, 1080);
-    TAnaChart *chart = new TAnaChart(vbe, 25, 2500);
+    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
     handler.Add(chart);
 
 //     TAnaPos *pos = new TAnaPos("pos.csv");
@@ -191,7 +192,9 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
-//    TAnaFreq *freq = new TAnaFreq("freq.csv");
+
+    TAnaFreq *freq = new TAnaFreq("freq.csv", 100000);
+    handler.Add(freq);
 
 
     RdosSetAdcAmpLimit(0, 250);
