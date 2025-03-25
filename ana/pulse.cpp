@@ -619,8 +619,6 @@ int TPulse::GetRelLow(int index)
     else
         rel = index + FMaxLowBInd;
 
-    rel += 36;
-
     if (rel >= 128 && rel < 8128)
     {
         if (FUseA)
@@ -654,8 +652,6 @@ int TPulse::GetRelHigh(int index)
         rel = index + FMaxLowAInd;
     else
         rel = index + FMaxLowBInd;
-
-    rel += 36;
 
     if (rel >= 128 && rel < 8128)
     {
