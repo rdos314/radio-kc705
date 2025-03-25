@@ -50,7 +50,6 @@ TAnaPos::TAnaPos(const char *filename, int count)
   : TAnaBase(count),
     FFile(filename, 0)
 {
-    int i;
     TString str;
 
     str = "Diff\r\n";
