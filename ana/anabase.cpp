@@ -60,9 +60,28 @@ TAnaBase::~TAnaBase()
 
 /*##########################################################################
 #
-#   Name       : TAnaBase::TAnaBase
+#   Name       : TAnaBase::Check
 #
-#   Purpose....: Constructor
+#   Purpose....: Check if want pulse
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaBase::Check(TPulse *pulse)
+{
+    if (FCount)
+        return true;
+    else
+        return false;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaBase::Add
+#
+#   Purpose....: Add pulse, check for end of data
 #
 #   In params..: *
 #   Out params.: *

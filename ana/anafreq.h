@@ -38,6 +38,7 @@ public:
     TAnaFreq(const char *filename, int count);
     virtual ~TAnaFreq();
 
+    virtual bool Check(TPulse *pulse);
     virtual bool Add(TPulse *pulse);
 
 protected:

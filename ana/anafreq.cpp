@@ -171,6 +171,30 @@ TAnaFreq::~TAnaFreq()
 
 /*##########################################################################
 #
+#   Name       : TAnaFreq::Check
+#
+#   Purpose....: Check data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaFreq::Check(TPulse *pulse)
+{
+    int f = pulse->GetLowFreq();
+
+    if (f >= 50000000)
+        return false;
+
+    if (!f)
+        return false;
+
+    return true;
+}
+
+/*##########################################################################
+#
 #   Name       : TAnaFreq::Add
 #
 #   Purpose....: Add data

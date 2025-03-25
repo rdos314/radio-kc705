@@ -33,16 +33,22 @@
 #include "chart.h"
 #include "linxaxis.h"
 #include "linyaxis.h"
+#include "datetime.h"
 
 class TAnaChart : public TAnaBase
 {
 public:
-    TAnaChart(TGraphicDevice *vbe, int count);
+    TAnaChart(TGraphicDevice *vbe, int count, int interval);
     virtual ~TAnaChart();
 
+    virtual bool Check(TPulse *pulse);
     virtual bool Add(TPulse *pulse);
 
 protected:
+    TPulse *FPendPulse;
+    TDateTime FTime;
+    int FInterval;
+
     TFont FAxisFont;
     TChart *FChart;
     TLinXAxis *FXAxis;

@@ -36,6 +36,7 @@ public:
     TAnaBase(int count);
     virtual ~TAnaBase();
 
+    virtual bool Check(TPulse *pulse);
     virtual bool Add(TPulse *pulse);
 
 protected:

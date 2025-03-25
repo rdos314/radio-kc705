@@ -46,12 +46,15 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TAnaChart::TAnaChart(TGraphicDevice *vbe, int count)
+TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
   : TAnaBase(count),
     FAxisFont(15)
 {
     int width = vbe->GetWidth();
     int height = vbe->GetHeight();
+
+    FInterval = interval;
+    FPendPulse = 0;
 
     FXAxis = new TLinXAxis(&FAxisFont);
     FXAxis->SetBackColor(0, 0, 0);
@@ -93,6 +96,34 @@ TAnaChart::~TAnaChart()
 
 /*##########################################################################
 #
+#   Name       : TAnaChart::Check
+#
+#   Purpose....: Check data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaChart::Check(TPulse *pulse)
+{
+    if (FPendPulse)
+        return false;
+    else
+    {
+        if (FTime.HasExpired())
+        {
+            FPendPulse = pulse;
+            FTime.AddMilli(FInterval);
+            return true;
+        }
+        else
+            return false;
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TAnaChart::Add
 #
 #   Purpose....: Add data
@@ -107,27 +138,33 @@ bool TAnaChart::Add(TPulse *pulse)
     int i;
     double x, y;
 
-    FChart->Clear();
-
-    for (i = -300; i <= 300; i++)
+    if (pulse == FPendPulse)
     {
-        x = 4.0 / 3.0 * (double)i;
+        FChart->Clear();
 
-        y = pulse->GetRelRaw(i);
-        FChart->Add(0, x, y);
+        for (i = -300; i <= 300; i++)
+        {
+            x = 4.0 / 3.0 * (double)i;
 
-        y = pulse->GetRelLow(i);
-        FChart->Add(1, x, y);
+            y = pulse->GetRelRaw(i);
+            FChart->Add(0, x, y);
 
-        y = pulse->GetRelHigh(i);
-        FChart->Add(2, x, y);
+            y = pulse->GetRelLow(i);
+            FChart->Add(1, x, y);
 
-//        y = pulse->GetRelControl(i);
-//        FChart->Add(3, x, y);
+            y = pulse->GetRelHigh(i);
+            FChart->Add(2, x, y);
+
+//            y = pulse->GetRelControl(i);
+//            FChart->Add(3, x, y);
+        }
+
+        FChart->Draw();
+
+        FPendPulse = 0;
+        return TAnaBase::Add(pulse);
     }
+    else
+        return true;
 
-    FChart->Draw();
-    RdosWaitMilli(2500);
-
-    return TAnaBase::Add(pulse);
 }
