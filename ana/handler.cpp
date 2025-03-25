@@ -198,14 +198,30 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
     int index = core->GetIndex();
     int bit = 1 << index;
     int i;
+    int j;
     TAnaBase *ana;
+    bool ok;
 
     FNotifySection.Enter();
 
     for (i = 0; i < FAnaCount; i++)
     {
         ana = FAnaArr[i];
-        ana->Add(pulse);
+        ok = ana->Add(pulse);
+
+        if (!ok)
+        {
+            delete ana;
+
+            for (j = i + 1; j < FAnaCount; j++)
+            {
+                ana = FAnaArr[j];
+                FAnaArr[j - 1] = ana;
+            }
+
+            i--;
+            FAnaCount--;
+        }
     }
 
     FNotifySection.Leave();
