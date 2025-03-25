@@ -150,18 +150,15 @@ bool TAnaFreq::Add(TPulse *pulse)
     int i;
     bool use = true;
 
-    if (!pulse->GetLowFreq())
-        use = false;
-
-    if (pulse->GetLowFreq() >= 50000000)
+    if (!pulse->GetHighFreq())
         use = false;
 
     if (use)
     {
-        max = 1.2 * (double)pulse->GetLowAmp(0);
+        max = 1.2 * (double)pulse->GetHighAmp(0);
         for (i = -50; i <= 50; i++)
         {
-            val = (double)pulse->GetLowAmp(i);
+            val = (double)pulse->GetHighAmp(i);
             if (val > max)
                 use = false;
         }
@@ -169,22 +166,22 @@ bool TAnaFreq::Add(TPulse *pulse)
 
     if (use)
     {
-        ival = pulse->GetLowFreq();
+        ival = pulse->GetHighFreq();
         val = (double)ival / 1000000.0;
         str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
 
-        max = (double)pulse->GetLowAmp(0);
+        max = (double)pulse->GetHighAmp(0);
         for (i = -50; i <= 50; i++)
         {
-            val = (double)pulse->GetLowAmp(i);
+            val = (double)pulse->GetHighAmp(i);
             str.printf("%4.3Lf;", val / max);
             FFile.Write(str.GetData(), str.GetSize());
         }
 
         for (i = -50; i <= 50; i++)
         {
-            phase = 360.0 * pulse->GetLowPhase(i);
+            phase = 360.0 * pulse->GetHighPhase(i);
             str.printf("%4.1Lf", phase);
             FFile.Write(str.GetData(), str.GetSize());
 
