@@ -1251,8 +1251,12 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
     unsigned int err;
     unsigned int cerr;
     unsigned int perr;
-    int low = amp[0];
-    int high = amp[samples - 1];
+    int lind = samples / 4;
+    int hind = samples - lind;
+    int lc = hind - lind + 1;
+    int low = amp[lind];
+    int high = amp[hind - 1];
+    int *lamp = amp + lind;
     double dval;
     int incr = FIncr;
     int *tbuf = FTempArr;
@@ -1263,7 +1267,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
 
-    SetupLinear(amp, samples, low, high);
+    SetupLinear(lamp, lc, low, high);
     cerr = CalcFmMse(data, samples, amp, pherr, phase, incr);
 
     dval = (double)cerr / (double)samples;
@@ -1272,7 +1276,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
 
     while (diff)
     {
-        SetupLinear(amp, samples, low - diff, high);
+        SetupLinear(lamp, lc, low - diff, high);
         err = CalcFmMse(data, samples, amp, pherr, phase, incr);
         if (err < cerr && low >= diff)
         {
@@ -1281,7 +1285,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
         }
         else
         {
-            SetupLinear(amp, samples, low + diff, high);
+            SetupLinear(lamp, lc, low + diff, high);
             err = CalcFmMse(data, samples, amp, pherr, phase, incr);
             if (err < cerr)
             {
@@ -1290,7 +1294,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
             }
         }
 
-        SetupLinear(amp, samples, low, high - diff);
+        SetupLinear(lamp, lc, low, high - diff);
         err = CalcFmMse(data, samples, amp, pherr, phase, incr);
         if (err < cerr && high >= diff)
         {
@@ -1299,7 +1303,7 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
         }
         else
         {
-            SetupLinear(amp, samples, low, high + diff);
+            SetupLinear(lamp, lc, low, high + diff);
             err = CalcFmMse(data, samples, amp, pherr, phase, incr);
             if (err < cerr)
             {
