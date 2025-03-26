@@ -1515,9 +1515,6 @@ void TPulse::CalcLowFreq()
 
         Update(data, size);
 
-        size = size / 2;
-        Update(data, size);
-
         amp_arr = FTempAmp + 300 - 31;
         phase_arr = FTempPhase + 300 - 31;
 
@@ -1665,9 +1662,6 @@ void TPulse::CalcHighFreq()
         phase_arr = FTempPhase + 300 - 451 / 2;
         CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
-        Update(data, size);
-
-        size = size / 2;
         Update(data, size);
 
         amp_arr = FTempAmp + 300 - 31;
