@@ -53,7 +53,7 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     int i;
     TString str;
 
-    str = "Low; High; ";
+    str = "Low; High; LAmp; HAmp; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = -50; i < 0; i++)
@@ -221,6 +221,14 @@ bool TAnaFreq::Add(TPulse *pulse)
         ival = pulse->GetHighFreq();
         val = (double)ival / 1000000.0;
         str.printf("%4.3Lf;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        ival = pulse->GetLowAmp(0);
+        str.printf("%d;", ival);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        ival = pulse->GetHighAmp(0);
+        str.printf("%d;", ival);
         FFile.Write(str.GetData(), str.GetSize());
 
         max = (double)pulse->GetLowAmp(0);
