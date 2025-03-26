@@ -107,14 +107,15 @@ protected:
     int SelectLowFreq(int *data, int samples);
     int SelectHighFreq(int *data, int samples);
     int CalcFreq(int *data, int samples, int freq);
-    int Setup(int *data, int samples, int freq);
-    void CalcAmp(int *data, int samples, int size, int intervals, int *amp, int *pharr);
+    void SetupIncr(int freq);
+    void CalcAmp(int *data, int samples, int size, int *amp, int *pharr);
 
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
 
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *pherr);
     bool UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr);
+    void Update(int *data, int size);
 
     void CalcLowFreq();
     void CalcHighFreq();
@@ -150,7 +151,9 @@ protected:
     int FPhase;
     int FError;
 
-    int FTempArr[2048];
+    int FTempArr[601];
+    int FTempAmp[601];
+    int FTempPhase[601];
     int FIncr;
 
     int FLowFreq;

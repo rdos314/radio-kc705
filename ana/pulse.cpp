@@ -970,7 +970,7 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
 
 /*##########################################################################
 #
-#   Name       : TPulse::Setup
+#   Name       : TPulse::SetupIncr
 #
 #   Purpose....: Setup freq
 #
@@ -979,7 +979,7 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::Setup(int *data, int samples, int freq)
+void TPulse::SetupIncr(int freq)
 {
     double val;
     int f = freq / 1000;
@@ -987,10 +987,6 @@ int TPulse::Setup(int *data, int samples, int freq)
     val = (double)f / 750000.0;
     val = val * (double)0x100000000L;
     FIncr = (int)(val + 0.5);
-
-    val = CalcPhase(data, samples, 0, FIncr);
-    val = val * (double)0x7FFFFFFF;
-    return (int)val;
 }
 
 /*##########################################################################
@@ -1004,7 +1000,7 @@ int TPulse::Setup(int *data, int samples, int freq)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcAmp(int *indata, int samples, int size, int intervals, int *amp, int *phase)
+void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
 {
     int *data;
     int pos;
@@ -1017,6 +1013,7 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int intervals, int *amp
     int i;
     int j;
     int incr = FIncr;
+    int intervals = samples / size - 1;
 
     data = indata;
 
@@ -1366,6 +1363,95 @@ int TPulse::SelectLowFreq(int *data, int samples)
 
 /*##########################################################################
 #
+#   Name       : TPulse::Update
+#
+#   Purpose....: Update amp & phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::Update(int *data, int size)
+{
+    int *amp_arr;
+    int *phase_arr;
+    int phase;
+    int phsize;
+    int tries;
+    int i;
+    int pos;
+    int ph;
+    double val;
+    int intervals = 451 / size - 1;
+    int samples = size * intervals;
+    bool changed = true;
+
+    data -= samples / 2;
+
+    val = CalcPhase(data, samples, 0, FIncr);
+    val = val * (double)0x7FFFFFFF;
+    phase = (int)val;
+
+    amp_arr = FTempAmp + 300 - samples / 2;
+    phase_arr = FTempPhase + 300 - samples / 2;
+
+    phsize = 0;
+    for (i = 0; i < size; i++)
+        phsize += FIncr;
+
+    for (tries = 0; tries < 100 && changed; tries++)
+    {
+        changed = false;
+
+        pos = size / 2;
+        ph = phase + pos * FIncr;
+
+        for (i = 0; i < intervals - 1; i++)
+        {
+            changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            ph += phsize;
+            pos += size;
+        }
+
+        pos = size / 4;
+        ph = phase + pos * FIncr;
+
+        for (i = 0; i < intervals - 1; i++)
+        {
+            changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            ph += phsize;
+            pos += size;
+        }
+
+        pos = 3 * size / 4;
+        ph = phase + pos * FIncr;
+
+        for (i = 0; i < intervals - 1; i++)
+        {
+            changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            ph += phsize;
+            pos += size;
+        }
+
+        pos = 0;
+        ph = phase;
+
+        for (i = 0; i < intervals; i++)
+        {
+            changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
+            ph += phsize;
+            pos += size;
+        }
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcLowFreq
 #
 #   Purpose....: Calc low freq
@@ -1378,129 +1464,80 @@ int TPulse::SelectLowFreq(int *data, int samples)
 void TPulse::CalcLowFreq()
 {
     int *data;
-    int phase;
-    int ph;
     int pos;
     int i;
     int rel;
-    int tries;
-    unsigned int err;
-    double dval;
     int val;
     long long lval;
     int f;
     int size;
-    int samples;
-    int intervals;
-    bool changed = true;
-    int phsize;
-    int *amp_arr;
-    int *phase_arr;
     int maxval;
     int diff;
+    int *amp_arr;
+    int *phase_arr;
 
     if (FUseA)
         rel = FMaxLowAInd - 43;
     else
         rel = FMaxLowBInd - 43;
 
-    if (rel > 150 && rel < 7800)
+    if (rel > 250 && rel < 7800)
     {
         FHasLowFreq = true;
 
         if (FUseA)
-            data = FLowA + rel - 150;
+            data = FLowA + rel;
         else
-            data = FLowB + rel - 150;
+            data = FLowB + rel;
 
-        FLowFreq = SelectLowFreq(data, 301);
-        FLowFreq = CalcFreq(data, 301, FLowFreq);
+        FLowFreq = SelectLowFreq(data - 150, 301);
+        FLowFreq = CalcFreq(data - 150, 301, FLowFreq);
+
+        for (i = 0; i < 601; i++)
+        {
+            FTempAmp[i] = 0;
+            FTempPhase[i] = 0;
+        }
+
+        SetupIncr(FLowFreq);
 
         f = FLowFreq / 1000;
         size = 750000 / f;
-        intervals = 451 / size - 1;
-        samples = size * intervals;
 
         if (FUseA)
-            data = FChanA + rel - samples / 2;
+            data = FChanA + rel;
         else
-            data = FChanB + rel - samples / 2;
+            data = FChanB + rel;
 
-        amp_arr = new int[samples+1];
-        phase_arr = new int[samples+1];
+        amp_arr = FTempAmp + 300 - 451 / 2;
+        phase_arr = FTempPhase + 300 - 451 / 2;
+        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
-        phase = Setup(data, samples, FLowFreq);
-        CalcAmp(data, samples + 1, size, intervals, amp_arr, phase_arr);
+        Update(data, size);
 
-        phsize = 0;
-        for (i = 0; i < size; i++)
-            phsize += FIncr;
+        size = size / 2;
+        Update(data, size);
 
-        for (tries = 0; tries < 100 && changed; tries++)
-        {
-            changed = false;
+        amp_arr = FTempAmp + 300 - 31;
+        phase_arr = FTempPhase + 300 - 31;
 
-            pos = size / 2;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = size / 4;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = 3 * size / 4;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = 0;
-            ph = phase;
-
-            for (i = 0; i < intervals; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-        }
-
-        pos = samples / 2 - 31;
         maxval = 0;
         diff = 0;
 
         for (i = 0; i < 63; i++)
         {
-            val = amp_arr[pos];
+            val = amp_arr[i];
             if (val > maxval)
             {
                 maxval = val;
                 diff = i - 31;
             }
-            pos++;
         }
 
-        pos = samples / 2 - 150 + diff;
+        amp_arr = FTempAmp;
+        phase_arr = FTempPhase;
+
+        pos = 150 + diff;
 
         for (i = 0; i < 101; i++)
         {
@@ -1515,9 +1552,6 @@ void TPulse::CalcLowFreq()
             FLowPhaseArr[i] = val;
             pos += 3;
         }
-
-        delete amp_arr;
-        delete phase_arr;
     }
 }
 
@@ -1580,26 +1614,17 @@ int TPulse::SelectHighFreq(int *data, int samples)
 void TPulse::CalcHighFreq()
 {
     int *data;
-    int phase;
-    int ph;
     int pos;
     int i;
     int rel;
-    int tries;
-    unsigned int err;
-    double dval;
     int val;
     long long lval;
     int f;
     int size;
-    int samples;
-    int intervals;
-    bool changed = true;
-    int phsize;
-    int *amp_arr;
-    int *phase_arr;
     int maxval;
     int diff;
+    int *amp_arr;
+    int *phase_arr;
 
     if (FUseA)
         rel = FMaxHighAInd;
@@ -1608,104 +1633,63 @@ void TPulse::CalcHighFreq()
 
     rel -= 35;
 
-    if (rel > 150 && rel < 7800)
+    if (rel > 250 && rel < 7800)
     {
         FHasHighFreq = true;
 
         if (FUseA)
-            data = FHighA + rel - 150;
+            data = FHighA + rel;
         else
-            data = FHighB + rel - 150;
+            data = FHighB + rel;
 
-        FHighFreq = SelectHighFreq(data, 301);
-        FHighFreq = CalcFreq(data, 301, FHighFreq);
+        FHighFreq = SelectHighFreq(data - 150, 301);
+        FHighFreq = CalcFreq(data - 150, 301, FHighFreq);
+
+        for (i = 0; i < 601; i++)
+        {
+            FTempAmp[i] = 0;
+            FTempPhase[i] = 0;
+        }
+
+        SetupIncr(FHighFreq);
 
         f = FHighFreq / 5000;
         size = 750000 / f;
-        intervals = 451 / size - 1;
-        samples = size * intervals;
 
         if (FUseA)
-            data = FChanA + rel - samples / 2;
+            data = FChanA + rel;
         else
-            data = FChanB + rel - samples / 2;
+            data = FChanB + rel;
 
-        amp_arr = new int[samples+1];
-        phase_arr = new int[samples+1];
+        amp_arr = FTempAmp + 300 - 451 / 2;
+        phase_arr = FTempPhase + 300 - 451 / 2;
+        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
-        phase = Setup(data, samples, FHighFreq);
-        CalcAmp(data, samples + 1, size, intervals, amp_arr, phase_arr);
+        Update(data, size);
 
-        phsize = 0;
-        for (i = 0; i < size; i++)
-            phsize += FIncr;
+        size = size / 2;
+        Update(data, size);
 
-        for (tries = 0; tries < 100 && changed; tries++)
-        {
-            changed = false;
+        amp_arr = FTempAmp + 300 - 31;
+        phase_arr = FTempPhase + 300 - 31;
 
-            pos = size / 2;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = size / 4;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = 3 * size / 4;
-            ph = phase + pos * FIncr;
-
-            for (i = 0; i < intervals - 1; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-
-            pos = 0;
-            ph = phase;
-
-            for (i = 0; i < intervals; i++)
-            {
-                changed |= UpdateLinearAmp(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                changed |= UpdatePhase(data + pos, size + 1, ph, amp_arr + pos, phase_arr + pos);
-                ph += phsize;
-                pos += size;
-            }
-        }
-
-
-        pos = samples / 2 - 31;
         maxval = 0;
         diff = 0;
 
         for (i = 0; i < 63; i++)
         {
-            val = amp_arr[pos];
+            val = amp_arr[i];
             if (val > maxval)
             {
                 maxval = val;
                 diff = i - 31;
             }
-            pos++;
         }
 
-        pos = samples / 2 - 150 + diff;
+        amp_arr = FTempAmp;
+        phase_arr = FTempPhase;
+
+        pos = 150 + diff;
 
         for (i = 0; i < 101; i++)
         {
@@ -1720,8 +1704,5 @@ void TPulse::CalcHighFreq()
             FHighPhaseArr[i] = val;
             pos += 3;
         }
-
-        delete amp_arr;
-        delete phase_arr;
     }
 }
