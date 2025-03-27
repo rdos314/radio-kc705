@@ -1093,8 +1093,45 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::SetupSmoothAmp(int *amp, int *buf, int diff, int size)
+void TPulse::SetupSmoothAmp(int *amp, int *buf, int samples, int diff, int size)
 {
+    int i;
+    int j;
+    int w;
+    int lsum;
+    int vsum;
+    
+    for (i = 0; i < samples; i++)
+    {
+        w = 128;
+        lsum = w;
+        vsum = w * amp[i];
+
+        for (j = 0; j < size; j++)
+        {
+            w -= diff;
+
+            if (w > 0 && i - j >= 0)
+            {
+                lsum += w;
+                vsum += w * amp[i - j];
+            }
+        }
+
+        w = 128;
+
+        for (j = 0; j < size; j++)
+        {
+            w += diff;
+
+            if (w > 0 && i + j < samples)
+            {
+                lsum += w;
+                vsum += w * amp[i + j];
+            }
+        }
+        buf[i] = vsum / lsum;
+    }
 }
 
 /*##########################################################################
@@ -1108,8 +1145,47 @@ void TPulse::SetupSmoothAmp(int *amp, int *buf, int diff, int size)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::SetupSmoothPhase(int *phase, int *buf, int diff, int size)
+void TPulse::SetupSmoothPhase(int *phase, int *buf, int samples, int diff, int size)
 {
+    int i;
+    int j;
+    int w;
+    int lsum;
+    long long vsum;
+    
+    for (i = 0; i < samples; i++)
+    {
+        w = 128;
+        lsum = w;
+        vsum = (long long)w * (long long)phase[i];
+
+        for (j = 0; j < size; j++)
+        {
+            w -= diff;
+
+            if (w > 0 && i - j >= 0)
+            {
+                lsum += w;
+                vsum += (long long)w * (long long)phase[i - j];
+            }
+        }
+
+        w = 128;
+
+        for (j = 0; j < size; j++)
+        {
+            w += diff;
+
+            if (w > 0 && i + j < samples)
+            {
+                lsum += w;
+                vsum += (long long)w * (long long)phase[i + j];
+            }
+        }
+
+        vsum = vsum / lsum;
+        buf[i] = (int)vsum;
+    }
 }
 
 /*##########################################################################
@@ -1208,7 +1284,7 @@ void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, 
 
         if (count > 1)
         {
-            SetupSmoothAmp(amp, tbuf, diff, count);
+            SetupSmoothAmp(amp, tbuf, samples, diff, count);
             cerr = CalcFmMse(data, samples, tbuf, pherr, phase, incr);
             if (cerr < perr)
                 break;
@@ -1253,7 +1329,7 @@ void TPulse::SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr
 
         if (count > 1)
         {
-            SetupSmoothPhase(pherr, tbuf, diff, count);
+            SetupSmoothPhase(pherr, tbuf, samples, diff, count);
             cerr = CalcFmMse(data, samples, amp, tbuf, phase, incr);
             if (cerr < perr)
                 break;

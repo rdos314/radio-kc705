@@ -110,8 +110,8 @@ protected:
     void SetupIncr(int freq);
     void CalcAmp(int *data, int samples, int size, int *amp, int *pharr);
 
-    void SetupSmoothAmp(int *amp, int *buf, int diff, int size);
-    void SetupSmoothPhase(int *phase, int *buf, int diff, int size);
+    void SetupSmoothAmp(int *amp, int *buf, int samples, int diff, int size);
+    void SetupSmoothPhase(int *phase, int *buf, int samples, int diff, int size);
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
 
