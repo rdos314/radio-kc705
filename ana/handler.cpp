@@ -87,8 +87,6 @@ TAdcHandler::TAdcHandler(int device)
     FDevice = device;
     FFreeBitmap = 0;
 
-    FAnaCount = 0;
-
     FInReadIndex = 0;
     FInWriteIndex = 0;
 
@@ -97,6 +95,9 @@ TAdcHandler::TAdcHandler(int device)
 
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
+
+    for (i = 0; i < 5; i++)
+        FAnaArr[i] = 0;
 
     FActive = false;
 }
@@ -158,8 +159,16 @@ void TAdcHandler::StartUp(int cores)
 ##########################################################################*/
 void TAdcHandler::Add(TAnaBase *ana)
 {
-    FAnaArr[FAnaCount] = ana;
-    FAnaCount++;
+    int i;
+
+    for (i = 0; i < 5; i++)
+    {
+        if (!FAnaArr[i])
+        {
+            FAnaArr[i] = ana;
+            break;
+        }
+    }
 }
 
 /*##########################################################################
@@ -243,21 +252,27 @@ bool TAdcHandler::Notify(TPulse *pulse)
     bool use;
     TAnaBase *ana;
     int i;
+    int count;
 
     if (FActive)
     {
         FInSection.Enter();
 
-        if (FAnaCount)
-        {
-            use = false;
+        count = 0;
+        use = false;
 
-            for (i = 0; i < FAnaCount; i++)
+        for (i = 0; i < 5; i++)
+        {
+            ana = FAnaArr[i];
+            if (ana)
             {
-                ana = FAnaArr[i];
+                count++;
                 use |= ana->Check(pulse);
             }
+        }
 
+        if (count)
+        {
             if (use)
             {
                 NextIndex = (FInWriteIndex + 1) % ANA_QUEUE_SIZE;
@@ -276,12 +291,18 @@ bool TAdcHandler::Notify(TPulse *pulse)
             ok = true;
         }
         else
+        {
+            delete pulse;
             ok = false;
+        }
 
         FInSection.Leave();
     }
     else
+    {
+        delete pulse;
         ok = false;
+    }
 
     if (!ok && FActive)
         Abort();
@@ -401,9 +422,8 @@ void TAdcHandler::InputThread()
 ##########################################################################*/
 void TAdcHandler::OutputThread()
 {
-    bool ok;
     int i;
-    int j;
+    int count;
     TPulse *pulse;
     TAnaBase *ana;
 
@@ -420,27 +440,43 @@ void TAdcHandler::OutputThread()
 
             FOutSection.Leave();
 
-            for (i = 0; i < FAnaCount; i++)
+            count = 0;
+
+            for (i = 0; i < 5; i++)
             {
                 ana = FAnaArr[i];
-                ok = ana->Add(pulse);
 
-                if (!ok)
+                if (ana)
                 {
-                    delete ana;
+                    count++;
 
-                    for (j = i + 1; j < FAnaCount; j++)
+                    if (!ana->Add(pulse))
                     {
-                        ana = FAnaArr[j];
-                        FAnaArr[j - 1] = ana;
+                        count--;
+                        FAnaArr[i] = 0;
+                        delete ana;
                     }
-
-                    i--;
-                    FAnaCount--;
                 }
             }
 
             delete pulse;
+
+            if (!count)
+                break;
         }
+    }
+
+    FActive = false;
+
+    while (FOutReadIndex != FOutWriteIndex)
+    {
+        FOutSection.Enter();
+
+        pulse = FOutQueue[FOutReadIndex];
+        delete pulse;
+
+        FOutReadIndex = (FOutReadIndex + 1) % ANA_QUEUE_SIZE;
+
+        FOutSection.Leave();
     }
 }

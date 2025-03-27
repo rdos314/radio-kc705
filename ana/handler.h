@@ -54,8 +54,7 @@ protected:
     void Add(TAdcCore *core);
     void Abort();
 
-    int FAnaCount;
-    TAnaBase *FAnaArr[16];
+    TAnaBase *FAnaArr[5];
 
     int FFreeBitmap;
 
