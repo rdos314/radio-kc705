@@ -113,6 +113,8 @@ protected:
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
 
+    void SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, int index);
+    void SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index);
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *pherr);
     bool UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr);
     void Update(int *data, int size);

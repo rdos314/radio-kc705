@@ -1149,6 +1149,36 @@ void TPulse::SetupLinear(int *buf, int samples, int low, int high)
 
 /*##########################################################################
 #
+#   Name       : TPulse::SmoothAmp
+#
+#   Purpose....: Smooth amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, int index)
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SmoothPhase
+#
+#   Purpose....: Smooth phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index)
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::UpdatePhase
 #
 #   Purpose....: Update phase
@@ -1408,6 +1438,9 @@ void TPulse::Update(int *data, int size)
     for (tries = 0; tries < 10 && changed; tries++)
     {
         changed = false;
+
+        SmoothAmp(data, samples, phase, amp_arr, phase_arr, tries);
+        SmoothPhase(data, samples, phase, amp_arr, phase_arr, tries);
 
         pos = size / 2;
         ph = phase + pos * FIncr;
