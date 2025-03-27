@@ -80,7 +80,7 @@ static void OutputThread(void *ptr)
 ##########################################################################*/
 TAdcHandler::TAdcHandler(int device)
   : FInSection("Handler.In"),
-    FNotifySection("Handler.Notify.Sect")
+    FOutSection("Handler.Out")
 {
     int i;
 
@@ -91,6 +91,9 @@ TAdcHandler::TAdcHandler(int device)
 
     FInReadIndex = 0;
     FInWriteIndex = 0;
+
+    FOutReadIndex = 0;
+    FOutWriteIndex = 0;
 
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
@@ -303,44 +306,38 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 {
     int index = core->GetIndex();
     int bit = 1 << index;
-    int i;
-    int j;
-    TAnaBase *ana;
-    bool ok;
+    bool done = false;
+    int NextIndex;
 
     if (FActive)
     {
-        FNotifySection.Enter();
-
-        for (i = 0; i < FAnaCount; i++)
+        while (!done)
         {
-            ana = FAnaArr[i];
-            ok = ana->Add(pulse);
+            FOutSection.Enter();
 
-            if (!ok)
+            NextIndex = (FOutWriteIndex + 1) % ANA_QUEUE_SIZE;
+
+            if (NextIndex != FOutReadIndex)
             {
-                delete ana;
-
-                for (j = i + 1; j < FAnaCount; j++)
-                {
-                    ana = FAnaArr[j];
-                    FAnaArr[j - 1] = ana;
-                }
-
-                i--;
-                FAnaCount--;
+                FOutQueue[FOutWriteIndex] = pulse;
+                FOutWriteIndex = NextIndex;
+                done = true;
             }
+
+            FOutSection.Leave();
+
+            if (!done)
+                RdosWaitMilli(10);
         }
-
-        FNotifySection.Leave();
-
-        FInSection.Enter();
-        FFreeBitmap |= bit;
-        FInSection.Leave();
     }
+    else
+        delete pulse;
 
-    delete pulse;
+    FOutSignal.Signal();
 
+    FInSection.Enter();
+    FFreeBitmap |= bit;
+    FInSection.Leave();
 }
 
 /*##########################################################################
@@ -404,10 +401,46 @@ void TAdcHandler::InputThread()
 ##########################################################################*/
 void TAdcHandler::OutputThread()
 {
+    bool ok;
+    int i;
+    int j;
     TPulse *pulse;
+    TAnaBase *ana;
 
     while (FActive)
     {
-        RdosWaitMilli(250);
+        if (FOutReadIndex == FOutWriteIndex)
+            FOutSignal.WaitForever();
+        else
+        {
+            FOutSection.Enter();
+
+            pulse = FOutQueue[FOutReadIndex];
+            FOutReadIndex = (FOutReadIndex + 1) % ANA_QUEUE_SIZE;
+
+            FOutSection.Leave();
+
+            for (i = 0; i < FAnaCount; i++)
+            {
+                ana = FAnaArr[i];
+                ok = ana->Add(pulse);
+
+                if (!ok)
+                {
+                    delete ana;
+
+                    for (j = i + 1; j < FAnaCount; j++)
+                    {
+                        ana = FAnaArr[j];
+                        FAnaArr[j - 1] = ana;
+                    }
+
+                    i--;
+                    FAnaCount--;
+                }
+            }
+
+            delete pulse;
+        }
     }
 }

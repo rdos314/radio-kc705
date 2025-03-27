@@ -54,7 +54,6 @@ protected:
     void Add(TAdcCore *core);
     void Abort();
 
-    TSection FNotifySection;
     int FAnaCount;
     TAnaBase *FAnaArr[16];
 
@@ -71,6 +70,13 @@ protected:
     TPulse *FInQueue[ANA_QUEUE_SIZE];
     int FInReadIndex;
     int FInWriteIndex;
+
+    TSignalDevice FOutSignal;
+    TSection FOutSection;
+
+    TPulse *FOutQueue[ANA_QUEUE_SIZE];
+    int FOutReadIndex;
+    int FOutWriteIndex;
 
 private:
 
