@@ -79,7 +79,7 @@ static void OutputThread(void *ptr)
 #
 ##########################################################################*/
 TAdcHandler::TAdcHandler(int device)
-  : FSection("Handler.Sect"),
+  : FInSection("Handler.In"),
     FNotifySection("Handler.Notify.Sect")
 {
     int i;
@@ -89,8 +89,8 @@ TAdcHandler::TAdcHandler(int device)
 
     FAnaCount = 0;
 
-    FReadIndex = 0;
-    FWriteIndex = 0;
+    FInReadIndex = 0;
+    FInWriteIndex = 0;
 
     for (i = 0; i < 32; i++)
         FCoreArr[i] = 0;
@@ -177,9 +177,9 @@ void TAdcHandler::Add(TAdcCore *core)
     FCoreArr[index] = core;
     core->StartUp();
 
-    FSection.Enter();
+    FInSection.Enter();
     FFreeBitmap |= 1 << index;
-    FSection.Leave();
+    FInSection.Leave();
 }
 
 /*##########################################################################
@@ -243,7 +243,7 @@ bool TAdcHandler::Notify(TPulse *pulse)
 
     if (FActive)
     {
-        FSection.Enter();
+        FInSection.Enter();
 
         if (FAnaCount)
         {
@@ -257,14 +257,14 @@ bool TAdcHandler::Notify(TPulse *pulse)
 
             if (use)
             {
-                NextIndex = (FWriteIndex + 1) % ANA_QUEUE_SIZE;
+                NextIndex = (FInWriteIndex + 1) % ANA_QUEUE_SIZE;
 
-                if (NextIndex == FReadIndex)
+                if (NextIndex == FInReadIndex)
                     delete pulse;
                 else
                 {
-                    FQueue[FWriteIndex] = pulse;
-                    FWriteIndex = NextIndex;
+                    FInQueue[FInWriteIndex] = pulse;
+                    FInWriteIndex = NextIndex;
                 }
             }
             else
@@ -275,7 +275,7 @@ bool TAdcHandler::Notify(TPulse *pulse)
         else
             ok = false;
 
-        FSection.Leave();
+        FInSection.Leave();
     }
     else
         ok = false;
@@ -283,8 +283,7 @@ bool TAdcHandler::Notify(TPulse *pulse)
     if (!ok && FActive)
         Abort();
 
-    FSignal.Signal();
-
+    FInSignal.Signal();
 
     return ok;
 }
@@ -335,9 +334,9 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 
         FNotifySection.Leave();
 
-        FSection.Enter();
+        FInSection.Enter();
         FFreeBitmap |= bit;
-        FSection.Leave();
+        FInSection.Leave();
     }
 
     delete pulse;
@@ -364,14 +363,14 @@ void TAdcHandler::InputThread()
 
     while (FActive)
     {
-        if (FReadIndex == FWriteIndex || FFreeBitmap == 0)
-            FSignal.WaitForever();
+        if (FInReadIndex == FInWriteIndex || FFreeBitmap == 0)
+            FInSignal.WaitForever();
         else
         {
-            FSection.Enter();
+            FInSection.Enter();
 
-            pulse = FQueue[FReadIndex];
-            FReadIndex = (FReadIndex + 1) % ANA_QUEUE_SIZE;
+            pulse = FInQueue[FInReadIndex];
+            FInReadIndex = (FInReadIndex + 1) % ANA_QUEUE_SIZE;
 
             mask = 1;
             for (i = 0; i < 32; i++)
@@ -387,7 +386,7 @@ void TAdcHandler::InputThread()
                     mask = mask << 1;
             }
 
-            FSection.Leave();
+            FInSection.Leave();
         }
     }
 }

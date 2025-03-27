@@ -156,7 +156,6 @@ void TAdcCore::Stop()
 ##########################################################################*/
 void TAdcCore::Execute()
 {
-    int i;
     TPulse *pulse;
 
     RdosMoveToNewCore();

@@ -58,18 +58,19 @@ protected:
     int FAnaCount;
     TAnaBase *FAnaArr[16];
 
-    TSection FSection;
     int FFreeBitmap;
 
     TAdcCore *FCoreArr[32];
     int FDevice;
 
     bool FActive;
-    TSignalDevice FSignal;
 
-    TPulse *FQueue[ANA_QUEUE_SIZE];
-    int FReadIndex;
-    int FWriteIndex;
+    TSignalDevice FInSignal;
+    TSection FInSection;
+
+    TPulse *FInQueue[ANA_QUEUE_SIZE];
+    int FInReadIndex;
+    int FInWriteIndex;
 
 private:
 
