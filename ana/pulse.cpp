@@ -1100,35 +1100,33 @@ void TPulse::SetupSmoothAmp(int *amp, int *buf, int samples, int diff, int size)
     int w;
     int lsum;
     int vsum;
-    
+
     for (i = 0; i < samples; i++)
     {
         w = 128;
         lsum = w;
         vsum = w * amp[i];
 
-        for (j = 0; j < size; j++)
+        for (j = 1; j <= size; j++)
         {
             w -= diff;
 
-            if (w > 0 && i - j >= 0)
+            if (w > 0)
             {
-                lsum += w;
-                vsum += w * amp[i - j];
+                if (i - j >= 0)
+                {
+                    lsum += w;
+                    vsum += w * amp[i - j];
+                }
+
+                if (i + j < samples)
+                {
+                    lsum += w;
+                    vsum += w * amp[i + j];
+                }
             }
-        }
-
-        w = 128;
-
-        for (j = 0; j < size; j++)
-        {
-            w += diff;
-
-            if (w > 0 && i + j < samples)
-            {
-                lsum += w;
-                vsum += w * amp[i + j];
-            }
+            else
+                break;
         }
         buf[i] = vsum / lsum;
     }
@@ -1152,35 +1150,33 @@ void TPulse::SetupSmoothPhase(int *phase, int *buf, int samples, int diff, int s
     int w;
     int lsum;
     long long vsum;
-    
+
     for (i = 0; i < samples; i++)
     {
         w = 128;
         lsum = w;
         vsum = (long long)w * (long long)phase[i];
 
-        for (j = 0; j < size; j++)
+        for (j = 1; j <= size; j++)
         {
             w -= diff;
 
-            if (w > 0 && i - j >= 0)
+            if (w > 0)
             {
-                lsum += w;
-                vsum += (long long)w * (long long)phase[i - j];
+                if (i - j >= 0)
+                {
+                    lsum += w;
+                    vsum += (long long)w * (long long)phase[i - j];
+                }
+
+                if (i + j < samples)
+                {
+                    lsum += w;
+                    vsum += (long long)w * (long long)phase[i + j];
+                }
             }
-        }
-
-        w = 128;
-
-        for (j = 0; j < size; j++)
-        {
-            w += diff;
-
-            if (w > 0 && i + j < samples)
-            {
-                lsum += w;
-                vsum += (long long)w * (long long)phase[i + j];
-            }
+            else
+                break;
         }
 
         vsum = vsum / lsum;
