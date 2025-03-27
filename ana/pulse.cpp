@@ -1160,6 +1160,14 @@ void TPulse::SetupLinear(int *buf, int samples, int low, int high)
 ##########################################################################*/
 void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, int index)
 {
+    int *tbuf = FTempArr;
+    int incr = FIncr;
+    unsigned int perr;
+    int diff = 4 * (index + 2);
+    int count = 128 / diff;
+
+    perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
+    perr += perr / 8;
 }
 
 /*##########################################################################
@@ -1175,6 +1183,14 @@ void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, 
 ##########################################################################*/
 void TPulse::SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index)
 {
+    int *tbuf = FTempArr;
+    int incr = FIncr;
+    unsigned int perr;
+    int diff = 4 * (index + 2);
+    int count = 128 / diff;
+
+    perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
+    perr += perr / 8;
 }
 
 /*##########################################################################
