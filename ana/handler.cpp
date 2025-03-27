@@ -210,27 +210,22 @@ void TAdcHandler::Abort()
     int i;
     TAdcCore *core;
 
-    if (FActive)
+    for (i = 0; i < 32; i++)
     {
-        for (i = 0; i < 32; i++)
-        {
-            core = FCoreArr[i];
-            if (core)
-                core->Stop();
-        }
-
-        RdosWaitMilli(100);
-
-        for (i = 0; i < 32; i++)
-        {
-            core = FCoreArr[i];
-            if (core)
-                delete core;
-            FCoreArr[i] = 0;
-        }
+        core = FCoreArr[i];
+        if (core)
+            core->Stop();
     }
 
-    FActive = false;
+    RdosWaitMilli(100);
+
+    for (i = 0; i < 32; i++)
+    {
+        core = FCoreArr[i];
+        if (core)
+            delete core;
+        FCoreArr[i] = 0;
+    }
 }
 
 /*##########################################################################
@@ -252,60 +247,48 @@ bool TAdcHandler::Notify(TPulse *pulse)
     bool use;
     TAnaBase *ana;
     int i;
-    int count;
 
     if (FActive)
-    {
-        FInSection.Enter();
-
-        count = 0;
+    {       
         use = false;
+
+        FOutSection.Enter();
 
         for (i = 0; i < 5; i++)
         {
             ana = FAnaArr[i];
             if (ana)
-            {
-                count++;
                 use |= ana->Check(pulse);
-            }
         }
 
-        if (count)
+        FOutSection.Leave();
+
+        FInSection.Enter();
+
+        if (use)
         {
-            if (use)
-            {
-                NextIndex = (FInWriteIndex + 1) % ANA_QUEUE_SIZE;
+            NextIndex = (FInWriteIndex + 1) % ANA_QUEUE_SIZE;
 
-                if (NextIndex == FInReadIndex)
-                    delete pulse;
-                else
-                {
-                    FInQueue[FInWriteIndex] = pulse;
-                    FInWriteIndex = NextIndex;
-                }
-            }
-            else
+            if (NextIndex == FInReadIndex)
                 delete pulse;
-
-            ok = true;
+            else
+            {
+                FInQueue[FInWriteIndex] = pulse;
+                FInWriteIndex = NextIndex;
+            }
         }
         else
-        {
             delete pulse;
-            ok = false;
-        }
 
         FInSection.Leave();
+
+        ok = true;
     }
     else
     {
         delete pulse;
         ok = false;
     }
-
-    if (!ok && FActive)
-        Abort();
 
     FInSignal.Signal();
 
@@ -452,9 +435,13 @@ void TAdcHandler::OutputThread()
 
                     if (!ana->Add(pulse))
                     {
+                        FOutSection.Enter();
+
                         count--;
                         FAnaArr[i] = 0;
                         delete ana;
+
+                        FOutSection.Leave();
                     }
                 }
             }
@@ -467,6 +454,8 @@ void TAdcHandler::OutputThread()
     }
 
     FActive = false;
+
+    Abort();
 
     while (FOutReadIndex != FOutWriteIndex)
     {
