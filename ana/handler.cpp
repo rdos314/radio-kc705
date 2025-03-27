@@ -37,6 +37,38 @@
 
 /*##########################################################################
 #
+#   Name       : InputThread
+#
+#   Purpose....: Startup for input thread
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void InputThread(void *ptr)
+{
+    ((TAdcHandler *)ptr)->InputThread();
+}
+
+/*##########################################################################
+#
+#   Name       : OutputThread
+#
+#   Purpose....: Startup for output thread
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+static void OutputThread(void *ptr)
+{
+    ((TAdcHandler *)ptr)->OutputThread();
+}
+
+/*##########################################################################
+#
 #   Name       : TAdcHandler::TAdcHandler
 #
 #   Purpose....: Constructor
@@ -106,7 +138,8 @@ void TAdcHandler::StartUp(int cores)
 
     FActive = true;
 
-    Start("ADC Handler", 0x4000);
+    RdosCreateThread(::InputThread, "ADC Input", this, 0x40000);
+    RdosCreateThread(::OutputThread, "ADC Output", this, 0x40000);
 }
 
 /*##########################################################################
@@ -313,16 +346,16 @@ void TAdcHandler::Notify(TAdcCore *core, TPulse *pulse)
 
 /*##########################################################################
 #
-#   Name       : TAdcHandler::Execute
+#   Name       : TAdcHandler::InputThread
 #
-#   Purpose....: Execute
+#   Purpose....: Input thread
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcHandler::Execute()
+void TAdcHandler::InputThread()
 {
     TAdcCore *core;
     TPulse *pulse;
@@ -356,5 +389,26 @@ void TAdcHandler::Execute()
 
             FSection.Leave();
         }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcHandler::OutputThread
+#
+#   Purpose....: Output thread
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcHandler::OutputThread()
+{
+    TPulse *pulse;
+
+    while (FActive)
+    {
+        RdosWaitMilli(250);
     }
 }

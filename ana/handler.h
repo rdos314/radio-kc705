@@ -36,7 +36,7 @@
 
 #define ANA_QUEUE_SIZE  128
 
-class TAdcHandler : public TThread
+class TAdcHandler
 {
 public:
     TAdcHandler(int device);
@@ -47,11 +47,12 @@ public:
     void Notify(TAdcCore *core, TPulse *pulse);
     void Add(TAnaBase *ana);
 
+    void InputThread();
+    void OutputThread();
+
 protected:
     void Add(TAdcCore *core);
     void Abort();
-
-    virtual void Execute();
 
     TSection FNotifySection;
     int FAnaCount;
