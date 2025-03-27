@@ -163,6 +163,9 @@ protected:
     int FLowFreq;
     int FHighFreq;
 
+    int FLowAPos;
+    int FLowBPos;
+
     int FLowAmpArr[101];
     int FLowPhaseArr[101];
 

@@ -1681,9 +1681,11 @@ void TPulse::CalcLowFreq()
     int *phase_arr;
 
     if (FUseA)
-        rel = FMaxLowAInd - 43;
+        rel = FMaxLowAInd;
     else
-        rel = FMaxLowBInd - 43;
+        rel = FMaxLowBInd;
+
+    rel -= 43;
 
     if (rel > 250 && rel < 7800)
     {
@@ -1753,6 +1755,11 @@ void TPulse::CalcLowFreq()
             FLowPhaseArr[i] = val;
             pos += 3;
         }
+
+        if (FUseA)
+            FLowAPos = FMaxLowAInd + diff;
+        else
+            FLowBPos = FMaxLowBInd + diff;
     }
 }
 
