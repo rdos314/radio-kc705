@@ -1084,6 +1084,36 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
 
 /*##########################################################################
 #
+#   Name       : TPulse::SetupSmoothAmp
+#
+#   Purpose....: Smooth smooth amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupSmoothAmp(int *amp, int *buf, int diff, int size)
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SetupSmoothPhase
+#
+#   Purpose....: Smooth smooth phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupSmoothPhase(int *phase, int *buf, int diff, int size)
+{
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::SetupPhase
 #
 #   Purpose....: Setup linear phase
@@ -1163,11 +1193,33 @@ void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, 
     int *tbuf = FTempArr;
     int incr = FIncr;
     unsigned int perr;
-    int diff = 4 * (index + 2);
-    int count = 128 / diff;
+    unsigned int cerr;
+    int i;
+    int diff;
+    int count;
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
     perr += perr / 8;
+
+    for (i = 0; i < 16; i++)
+    {
+        diff = 4 * (i + index + 2);
+        count = 128 / diff;
+
+        if (count > 1)
+        {
+            SetupSmoothAmp(amp, tbuf, diff, count);
+            cerr = CalcFmMse(data, samples, tbuf, pherr, phase, incr);
+            if (cerr < perr)
+                break;
+        }
+        else
+            break;
+    }
+
+    if (cerr < perr)
+        for (i = 0; i < samples; i++)
+            amp[i] = tbuf[i];
 }
 
 /*##########################################################################
@@ -1186,11 +1238,33 @@ void TPulse::SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr
     int *tbuf = FTempArr;
     int incr = FIncr;
     unsigned int perr;
-    int diff = 4 * (index + 2);
-    int count = 128 / diff;
+    unsigned int cerr;
+    int i;
+    int diff;
+    int count;
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
     perr += perr / 8;
+
+    for (i = 0; i < 16; i++)
+    {
+        diff = 4 * (i + index + 2);
+        count = 128 / diff;
+
+        if (count > 1)
+        {
+            SetupSmoothPhase(pherr, tbuf, diff, count);
+            cerr = CalcFmMse(data, samples, amp, tbuf, phase, incr);
+            if (cerr < perr)
+                break;
+        }
+        else
+            break;
+    }
+
+    if (cerr < perr)
+        for (i = 0; i < samples; i++)
+            pherr[i] = tbuf[i];
 }
 
 /*##########################################################################
