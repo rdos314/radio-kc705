@@ -1573,46 +1573,76 @@ void TPulse::ScaleAmp(int *amp, int samples, int ref, int curr)
 double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp, int *pherr)
 {
     unsigned int perr;
-    unsigned int lerr;
-    unsigned int herr;
+    unsigned int err;
     int incr = FIncr;
-    int diff = 0;
-    double ref;
-    double curr;
+    int sdiff = 0;
+    int pdiff;
+    int ph = phase;
     double val;
+    bool changed;
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
-    lerr = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
-    herr = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
+    err = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
 
-    if (lerr < perr)
+    if (err < perr)
     {
-        while (lerr < perr)
+        while (err < perr)
         {
             data--;
-            diff--;
-            perr = lerr;
-            lerr = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
+            sdiff--;
+            perr = err;
+            err = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
         }
     }
     else
     {
-        if (herr < perr)
+        err = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
+
+        if (err < perr)
         {
-            while (herr < perr)
+            while (err < perr)
             {
                 data++;
-                diff++;
-                perr = herr;
-                herr = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
+                sdiff++;
+                perr = err;
+                err = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
             }
         }
     }        
 
-    ref = (double)phase / (double)0x7FFFFFFF;
-    curr = CalcPhase(data, samples, 0, incr);
+    ph = phase;
 
-    val = (curr - ref) * FPeriod + 4.0 / 3.0 * (double)diff;
+    pdiff = 0x200000;
+
+    while (pdiff > 0x4000)
+    {
+        changed = false;
+
+        err = CalcFmMse(data, samples, amp, pherr, ph + pdiff, incr);
+        if (err < perr)
+        {
+            ph += pdiff;
+            perr = err;
+            changed = true;
+        }
+        else
+        {
+            err = CalcFmMse(data, samples, amp, pherr, ph - pdiff, incr);
+            if (err < perr)
+            {
+                ph -= pdiff;
+                perr = err;
+                changed = true;
+            }
+        }
+
+        if (!changed)
+            pdiff = pdiff >> 1;
+    }   
+
+    pdiff = ph - phase;
+    val = FPeriod * (double)pdiff / (double)0x7FFFFFFF;
+    val += 4.0 / 3.0 * (double)sdiff;
 
     return val;
 }
@@ -1839,11 +1869,6 @@ void TPulse::CalcLowFreq()
             }
         }
 
-        if (diff < 0)
-            phase -= (-diff) * FIncr;
-        else
-            phase += diff * FIncr;
-
         amp_arr = FTempAmp;
         phase_arr = FTempPhase;
 
@@ -2029,11 +2054,6 @@ void TPulse::CalcHighFreq()
         phase_arr = FTempPhase;
 
         pos = 150 + diff;
-
-        if (diff < 0)
-            phase -= (-diff) * FIncr;
-        else
-            phase += diff * FIncr;
 
         if (FUseA)
         {
