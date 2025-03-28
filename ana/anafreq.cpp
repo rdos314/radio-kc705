@@ -53,7 +53,7 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     int i;
     TString str;
 
-    str = "Low; High; LAmp; HAmp; ";
+    str = "Low; High; LAmp; HAmp; LDiff; HDiff; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = -150; i < 0; i++)
@@ -110,7 +110,7 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     str = "PH0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
-    for (i = 1; i <= 50; i++)
+    for (i = 1; i <= 150; i++)
     {
         if (i == 150)
             str.printf("PHp%d\r\n", i);
@@ -229,6 +229,14 @@ bool TAnaFreq::Add(TPulse *pulse)
 
         ival = pulse->GetHighAmp(0);
         str.printf("%d;", ival);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        val = pulse->GetLowDiff();
+        str.printf("%4.3Lf;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        val = pulse->GetHighDiff();
+        str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
 
         max = (double)pulse->GetLowAmp(0);

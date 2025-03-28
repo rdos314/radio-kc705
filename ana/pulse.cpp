@@ -380,7 +380,7 @@ void TPulse::Filter()
         val = hst4a.Add(val);
         FHighA[i] = val;
 
-        if (i > 3300 && i < 4200)
+//        if (i > 3300 && i < 4200)
         {
             if (val < 0)
                 val = -val;
@@ -742,6 +742,25 @@ double TPulse::GetLowPhase(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetLowDiff
+#
+#   Purpose....: Get low chan diff
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetLowDiff()
+{
+    if (FHasLowFreq)
+        return FLowDiff;
+    else
+        return 0.0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetHighFreq
 #
 #   Purpose....: Get high freq
@@ -809,6 +828,25 @@ double TPulse::GetHighPhase(int index)
 
     dval = (double)val / (double)0x100000000L;
     return dval;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighDiff
+#
+#   Purpose....: Get high chan diff
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetHighDiff()
+{
+    if (FHasHighFreq)
+        return FHighDiff;
+    else
+        return 0.0;
 }
 
 /*##########################################################################

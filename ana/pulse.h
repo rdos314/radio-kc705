@@ -92,6 +92,9 @@ public:
     int GetLowFreq();
     int GetHighFreq();
 
+    double GetLowDiff();
+    double GetHighDiff();
+
     int GetLowAmp(int index);
     double GetLowPhase(int index);
 
