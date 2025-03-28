@@ -68,10 +68,10 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
 
     FChart->SetWindow(10, 10, width - 20, height - 20);
     FChart->SetBackColor(0, 0, 0);
-    FChart->SetLineColor(0, 50, 200, 100);
-    FChart->SetLineColor(1, 200, 50, 100);
-    FChart->SetLineColor(2, 50, 100, 200);
-    FChart->SetLineColor(3, 100, 50, 200);
+    FChart->SetLineColor(0, 50, 50, 100);
+    FChart->SetLineColor(1, 100, 100, 150);
+    FChart->SetLineColor(2, 100, 50, 50);
+    FChart->SetLineColor(3, 150, 100, 100);
     FChart->SetXAxis(-400.0, 400.0);
     FChart->SetYAxis(-1000, 1000);
 }
@@ -152,8 +152,9 @@ bool TAnaChart::Add(TPulse *pulse)
             y = pulse->GetRelHigh(i);
             FChart->Add(2, x, y);
 
-//            y = pulse->GetRelControl(i);
-//            FChart->Add(3, x, y);
+            y = pulse->GetRelHighAmp(i);
+            if (y)
+                FChart->Add(3, x, y);
         }
 
         for (i = -150; i <= 150; i++)

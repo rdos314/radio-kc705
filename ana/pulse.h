@@ -98,6 +98,9 @@ public:
     int GetHighAmp(int index);
     double GetHighPhase(int index);
 
+    int GetRelHighAmp(int index);
+    double GetRelHighPhase(int index);
+
 protected:
     static int CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
