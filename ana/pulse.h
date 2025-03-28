@@ -164,13 +164,20 @@ protected:
     int FHighFreq;
 
     int FLowAPos;
+    int FLowAAmpArr[301];
+    int FLowAPhaseArr[301];
+
     int FLowBPos;
+    int FLowBAmpArr[301];
+    int FLowBPhaseArr[301];
 
-    int FLowAmpArr[101];
-    int FLowPhaseArr[101];
+    int FHighAPos;
+    int FHighAAmpArr[301];
+    int FHighAPhaseArr[301];
 
-    int FHighAmpArr[101];
-    int FHighPhaseArr[101];
+    int FHighBPos;
+    int FHighBAmpArr[301];
+    int FHighBPhaseArr[301];
 
     bool FHasLowFreq;
     bool FHasHighFreq;
