@@ -1613,7 +1613,7 @@ int TPulse::SelectLowFreq(int *data, int samples)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::Update(int *data, int size)
+int TPulse::Update(int *data, int size)
 {
     int *amp_arr;
     int *phase_arr;
@@ -1692,6 +1692,7 @@ void TPulse::Update(int *data, int size)
             pos += size;
         }
     }
+    return phase;
 }
 
 /*##########################################################################
@@ -1717,6 +1718,7 @@ void TPulse::CalcLowFreq()
     int size;
     int maxval;
     int diff;
+    int phase;
     int *amp_arr;
     int *phase_arr;
 
@@ -1759,7 +1761,7 @@ void TPulse::CalcLowFreq()
         phase_arr = FTempPhase + 300 - 451 / 2;
         CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
-        Update(data, size);
+        phase = Update(data, size);
 
         amp_arr = FTempAmp + 300 - 31;
         phase_arr = FTempPhase + 300 - 31;
@@ -1776,6 +1778,11 @@ void TPulse::CalcLowFreq()
                 diff = i - 31;
             }
         }
+
+        if (diff < 0)
+            phase -= (-diff) * FIncr;
+        else
+            phase += diff * FIncr;
 
         amp_arr = FTempAmp;
         phase_arr = FTempPhase;
@@ -1896,6 +1903,7 @@ void TPulse::CalcHighFreq()
     int size;
     int maxval;
     int diff;
+    int phase;
     int *amp_arr;
     int *phase_arr;
 
@@ -1938,7 +1946,7 @@ void TPulse::CalcHighFreq()
         phase_arr = FTempPhase + 300 - 451 / 2;
         CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
-        Update(data, size);
+        phase = Update(data, size);
 
         amp_arr = FTempAmp + 300 - 31;
         phase_arr = FTempPhase + 300 - 31;
@@ -1960,6 +1968,11 @@ void TPulse::CalcHighFreq()
         phase_arr = FTempPhase;
 
         pos = 150 + diff;
+
+        if (diff < 0)
+            phase -= (-diff) * FIncr;
+        else
+            phase += diff * FIncr;
 
         if (FUseA)
         {

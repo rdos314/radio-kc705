@@ -120,7 +120,7 @@ protected:
     void SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index);
     bool UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *pherr);
     bool UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr);
-    void Update(int *data, int size);
+    int Update(int *data, int size);
 
     void CalcLowFreq();
     void CalcHighFreq();
