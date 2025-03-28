@@ -1535,6 +1535,30 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
 
 /*##########################################################################
 #
+#   Name       : TPulse::ScaleAmp
+#
+#   Purpose....: Scale amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::ScaleAmp(int *amp, int samples, int ref, int curr)
+{
+    int i;
+    int val;
+
+    for (i = 0; i < samples; i++)
+    {
+        val = amp[i];
+        val = val * curr / ref;
+        amp[i] = val;
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::SelectLowFreq
 #
 #   Purpose....: Select initial freq
@@ -1688,6 +1712,7 @@ void TPulse::CalcLowFreq()
     int i;
     int rel;
     int val;
+    int rval;
     int f;
     int size;
     int maxval;
@@ -1783,6 +1808,23 @@ void TPulse::CalcLowFreq()
 
             FLowBPos = FMaxLowBInd + diff;
         }
+
+        if (FUseA)
+            data = FChanA + FLowAPos;
+        else
+            data = FChanB + FLowBPos;
+
+        rval = CalcAmp(data - 150, 301, FIncr);
+
+        if (FUseA)
+            data = FChanB + FLowAPos;
+        else
+            data = FChanA + FLowBPos;
+
+        val = CalcAmp(data - 150, 301, FIncr);
+
+        ScaleAmp(amp_arr, 301, rval, val);
+
     }
 }
 
@@ -1849,6 +1891,7 @@ void TPulse::CalcHighFreq()
     int i;
     int rel;
     int val;
+    int rval;
     int f;
     int size;
     int maxval;
@@ -1944,6 +1987,22 @@ void TPulse::CalcHighFreq()
 
             FHighBPos = FMaxHighBInd + diff;
         }
+
+        if (FUseA)
+            data = FChanA + FHighAPos;
+        else
+            data = FChanB + FHighBPos;
+
+        rval = CalcAmp(data - 150, 301, FIncr);
+
+        if (FUseA)
+            data = FChanB + FHighAPos;
+        else
+            data = FChanA + FHighBPos;
+
+        val = CalcAmp(data - 150, 301, FIncr);
+
+        ScaleAmp(amp_arr, 301, rval, val);
 
     }
 }

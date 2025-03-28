@@ -114,6 +114,7 @@ protected:
     void SetupSmoothPhase(int *phase, int *buf, int samples, int diff, int size);
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
+    void ScaleAmp(int *amp, int samples, int ref, int curr);
 
     void SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, int index);
     void SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index);
