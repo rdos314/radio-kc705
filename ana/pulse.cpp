@@ -1608,7 +1608,7 @@ double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp, int *p
                 err = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
             }
         }
-    }        
+    }
 
     ph = phase;
 
@@ -1638,7 +1638,7 @@ double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp, int *p
 
         if (!changed)
             pdiff = pdiff >> 1;
-    }   
+    }
 
     pdiff = ph - phase;
     val = FPeriod * (double)pdiff / (double)0x7FFFFFFF;
@@ -1884,6 +1884,7 @@ void TPulse::CalcLowFreq()
 
                 val = phase_arr[pos];
                 FLowAPhaseArr[i] = val;
+                pos++;
             }
 
             FLowAPos = FMaxLowAInd + diff;
@@ -1897,6 +1898,7 @@ void TPulse::CalcLowFreq()
 
                 val = phase_arr[pos];
                 FLowBPhaseArr[i] = val;
+                pos++;
             }
 
             FLowBPos = FMaxLowBInd + diff;
@@ -2073,6 +2075,7 @@ void TPulse::CalcHighFreq()
 
                 val = phase_arr[pos];
                 FHighAPhaseArr[i] = val;
+                pos++;
             }
 
             FHighAPos = FMaxHighAInd + diff;
@@ -2086,6 +2089,7 @@ void TPulse::CalcHighFreq()
 
                 val = phase_arr[pos];
                 FHighBPhaseArr[i] = val;
+                pos++;
             }
 
             FHighBPos = FMaxHighBInd + diff;
