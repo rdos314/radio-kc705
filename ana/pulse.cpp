@@ -1804,6 +1804,7 @@ void TPulse::CalcLowFreq()
     int rel;
     int val;
     int rval;
+    double dval;
     int f;
     int size;
     int maxval;
@@ -1916,8 +1917,15 @@ void TPulse::CalcLowFreq()
         val = CalcAmp(data - 150, 301, FIncr);
 
         ScaleAmp(amp_arr, 301, rval, val);
-        FLowDiff = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
+        dval = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
+        FLowDiff = dval;
 
+        diff = (int)(3.0 / 4.0 * dval + 0.5);
+
+        if (FUseA)
+            FLowBPos = FLowAPos + diff;
+        else
+            FLowAPos = FLowBPos + diff;
     }
 }
 
@@ -1985,6 +1993,7 @@ void TPulse::CalcHighFreq()
     int rel;
     int val;
     int rval;
+    double dval;
     int f;
     int size;
     int maxval;
@@ -2097,7 +2106,15 @@ void TPulse::CalcHighFreq()
         val = CalcAmp(data - 150, 301, FIncr);
 
         ScaleAmp(amp_arr, 301, rval, val);
-        FHighDiff = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
+        dval = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
+        FHighDiff = dval;
+
+        diff = (int)(3.0 / 4.0 * dval + 0.5);
+
+        if (FUseA)
+            FHighBPos = FHighAPos + diff;
+        else
+            FHighAPos = FHighBPos + diff;
 
     }
 }
