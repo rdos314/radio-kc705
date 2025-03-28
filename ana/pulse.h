@@ -161,6 +161,7 @@ protected:
     int FTempAmp[601];
     int FTempPhase[601];
     int FIncr;
+    double FPeriod;
 
     int FLowFreq;
     double FLowDiff;

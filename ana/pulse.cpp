@@ -1007,6 +1007,8 @@ void TPulse::SetupIncr(int freq)
     val = (double)f / 750000.0;
     val = val * (double)0x100000000L;
     FIncr = (int)(val + 0.5);
+
+    FPeriod = 1000000.0 / (double)f;
 }
 
 /*##########################################################################
@@ -1568,9 +1570,51 @@ void TPulse::ScaleAmp(int *amp, int samples, int ref, int curr)
 #   Returns....: *
 #
 ##########################################################################*/
-double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp_arr, int *phase_arr)
+double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp, int *pherr)
 {
-    return 0;
+    unsigned int perr;
+    unsigned int lerr;
+    unsigned int herr;
+    int incr = FIncr;
+    int diff = 0;
+    double ref;
+    double curr;
+    double val;
+
+    perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
+    lerr = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
+    herr = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
+
+    if (lerr < perr)
+    {
+        while (lerr < perr)
+        {
+            data--;
+            diff--;
+            perr = lerr;
+            lerr = CalcFmMse(data - 1, samples, amp, pherr, phase, incr);
+        }
+    }
+    else
+    {
+        if (herr < perr)
+        {
+            while (herr < perr)
+            {
+                data++;
+                diff++;
+                perr = herr;
+                herr = CalcFmMse(data + 1, samples, amp, pherr, phase, incr);
+            }
+        }
+    }        
+
+    ref = (double)phase / (double)0x7FFFFFFF;
+    curr = CalcPhase(data, samples, 0, incr);
+
+    val = (curr - ref) * FPeriod + 4.0 / 3.0 * (double)diff;
+
+    return val;
 }
 
 /*##########################################################################
