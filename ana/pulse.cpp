@@ -1559,6 +1559,22 @@ void TPulse::ScaleAmp(int *amp, int samples, int ref, int curr)
 
 /*##########################################################################
 #
+#   Name       : TPulse::CalcPhaseDiff
+#
+#   Purpose....: Calculate phase difference
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::CalcPhaseDiff(int *data, int samples, int phase, int *amp_arr, int *phase_arr)
+{
+    return 0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::SelectLowFreq
 #
 #   Purpose....: Select initial freq
@@ -1831,6 +1847,7 @@ void TPulse::CalcLowFreq()
         val = CalcAmp(data - 150, 301, FIncr);
 
         ScaleAmp(amp_arr, 301, rval, val);
+        FLowDiff = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
 
     }
 }
@@ -2016,6 +2033,7 @@ void TPulse::CalcHighFreq()
         val = CalcAmp(data - 150, 301, FIncr);
 
         ScaleAmp(amp_arr, 301, rval, val);
+        FHighDiff = CalcPhaseDiff(data, 301, phase, amp_arr, phase_arr);
 
     }
 }

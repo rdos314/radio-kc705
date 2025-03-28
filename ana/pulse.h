@@ -115,6 +115,7 @@ protected:
     void SetupPhase(int *buf, int samples, int low, int high);
     void SetupLinear(int *buf, int samples, int low, int high);
     void ScaleAmp(int *amp, int samples, int ref, int curr);
+    double CalcPhaseDiff(int *data, int samples, int phase, int *amp_arr, int *phase_arr);
 
     void SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, int index);
     void SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr, int index);
@@ -162,7 +163,10 @@ protected:
     int FIncr;
 
     int FLowFreq;
+    double FLowDiff;
+
     int FHighFreq;
+    double FHighDiff;
 
     int FLowAPos;
     int FLowAAmpArr[301];
