@@ -1915,7 +1915,7 @@ void TPulse::CalcLowFreq()
     int size;
     int maxval;
     int diff;
-    int phase;
+    double phase;
     int *amp_arr;
     int *phase_arr;
     unsigned int err;
@@ -1961,13 +1961,14 @@ void TPulse::CalcLowFreq()
 
         Update(data, size);
 
-        dval = CalcPhase(data - 150, 301, 0, FIncr);
-        dval = dval * (double)0x7FFFFFFF;
-        phase = (int)dval;
+        data = FChanA + rel;
+        phase = CalcPhase(data - 60, 121, 0, FIncr);
 
-        amp_arr = FTempAmp + 150;
-        phase_arr = FTempPhase + 150;
-        err = CalcFmMse(data - 150, 301, amp_arr, phase_arr, phase, FIncr);
+        data = FChanB + rel;
+        dval = CalcPhase(data - 60, 121, 0, FIncr);
+
+        phase -= dval;
+        FLowDiff = (double)SPEED_OF_LIGHT / (double)FLowFreq * phase;
 
         amp_arr = FTempAmp + 300 - 31;
         phase_arr = FTempPhase + 300 - 31;
@@ -2035,7 +2036,7 @@ void TPulse::CalcLowFreq()
 
         ScaleAmp(amp_arr, 301, rval, val);
         dval = CalcPhaseDiff(data - 150, 301, phase, amp_arr, phase_arr);
-        FLowDiff = dval;
+//        FLowDiff = dval;
 
         diff = (int)(3.0 / 4.0 * dval + 0.5);
 
@@ -2115,7 +2116,7 @@ void TPulse::CalcHighFreq()
     int size;
     int maxval;
     int diff;
-    int phase;
+    double phase;
     int *amp_arr;
     int *phase_arr;
     unsigned int err;
@@ -2161,9 +2162,14 @@ void TPulse::CalcHighFreq()
 
         Update(data, size);
 
-        dval = CalcPhase(data - 150, 301, 0, FIncr);
-        dval = dval * (double)0x7FFFFFFF;
-        phase = (int)dval;
+        data = FChanA + rel;
+        phase = CalcPhase(data - 60, 121, 0, FIncr);
+
+        data = FChanB + rel;
+        dval = CalcPhase(data - 60, 121, 0, FIncr);
+
+        phase -= dval;
+        FHighDiff = (double)SPEED_OF_LIGHT / (double)FHighFreq * phase;
 
         amp_arr = FTempAmp + 150;
         phase_arr = FTempPhase + 150;
@@ -2235,7 +2241,7 @@ void TPulse::CalcHighFreq()
 
         ScaleAmp(amp_arr, 301, rval, val);
         dval = CalcPhaseDiff(data - 150, 301, phase, amp_arr, phase_arr);
-        FHighDiff = dval;
+//        FHighDiff = dval;
 
         diff = (int)(3.0 / 4.0 * dval + 0.5);
 
