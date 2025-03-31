@@ -1909,16 +1909,12 @@ void TPulse::CalcLowFreq()
     int i;
     int rel;
     int val;
-    int rval;
-    double dval;
     int f;
     int size;
     int maxval;
     int diff;
-    double phase;
     int *amp_arr;
     int *phase_arr;
-    unsigned int err;
 
     if (FUseA)
         rel = FMaxLowAInd;
@@ -1936,7 +1932,6 @@ void TPulse::CalcLowFreq()
         else
             data = FLowB + rel;
 
-//        FLowFreq = SelectLowFreq(data - 150, 301);
         FLowFreq = CalcFreq(data - 150, 301, FLowFreq);
 
         for (i = 0; i < 601; i++)
@@ -1960,15 +1955,6 @@ void TPulse::CalcLowFreq()
         CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
 
         Update(data, size);
-
-        data = FChanA + rel;
-        phase = CalcPhase(data - 60, 121, 0, FIncr);
-
-        data = FChanB + rel;
-        dval = CalcPhase(data - 60, 121, 0, FIncr);
-
-        phase -= dval;
-        FLowDiff = (double)SPEED_OF_LIGHT / (double)FLowFreq * phase;
 
         amp_arr = FTempAmp + 300 - 31;
         phase_arr = FTempPhase + 300 - 31;
@@ -2021,29 +2007,77 @@ void TPulse::CalcLowFreq()
         }
 
         if (FUseA)
-            data = FChanA + FLowAPos;
+        {
+            rel = FLowAPos + diff;
+            data = FChanB + rel;
+        }
         else
-            data = FChanB + FLowBPos;
+        {
+            rel = FLowBPos + diff;
+            data = FChanA + rel;
+        }
 
-        rval = CalcAmp(data - 150, 301, FIncr);
+        amp_arr = FTempAmp + 300 - 451 / 2;
+        phase_arr = FTempPhase + 300 - 451 / 2;
+        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
+
+        Update(data, size);
+
+        amp_arr = FTempAmp + 300 - 31;
+        phase_arr = FTempPhase + 300 - 31;
+
+        maxval = 0;
+        diff = 0;
+
+        for (i = 0; i < 63; i++)
+        {
+            val = amp_arr[i];
+            if (val > maxval)
+            {
+                maxval = val;
+                diff = i - 31;
+            }
+        }
+
+        amp_arr = FTempAmp;
+        phase_arr = FTempPhase;
+
+        pos = 150 + diff;
 
         if (FUseA)
-            data = FChanB + FLowAPos;
-        else
-            data = FChanA + FLowBPos;
+        {
+            for (i = 0; i < 301; i++)
+            {
+                val = amp_arr[pos];;
+                FLowBAmpArr[i] = val;
 
-        val = CalcAmp(data - 150, 301, FIncr);
+                val = phase_arr[pos];
+                FLowBPhaseArr[i] = val;
+                pos++;
+            }
 
-        ScaleAmp(amp_arr, 301, rval, val);
-        dval = CalcPhaseDiff(data - 150, 301, phase, amp_arr, phase_arr);
-//        FLowDiff = dval;
-
-        diff = (int)(3.0 / 4.0 * dval + 0.5);
-
-        if (FUseA)
             FLowBPos = FLowAPos + diff;
+        }
         else
+        {
+            for (i = 0; i < 301; i++)
+            {
+                val = amp_arr[pos];;
+                FLowAAmpArr[i] = val;
+
+                val = phase_arr[pos];
+                FLowAPhaseArr[i] = val;
+                pos++;
+            }
+
             FLowAPos = FLowBPos + diff;
+        }
+
+        if (FUseA)
+            FLowDiff = 4.0 / 3.0 * (double)diff;
+        else
+            FLowDiff = -4.0 / 3.0 * (double)diff;
+
     }
 }
 
@@ -2110,7 +2144,6 @@ void TPulse::CalcHighFreq()
     int i;
     int rel;
     int val;
-    int rval;
     double dval;
     int f;
     int size;
@@ -2226,29 +2259,76 @@ void TPulse::CalcHighFreq()
         }
 
         if (FUseA)
-            data = FChanA + FHighAPos;
+        {
+            rel = FHighAPos + diff;
+            data = FChanB + rel;
+        }
         else
-            data = FChanB + FHighBPos;
+        {
+            rel = FHighBPos + diff;
+            data = FChanA + rel;
+        }
 
-        rval = CalcAmp(data - 150, 301, FIncr);
+        amp_arr = FTempAmp + 300 - 451 / 2;
+        phase_arr = FTempPhase + 300 - 451 / 2;
+        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
+
+        Update(data, size);
+
+        amp_arr = FTempAmp + 300 - 31;
+        phase_arr = FTempPhase + 300 - 31;
+
+        maxval = 0;
+        diff = 0;
+
+        for (i = 0; i < 63; i++)
+        {
+            val = amp_arr[i];
+            if (val > maxval)
+            {
+                maxval = val;
+                diff = i - 31;
+            }
+        }
+
+        amp_arr = FTempAmp;
+        phase_arr = FTempPhase;
+
+        pos = 150 + diff;
 
         if (FUseA)
-            data = FChanB + FHighAPos;
-        else
-            data = FChanA + FHighBPos;
+        {
+            for (i = 0; i < 301; i++)
+            {
+                val = amp_arr[pos];;
+                FHighBAmpArr[i] = val;
 
-        val = CalcAmp(data - 150, 301, FIncr);
+                val = phase_arr[pos];
+                FHighBPhaseArr[i] = val;
+                pos++;
+            }
 
-        ScaleAmp(amp_arr, 301, rval, val);
-        dval = CalcPhaseDiff(data - 150, 301, phase, amp_arr, phase_arr);
-//        FHighDiff = dval;
-
-        diff = (int)(3.0 / 4.0 * dval + 0.5);
-
-        if (FUseA)
             FHighBPos = FHighAPos + diff;
+        }
         else
+        {
+            for (i = 0; i < 301; i++)
+            {
+                val = amp_arr[pos];;
+                FHighAAmpArr[i] = val;
+
+                val = phase_arr[pos];
+                FHighAPhaseArr[i] = val;
+                pos++;
+            }
+
             FHighAPos = FHighBPos + diff;
+        }
+
+        if (FUseA)
+            FHighDiff = 4.0 / 3.0 * (double)diff;
+        else
+            FHighDiff = -4.0 / 3.0 * (double)diff;
 
     }
 }
