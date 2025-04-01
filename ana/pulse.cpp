@@ -40,8 +40,6 @@
 
 // A: 37.5-52.5 MHz
 // B: 244-266 MHz
-// control: 202-240 MHz
-
 double la1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
 double lb1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
 
@@ -65,18 +63,6 @@ double hb3[] = {0.0625, -0.125, 0.0625};
 
 double ha4[] = {1.0, -1.135591492783289, -0.8891923664491059};
 double hb4[] = {0.125, 0.25, 0.125};
-
-double ca1[] = {1.0, -0.4198703151177198, -0.7469443380908365};
-double cb1[] = {0.09955976703938907, -0.19911953407877814, 0.09955976703938907};
-
-double ca2[] = {1.0, -0.5669975724155465, -0.752534167409702};
-double cb2[] = {0.25, 0.5, 0.25};
-
-double ca3[] = {1.0, -0.274349381457563, -0.8079107068706469};
-double cb3[] = {0.125, -0.25, 0.125};
-
-double ca4[] = {1.0, -0.7346925700987601, -0.8209030614081384};
-double cb4[] = {0.125, 0.25, 0.125};
 
 /*##########################################################################
 #
@@ -180,15 +166,7 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
     hst1b(ha1, hb1),
     hst2b(ha2, hb2),
     hst3b(ha3, hb3),
-    hst4b(ha4, hb4),
-    cst1a(ca1, cb1),
-    cst2a(ca2, cb2),
-    cst3a(ca3, cb3),
-    cst4a(ca4, cb4),
-    cst1b(ca1, cb1),
-    cst2b(ca2, cb2),
-    cst3b(ca3, cb3),
-    cst4b(ca4, cb4)
+    hst4b(ha4, hb4)
 {
     int i;
     int max_amp = 0;
@@ -243,15 +221,7 @@ TPulse::TPulse(int *data, int freq)
     hst1b(ha1, hb1),
     hst2b(ha2, hb2),
     hst3b(ha3, hb3),
-    hst4b(ha4, hb4),
-    cst1a(ca1, cb1),
-    cst2a(ca2, cb2),
-    cst3a(ca3, cb3),
-    cst4a(ca4, cb4),
-    cst1b(ca1, cb1),
-    cst2b(ca2, cb2),
-    cst3b(ca3, cb3),
-    cst4b(ca4, cb4)
+    hst4b(ha4, hb4)
 {
     int i;
 
@@ -2163,7 +2133,7 @@ int TPulse::SelectHighFreq(int *data, int samples)
     int incr;
     int amp;
     int max_amp;
-    int freq;
+    int freq = 0;
     int periods;
     int size;
 
@@ -2235,6 +2205,12 @@ void TPulse::CalcHighFreq()
             data = FHighB + rel;
 
         FHighFreq = SelectHighFreq(data - 150, 301);
+        if (!FHighFreq)
+            FHasHighFreq = false;
+    }
+
+    if (FHasHighFreq)
+    {
         FHighFreq = CalcFreq(data - 150, 301, FHighFreq);
 
         for (i = 0; i < 601; i++)

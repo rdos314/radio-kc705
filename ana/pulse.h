@@ -216,15 +216,6 @@ protected:
     TIir hst3b;
     TIir hst4b;
 
-    TIir cst1a;
-    TIir cst2a;
-    TIir cst3a;
-    TIir cst4a;
-    TIir cst1b;
-    TIir cst2b;
-    TIir cst3b;
-    TIir cst4b;
-
     bool FUseA;
 
 private:

@@ -244,7 +244,7 @@ bool TAnaFreq::Add(TPulse *pulse)
     if (!pulse->GetLowFreq())
         use = false;
 
-    if (pulse->GetLowFreq() >= 50000000)
+    if (pulse->GetHighFreq() >= 255000000)
         use = false;
 
     if (!pulse->GetHighFreq())
