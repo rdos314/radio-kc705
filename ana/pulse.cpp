@@ -690,7 +690,7 @@ int TPulse::GetLowFreq()
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetLowAmp
+#   Name       : TPulse::GetLowAmpA
 #
 #   Purpose....: Get low amplitude
 #
@@ -699,22 +699,17 @@ int TPulse::GetLowFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetLowAmp(int index)
+int TPulse::GetLowAmpA(int index)
 {
     if (FHasLowFreq && index >= -150 && index <= 150)
-    {
-        if (FUseA)
-            return FLowAAmpArr[150 + index];
-        else
-            return FLowBAmpArr[150 + index];
-    }
+        return FLowAAmpArr[150 + index];
     else
         return 0;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetLowPhase
+#   Name       : TPulse::GetLowPhaseA
 #
 #   Purpose....: Get low phase
 #
@@ -723,18 +718,55 @@ int TPulse::GetLowAmp(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-double TPulse::GetLowPhase(int index)
+double TPulse::GetLowPhaseA(int index)
 {
     int val = 0;
     double dval;
 
     if (FHasLowFreq && index >= -150 && index <= 150)
-    {
-        if (FUseA)
-            val = FLowAPhaseArr[150 + index];
-        else
-            val = FLowBPhaseArr[150 + index];
-    }
+        val = FLowAPhaseArr[150 + index];
+
+    dval = (double)val / (double)0x100000000L;
+    return dval;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowAmpB
+#
+#   Purpose....: Get low amplitude
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowAmpB(int index)
+{
+    if (FHasLowFreq && index >= -150 && index <= 150)
+        return FLowBAmpArr[150 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowPhaseB
+#
+#   Purpose....: Get low phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetLowPhaseB(int index)
+{
+    int val = 0;
+    double dval;
+
+    if (FHasLowFreq && index >= -150 && index <= 150)
+        val = FLowBPhaseArr[150 + index];
 
     dval = (double)val / (double)0x100000000L;
     return dval;
@@ -780,7 +812,7 @@ int TPulse::GetHighFreq()
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetHighAmp
+#   Name       : TPulse::GetHighAmpA
 #
 #   Purpose....: Get high amplitude
 #
@@ -789,22 +821,17 @@ int TPulse::GetHighFreq()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetHighAmp(int index)
+int TPulse::GetHighAmpA(int index)
 {
     if (FHasHighFreq && index >= -150 && index <= 150)
-    {
-        if (FUseA)
-            return FHighAAmpArr[150 + index];
-        else
-            return FHighBAmpArr[150 + index];
-    }
+        return FHighAAmpArr[150 + index];
     else
         return 0;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetHighPhase
+#   Name       : TPulse::GetHighPhaseA
 #
 #   Purpose....: Get high phase
 #
@@ -813,18 +840,55 @@ int TPulse::GetHighAmp(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-double TPulse::GetHighPhase(int index)
+double TPulse::GetHighPhaseA(int index)
 {
     int val = 0;
     double dval;
 
     if (FHasHighFreq && index >= -150 && index <= 150)
-    {
-        if (FUseA)
-            val = FHighAPhaseArr[150 + index];
-        else
-            val = FHighBPhaseArr[150 + index];
-    }
+        val = FHighAPhaseArr[150 + index];
+
+    dval = (double)val / (double)0x100000000L;
+    return dval;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighAmpB
+#
+#   Purpose....: Get high amplitude
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighAmpB(int index)
+{
+    if (FHasHighFreq && index >= -150 && index <= 150)
+        return FHighBAmpArr[150 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighPhaseB
+#
+#   Purpose....: Get high phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetHighPhaseB(int index)
+{
+    int val = 0;
+    double dval;
+
+    if (FHasHighFreq && index >= -150 && index <= 150)
+        val = FHighBPhaseArr[150 + index];
 
     dval = (double)val / (double)0x100000000L;
     return dval;

@@ -161,7 +161,7 @@ bool TAnaChart::Add(TPulse *pulse)
         {
             x = 4.0 / 3.0 * (double)i;
 
-            y = pulse->GetLowAmp(i);
+            y = (pulse->GetLowAmpA(i) + pulse->GetLowAmpB(i)) / 2;
             FChart->Add(1, x, y);
         }
 

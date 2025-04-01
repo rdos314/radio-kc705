@@ -95,11 +95,15 @@ public:
     double GetLowDiff();
     double GetHighDiff();
 
-    int GetLowAmp(int index);
-    double GetLowPhase(int index);
+    int GetLowAmpA(int index);
+    double GetLowPhaseA(int index);
+    int GetLowAmpB(int index);
+    double GetLowPhaseB(int index);
 
-    int GetHighAmp(int index);
-    double GetHighPhase(int index);
+    int GetHighAmpA(int index);
+    double GetHighPhaseA(int index);
+    int GetHighAmpB(int index);
+    double GetHighPhaseB(int index);
 
     int GetRelHighAmp(int index);
     double GetRelHighPhase(int index);
