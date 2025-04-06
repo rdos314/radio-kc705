@@ -238,11 +238,8 @@ void TPulse::Filter()
     int rval;
     int val;
 
-    FMaxRawAVal = 0;
-    FMaxRawBVal = 0;
-
-    FMaxFiltAVal = 0;
-    FMaxFiltBVal = 0;
+    FMaxRawVal = 0;
+    FMaxFiltVal = 0;
 
     FHasFreq = false;
 
@@ -255,10 +252,11 @@ void TPulse::Filter()
         if (val < 0)
             val = -val;
 
-        if (val > FMaxRawAVal)
+        if (val > FMaxRawVal)
         {
-            FMaxRawAVal = val;
-            FMaxRawAInd = i;
+            FMaxRawVal = val;
+            FMaxRawInd = i;
+            FUseA = true;
         }
 
         val = st1a.Add(rval);
@@ -272,10 +270,10 @@ void TPulse::Filter()
             if (val < 0)
                 val = -val;
 
-            if (val > FMaxFiltAVal)
+            if (val > FMaxFiltVal)
             {
-                FMaxFiltAVal = val;
-                FMaxFiltAInd = i;
+                FMaxFiltVal = val;
+                FMaxFiltInd = i;
             }
         }
 
@@ -286,10 +284,11 @@ void TPulse::Filter()
         if (val < 0)
             val = -val;
 
-        if (val > FMaxRawBVal)
+        if (val > FMaxRawVal)
         {
-            FMaxRawBVal = val;
-            FMaxRawBInd = i;
+            FMaxRawVal = val;
+            FMaxRawInd = i;
+            FUseA = false;
         }
 
         val = st1b.Add(rval);
@@ -304,18 +303,13 @@ void TPulse::Filter()
             if (val < 0)
                 val = -val;
 
-            if (val > FMaxFiltBVal)
+            if (val > FMaxFiltVal)
             {
-                FMaxFiltBVal = val;
-                FMaxFiltBInd = i;
+                FMaxFiltVal = val;
+                FMaxFiltInd = i;
             }
         }
     }
-
-    if (FMaxFiltAVal >= FMaxFiltBVal)
-        FUseA = true;
-    else
-        FUseA = false;
 
     CalcFreq();
 }
@@ -333,10 +327,7 @@ void TPulse::Filter()
 ##########################################################################*/
 int TPulse::GetRawPos()
 {
-    if (FUseA)
-        return FMaxRawAInd;
-    else
-        return FMaxRawBInd;
+    return FMaxRawInd;
 }
 
 /*##########################################################################
@@ -352,10 +343,7 @@ int TPulse::GetRawPos()
 ##########################################################################*/
 int TPulse::GetFiltPos()
 {
-    if (FUseA)
-        return FMaxFiltAInd;
-    else
-        return FMaxFiltBInd;
+    return FMaxFiltInd;
 }
 
 /*##########################################################################
@@ -373,10 +361,7 @@ bool TPulse::IsValidRel(int index)
 {
     int rel;
 
-    if (FUseA)
-        rel = index + FMaxFiltAInd;
-    else
-        rel = index + FMaxFiltBInd;
+    rel = index + FMaxFiltInd;
 
     if (rel >= 128 && rel < 8128)
         return true;
@@ -423,10 +408,7 @@ int TPulse::GetRelRaw(int index)
     int rel;
     int val;
 
-    if (FUseA)
-        rel = index + FMaxFiltAInd - 43;
-    else
-        rel = index + FMaxFiltBInd - 43;
+    rel = index + FMaxFiltInd - 43;
 
     if (rel >= 0 && rel < 8128)
     {
@@ -457,7 +439,7 @@ int TPulse::GetRelRawA(int index)
     int rel;
     int val;
 
-    rel = index + FMaxFiltAInd - 43;
+    rel = index + FMaxFiltInd - 43;
 
     if (rel >= 0 && rel < 8128)
         val = FChanA[rel];
@@ -483,7 +465,7 @@ int TPulse::GetRelRawB(int index)
     int rel;
     int val;
 
-    rel = index + FMaxFiltBInd - 43;
+    rel = index + FMaxFiltInd - 43;
 
     if (rel >= 0 && rel < 8128)
         val = FChanB[rel];
@@ -532,10 +514,7 @@ int TPulse::GetRelFilt(int index)
     int rel;
     int val;
 
-    if (FUseA)
-        rel = index + FMaxFiltAInd;
-    else
-        rel = index + FMaxFiltBInd;
+     rel = index + FMaxFiltInd;
 
     if (rel >= 128 && rel < 8128)
     {
@@ -544,6 +523,58 @@ int TPulse::GetRelFilt(int index)
         else
             val = FFiltB[rel];
     }
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelFiltA
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelFiltA(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FFiltA[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelFiltB
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelFiltB(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FFiltB[rel];
     else
         val = 0;
 
@@ -1632,10 +1663,7 @@ void TPulse::CalcFreq()
     int *amp_arr;
     int *phase_arr;
 
-    if (FUseA)
-        rel = FMaxFiltAInd;
-    else
-        rel = FMaxFiltBInd;
+    rel = FMaxFiltInd;
 
     rel -= 43;
 
@@ -1705,7 +1733,7 @@ void TPulse::CalcFreq()
                 pos++;
             }
 
-            FCalcAPos = FMaxFiltAInd + diff;
+            FCalcAPos = FMaxFiltInd + diff;
         }
         else
         {
@@ -1719,7 +1747,7 @@ void TPulse::CalcFreq()
                 pos++;
             }
 
-            FCalcBPos = FMaxFiltBInd + diff;
+            FCalcBPos = FMaxFiltInd + diff;
         }
 
         if (FUseA)

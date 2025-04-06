@@ -87,6 +87,8 @@ public:
 
     int GetFilt(int index);
     int GetRelFilt(int index);
+    int GetRelFiltA(int index);
+    int GetRelFiltB(int index);
 
     int GetFreq();
 
@@ -127,15 +129,11 @@ protected:
     int FFiltA[8128];
     int FFiltB[8128];
 
-    int FMaxRawAVal;
-    int FMaxRawBVal;
-    int FMaxRawAInd;
-    int FMaxRawBInd;
+    int FMaxRawVal;
+    int FMaxRawInd;
 
-    int FMaxFiltAVal;
-    int FMaxFiltBVal;
-    int FMaxFiltAInd;
-    int FMaxFiltBInd;
+    int FMaxFiltVal;
+    int FMaxFiltInd;
 
     int FCurrAmp;
     int FCurrPhase;
