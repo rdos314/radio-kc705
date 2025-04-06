@@ -443,6 +443,58 @@ int TPulse::GetRelRaw(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetRelRawA
+#
+#   Purpose....: Get relative raw data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelRawA(int index)
+{
+    int rel;
+    int val;
+
+    rel = index + FMaxFiltAInd - 43;
+
+    if (rel >= 0 && rel < 8128)
+        val = FChanA[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelRawB
+#
+#   Purpose....: Get relative raw data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelRawB(int index)
+{
+    int rel;
+    int val;
+
+    rel = index + FMaxFiltBInd - 43;
+
+    if (rel >= 0 && rel < 8128)
+        val = FChanB[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetFilt
 #
 #   Purpose....: Get filtered value
