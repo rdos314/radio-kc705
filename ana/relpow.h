@@ -43,8 +43,7 @@ public:
 protected:
     TFile FFile;
     int FCount;
-    long long FLowRelSum[3001];
-    long long FHighRelSum[3001];
+    long long FRelSum[3001];
 };
 
 #endif

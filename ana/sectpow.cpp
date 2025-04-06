@@ -52,7 +52,7 @@ TAnaSectPower::TAnaSectPower(const char *filename, int count)
 {
     TString str;
 
-    str = "L0; H0; C0; L1; H1; C1; L2; H2; C2; L3; H3; C3; L4; H4; C4; L5; H5; C5; L6; H6; C6; L7; H7; C7; L9; H8; C8; L9; H9; C9\r\n";
+    str = "A0; A1; A2; A3; A4; A5; A6; A7; A8; A9\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 }
 
@@ -87,9 +87,7 @@ bool TAnaSectPower::Add(TPulse *pulse)
     int i;
     int ns;
     int count;
-    int lsum;
-    int hsum;
-    int csum;
+    int sum;
     int base;
     int ind;
     double val;
@@ -98,35 +96,20 @@ bool TAnaSectPower::Add(TPulse *pulse)
     for (ns = 0; ns < 10; ns++)
     {
         count = 0;
-        lsum = 0;
-        hsum = 0;
-        csum = 0;
+        sum = 0;
         base = 100 + 750 * ns;
 
         for (i = 0; i < 750; i++)
         {
             ind = i + base;
 
-            val = pulse->GetLow(ind);
-            lsum += val * val;
-
-            val = pulse->GetHigh(ind);
-            hsum += val * val;
+            val = pulse->GetFilt(ind);
+            sum += val * val;
 
             count++;
         }
 
-        val = (double)lsum / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf; ", val);
-        FFile.Write(str.GetData(), str.GetSize());
-
-        val = (double)hsum / (double)count;
-        val = sqrt(val);
-        str.printf("%4.2Lf; ", val);
-        FFile.Write(str.GetData(), str.GetSize());
-
-        val = (double)csum / (double)count;
+        val = (double)sum / (double)count;
         val = sqrt(val);
         if (ns == 9)
             str.printf("%4.2Lf\r\n", val);

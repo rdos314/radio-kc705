@@ -53,10 +53,7 @@ TAnaPower::TAnaPower(const char *filename, int count)
     int i;
 
     for (i = 0; i < 8000; i++)
-    {
-        FLowSum[i] = 0;
-        FHighSum[i] = 0;
-    }
+        FSum[i] = 0;
 
     FCount = 0;
 }
@@ -80,7 +77,7 @@ TAnaPower::~TAnaPower()
 
     if (FCount)
     {
-        str = "Index; Low; High\r\n";
+        str = "Index; Amp\r\n";
         FFile.Write(str.GetData(), str.GetSize());
 
         for (i = 0; i < 8000; i++)
@@ -88,12 +85,7 @@ TAnaPower::~TAnaPower()
             str.printf("%d; ", i);
             FFile.Write(str.GetData(), str.GetSize());
 
-            val = (double)FLowSum[i] / (double)FCount;
-            val = sqrt(val);
-            str.printf("%4.2Lf; ", val);
-            FFile.Write(str.GetData(), str.GetSize());
-
-            val = (double)FHighSum[i] / (double)FCount;
+            val = (double)FSum[i] / (double)FCount;
             val = sqrt(val);
             str.printf("%4.2Lf\r\n", val);
             FFile.Write(str.GetData(), str.GetSize());
@@ -119,11 +111,8 @@ bool TAnaPower::Add(TPulse *pulse)
 
     for (i = 0; i < 8000; i++)
     {
-        val = pulse->GetLow(i);
-        FLowSum[i] += val * val;
-
-        val = pulse->GetHigh(i);
-        FHighSum[i] += val * val;
+        val = pulse->GetFilt(i);
+        FSum[i] += val * val;
     }
 
     FCount++;

@@ -84,7 +84,7 @@ TAnaPos::~TAnaPos()
 ##########################################################################*/
 bool TAnaPos::Add(TPulse *pulse)
 {
-    int pos = pulse->GetLowPos() - pulse->GetRawLowPos();
+    int pos = pulse->GetFiltPos() - pulse->GetRawPos();
     TString str;
 
     str.printf("%d\r\n", pos);

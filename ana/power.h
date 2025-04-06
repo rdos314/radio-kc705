@@ -43,8 +43,7 @@ public:
 protected:
     TFile FFile;
     int FCount;
-    long long FLowSum[8000];
-    long long FHighSum[8000];
+    long long FSum[8000];
 };
 
 #endif

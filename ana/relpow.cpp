@@ -55,10 +55,7 @@ TAnaRelPower::TAnaRelPower(const char *filename, int count)
     FCount = 0;
 
     for (i = -1500; i <= 1500; i++)
-    {
-        FLowRelSum[i + 1500] = 0;
-        FHighRelSum[i + 1500] = 0;
-    }
+        FRelSum[i + 1500] = 0;
 }
 
 /*##########################################################################
@@ -80,7 +77,7 @@ TAnaRelPower::~TAnaRelPower()
 
     if (FCount)
     {
-        str = "Index; Low; High\r\n";
+        str = "Index; Amp\r\n";
         FFile.Write(str.GetData(), str.GetSize());
 
         for (i = -1500; i <= 1500; i++)
@@ -88,12 +85,7 @@ TAnaRelPower::~TAnaRelPower()
             str.printf("%d; ", i);
             FFile.Write(str.GetData(), str.GetSize());
 
-            val = (double)FLowRelSum[i + 1500] / (double)FCount;
-            val = sqrt(val);
-            str.printf("%4.2Lf; ", val);
-            FFile.Write(str.GetData(), str.GetSize());
-
-            val = (double)FHighRelSum[i + 1500] / (double)FCount;
+            val = (double)FRelSum[i + 1500] / (double)FCount;
             val = sqrt(val);
             str.printf("%4.2Lf\r\n", val);
             FFile.Write(str.GetData(), str.GetSize());
@@ -121,11 +113,8 @@ bool TAnaRelPower::Add(TPulse *pulse)
     {
         for (i = -1500; i <= 1500; i++)
         {
-            val = pulse->GetRelLow(i);
-            FLowRelSum[i + 1500] += val * val;
-
-            val = pulse->GetRelHigh(i);
-            FHighRelSum[i + 1500] += val * val;
+            val = pulse->GetRelFilt(i);
+            FRelSum[i + 1500] += val * val;
         }
         FCount++;
     }
