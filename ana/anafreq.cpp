@@ -209,14 +209,6 @@ TAnaFreq::~TAnaFreq()
 ##########################################################################*/
 bool TAnaFreq::Check(TPulse *pulse)
 {
-    int f = pulse->GetLowFreq();
-
-    if (f >= 50000000)
-        return false;
-
-    if (!f)
-        return false;
-
     return true;
 }
 
@@ -242,9 +234,6 @@ bool TAnaFreq::Add(TPulse *pulse)
     bool use = true;
 
     if (!pulse->GetLowFreq())
-        use = false;
-
-    if (pulse->GetHighFreq() >= 255000000)
         use = false;
 
     if (!pulse->GetHighFreq())
