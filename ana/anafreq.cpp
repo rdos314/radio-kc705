@@ -53,130 +53,70 @@ TAnaFreq::TAnaFreq(const char *filename, int count)
     int i;
     TString str;
 
-    str = "Low; High; ALAmp; BLAmp; AHAmp; BHAmp; LDiff; HDiff; ";
+    str = "Freq; AAmp; BAmp; Diff; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = -150; i < 0; i++)
     {
-        str.printf("AALn%d; ", -i);
+        str.printf("AAn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    str = "AAL0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 150; i++)
-    {
-        str.printf("AALp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -150; i < 0; i++)
-    {
-        str.printf("APLn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "APL0; ";
+    str = "AA0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = 1; i <= 150; i++)
     {
-        str.printf("APLp%d; ", i);
+        str.printf("AAp%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
     for (i = -150; i < 0; i++)
     {
-        str.printf("AAHn%d; ", -i);
+        str.printf("APn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    str = "AAH0; ";
+    str = "AP0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = 1; i <= 150; i++)
     {
-        str.printf("AAHp%d; ", i);
+        str.printf("APp%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
     for (i = -150; i < 0; i++)
     {
-        str.printf("APHn%d; ", -i);
+        str.printf("BAn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    str = "APH0; ";
+    str = "BA0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = 1; i <= 150; i++)
     {
-        str.printf("APHp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-
-    for (i = -150; i < 0; i++)
-    {
-        str.printf("BALn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "BAL0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 150; i++)
-    {
-        str.printf("BALp%d; ", i);
+        str.printf("BAp%d; ", i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
     for (i = -150; i < 0; i++)
     {
-        str.printf("BPLn%d; ", -i);
+        str.printf("BPn%d; ", -i);
         FFile.Write(str.GetData(), str.GetSize());
     }
 
-    str = "BPL0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 150; i++)
-    {
-        str.printf("BPLp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -150; i < 0; i++)
-    {
-        str.printf("BAHn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "BAH0; ";
-    FFile.Write(str.GetData(), str.GetSize());
-
-    for (i = 1; i <= 150; i++)
-    {
-        str.printf("BAHp%d; ", i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    for (i = -150; i < 0; i++)
-    {
-        str.printf("BPHn%d; ", -i);
-        FFile.Write(str.GetData(), str.GetSize());
-    }
-
-    str = "BPH0; ";
+    str = "BP0; ";
     FFile.Write(str.GetData(), str.GetSize());
 
     for (i = 1; i <= 150; i++)
     {
         if (i == 150)
-            str.printf("BPHp%d\r\n", i);
+            str.printf("BPp%d\r\n", i);
         else
-            str.printf("BPHp%d; ", i);
+            str.printf("BPp%d; ", i);
+
         FFile.Write(str.GetData(), str.GetSize());
     }
 }

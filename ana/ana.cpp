@@ -174,7 +174,7 @@ void TestSin()
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int Start = 40000000;
+    int Start = 180000000;
     int Incr =   1000000;
     TAdcHandler handler(0);
     TAdcInput inp(0, &handler);
@@ -182,9 +182,9 @@ int main(int argc, char **argv)
 
 //    TestSin();
 
-    vbe = new TVideoGraphicDevice(32, 1920, 1080);
-    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
-    handler.Add(chart);
+//    vbe = new TVideoGraphicDevice(32, 1920, 1080);
+//    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
+//    handler.Add(chart);
 
 //     TAnaPos *pos = new TAnaPos("pos.csv");
 //     handler.Add(pos);
@@ -193,16 +193,16 @@ int main(int argc, char **argv)
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
 
-//    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
-//    handler.Add(freq);
+    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
+    handler.Add(freq);
 
 
-    RdosSetAdcAmpLimit(0, 250);
-    RdosSetAdcPhaseLimit(0, 3500);
+    RdosSetAdcAmpLimit(0, 25);
+    RdosSetAdcPhaseLimit(0, 7000);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
-    inp.StartUp(Start, Incr, 30);
+    inp.StartUp(Start, Incr, 150);
 
     for(;;)
         RdosWaitMilli(500);
