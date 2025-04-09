@@ -28,6 +28,10 @@
 #ifndef _PULSE_H
 #define _PULSE_H
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+#define USE_BOTH
+#endif
+
 struct TFilterChan
 {
     short int Chan;
@@ -90,14 +94,10 @@ public:
     int GetRelFiltA(int index);
     int GetRelFiltB(int index);
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
-
     int GetAltFilt(int index);
     int GetRelAltFilt(int index);
     int GetRelAltFiltA(int index);
     int GetRelAltFiltB(int index);
-
-#endif
 
     int GetFreq();
 
@@ -180,7 +180,7 @@ protected:
     TIir st3b;
     TIir st4b;
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
+#ifdef USE_BOTH
 
     int FAltFiltA[8128];
     int FAltFiltB[8128];

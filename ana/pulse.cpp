@@ -38,44 +38,8 @@
 #define SPEED_OF_LIGHT  299792458
 #define PI              3.1415926535897932384626433832795028841971693993751
 
-
-#ifdef USE_HIGH
-
-// filt: 180.0-202.5 MHz
-
-double fa1[] = {1.0, -0.01077374458966551, -0.8424048462509209};
-double fb1[] = {0.12228115147709266, -0.24456230295418532, 0.12228115147709266};
-
-double fa2[] = {1.0, -0.10542159124193924, -0.8426401926484688};
-double fb2[] = {0.125, 0.25, 0.125};
-
-double fa3[] = {1.0, 0.08849610909497047, -0.8834239113741228};
-double fb3[] = {0.0625, -0.125, 0.0625};
-
-double fa4[] = {1.0, -0.20667239595215095, -0.883965979357381};
-double fb4[] = {0.0625, 0.125, 0.0625};
-
-#elif defined(USE_LOW)
-
-// filt: 37.5-52.5 MHz
-
-double fa1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
-double fb1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
-
-double fa2[] = {1.0, 1.778494914214068, -0.896829078263865};
-double fb2[] = {0.25, -0.5, 0.25};
-
-double fa3[] = {1.0, 1.738358195434566, -0.9107073228623197};
-double fb3[] = {0.015625, 0.03125, 0.015625};
-
-double fa4[] = {1.0, 1.8311572862904428, -0.9309943657486258};
-double fb4[] = {0.25, -0.5, 0.25};
-
-#else
-
 // low filt: 37.5-52.5 MHz
 // high filt: 180.0-202.5 MHz
-
 
 double la1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
 double lb1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
@@ -100,6 +64,30 @@ double hb3[] = {0.0625, -0.125, 0.0625};
 
 double ha4[] = {1.0, -0.20667239595215095, -0.883965979357381};
 double hb4[] = {0.0625, 0.125, 0.0625};
+
+#ifdef USE_HIGH
+
+#define fa1 ha1
+#define fb1 hb1
+#define fa2 ha2
+#define fb2 hb2
+#define fa3 ha3
+#define fb3 hb3
+#define fa4 ha4
+#define fb4 hb4
+
+#endif
+
+#ifdef USE_LOW
+
+#define fa1 la1
+#define fb1 lb1
+#define fa2 la2
+#define fb2 lb2
+#define fa3 la3
+#define fb3 lb3
+#define fa4 lb4
+#define fb4 lb4
 
 #endif
 
@@ -190,16 +178,7 @@ int TIir::Add(int val)
 #
 ##########################################################################*/
 TPulse::TPulse(struct TFilterData *data, int base, int incr)
-#if defined(USE_LOW) || defined(USE_HIGH)
- :  st1a(fa1, fb1),
-    st2a(fa2, fb2),
-    st3a(fa3, fb3),
-    st4a(fa4, fb4),
-    st1b(fa1, fb1),
-    st2b(fa2, fb2),
-    st3b(fa3, fb3),
-    st4b(fa4, fb4)
-#else
+#ifdef USE_BOTH
  :  st1a(la1, lb1),
     st2a(la2, lb2),
     st3a(la3, lb3),
@@ -216,6 +195,15 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
     ast2b(ha2, hb2),
     ast3b(ha3, hb3),
     ast4b(ha4, hb4)
+#else
+ :  st1a(fa1, fb1),
+    st2a(fa2, fb2),
+    st3a(fa3, fb3),
+    st4a(fa4, fb4),
+    st1b(fa1, fb1),
+    st2b(fa2, fb2),
+    st3b(fa3, fb3),
+    st4b(fa4, fb4)
 #endif
 {
     int i;
@@ -256,16 +244,7 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
 #
 ##########################################################################*/
 TPulse::TPulse(int *data, int freq)
-#if defined(USE_LOW) || defined(USE_HIGH)
- :  st1a(fa1, fb1),
-    st2a(fa2, fb2),
-    st3a(fa3, fb3),
-    st4a(fa4, fb4),
-    st1b(fa1, fb1),
-    st2b(fa2, fb2),
-    st3b(fa3, fb3),
-    st4b(fa4, fb4)
-#else
+#ifdef USE_BOTH
  :  st1a(la1, lb1),
     st2a(la2, lb2),
     st3a(la3, lb3),
@@ -282,6 +261,15 @@ TPulse::TPulse(int *data, int freq)
     ast2b(ha2, hb2),
     ast3b(ha3, hb3),
     ast4b(ha4, hb4)
+#else
+ :  st1a(fa1, fb1),
+    st2a(fa2, fb2),
+    st3a(fa3, fb3),
+    st4a(fa4, fb4),
+    st1b(fa1, fb1),
+    st2b(fa2, fb2),
+    st3b(fa3, fb3),
+    st4b(fa4, fb4)
 #endif
 {
     int i;
@@ -330,7 +318,7 @@ void TPulse::Filter()
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
+#ifdef USE_BOTH
     FMaxAltFiltVal = 0;
 #endif
 
@@ -370,7 +358,7 @@ void TPulse::Filter()
             }
         }
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
+#ifdef USE_BOTH
 
         val = ast1a.Add(rval);
         val = ast2a.Add(val);
@@ -425,7 +413,7 @@ void TPulse::Filter()
             }
         }
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
+#ifdef USE_BOTH
 
         val = ast1b.Add(rval);
         val = ast2b.Add(val);
@@ -719,8 +707,6 @@ int TPulse::GetRelFiltB(int index)
     return val;
 }
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
-
 /*##########################################################################
 #
 #   Name       : TPulse::GetAltFilt
@@ -734,6 +720,7 @@ int TPulse::GetRelFiltB(int index)
 ##########################################################################*/
 int TPulse::GetAltFilt(int index)
 {
+#ifdef USE_BOTH
     int val;
 
     if (FUseA)
@@ -742,6 +729,9 @@ int TPulse::GetAltFilt(int index)
         val = FAltFiltB[index];
 
     return val;
+#else
+    return 0;
+#endif
 }
 
 /*##########################################################################
@@ -757,6 +747,7 @@ int TPulse::GetAltFilt(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFilt(int index)
 {
+#ifdef USE_BOTH
     int rel;
     int val;
 
@@ -773,6 +764,9 @@ int TPulse::GetRelAltFilt(int index)
         val = 0;
 
     return val;
+#else
+    return 0;
+#endif
 }
 
 /*##########################################################################
@@ -788,6 +782,7 @@ int TPulse::GetRelAltFilt(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFiltA(int index)
 {
+#ifdef USE_BOTH
     int rel;
     int val;
 
@@ -799,6 +794,9 @@ int TPulse::GetRelAltFiltA(int index)
         val = 0;
 
     return val;
+#else
+    return 0;
+#endif
 }
 
 /*##########################################################################
@@ -814,6 +812,7 @@ int TPulse::GetRelAltFiltA(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFiltB(int index)
 {
+#ifdef USE_BOTH
     int rel;
     int val;
 
@@ -825,9 +824,10 @@ int TPulse::GetRelAltFiltB(int index)
         val = 0;
 
     return val;
-}
-
+#else
+    return 0;
 #endif
+}
 
 /*##########################################################################
 #
