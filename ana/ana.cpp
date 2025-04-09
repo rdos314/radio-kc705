@@ -174,7 +174,7 @@ void TestSin()
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int Start = 180000000;
+    int Start = 0;
     int Incr =   1000000;
     TAdcHandler handler(0);
     TAdcInput inp(0, &handler);
@@ -196,6 +196,21 @@ int main(int argc, char **argv)
     TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
     handler.Add(freq);
 
+#ifdef USE_LOW
+    Start = 40000000;
+    Incr =   1000000;
+
+    RdosSetAdcAmpLimit(0, 250);
+    RdosSetAdcPhaseLimit(0, 3500);
+    RdosSetAdcChannels(0, 3);
+
+    handler.StartUp(30);
+    inp.StartUp(Start, Incr, 30);
+#endif
+
+#ifdef USE_HIGH
+    Start = 180000000;
+    Incr =   1000000;
 
     RdosSetAdcAmpLimit(0, 25);
     RdosSetAdcPhaseLimit(0, 7000);
@@ -203,6 +218,8 @@ int main(int argc, char **argv)
 
     handler.StartUp(30);
     inp.StartUp(Start, Incr, 150);
+
+#endif
 
     for(;;)
         RdosWaitMilli(500);
