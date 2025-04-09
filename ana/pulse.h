@@ -90,6 +90,15 @@ public:
     int GetRelFiltA(int index);
     int GetRelFiltB(int index);
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+
+    int GetAltFilt(int index);
+    int GetRelAltFilt(int index);
+    int GetRelAltFiltA(int index);
+    int GetRelAltFiltB(int index);
+
+#endif
+
     int GetFreq();
 
     double GetCalcDiff();

@@ -719,6 +719,116 @@ int TPulse::GetRelFiltB(int index)
     return val;
 }
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFilt
+#
+#   Purpose....: Get filtered value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFilt(int index)
+{
+    int val;
+
+    if (FUseA)
+        val = FAltFiltA[index];
+    else
+        val = FAltFiltB[index];
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelAltFilt
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelAltFilt(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+    {
+        if (FUseA)
+            val = FAltFiltA[rel];
+        else
+            val = FAltFiltB[rel];
+    }
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelAltFiltA
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelAltFiltA(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FAltFiltA[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRelAltFiltB
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRelAltFiltB(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FAltFiltB[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+#endif
+
 /*##########################################################################
 #
 #   Name       : TPulse::GetFreq
