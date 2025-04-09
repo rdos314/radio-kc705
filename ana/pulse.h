@@ -172,6 +172,13 @@ protected:
     TIir st4b;
 
 #if !defined(USE_LOW) && !defined(USE_HIGH)
+
+    int FAltFiltA[8128];
+    int FAltFiltB[8128];
+
+    int FMaxAltFiltVal;
+    int FMaxAltFiltInd;
+
     TIir ast1a;
     TIir ast2a;
     TIir ast3a;

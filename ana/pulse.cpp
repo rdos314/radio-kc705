@@ -330,6 +330,10 @@ void TPulse::Filter()
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+    FMaxAltFiltVal = 0;
+#endif
+
     FHasFreq = false;
 
     for (i = 0; i < 8128; i++)
@@ -366,6 +370,28 @@ void TPulse::Filter()
             }
         }
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+
+        val = ast1a.Add(rval);
+        val = ast2a.Add(val);
+        val = ast3a.Add(val);
+        val = ast4a.Add(val);
+
+        FAltFiltA[i] = val;
+
+        if (i > 3300 && i < 4200)
+        {
+            if (val < 0)
+                val = -val;
+
+            if (val > FMaxAltFiltVal)
+            {
+                FMaxAltFiltVal = val;
+                FMaxAltFiltInd = i;
+            }
+        }
+#endif
+
         rval = FChanB[i];
 
         val = rval;
@@ -398,6 +424,29 @@ void TPulse::Filter()
                 FMaxFiltInd = i;
             }
         }
+
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+
+        val = ast1b.Add(rval);
+        val = ast2b.Add(val);
+        val = ast3b.Add(val);
+        val = ast4b.Add(val);
+
+        FAltFiltB[i] = val;
+
+        if (i > 3300 && i < 4200)
+        {
+            if (val < 0)
+                val = -val;
+
+            if (val > FMaxAltFiltVal)
+            {
+                FMaxAltFiltVal = val;
+                FMaxAltFiltInd = i;
+            }
+        }
+#endif
+
     }
 
     CalcFreq();
