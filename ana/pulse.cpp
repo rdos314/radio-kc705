@@ -190,6 +190,7 @@ int TIir::Add(int val)
 #
 ##########################################################################*/
 TPulse::TPulse(struct TFilterData *data, int base, int incr)
+#if defined(USE_LOW) || defined(USE_HIGH)
  :  st1a(fa1, fb1),
     st2a(fa2, fb2),
     st3a(fa3, fb3),
@@ -198,6 +199,24 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
     st2b(fa2, fb2),
     st3b(fa3, fb3),
     st4b(fa4, fb4)
+#else
+ :  st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4),
+    ast1a(ha1, hb1),
+    ast2a(ha2, hb2),
+    ast3a(ha3, hb3),
+    ast4a(ha4, hb4),
+    ast1b(ha1, hb1),
+    ast2b(ha2, hb2),
+    ast3b(ha3, hb3),
+    ast4b(ha4, hb4)
+#endif
 {
     int i;
     int max_amp = 0;
@@ -237,6 +256,7 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
 #
 ##########################################################################*/
 TPulse::TPulse(int *data, int freq)
+#if defined(USE_LOW) || defined(USE_HIGH)
  :  st1a(fa1, fb1),
     st2a(fa2, fb2),
     st3a(fa3, fb3),
@@ -245,6 +265,24 @@ TPulse::TPulse(int *data, int freq)
     st2b(fa2, fb2),
     st3b(fa3, fb3),
     st4b(fa4, fb4)
+#else
+ :  st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4),
+    ast1a(ha1, hb1),
+    ast2a(ha2, hb2),
+    ast3a(ha3, hb3),
+    ast4a(ha4, hb4),
+    ast1b(ha1, hb1),
+    ast2b(ha2, hb2),
+    ast3b(ha3, hb3),
+    ast4b(ha4, hb4)
+#endif
 {
     int i;
 

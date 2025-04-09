@@ -171,6 +171,17 @@ protected:
     TIir st3b;
     TIir st4b;
 
+#if !defined(USE_LOW) && !defined(USE_HIGH)
+    TIir ast1a;
+    TIir ast2a;
+    TIir ast3a;
+    TIir ast4a;
+    TIir ast1b;
+    TIir ast2b;
+    TIir ast3b;
+    TIir ast4b;
+#endif
+
     bool FUseA;
 
 private:
