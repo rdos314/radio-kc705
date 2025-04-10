@@ -193,7 +193,7 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 
-    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 50000);
+    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
     handler.Add(sectpower);
 
 //    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
