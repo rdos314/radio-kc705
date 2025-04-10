@@ -2215,6 +2215,19 @@ void TPulse::CalcSect()
 {
     int periods = GetPeriods(FFreq, 750);
     int size = GetSize(FFreq, periods);
+    int *data;
+    int rel;
+    int pos;
+    int i;
+
+    rel = FMaxFiltInd;
+    rel -= size / 2;
+
+    for (i = -3; i <= 4; i++)
+    {
+        pos = rel + 750 * i;
+        data = FFiltA + pos;
+    }
 }
 
 #ifdef USE_BOTH
@@ -2284,19 +2297,14 @@ void TPulse::CalcAltFreq()
 
     rel = FMaxFiltInd;
 
-    rel -= 43;
+    if (FUseA)
+        data = FAltFiltA + rel;
+    else
+        data = FAltFiltB + rel;
 
-    if (rel > 250 && rel < 7800)
-    {
-        if (FUseA)
-            data = FAltFiltA + rel;
-        else
-            data = FAltFiltB + rel;
-
-        FAltFreq = SelectAltFreq(data - 150, 301);
-        if (FAltFreq)
-            FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
-    }
+    FAltFreq = SelectAltFreq(data - 150, 301);
+    if (FAltFreq)
+        FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
 }
 
 /*##########################################################################
@@ -2314,6 +2322,19 @@ void TPulse::CalcAltSect()
 {
     int periods = GetPeriods(FAltFreq, 750);
     int size = GetSize(FAltFreq, periods);
+    int *data;
+    int rel;
+    int pos;
+    int i;
+
+    rel = FMaxFiltInd;
+    rel -= size / 2;
+
+    for (i = -3; i <= 4; i++)
+    {
+        pos = rel + 750 * i;
+        data = FAltFiltA + pos;
+    }
 }
 
 #endif
