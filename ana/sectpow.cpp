@@ -50,10 +50,138 @@ TAnaSectPower::TAnaSectPower(const char *filename, int count)
   : TAnaBase(count),
     FFile(filename, 0)
 {
+    int i;
     TString str;
 
-    str = "A0; A1; A2; A3; A4; A5; A6; A7; A8; A9\r\n";
+    str = "Freq;";
     FFile.Write(str.GetData(), str.GetSize());
+
+    str = "AltFreq;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("FltAn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "FltA0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("FltAp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("FltBn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "FltB0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("FltBp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("FftAn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "FftA0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("FftAp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("FftBn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "FftB0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("FftBp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("AltFltAn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AltFltA0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("AltFltAp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("AltFltBn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AltFltB0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("AltFltBp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("AltFftAn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AltFftA0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        str.printf("AltFftAp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i < 0; i++)
+    {
+        str.printf("AltFftBn%d;", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AltFftB0;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 12; i++)
+    {
+        if (i == 12)
+            str.printf("AltFftBp%d\r\n", i);
+        else
+            str.printf("AltFftBp%d;", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
 }
 
 /*##########################################################################
@@ -85,37 +213,75 @@ TAnaSectPower::~TAnaSectPower()
 bool TAnaSectPower::Add(TPulse *pulse)
 {
     int i;
-    int ns;
-    int count;
-    int sum;
-    int base;
-    int ind;
-    double val;
+    int val;
     TString str;
 
-    for (ns = 0; ns < 10; ns++)
+    val = pulse->GetFreq();
+    str.printf("%d;", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    val = pulse->GetAltFreq();
+    str.printf("%d;", val);
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = -9; i <= 12; i++)
     {
-        count = 0;
-        sum = 0;
-        base = 100 + 750 * ns;
-
-        for (i = 0; i < 750; i++)
-        {
-            ind = i + base;
-
-            val = pulse->GetFilt(ind);
-            sum += val * val;
-
-            count++;
-        }
-
-        val = (double)sum / (double)count;
-        val = sqrt(val);
-        if (ns == 9)
-            str.printf("%4.2Lf\r\n", val);
-        else
-            str.printf("%4.2Lf; ", val);
+        val = pulse->GetFiltSectA(i);
+        str.printf("%d;", val);
         FFile.Write(str.GetData(), str.GetSize());
     }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetFiltSectB(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetFftSectA(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetFftSectB(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetAltFiltSectA(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetAltFiltSectB(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetAltFftSectA(i);
+        str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -9; i <= 12; i++)
+    {
+        val = pulse->GetAltFftSectB(i);
+        if (i == 12)
+            str.printf("%d\r\n", val);
+        else
+            str.printf("%d;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
     return TAnaBase::Add(pulse);
 }

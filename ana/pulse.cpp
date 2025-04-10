@@ -456,11 +456,13 @@ void TPulse::Filter()
     }
 
     CalcFreq();
-    CalcSect();
+    if (FFreq)
+        CalcSect();
 
 #ifdef USE_BOTH
     CalcAltFreq();
-    CalcAltSect();
+    if (FAltFreq)
+        CalcAltSect();
 #endif
 }
 

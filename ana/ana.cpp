@@ -34,6 +34,7 @@
 #include "videodev.h"
 #include "anachart.h"
 #include "anafreq.h"
+#include "sectpow.h"
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
@@ -191,10 +192,12 @@ int main(int argc, char **argv)
 
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
-//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv");
 
-    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
-    handler.Add(freq);
+    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 50000);
+    handler.Add(sectpower);
+
+//    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
+//    handler.Add(freq);
 
 #ifdef USE_HIGH
     Start = 180000000;
