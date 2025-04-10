@@ -1045,7 +1045,7 @@ int TPulse::GetAltFreq()
 {
 #ifdef USE_BOTH
     if (FHasFreq)
-        return FFreq;
+        return FAltFreq;
 #endif
     return 0;
 }
