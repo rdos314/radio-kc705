@@ -318,7 +318,7 @@ void TPulse::Filter()
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < 22; i++)
     {
         FFiltSectA[i] = 0;
         FFiltSectB[i] = 0;
@@ -330,7 +330,7 @@ void TPulse::Filter()
     FMaxAltFiltVal = 0;
     FAltFreq = 0;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < 22; i++)
     {
         FAltFiltSectA[i] = 0;
         FAltFiltSectB[i] = 0;
@@ -744,8 +744,8 @@ int TPulse::GetRelFiltB(int index)
 ##########################################################################*/
 int TPulse::GetFiltSectA(int index)
 {
-    if (index >= -3 && index <= 4)
-        return FFiltSectA[index + 3];
+    if (index >= -9 && index <= 12)
+        return FFiltSectA[index + 9];
     else
         return 0;
 }
@@ -763,8 +763,8 @@ int TPulse::GetFiltSectA(int index)
 ##########################################################################*/
 int TPulse::GetFiltSectB(int index)
 {
-    if (index >= -3 && index <= 4)
-        return FFiltSectB[index + 3];
+    if (index >= -9 && index <= 12)
+        return FFiltSectB[index + 9];
     else
         return 0;
 }
@@ -782,8 +782,8 @@ int TPulse::GetFiltSectB(int index)
 ##########################################################################*/
 int TPulse::GetFftSectA(int index)
 {
-    if (index >= -3 && index <= 4)
-        return FFftSectA[index + 3];
+    if (index >= -9 && index <= 12)
+        return FFftSectA[index + 9];
     else
         return 0;
 }
@@ -801,8 +801,8 @@ int TPulse::GetFftSectA(int index)
 ##########################################################################*/
 int TPulse::GetFftSectB(int index)
 {
-    if (index >= -3 && index <= 4)
-        return FFftSectB[index + 3];
+    if (index >= -9 && index <= 12)
+        return FFftSectB[index + 9];
     else
         return 0;
 }
@@ -943,8 +943,8 @@ int TPulse::GetRelAltFiltB(int index)
 int TPulse::GetAltFiltSectA(int index)
 {
 #ifdef USE_BOTH
-    if (index >= -3 && index <= 4)
-        return FAltFiltSectA[index + 3];
+    if (index >= -9 && index <= 12)
+        return FAltFiltSectA[index + 9];
 #endif
     return 0;
 }
@@ -963,8 +963,8 @@ int TPulse::GetAltFiltSectA(int index)
 int TPulse::GetAltFiltSectB(int index)
 {
 #ifdef USE_BOTH
-    if (index >= -3 && index <= 4)
-        return FAltFiltSectB[index + 3];
+    if (index >= -9 && index <= 12)
+        return FAltFiltSectB[index + 9];
 #endif
     return 0;
 }
@@ -983,8 +983,8 @@ int TPulse::GetAltFiltSectB(int index)
 int TPulse::GetAltFftSectA(int index)
 {
 #ifdef USE_BOTH
-    if (index >= -3 && index <= 4)
-        return FAltFftSectA[index + 3];
+    if (index >= -9 && index <= 12)
+        return FAltFftSectA[index + 9];
 #endif
     return 0;
 }
@@ -1003,8 +1003,8 @@ int TPulse::GetAltFftSectA(int index)
 int TPulse::GetAltFftSectB(int index)
 {
 #ifdef USE_BOTH
-    if (index >= -3 && index <= 4)
-        return FAltFftSectB[index + 3];
+    if (index >= -9 && index <= 12)
+        return FAltFftSectB[index + 9];
 #endif
     return 0;
 }
@@ -1352,6 +1352,27 @@ void TPulse::SetupIncr(int freq)
     FIncr = (int)(val + 0.5);
 
     FPeriod = 1000000.0 / (double)f;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetIncr
+#
+#   Purpose....: Get incr
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetIncr(int freq)
+{
+    double val;
+    int f = freq / 1000;
+
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    return (int)(val + 0.5);
 }
 
 /*##########################################################################
@@ -2040,164 +2061,158 @@ void TPulse::CalcFreq()
 
     rel = FMaxFiltInd;
 
-    rel -= 43;
+    FHasFreq = true;
 
-    if (rel > 250 && rel < 7800)
+    if (FUseA)
+        data = FFiltA + rel;
+    else
+        data = FFiltB + rel;
+
+    FFreq = CalcFreq(data - 150, 301, FFreq);
+
+    for (i = 0; i < 601; i++)
     {
-        FHasFreq = true;
-
-        if (FUseA)
-            data = FFiltA + rel;
-        else
-            data = FFiltB + rel;
-
-        FFreq = CalcFreq(data - 150, 301, FFreq);
-
-        for (i = 0; i < 601; i++)
-        {
-            FTempAmp[i] = 0;
-            FTempPhase[i] = 0;
-        }
-
-        SetupIncr(FFreq);
-
-        f = FFreq / 1000;
-        size = 750000 / f;
-
-        if (FUseA)
-            data = FChanA + rel;
-        else
-            data = FChanB + rel;
-
-        amp_arr = FTempAmp + 300 - 451 / 2;
-        phase_arr = FTempPhase + 300 - 451 / 2;
-        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
-
-        Update(data, size);
-
-        amp_arr = FTempAmp + 300 - 31;
-        phase_arr = FTempPhase + 300 - 31;
-
-        maxval = 0;
-        diff = 0;
-
-        for (i = 0; i < 63; i++)
-        {
-            val = amp_arr[i];
-            if (val > maxval)
-            {
-                maxval = val;
-                diff = i - 31;
-            }
-        }
-
-        amp_arr = FTempAmp;
-        phase_arr = FTempPhase;
-
-        pos = 150 + diff;
-
-        if (FUseA)
-        {
-            for (i = 0; i < 301; i++)
-            {
-                val = amp_arr[pos];;
-                FCalcAAmpArr[i] = val;
-
-                val = phase_arr[pos];
-                FCalcAPhaseArr[i] = val;
-                pos++;
-            }
-
-            FCalcAPos = FMaxFiltInd + diff;
-        }
-        else
-        {
-            for (i = 0; i < 301; i++)
-            {
-                val = amp_arr[pos];;
-                FCalcBAmpArr[i] = val;
-
-                val = phase_arr[pos];
-                FCalcBPhaseArr[i] = val;
-                pos++;
-            }
-
-            FCalcBPos = FMaxFiltInd + diff;
-        }
-
-        if (FUseA)
-        {
-            rel = FCalcAPos + diff;
-            data = FChanB + rel;
-        }
-        else
-        {
-            rel = FCalcBPos + diff;
-            data = FChanA + rel;
-        }
-
-        amp_arr = FTempAmp + 300 - 451 / 2;
-        phase_arr = FTempPhase + 300 - 451 / 2;
-        CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
-
-        Update(data, size);
-
-        amp_arr = FTempAmp + 300 - 31;
-        phase_arr = FTempPhase + 300 - 31;
-
-        maxval = 0;
-        diff = 0;
-
-        for (i = 0; i < 63; i++)
-        {
-            val = amp_arr[i];
-            if (val > maxval)
-            {
-                maxval = val;
-                diff = i - 31;
-            }
-        }
-
-        amp_arr = FTempAmp;
-        phase_arr = FTempPhase;
-
-        pos = 150 + diff;
-
-        if (FUseA)
-        {
-            for (i = 0; i < 301; i++)
-            {
-                val = amp_arr[pos];;
-                FCalcBAmpArr[i] = val;
-
-                val = phase_arr[pos];
-                FCalcBPhaseArr[i] = val;
-                pos++;
-            }
-
-            FCalcBPos = FCalcAPos + diff;
-        }
-        else
-        {
-            for (i = 0; i < 301; i++)
-            {
-                val = amp_arr[pos];;
-                FCalcAAmpArr[i] = val;
-
-                val = phase_arr[pos];
-                FCalcAPhaseArr[i] = val;
-                pos++;
-            }
-
-            FCalcAPos = FCalcBPos + diff;
-        }
-
-        if (FUseA)
-            FCalcDiff = 4.0 / 3.0 * (double)diff;
-        else
-            FCalcDiff = -4.0 / 3.0 * (double)diff;
-
+        FTempAmp[i] = 0;
+        FTempPhase[i] = 0;
     }
+
+    SetupIncr(FFreq);
+
+    f = FFreq / 1000;
+    size = 750000 / f;
+
+    if (FUseA)
+        data = FChanA + rel - 43;
+    else
+        data = FChanB + rel - 43;
+
+    amp_arr = FTempAmp + 300 - 451 / 2;
+    phase_arr = FTempPhase + 300 - 451 / 2;
+    CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
+
+    Update(data, size);
+
+    amp_arr = FTempAmp + 300 - 31;
+    phase_arr = FTempPhase + 300 - 31;
+
+    maxval = 0;
+    diff = 0;
+
+    for (i = 0; i < 63; i++)
+    {
+        val = amp_arr[i];
+        if (val > maxval)
+        {
+            maxval = val;
+            diff = i - 31;
+        }
+    }
+
+    amp_arr = FTempAmp;
+    phase_arr = FTempPhase;
+
+    pos = 150 + diff;
+
+    if (FUseA)
+    {
+        for (i = 0; i < 301; i++)
+        {
+            val = amp_arr[pos];;
+            FCalcAAmpArr[i] = val;
+
+            val = phase_arr[pos];
+            FCalcAPhaseArr[i] = val;
+            pos++;
+        }
+
+        FCalcAPos = FMaxFiltInd + diff;
+    }
+    else
+    {
+        for (i = 0; i < 301; i++)
+        {
+            val = amp_arr[pos];;
+            FCalcBAmpArr[i] = val;
+
+            val = phase_arr[pos];
+            FCalcBPhaseArr[i] = val;
+            pos++;
+        }
+
+        FCalcBPos = FMaxFiltInd + diff;
+    }
+
+    if (FUseA)
+    {
+        rel = FCalcAPos + diff;
+        data = FChanB + rel;
+    }
+    else
+    {
+        rel = FCalcBPos + diff;
+        data = FChanA + rel;
+    }
+
+    amp_arr = FTempAmp + 300 - 451 / 2;
+    phase_arr = FTempPhase + 300 - 451 / 2;
+    CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
+
+    Update(data, size);
+
+    amp_arr = FTempAmp + 300 - 31;
+    phase_arr = FTempPhase + 300 - 31;
+
+    maxval = 0;
+    diff = 0;
+
+    for (i = 0; i < 63; i++)
+    {
+        val = amp_arr[i];
+        if (val > maxval)
+        {
+            maxval = val;
+            diff = i - 31;
+        }
+    }
+
+    amp_arr = FTempAmp;
+    phase_arr = FTempPhase;
+
+    pos = 150 + diff;
+
+    if (FUseA)
+    {
+        for (i = 0; i < 301; i++)
+        {
+            val = amp_arr[pos];;
+            FCalcBAmpArr[i] = val;
+
+            val = phase_arr[pos];
+            FCalcBPhaseArr[i] = val;
+            pos++;
+        }
+
+        FCalcBPos = FCalcAPos + diff;
+    }
+    else
+    {
+        for (i = 0; i < 301; i++)
+        {
+            val = amp_arr[pos];;
+            FCalcAAmpArr[i] = val;
+
+            val = phase_arr[pos];
+            FCalcAPhaseArr[i] = val;
+            pos++;
+        }
+
+        FCalcAPos = FCalcBPos + diff;
+    }
+
+    if (FUseA)
+        FCalcDiff = 4.0 / 3.0 * (double)diff;
+    else
+        FCalcDiff = -4.0 / 3.0 * (double)diff;
 }
 
 /*##########################################################################
@@ -2213,6 +2228,7 @@ void TPulse::CalcFreq()
 ##########################################################################*/
 void TPulse::CalcSect()
 {
+    int incr = GetIncr(FFreq);
     int periods = GetPeriods(FFreq, 750);
     int size = GetSize(FFreq, periods);
     int *data;
@@ -2223,10 +2239,21 @@ void TPulse::CalcSect()
     rel = FMaxFiltInd;
     rel -= size / 2;
 
-    for (i = -3; i <= 4; i++)
+    for (i = -9; i <= 12; i++)
     {
-        pos = rel + 750 * i;
+        pos = rel + 250 * i;
+
         data = FFiltA + pos;
+        FFiltSectA[i + 9] = CalcPower(data, size);
+
+        data = FFiltB + pos;
+        FFiltSectB[i + 9] = CalcPower(data, size);
+
+        data = FChanA + pos - 43;
+        FFftSectA[i + 9] = CalcAmp(data, size, incr);
+
+        data = FChanB + pos - 43;
+        FFftSectB[i + 9] = CalcAmp(data, size, incr);
     }
 }
 
@@ -2320,6 +2347,7 @@ void TPulse::CalcAltFreq()
 ##########################################################################*/
 void TPulse::CalcAltSect()
 {
+    int incr = GetIncr(FAltFreq);
     int periods = GetPeriods(FAltFreq, 750);
     int size = GetSize(FAltFreq, periods);
     int *data;
@@ -2330,10 +2358,21 @@ void TPulse::CalcAltSect()
     rel = FMaxFiltInd;
     rel -= size / 2;
 
-    for (i = -3; i <= 4; i++)
+    for (i = -9; i <= 12; i++)
     {
-        pos = rel + 750 * i;
+        pos = rel + 250 * i;
+
         data = FAltFiltA + pos;
+        FAltFiltSectA[i + 9] = CalcPower(data, size);
+
+        data = FAltFiltB + pos;
+        FAltFiltSectB[i + 9] = CalcPower(data, size);
+
+        data = FChanA + pos - 43;
+        FAltFftSectA[i + 9] = CalcAmp(data, size, incr);
+
+        data = FChanB + pos - 43;
+        FAltFftSectB[i + 9] = CalcAmp(data, size, incr);
     }
 }
 

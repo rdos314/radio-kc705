@@ -127,6 +127,7 @@ protected:
     int CalckHzAmp2(int *data, int samples, int f);
     int CalcFreq(int *data, int samples, int freq);
     void SetupIncr(int freq);
+    int GetIncr(int freq);
     int GetPeriods(int freq, int samples);
     int GetSize(int freq, int periods);
     void CalcAmp(int *data, int samples, int size, int *amp, int *pharr);
@@ -150,10 +151,10 @@ protected:
     int FFiltA[8128];
     int FFiltB[8128];
 
-    int FFiltSectA[8];
-    int FFiltSectB[8];
-    int FFftSectA[8];
-    int FFftSectB[8];
+    int FFiltSectA[22];
+    int FFiltSectB[22];
+    int FFftSectA[22];
+    int FFftSectB[22];
 
     int FMaxRawVal;
     int FMaxRawInd;
@@ -206,10 +207,10 @@ protected:
     int FAltFiltA[8128];
     int FAltFiltB[8128];
 
-    int FAltFiltSectA[8];
-    int FAltFiltSectB[8];
-    int FAltFftSectA[8];
-    int FAltFftSectB[8];
+    int FAltFiltSectA[22];
+    int FAltFiltSectB[22];
+    int FAltFftSectA[22];
+    int FAltFftSectB[22];
 
     int FMaxAltFiltVal;
     int FMaxAltFiltInd;
