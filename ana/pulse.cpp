@@ -1376,6 +1376,25 @@ int TPulse::GetPeriods(int freq, int samples)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetSize
+#
+#   Purpose....: Get size
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetSize(int freq, int periods)
+{
+    int f = freq / 1000;
+    double size = (double)periods * 750000.0 / (double)f;
+
+    return (int)(size + 0.5);
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcAmp
 #
 #   Purpose....: Calc amp
@@ -2195,6 +2214,7 @@ void TPulse::CalcFreq()
 void TPulse::CalcSect()
 {
     int periods = GetPeriods(FFreq, 750);
+    int size = GetSize(FFreq, periods);
 }
 
 #ifdef USE_BOTH
@@ -2293,6 +2313,7 @@ void TPulse::CalcAltFreq()
 void TPulse::CalcAltSect()
 {
     int periods = GetPeriods(FAltFreq, 750);
+    int size = GetSize(FAltFreq, periods);
 }
 
 #endif

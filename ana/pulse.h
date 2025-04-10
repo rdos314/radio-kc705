@@ -128,6 +128,7 @@ protected:
     int CalcFreq(int *data, int samples, int freq);
     void SetupIncr(int freq);
     int GetPeriods(int freq, int samples);
+    int GetSize(int freq, int periods);
     void CalcAmp(int *data, int samples, int size, int *amp, int *pharr);
 
     void SetupSmoothAmp(int *amp, int *buf, int samples, int diff, int size);
