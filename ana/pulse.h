@@ -127,6 +127,7 @@ protected:
     int CalckHzAmp2(int *data, int samples, int f);
     int CalcFreq(int *data, int samples, int freq);
     void SetupIncr(int freq);
+    int GetPeriods(int freq, int samples);
     void CalcAmp(int *data, int samples, int size, int *amp, int *pharr);
 
     void SetupSmoothAmp(int *amp, int *buf, int samples, int diff, int size);
@@ -141,6 +142,7 @@ protected:
     int Update(int *data, int size);
 
     void CalcFreq();
+    void CalcSect();
 
     int FChanA[8128];
     int FChanB[8128];
@@ -198,6 +200,7 @@ protected:
 
     int SelectAltFreq(int *data, int samples);
     void CalcAltFreq();
+    void CalcAltSect();
 
     int FAltFiltA[8128];
     int FAltFiltB[8128];

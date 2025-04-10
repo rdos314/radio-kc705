@@ -456,9 +456,11 @@ void TPulse::Filter()
     }
 
     CalcFreq();
+    CalcSect();
 
 #ifdef USE_BOTH
     CalcAltFreq();
+    CalcAltSect();
 #endif
 }
 
@@ -1354,6 +1356,26 @@ void TPulse::SetupIncr(int freq)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetPeriods
+#
+#   Purpose....: Get periods
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetPeriods(int freq, int samples)
+{
+    int f = freq / 1000;
+    double size = 750000.0 / (double)f;
+    double periods = (double)samples / size;
+
+    return (int)(periods + 0.5);
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcAmp
 #
 #   Purpose....: Calc amp
@@ -2161,6 +2183,24 @@ void TPulse::CalcFreq()
 
 /*##########################################################################
 #
+#   Name       : TPulse::CalcSect
+#
+#   Purpose....: Calc section data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcSect()
+{
+    int periods = GetPeriods(FFreq, 750);
+}
+
+#ifdef USE_BOTH
+
+/*##########################################################################
+#
 #   Name       : TPulse::SelectAltFreq
 #
 #   Purpose....: Select initial freq
@@ -2238,3 +2278,21 @@ void TPulse::CalcAltFreq()
             FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
     }
 }
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcAltSect
+#
+#   Purpose....: Calc section data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcAltSect()
+{
+    int periods = GetPeriods(FAltFreq, 750);
+}
+
+#endif
