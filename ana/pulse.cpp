@@ -318,8 +318,25 @@ void TPulse::Filter()
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
 
+    for (i = 0; i < 8; i++)
+    {
+        FFiltSectA[i] = 0;
+        FFiltSectB[i] = 0;
+        FFftSectA[i] = 0;
+        FFftSectB[i] = 0;
+    }
+
 #ifdef USE_BOTH
     FMaxAltFiltVal = 0;
+
+    for (i = 0; i < 8; i++)
+    {
+        FAltFiltSectA[i] = 0;
+        FAltFiltSectB[i] = 0;
+        FAltFftSectA[i] = 0;
+        FAltFftSectB[i] = 0;
+    }
+
 #endif
 
     FHasFreq = false;
@@ -709,6 +726,82 @@ int TPulse::GetRelFiltB(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetFiltSectA
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetFiltSectA(int index)
+{
+    if (index >= -3 && index <= 4)
+        return FFiltSectA[index + 3];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetFiltSectB
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetFiltSectB(int index)
+{
+    if (index >= -3 && index <= 4)
+        return FFiltSectB[index + 3];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetFftSectA
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetFftSectA(int index)
+{
+    if (index >= -3 && index <= 4)
+        return FFftSectA[index + 3];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetFftSectB
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetFftSectB(int index)
+{
+    if (index >= -3 && index <= 4)
+        return FFftSectB[index + 3];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetAltFilt
 #
 #   Purpose....: Get filtered value
@@ -827,6 +920,86 @@ int TPulse::GetRelAltFiltB(int index)
 #else
     return 0;
 #endif
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFiltSectA
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFiltSectA(int index)
+{
+#ifdef USE_BOTH
+    if (index >= -3 && index <= 4)
+        return FAltFiltSectA[index + 3];
+#endif
+    return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFiltSectB
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFiltSectB(int index)
+{
+#ifdef USE_BOTH
+    if (index >= -3 && index <= 4)
+        return FAltFiltSectB[index + 3];
+#endif
+    return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFftSectA
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFftSectA(int index)
+{
+#ifdef USE_BOTH
+    if (index >= -3 && index <= 4)
+        return FAltFftSectA[index + 3];
+#endif
+    return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFftSectB
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFftSectB(int index)
+{
+#ifdef USE_BOTH
+    if (index >= -3 && index <= 4)
+        return FAltFftSectB[index + 3];
+#endif
+    return 0;
 }
 
 /*##########################################################################

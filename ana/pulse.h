@@ -94,10 +94,20 @@ public:
     int GetRelFiltA(int index);
     int GetRelFiltB(int index);
 
+    int GetFiltSectA(int index);
+    int GetFiltSectB(int index);
+    int GetFftSectA(int index);
+    int GetFftSectB(int index);
+
     int GetAltFilt(int index);
     int GetRelAltFilt(int index);
     int GetRelAltFiltA(int index);
     int GetRelAltFiltB(int index);
+
+    int GetAltFiltSectA(int index);
+    int GetAltFiltSectB(int index);
+    int GetAltFftSectA(int index);
+    int GetAltFftSectB(int index);
 
     int GetFreq();
 
@@ -135,6 +145,11 @@ protected:
     int FChanB[8128];
     int FFiltA[8128];
     int FFiltB[8128];
+
+    int FFiltSectA[8];
+    int FFiltSectB[8];
+    int FFftSectA[8];
+    int FFftSectB[8];
 
     int FMaxRawVal;
     int FMaxRawInd;
@@ -182,6 +197,11 @@ protected:
 
     int FAltFiltA[8128];
     int FAltFiltB[8128];
+
+    int FAltFiltSectA[8];
+    int FAltFiltSectB[8];
+    int FAltFftSectA[8];
+    int FAltFftSectB[8];
 
     int FMaxAltFiltVal;
     int FMaxAltFiltInd;
