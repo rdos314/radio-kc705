@@ -110,6 +110,7 @@ public:
     int GetAltFftSectB(int index);
 
     int GetFreq();
+    int GetAltFreq();
 
     double GetCalcDiff();
 
@@ -195,6 +196,9 @@ protected:
 
 #ifdef USE_BOTH
 
+    int SelectAltFreq(int *data, int samples);
+    void CalcAltFreq();
+
     int FAltFiltA[8128];
     int FAltFiltB[8128];
 
@@ -205,6 +209,8 @@ protected:
 
     int FMaxAltFiltVal;
     int FMaxAltFiltInd;
+
+    int FAltFreq;
 
     TIir ast1a;
     TIir ast2a;

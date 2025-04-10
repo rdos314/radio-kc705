@@ -328,6 +328,7 @@ void TPulse::Filter()
 
 #ifdef USE_BOTH
     FMaxAltFiltVal = 0;
+    FAltFreq = 0;
 
     for (i = 0; i < 8; i++)
     {
@@ -455,6 +456,10 @@ void TPulse::Filter()
     }
 
     CalcFreq();
+
+#ifdef USE_BOTH
+    CalcAltFreq();
+#endif
 }
 
 /*##########################################################################
@@ -1019,6 +1024,26 @@ int TPulse::GetFreq()
         return FFreq;
     else
         return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltFreq
+#
+#   Purpose....: Get alt freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltFreq()
+{
+#ifdef USE_BOTH
+    if (FHasFreq)
+        return FFreq;
+#endif
+    return 0;
 }
 
 /*##########################################################################
@@ -2131,5 +2156,85 @@ void TPulse::CalcFreq()
         else
             FCalcDiff = -4.0 / 3.0 * (double)diff;
 
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::SelectAltFreq
+#
+#   Purpose....: Select initial freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::SelectAltFreq(int *data, int samples)
+{
+    int f;
+    double val;
+    int incr;
+    int amp;
+    int max_amp;
+    int freq;
+    int periods;
+    int size;
+
+    max_amp = 0;
+
+    for (f = 180; f <= 200; f++)
+    {
+        val = (double)f / 750.0;
+        val = val * (double)0x100000000L;
+        incr = (int)(val + 0.5);
+
+        periods = samples * f / 750;
+        size = periods * 750 / f;
+
+        amp = CalcAmp2(data, size, incr);
+        if (amp > max_amp)
+        {
+            max_amp = amp;
+            freq = 1000 * f;
+        }
+    }
+
+    if (max_amp > 25)
+        return 1000 * freq;
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcAltFreq
+#
+#   Purpose....: Calc alt freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcAltFreq()
+{
+    int *data;
+    int rel;
+
+    rel = FMaxFiltInd;
+
+    rel -= 43;
+
+    if (rel > 250 && rel < 7800)
+    {
+        if (FUseA)
+            data = FAltFiltA + rel;
+        else
+            data = FAltFiltB + rel;
+
+        FAltFreq = SelectAltFreq(data - 150, 301);
+        if (FAltFreq)
+            FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
     }
 }
