@@ -202,7 +202,6 @@ protected:
 #ifdef USE_BOTH
 
     int SelectAltFreq(int *data, int samples);
-    void CalcAltFreq();
     void CalcAltSect();
 
     int FAltFiltA[8128];

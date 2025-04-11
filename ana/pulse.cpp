@@ -463,9 +463,7 @@ void TPulse::Filter()
         CalcSect();
 
 #ifdef USE_BOTH
-    CalcAltFreq();
-    if (FAltFreq)
-        CalcAltSect();
+    CalcAltSect();
 #endif
 }
 
@@ -2338,34 +2336,6 @@ int TPulse::SelectAltFreq(int *data, int samples)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcAltFreq
-#
-#   Purpose....: Calc alt freq
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulse::CalcAltFreq()
-{
-    int *data;
-    int rel;
-
-    rel = FMaxFiltInd;
-
-    if (FUseA)
-        data = FAltFiltA + rel;
-    else
-        data = FAltFiltB + rel;
-
-    FAltFreq = SelectAltFreq(data - 150, 301);
-    if (FAltFreq)
-        FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
-}
-
-/*##########################################################################
-#
 #   Name       : TPulse::CalcAltSect
 #
 #   Purpose....: Calc section data
@@ -2386,23 +2356,37 @@ void TPulse::CalcAltSect()
     int i;
 
     rel = FMaxFiltInd;
-    rel -= size / 2;
 
-    for (i = -9; i <= 12; i++)
+    if (FUseA)
+        data = FAltFiltA + rel;
+    else
+        data = FAltFiltB + rel;
+
+    FAltFreq = SelectAltFreq(data - 150, 301);
+    if (FAltFreq)
+        FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
+
+    if (FAltFreq)
     {
-        pos = rel + 250 * i;
+        rel = FMaxFiltInd;
+        rel -= size / 2;
 
-        data = FAltFiltA + pos;
-        FAltFiltSectA[i + 9] = CalcPower(data, size);
+        for (i = -9; i <= 12; i++)
+        {
+            pos = rel + 250 * i;
 
-        data = FAltFiltB + pos;
-        FAltFiltSectB[i + 9] = CalcPower(data, size);
+            data = FAltFiltA + pos;
+            FAltFiltSectA[i + 9] = CalcPower(data, size);
 
-        data = FChanA + pos - HIGH_DELAY;
-        FAltFftSectA[i + 9] = CalcAmp(data, size, incr);
+            data = FAltFiltB + pos;
+            FAltFiltSectB[i + 9] = CalcPower(data, size);
 
-        data = FChanB + pos - HIGH_DELAY;
-        FAltFftSectB[i + 9] = CalcAmp(data, size, incr);
+            data = FChanA + pos - HIGH_DELAY;
+            FAltFftSectA[i + 9] = CalcAmp(data, size, incr);
+
+            data = FChanB + pos - HIGH_DELAY;
+            FAltFftSectB[i + 9] = CalcAmp(data, size, incr);
+        }
     }
 }
 
