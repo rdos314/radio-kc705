@@ -107,23 +107,23 @@ void CreateSignal(int *data, double phase)
         p += d;
         ph += dh;
 
-        if (i > 2080 && i < 2280)
+        if (i > 3580 && i < 3780)
             pd += 0.01;
 
-        if (i > 2280 && i < 2480)
+        if (i > 3780 && i < 3980)
             pd -= 0.01;
 
-        if (i > 2000 && i < 2200)
-            a += 1.56;
+        if (i > 3500 && i < 3700)
+            a += 0.56;
 
-        if (i > 2200 && i < 2600)
-            a -= 0.62;
+        if (i > 3700 && i < 4100)
+            a -= 0.32;
 
-        if (i > 2100 && i < 2300)
-            ah += 1.78;
+        if (i > 3600 && i < 3800)
+            ah += 0.78;
 
-        if (i > 2300 && i < 2800)
-            ah -= 0.75;
+        if (i > 3800 && i < 4300)
+            ah -= 0.35;
 
     }
 }
@@ -148,7 +148,7 @@ void TestSin()
 
     data = new int[8192];
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < 16; i++)
     {
         CreateSignal(data, phase);
 
@@ -156,7 +156,7 @@ void TestSin()
         pulse->Filter();
         delete pulse;
 
-        phase += 0.125;
+        phase += 0.0625;
     }
 
     delete data;

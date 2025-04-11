@@ -41,6 +41,10 @@
 // low filt: 37.5-52.5 MHz
 // high filt: 180.0-202.5 MHz
 
+#define LOW_DELAY  60
+#define HIGH_DELAY 48
+
+
 double la1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
 double lb1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
 
@@ -560,7 +564,7 @@ int TPulse::GetRelRaw(int index)
     int rel;
     int val;
 
-    rel = index + FMaxFiltInd - 43;
+    rel = index + FMaxFiltInd - LOW_DELAY;
 
     if (rel >= 0 && rel < 8128)
     {
@@ -591,7 +595,7 @@ int TPulse::GetRelRawA(int index)
     int rel;
     int val;
 
-    rel = index + FMaxFiltInd - 43;
+    rel = index + FMaxFiltInd - LOW_DELAY;
 
     if (rel >= 0 && rel < 8128)
         val = FChanA[rel];
@@ -617,7 +621,7 @@ int TPulse::GetRelRawB(int index)
     int rel;
     int val;
 
-    rel = index + FMaxFiltInd - 43;
+    rel = index + FMaxFiltInd - LOW_DELAY;
 
     if (rel >= 0 && rel < 8128)
         val = FChanB[rel];
@@ -2112,9 +2116,9 @@ void TPulse::CalcFreq()
     size = 750000 / f;
 
     if (FUseA)
-        data = FChanA + rel - 43;
+        data = FChanA + rel - LOW_DELAY;
     else
-        data = FChanB + rel - 43;
+        data = FChanB + rel - LOW_DELAY;
 
     amp_arr = FTempAmp + 300 - 451 / 2;
     phase_arr = FTempPhase + 300 - 451 / 2;
@@ -2279,10 +2283,10 @@ void TPulse::CalcSect()
         data = FFiltB + pos;
         FFiltSectB[i + 9] = CalcPower(data, size);
 
-        data = FChanA + pos - 43;
+        data = FChanA + pos - LOW_DELAY;
         FFftSectA[i + 9] = CalcAmp(data, size, incr);
 
-        data = FChanB + pos - 43;
+        data = FChanB + pos - LOW_DELAY;
         FFftSectB[i + 9] = CalcAmp(data, size, incr);
     }
 }
@@ -2398,10 +2402,10 @@ void TPulse::CalcAltSect()
         data = FAltFiltB + pos;
         FAltFiltSectB[i + 9] = CalcPower(data, size);
 
-        data = FChanA + pos - 43;
+        data = FChanA + pos - HIGH_DELAY;
         FAltFftSectA[i + 9] = CalcAmp(data, size, incr);
 
-        data = FChanB + pos - 43;
+        data = FChanB + pos - HIGH_DELAY;
         FAltFftSectB[i + 9] = CalcAmp(data, size, incr);
     }
 }
