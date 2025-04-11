@@ -2209,11 +2209,6 @@ void TPulse::CalcFreq()
     f = FFreq / 1000;
     size = 750000 / f;
 
-    if (FUseA)
-        data = FChanA + rel - LOW_DELAY;
-    else
-        data = FChanB + rel - LOW_DELAY;
-
     amp_arr = FTempAmp + 300 - 451 / 2;
     phase_arr = FTempPhase + 300 - 451 / 2;
     CalcAmp(data - 450 / 2, 451, size, amp_arr, phase_arr);
@@ -2273,12 +2268,12 @@ void TPulse::CalcFreq()
     if (FUseA)
     {
         rel = FCalcAPos + diff;
-        data = FChanB + rel;
+        data = FFiltB + rel;
     }
     else
     {
         rel = FCalcBPos + diff;
-        data = FChanA + rel;
+        data = FFiltA + rel;
     }
 
     amp_arr = FTempAmp + 300 - 451 / 2;
