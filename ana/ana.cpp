@@ -84,7 +84,7 @@ void CreateSignal(int *data, double phase)
     rel = (double)incr / (double)0x7FFFFFFF;
     d = rel * PI;
 
-    val = 244.367 / 750.0;
+    val = 186.367 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
@@ -181,7 +181,7 @@ int main(int argc, char **argv)
     TAdcInput inp(0, &handler);
     TGraphicDevice *vbe;
 
-//    TestSin();
+    TestSin();
 
 //    vbe = new TVideoGraphicDevice(32, 1920, 1080);
 //    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);

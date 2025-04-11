@@ -1178,7 +1178,7 @@ int TPulse::CalcPower(int *data, int samples)
     }
 
     dval = (double)sum / (double)samples;
-    dval = sqrt(2.0 * dval);
+    dval = sqrt(dval);
     val = (int)(dval + 0.5);
 
     return val;
@@ -1227,7 +1227,7 @@ int TPulse::CalcAmp2(int *data, int samples, int incr)
 
     sval = CalcSin(data, samples, 0, incr);
     cval = CalcCos(data, samples, 0, incr);
-    val = (sval * sval + cval * cval) / samples;
+    val = (sval * sval + cval * cval) / samples / samples;
 
     return (int)val;
 }
@@ -1254,8 +1254,36 @@ int TPulse::CalcAmp(int *data, int samples, int incr)
     cval = CalcCos(data, samples, 0, incr);
     val = sval * sval + cval * cval;
 
-    dval = (double)val / (double)samples;
-    dval = sqrt(dval / 2.0);
+    dval = (double)val;
+    dval = sqrt(dval) / (double)samples;
+
+    return (int)(dval + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcPeak
+#
+#   Purpose....: Calc peak value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::CalcPeak(int *data, int samples, int incr)
+{
+    long long sval;
+    long long cval;
+    long long val;
+    double dval;
+
+    sval = CalcSin(data, samples, 0, incr);
+    cval = CalcCos(data, samples, 0, incr);
+    val = sval * sval + cval * cval;
+
+    dval = (double)val;
+    dval = sqrt(2.0 * dval) / (double)samples;
 
     return (int)(dval + 0.5);
 }
@@ -1306,7 +1334,7 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
     int diff;
 
     f = freq / 1000;
-    diff = 2500;
+    diff = 1500;
 
     max_amp = CalckHzAmp2(data, samples, f);
 
@@ -1445,7 +1473,7 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
     data = indata;
 
     pos = size / 2;
-    val = CalcAmp(data, pos, incr);
+    val = CalcPeak(data, pos, incr);
     for (i = 0; i < pos; i++)
         amp[i] = val;
 
@@ -1454,7 +1482,7 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
 
     for (i = 0; i < intervals - 1; i++)
     {
-        val = CalcAmp(data, size, incr);
+        val = CalcPeak(data, size, incr);
         diff = val - base;
 
         for (j = 0; j < size; j++)
@@ -2231,7 +2259,7 @@ void TPulse::CalcFreq()
 void TPulse::CalcSect()
 {
     int incr = GetIncr(FFreq);
-    int periods = GetPeriods(FFreq, 750);
+    int periods = GetPeriods(FFreq, 500);
     int size = GetSize(FFreq, periods);
     int *data;
     int rel;
@@ -2350,7 +2378,7 @@ void TPulse::CalcAltFreq()
 void TPulse::CalcAltSect()
 {
     int incr = GetIncr(FAltFreq);
-    int periods = GetPeriods(FAltFreq, 750);
+    int periods = GetPeriods(FAltFreq, 500);
     int size = GetSize(FAltFreq, periods);
     int *data;
     int rel;

@@ -124,6 +124,7 @@ protected:
     static double CalcPhase(int *data, int samples, int phase, int incr);
     int CalcAmp2(int *data, int samples, int incr);
     int CalcAmp(int *data, int samples, int incr);
+    int CalcPeak(int *data, int samples, int incr);
     int CalckHzAmp2(int *data, int samples, int f);
     int CalcFreq(int *data, int samples, int freq);
     void SetupIncr(int freq);
