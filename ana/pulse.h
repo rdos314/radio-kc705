@@ -124,9 +124,10 @@ protected:
     static double CalcPhase(int *data, int samples, int phase, int incr);
     static double CalcAmp(int *data, int samples, int incr);
     static int CalcPeak(int *data, int samples, int incr);
-    static double CalckHzAmp(int *data, int samples, int f);
 
-    int CalcFreq(int *data, int samples, int freq);
+    int CalcCourseFreq(int *data, int samples, int freq);
+    int CalcFineFreq(int *data, int size, int freq);
+
     void SetupIncr(int freq);
     int GetIncr(int freq);
     int GetPeriods(int freq, int samples);

@@ -1266,21 +1266,29 @@ int TPulse::CalcPeak(int *data, int samples, int incr)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalckHzAmp
+#   Name       : TPulse::CalcCourseFreq
 #
-#   Purpose....: Calc amp
+#   Purpose....: Calc course freq
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-double TPulse::CalckHzAmp(int *data, int samples, int f)
+int TPulse::CalcCourseFreq(int *data, int samples, int freq)
 {
+    int f;
+    int df;
+    double amp;
+    double max_amp;
+    int diff;
     double val;
     int incr;
     int periods;
     int size;
+
+    f = freq / 1000;
+    diff = 750;
 
     val = (double)f / 750000.0;
     val = val * (double)0x100000000L;
@@ -1288,35 +1296,84 @@ double TPulse::CalckHzAmp(int *data, int samples, int f)
 
     periods = samples * f / 750000;
     size = periods * 750000 / f;
-    return CalcAmp(data, size, incr);
+
+    max_amp = CalcAmp(data, size, incr);
+
+    while (diff)
+    {
+        df = f + diff;
+        val = (double)df / 750000.0;
+        val = val * (double)0x100000000L;
+        incr = (int)(val + 0.5);
+
+        periods = samples * df / 750000;
+        size = periods * 750000 / df;
+
+        amp = CalcAmp(data, size, incr);
+        if (amp > max_amp)
+        {
+            max_amp = amp;
+            f = df;
+        }
+        else
+        {
+            df = f - diff;
+            val = (double)df / 750000.0;
+            val = val * (double)0x100000000L;
+            incr = (int)(val + 0.5);
+
+            periods = samples * df / 750000;
+            size = periods * 750000 / df;
+
+            amp = CalcAmp(data, size, incr);
+            if (amp > max_amp)
+            {
+                max_amp = amp;
+                f = df;
+            }
+        }
+        diff = diff * 2 / 3;
+    }
+
+    return 1000 * f;
 }
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcFreq
+#   Name       : TPulse::CalcFineFreq
 #
-#   Purpose....: Calc freq
+#   Purpose....: Calc fine freq
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::CalcFreq(int *data, int samples, int freq)
+int TPulse::CalcFineFreq(int *data, int size, int freq)
 {
     int f;
     double amp;
     double max_amp;
     int diff;
+    double val;
+    int incr;
 
     f = freq / 1000;
-    diff = 750;
+    diff = 75;
 
-    max_amp = CalckHzAmp(data, samples, f);
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    max_amp = CalcAmp(data, size, incr);
 
     while (diff)
     {
-        amp = CalckHzAmp(data, samples, f + diff);
+        val = (double)(f + diff) / 750000.0;
+        val = val * (double)0x100000000L;
+        incr = (int)(val + 0.5);
+
+        amp = CalcAmp(data, size, incr);
         if (amp > max_amp)
         {
             max_amp = amp;
@@ -1324,7 +1381,11 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
         }
         else
         {
-            amp = CalckHzAmp(data, samples, f - diff);
+            val = (double)(f - diff) / 750000.0;
+            val = val * (double)0x100000000L;
+            incr = (int)(val + 0.5);
+
+            amp = CalcAmp(data, size, incr);
             if (amp > max_amp)
             {
                 max_amp = amp;
@@ -2067,11 +2128,17 @@ void TPulse::CalcSect()
         data = FFiltB + rel;
 
     if (FFreq)
-        FFreq = CalcFreq(data - 250, 501, FFreq);
+        FFreq = CalcCourseFreq(data - 250, 501, FFreq);
 
     if (FFreq)
     {
         FHasFreq = true;
+
+        incr = GetIncr(FFreq);
+        periods = GetPeriods(FFreq, 500);
+        size = GetSize(FFreq, periods);
+
+        FFreq = CalcFineFreq(data - size / 2, size, FFreq);
 
         incr = GetIncr(FFreq);
         periods = GetPeriods(FFreq, 500);
@@ -2355,10 +2422,16 @@ void TPulse::CalcAltSect()
 
     FAltFreq = SelectAltFreq(data - 250, 501);
     if (FAltFreq)
-        FAltFreq = CalcFreq(data - 250, 501, FAltFreq);
+        FAltFreq = CalcCourseFreq(data - 250, 501, FAltFreq);
 
     if (FAltFreq)
     {
+        incr = GetIncr(FAltFreq);
+        periods = GetPeriods(FAltFreq, 500);
+        size = GetSize(FAltFreq, periods);
+
+        FAltFreq = CalcFineFreq(data - size / 2, size, FAltFreq);
+
         incr = GetIncr(FAltFreq);
         periods = GetPeriods(FAltFreq, 500);
         size = GetSize(FAltFreq, periods);
