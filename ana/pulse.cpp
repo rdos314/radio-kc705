@@ -1230,7 +1230,7 @@ double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
 
     sval = (double)CalcSin(data, samples, phase, incr);
     cval = (double)CalcCos(data, samples, phase, incr);
-    val = atan2(cval, sval) / PI;
+    val = atan2(cval, sval) / (2.0 * PI);
 
     return val;
 }
@@ -1267,7 +1267,7 @@ double TPulse::CalcPhase(int *data, int samples, int freq)
 
     sval = (double)CalcSin(data, size, 0, incr);
     cval = (double)CalcCos(data, size, 0, incr);
-    val = atan2(cval, sval) / PI;
+    val = atan2(cval, sval) / (2.0 * PI);
 
     return val;
 }
@@ -2214,7 +2214,7 @@ void TPulse::CalcSect()
         for (i = -9; i <= 12; i++)
         {
             pos = rel + 250 * i;
-   
+
             data = FFiltA + pos;
             FFiltSectA[i + 9] = CalcPower(data, size);
 
@@ -2428,7 +2428,7 @@ void TPulse::CalcPhaseDiff()
 
     while (diff > 0.5)
         diff -= 1.0;
-    
+
     while (diff < -0.5)
         diff += 1.0;
 
