@@ -200,8 +200,8 @@ int main(int argc, char **argv)
 //    handler.Add(freq);
 
 #ifdef USE_HIGH
-    Start = 180000000;
-    Incr =   1000000;
+    Start = 183000000;
+    Incr =    1000000;
 
     RdosSetAdcAmpLimit(0, 25);
     RdosSetAdcPhaseLimit(0, 7000);
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
     inp.StartUp(Start, Incr, 150);
 
 #else
-    Start = 40000000;
+    Start = 38000000;
     Incr =   1000000;
 
     RdosSetAdcAmpLimit(0, 250);
