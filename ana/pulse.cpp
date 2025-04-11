@@ -460,7 +460,10 @@ void TPulse::Filter()
 
     CalcSect();
     if (FFreq)
+    {
         CalcFreq();
+        CalcPhaseDiff();
+    }
 
 #ifdef USE_BOTH
     CalcAltSect();
@@ -1203,6 +1206,43 @@ double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
 
     sval = (double)CalcSin(data, samples, phase, incr);
     cval = (double)CalcCos(data, samples, phase, incr);
+    val = atan2(cval, sval) / PI;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcPhase
+#
+#   Purpose....: Calc phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::CalcPhase(int *data, int samples, int freq)
+{
+    double sval;
+    double cval;
+    double val;
+    int f;
+    int incr;
+    int periods;
+    int size;
+
+    f = freq / 1000;
+
+    val = (double)f / 750000.0;
+    val = val * (double)0x100000000L;
+    incr = (int)(val + 0.5);
+
+    periods = samples * f / 750000;
+    size = periods * 750000 / f;
+
+    sval = (double)CalcSin(data, size, 0, incr);
+    cval = (double)CalcCos(data, size, 0, incr);
     val = atan2(cval, sval) / PI;
 
     return val;
@@ -2331,11 +2371,31 @@ void TPulse::CalcFreq()
 
         FCalcAPos = FCalcBPos + diff;
     }
+}
 
-    if (FUseA)
-        FCalcDiff = 4.0 / 3.0 * (double)diff;
-    else
-        FCalcDiff = -4.0 / 3.0 * (double)diff;
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcPhaseDiff
+#
+#   Purpose....: Calc phase difference
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcPhaseDiff()
+{
+    int *data;
+    double phaseA;
+    double phaseB;
+
+    data = FFiltA + FCalcAPos;
+    phaseA = CalcPhase(data - 250, 500, FFreq);
+
+    data = FFiltB + FCalcBPos;
+    phaseB = CalcPhase(data - 250, 500, FFreq);
 }
 
 #ifdef USE_BOTH

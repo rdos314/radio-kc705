@@ -122,6 +122,7 @@ public:
 protected:
     static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
+    static double CalcPhase(int *data, int samples, int freq);
     static double CalcAmp(int *data, int samples, int incr);
     static int CalcPeak(int *data, int samples, int incr);
 
@@ -147,6 +148,7 @@ protected:
 
     void CalcFreq();
     void CalcSect();
+    void CalcPhaseDiff();
 
     int FChanA[8128];
     int FChanB[8128];
