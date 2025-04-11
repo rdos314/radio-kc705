@@ -94,20 +94,20 @@ public:
     int GetRelFiltA(int index);
     int GetRelFiltB(int index);
 
-    int GetFiltSectA(int index);
-    int GetFiltSectB(int index);
-    int GetFftSectA(int index);
-    int GetFftSectB(int index);
+    double GetFiltSectA(int index);
+    double GetFiltSectB(int index);
+    double GetFftSectA(int index);
+    double GetFftSectB(int index);
 
     int GetAltFilt(int index);
     int GetRelAltFilt(int index);
     int GetRelAltFiltA(int index);
     int GetRelAltFiltB(int index);
 
-    int GetAltFiltSectA(int index);
-    int GetAltFiltSectB(int index);
-    int GetAltFftSectA(int index);
-    int GetAltFftSectB(int index);
+    double GetAltFiltSectA(int index);
+    double GetAltFiltSectB(int index);
+    double GetAltFftSectA(int index);
+    double GetAltFftSectB(int index);
 
     int GetFreq();
     int GetAltFreq();
@@ -120,10 +120,10 @@ public:
     double GetCalcPhaseB(int index);
 
 protected:
-    static int CalcPower(int *data, int samples);
+    static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
     int CalcAmp2(int *data, int samples, int incr);
-    int CalcAmp(int *data, int samples, int incr);
+    double CalcAmp(int *data, int samples, int incr);
     int CalcPeak(int *data, int samples, int incr);
     int CalckHzAmp2(int *data, int samples, int f);
     int CalcFreq(int *data, int samples, int freq);
@@ -152,10 +152,10 @@ protected:
     int FFiltA[8128];
     int FFiltB[8128];
 
-    int FFiltSectA[22];
-    int FFiltSectB[22];
-    int FFftSectA[22];
-    int FFftSectB[22];
+    double FFiltSectA[22];
+    double FFiltSectB[22];
+    double FFftSectA[22];
+    double FFftSectB[22];
 
     int FMaxRawVal;
     int FMaxRawInd;
@@ -208,10 +208,10 @@ protected:
     int FAltFiltA[8128];
     int FAltFiltB[8128];
 
-    int FAltFiltSectA[22];
-    int FAltFiltSectB[22];
-    int FAltFftSectA[22];
-    int FAltFftSectB[22];
+    double FAltFiltSectA[22];
+    double FAltFiltSectB[22];
+    double FAltFftSectA[22];
+    double FAltFftSectB[22];
 
     int FMaxAltFiltVal;
     int FMaxAltFiltInd;

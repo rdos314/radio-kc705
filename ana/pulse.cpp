@@ -323,10 +323,10 @@ void TPulse::Filter()
 
     for (i = 0; i < 22; i++)
     {
-        FFiltSectA[i] = 0;
-        FFiltSectB[i] = 0;
-        FFftSectA[i] = 0;
-        FFftSectB[i] = 0;
+        FFiltSectA[i] = 0.0;
+        FFiltSectB[i] = 0.0;
+        FFftSectA[i] = 0.0;
+        FFftSectB[i] = 0.0;
     }
 
 #ifdef USE_BOTH
@@ -335,10 +335,10 @@ void TPulse::Filter()
 
     for (i = 0; i < 22; i++)
     {
-        FAltFiltSectA[i] = 0;
-        FAltFiltSectB[i] = 0;
-        FAltFftSectA[i] = 0;
-        FAltFftSectB[i] = 0;
+        FAltFiltSectA[i] = 0.0;
+        FAltFiltSectB[i] = 0.0;
+        FAltFftSectA[i] = 0.0;
+        FAltFftSectB[i] = 0.0;
     }
 
 #endif
@@ -747,12 +747,12 @@ int TPulse::GetRelFiltB(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetFiltSectA(int index)
+double TPulse::GetFiltSectA(int index)
 {
     if (index >= -9 && index <= 12)
         return FFiltSectA[index + 9];
     else
-        return 0;
+        return 0.0;
 }
 
 /*##########################################################################
@@ -766,12 +766,12 @@ int TPulse::GetFiltSectA(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetFiltSectB(int index)
+double TPulse::GetFiltSectB(int index)
 {
     if (index >= -9 && index <= 12)
         return FFiltSectB[index + 9];
     else
-        return 0;
+        return 0.0;
 }
 
 /*##########################################################################
@@ -785,12 +785,12 @@ int TPulse::GetFiltSectB(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetFftSectA(int index)
+double TPulse::GetFftSectA(int index)
 {
     if (index >= -9 && index <= 12)
         return FFftSectA[index + 9];
     else
-        return 0;
+        return 0.0;
 }
 
 /*##########################################################################
@@ -804,12 +804,12 @@ int TPulse::GetFftSectA(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetFftSectB(int index)
+double TPulse::GetFftSectB(int index)
 {
     if (index >= -9 && index <= 12)
         return FFftSectB[index + 9];
     else
-        return 0;
+        return 0.0;
 }
 
 /*##########################################################################
@@ -945,13 +945,13 @@ int TPulse::GetRelAltFiltB(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetAltFiltSectA(int index)
+double TPulse::GetAltFiltSectA(int index)
 {
 #ifdef USE_BOTH
     if (index >= -9 && index <= 12)
         return FAltFiltSectA[index + 9];
 #endif
-    return 0;
+    return 0.0;
 }
 
 /*##########################################################################
@@ -965,13 +965,13 @@ int TPulse::GetAltFiltSectA(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetAltFiltSectB(int index)
+double TPulse::GetAltFiltSectB(int index)
 {
 #ifdef USE_BOTH
     if (index >= -9 && index <= 12)
         return FAltFiltSectB[index + 9];
 #endif
-    return 0;
+    return 0.0;
 }
 
 /*##########################################################################
@@ -985,13 +985,13 @@ int TPulse::GetAltFiltSectB(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetAltFftSectA(int index)
+double TPulse::GetAltFftSectA(int index)
 {
 #ifdef USE_BOTH
     if (index >= -9 && index <= 12)
         return FAltFftSectA[index + 9];
 #endif
-    return 0;
+    return 0.0;
 }
 
 /*##########################################################################
@@ -1005,13 +1005,13 @@ int TPulse::GetAltFftSectA(int index)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::GetAltFftSectB(int index)
+double TPulse::GetAltFftSectB(int index)
 {
 #ifdef USE_BOTH
     if (index >= -9 && index <= 12)
         return FAltFftSectB[index + 9];
 #endif
-    return 0;
+    return 0.0;
 }
 
 /*##########################################################################
@@ -1167,7 +1167,7 @@ double TPulse::GetCalcDiff()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::CalcPower(int *data, int samples)
+double TPulse::CalcPower(int *data, int samples)
 {
     int i;
     int sum = 0;
@@ -1182,9 +1182,8 @@ int TPulse::CalcPower(int *data, int samples)
 
     dval = (double)sum / (double)samples;
     dval = sqrt(dval);
-    val = (int)(dval + 0.5);
 
-    return val;
+    return dval;
 }
 
 /*##########################################################################
@@ -1246,7 +1245,7 @@ int TPulse::CalcAmp2(int *data, int samples, int incr)
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::CalcAmp(int *data, int samples, int incr)
+double TPulse::CalcAmp(int *data, int samples, int incr)
 {
     long long sval;
     long long cval;
@@ -1260,7 +1259,7 @@ int TPulse::CalcAmp(int *data, int samples, int incr)
     dval = (double)val;
     dval = sqrt(dval) / (double)samples;
 
-    return (int)(dval + 0.5);
+    return dval;
 }
 
 /*##########################################################################
