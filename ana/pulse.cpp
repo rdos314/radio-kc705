@@ -1729,7 +1729,6 @@ void TPulse::SmoothAmp(int *data, int samples, int phase, int *amp, int *pherr, 
     int count;
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
-    perr += perr / 8;
 
     for (i = 0; i < 16; i++)
     {
@@ -1774,7 +1773,6 @@ void TPulse::SmoothPhase(int *data, int samples, int phase, int *amp, int *pherr
     int count;
 
     perr = CalcFmMse(data, samples, amp, pherr, phase, incr);
-    perr += perr / 8;
 
     for (i = 0; i < 16; i++)
     {
