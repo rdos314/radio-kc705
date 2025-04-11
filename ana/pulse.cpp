@@ -2390,12 +2390,20 @@ void TPulse::CalcPhaseDiff()
     int *data;
     double phaseA;
     double phaseB;
+    double diff;
+    double period;
+    int f = FFreq / 1000;
+
+    period = 1000000.0 / (double)f;
 
     data = FFiltA + FCalcAPos;
     phaseA = CalcPhase(data - 250, 500, FFreq);
 
-    data = FFiltB + FCalcBPos;
+    data = FFiltB + FCalcAPos;
     phaseB = CalcPhase(data - 250, 500, FFreq);
+    diff = phaseB - phaseA;
+
+    FCalcDiff = diff * period;
 }
 
 #ifdef USE_BOTH
