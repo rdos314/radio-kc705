@@ -122,10 +122,10 @@ public:
 protected:
     static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
-    int CalcAmp2(int *data, int samples, int incr);
-    double CalcAmp(int *data, int samples, int incr);
-    int CalcPeak(int *data, int samples, int incr);
-    int CalckHzAmp2(int *data, int samples, int f);
+    static double CalcAmp(int *data, int samples, int incr);
+    static int CalcPeak(int *data, int samples, int incr);
+    static double CalckHzAmp(int *data, int samples, int f);
+
     int CalcFreq(int *data, int samples, int freq);
     void SetupIncr(int freq);
     int GetIncr(int freq);

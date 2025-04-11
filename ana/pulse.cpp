@@ -458,9 +458,9 @@ void TPulse::Filter()
 
     }
 
-    CalcFreq();
+    CalcSect();
     if (FFreq)
-        CalcSect();
+        CalcFreq();
 
 #ifdef USE_BOTH
     CalcAltSect();
@@ -1210,30 +1210,6 @@ double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcAmp2
-#
-#   Purpose....: Calc squared amp
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TPulse::CalcAmp2(int *data, int samples, int incr)
-{
-    long long sval;
-    long long cval;
-    long long val;
-
-    sval = CalcSin(data, samples, 0, incr);
-    cval = CalcCos(data, samples, 0, incr);
-    val = (sval * sval + cval * cval) / samples / samples;
-
-    return (int)val;
-}
-
-/*##########################################################################
-#
 #   Name       : TPulse::CalcAmp
 #
 #   Purpose....: Calc amp
@@ -1290,16 +1266,16 @@ int TPulse::CalcPeak(int *data, int samples, int incr)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalckHzAmp2
+#   Name       : TPulse::CalckHzAmp
 #
-#   Purpose....: Calc squared amp
+#   Purpose....: Calc amp
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::CalckHzAmp2(int *data, int samples, int f)
+double TPulse::CalckHzAmp(int *data, int samples, int f)
 {
     double val;
     int incr;
@@ -1312,7 +1288,7 @@ int TPulse::CalckHzAmp2(int *data, int samples, int f)
 
     periods = samples * f / 750000;
     size = periods * 750000 / f;
-    return CalcAmp2(data, size, incr);
+    return CalcAmp(data, size, incr);
 }
 
 /*##########################################################################
@@ -1329,18 +1305,18 @@ int TPulse::CalckHzAmp2(int *data, int samples, int f)
 int TPulse::CalcFreq(int *data, int samples, int freq)
 {
     int f;
-    int amp;
-    int max_amp;
+    double amp;
+    double max_amp;
     int diff;
 
     f = freq / 1000;
-    diff = 1500;
+    diff = 750;
 
-    max_amp = CalckHzAmp2(data, samples, f);
+    max_amp = CalckHzAmp(data, samples, f);
 
     while (diff)
     {
-        amp = CalckHzAmp2(data, samples, f + diff);
+        amp = CalckHzAmp(data, samples, f + diff);
         if (amp > max_amp)
         {
             max_amp = amp;
@@ -1348,7 +1324,7 @@ int TPulse::CalcFreq(int *data, int samples, int freq)
         }
         else
         {
-            amp = CalckHzAmp2(data, samples, f - diff);
+            amp = CalckHzAmp(data, samples, f - diff);
             if (amp > max_amp)
             {
                 max_amp = amp;
@@ -2064,6 +2040,67 @@ int TPulse::Update(int *data, int size)
 
 /*##########################################################################
 #
+#   Name       : TPulse::CalcSect
+#
+#   Purpose....: Calc section data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcSect()
+{
+    int incr;
+    int periods;
+    int size;
+    int *data;
+    int rel;
+    int pos;
+    int i;
+
+    rel = FMaxFiltInd;
+
+    if (FUseA)
+        data = FFiltA + rel;
+    else
+        data = FFiltB + rel;
+
+    if (FFreq)
+        FFreq = CalcFreq(data - 250, 501, FFreq);
+
+    if (FFreq)
+    {
+        FHasFreq = true;
+
+        incr = GetIncr(FFreq);
+        periods = GetPeriods(FFreq, 500);
+        size = GetSize(FFreq, periods);
+
+        rel = FMaxFiltInd;
+        rel -= size / 2;
+
+        for (i = -9; i <= 12; i++)
+        {
+            pos = rel + 250 * i;
+   
+            data = FFiltA + pos;
+            FFiltSectA[i + 9] = CalcPower(data, size);
+
+            data = FFiltB + pos;
+            FFiltSectB[i + 9] = CalcPower(data, size);
+
+            data = FChanA + pos - LOW_DELAY;
+            FFftSectA[i + 9] = CalcAmp(data, size, incr);
+
+            data = FChanB + pos - LOW_DELAY;
+            FFftSectB[i + 9] = CalcAmp(data, size, incr);
+        }
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcFreq
 #
 #   Purpose....: Calc low freq
@@ -2089,14 +2126,10 @@ void TPulse::CalcFreq()
 
     rel = FMaxFiltInd;
 
-    FHasFreq = true;
-
     if (FUseA)
         data = FFiltA + rel;
     else
         data = FFiltB + rel;
-
-    FFreq = CalcFreq(data - 150, 301, FFreq);
 
     for (i = 0; i < 601; i++)
     {
@@ -2243,48 +2276,6 @@ void TPulse::CalcFreq()
         FCalcDiff = -4.0 / 3.0 * (double)diff;
 }
 
-/*##########################################################################
-#
-#   Name       : TPulse::CalcSect
-#
-#   Purpose....: Calc section data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulse::CalcSect()
-{
-    int incr = GetIncr(FFreq);
-    int periods = GetPeriods(FFreq, 500);
-    int size = GetSize(FFreq, periods);
-    int *data;
-    int rel;
-    int pos;
-    int i;
-
-    rel = FMaxFiltInd;
-    rel -= size / 2;
-
-    for (i = -9; i <= 12; i++)
-    {
-        pos = rel + 250 * i;
-
-        data = FFiltA + pos;
-        FFiltSectA[i + 9] = CalcPower(data, size);
-
-        data = FFiltB + pos;
-        FFiltSectB[i + 9] = CalcPower(data, size);
-
-        data = FChanA + pos - LOW_DELAY;
-        FFftSectA[i + 9] = CalcAmp(data, size, incr);
-
-        data = FChanB + pos - LOW_DELAY;
-        FFftSectB[i + 9] = CalcAmp(data, size, incr);
-    }
-}
-
 #ifdef USE_BOTH
 
 /*##########################################################################
@@ -2303,8 +2294,8 @@ int TPulse::SelectAltFreq(int *data, int samples)
     int f;
     double val;
     int incr;
-    int amp;
-    int max_amp;
+    double amp;
+    double max_amp;
     int freq;
     int periods;
     int size;
@@ -2320,7 +2311,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
         periods = samples * f / 750;
         size = periods * 750 / f;
 
-        amp = CalcAmp2(data, size, incr);
+        amp = CalcAmp(data, size, incr);
         if (amp > max_amp)
         {
             max_amp = amp;
@@ -2328,7 +2319,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
         }
     }
 
-    if (max_amp > 25)
+    if (max_amp > 10.0)
         return 1000 * freq;
     else
         return 0;
@@ -2347,9 +2338,9 @@ int TPulse::SelectAltFreq(int *data, int samples)
 ##########################################################################*/
 void TPulse::CalcAltSect()
 {
-    int incr = GetIncr(FAltFreq);
-    int periods = GetPeriods(FAltFreq, 500);
-    int size = GetSize(FAltFreq, periods);
+    int incr;
+    int periods;
+    int size;
     int *data;
     int rel;
     int pos;
@@ -2362,12 +2353,16 @@ void TPulse::CalcAltSect()
     else
         data = FAltFiltB + rel;
 
-    FAltFreq = SelectAltFreq(data - 150, 301);
+    FAltFreq = SelectAltFreq(data - 250, 501);
     if (FAltFreq)
-        FAltFreq = CalcFreq(data - 150, 301, FAltFreq);
+        FAltFreq = CalcFreq(data - 250, 501, FAltFreq);
 
     if (FAltFreq)
     {
+        incr = GetIncr(FAltFreq);
+        periods = GetPeriods(FAltFreq, 500);
+        size = GetSize(FAltFreq, periods);
+
         rel = FMaxFiltInd;
         rel -= size / 2;
 
