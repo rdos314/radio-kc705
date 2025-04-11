@@ -112,7 +112,8 @@ public:
     int GetFreq();
     int GetAltFreq();
 
-    double GetCalcDiff();
+    double GetChanDiffNs();
+    double GetAltChanDiffNs();
 
     int GetCalcAmpA(int index);
     int GetCalcAmpB(int index);
@@ -181,7 +182,7 @@ protected:
 
     int FFreq;
 
-    double FCalcDiff;
+    double FChanDiffNs;
 
     int FCalcAPos;
     int FCalcAAmpArr[301];
@@ -206,6 +207,7 @@ protected:
 
     int SelectAltFreq(int *data, int samples);
     void CalcAltSect();
+    void CalcAltPhaseDiff();
 
     int FAltFiltA[8128];
     int FAltFiltB[8128];
@@ -219,6 +221,7 @@ protected:
     int FMaxAltFiltInd;
 
     int FAltFreq;
+    double FAltChanDiffNs;
 
     TIir ast1a;
     TIir ast2a;

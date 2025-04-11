@@ -320,6 +320,7 @@ void TPulse::Filter()
 
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
+    FChanDiffNs = 0.0;
 
     for (i = 0; i < 22; i++)
     {
@@ -332,6 +333,7 @@ void TPulse::Filter()
 #ifdef USE_BOTH
     FMaxAltFiltVal = 0;
     FAltFreq = 0;
+    FAltChanDiffNs = 0.0;
 
     for (i = 0; i < 22; i++)
     {
@@ -467,6 +469,8 @@ void TPulse::Filter()
 
 #ifdef USE_BOTH
     CalcAltSect();
+    if (FAltFreq)
+        CalcAltPhaseDiff();
 #endif
 }
 
@@ -1140,21 +1144,41 @@ double TPulse::GetCalcPhaseB(int index)
 
 /*##########################################################################
 #
-#   Name       : TPulse::GetCalcDiff
+#   Name       : TPulse::GetChanDiffNs
 #
-#   Purpose....: Get calc chan diff
+#   Purpose....: Get chan diff in ns
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-double TPulse::GetCalcDiff()
+double TPulse::GetChanDiffNs()
 {
     if (FHasFreq)
-        return FCalcDiff;
+        return FChanDiffNs;
     else
         return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltChanDiffNs
+#
+#   Purpose....: Get chan diff in ns
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetAltChanDiffNs()
+{
+#ifdef USE_BOTH
+    if (FHasFreq)
+        return FAltChanDiffNs;
+#endif
+    return 0.0;
 }
 
 /*##########################################################################
@@ -2373,7 +2397,6 @@ void TPulse::CalcFreq()
     }
 }
 
-
 /*##########################################################################
 #
 #   Name       : TPulse::CalcPhaseDiff
@@ -2403,7 +2426,13 @@ void TPulse::CalcPhaseDiff()
     phaseB = CalcPhase(data - 250, 500, FFreq);
     diff = phaseB - phaseA;
 
-    FCalcDiff = diff * period;
+    while (diff > 0.5)
+        diff -= 1.0;
+    
+    while (diff < -0.5)
+        diff += 1.0;
+
+    FChanDiffNs = diff * period;
 }
 
 #ifdef USE_BOTH
@@ -2519,6 +2548,49 @@ void TPulse::CalcAltSect()
             FAltFftSectB[i + 9] = CalcAmp(data, size, incr);
         }
     }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CalcAltPhaseDiff
+#
+#   Purpose....: Calc phase difference
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcAltPhaseDiff()
+{
+    int *data;
+    double phaseA;
+    double phaseB;
+    double diff;
+    double ref;
+    double period;
+    int f = FAltFreq / 1000;
+
+    period = 1000000.0 / (double)f;
+
+    data = FAltFiltA + FCalcAPos;
+    phaseA = CalcPhase(data - 250, 500, FFreq);
+
+    data = FAltFiltB + FCalcAPos;
+    phaseB = CalcPhase(data - 250, 500, FFreq);
+    diff = phaseB - phaseA;
+    diff = diff * period;
+
+    ref = FChanDiffNs / period;
+
+    while (diff - ref > 0.5)
+        diff -= 1.0;
+
+    while (diff - ref < -0.5)
+        diff += 1.0;
+
+    FAltChanDiffNs = diff;
+
 }
 
 #endif

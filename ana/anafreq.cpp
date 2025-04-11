@@ -191,7 +191,7 @@ bool TAnaFreq::Add(TPulse *pulse)
         str.printf("%d;", ival);
         FFile.Write(str.GetData(), str.GetSize());
 
-        val = pulse->GetCalcDiff();
+        val = pulse->GetChanDiffNs();
         str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
 
