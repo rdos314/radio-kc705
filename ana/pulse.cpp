@@ -2187,7 +2187,11 @@ int TPulse::SelectFreq(int *data, int samples)
 
     max_amp = 0;
 
+#ifdef USE_HIGH
+    for (f = 180; f <= 200; f++)
+#else
     for (f = 40; f <= 50; f++)
+#endif
     {
         val = (double)f / 750.0;
         val = val * (double)0x100000000L;
@@ -2204,7 +2208,11 @@ int TPulse::SelectFreq(int *data, int samples)
         }
     }
 
+#ifdef USE_HIGH
+    if (max_amp > 5.0)
+#else
     if (max_amp > 25.0)
+#endif
         return 1000 * freq;
     else
         return 0;
@@ -2526,7 +2534,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
         }
     }
 
-    if (max_amp > 2.0)
+    if (max_amp > 5.0)
         return 1000 * freq;
     else
         return 0;
