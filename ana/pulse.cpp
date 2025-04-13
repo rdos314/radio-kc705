@@ -2478,7 +2478,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
         }
     }
 
-    if (max_amp > 10.0)
+    if (max_amp > 2.0)
         return 1000 * freq;
     else
         return 0;
@@ -2574,12 +2574,11 @@ void TPulse::CalcAltPhaseDiff()
     period = 1000000.0 / (double)f;
 
     data = FAltFiltA + FCalcAPos;
-    phaseA = CalcPhase(data - 250, 500, FFreq);
+    phaseA = CalcPhase(data - 250, 500, FAltFreq);
 
     data = FAltFiltB + FCalcAPos;
-    phaseB = CalcPhase(data - 250, 500, FFreq);
+    phaseB = CalcPhase(data - 250, 500, FAltFreq);
     diff = phaseB - phaseA;
-    diff = diff * period;
 
     ref = FChanDiffNs / period;
 
@@ -2588,6 +2587,8 @@ void TPulse::CalcAltPhaseDiff()
 
     while (diff - ref < -0.5)
         diff += 1.0;
+
+    diff = diff * period;
 
     FAltChanDiffNs = diff;
 
