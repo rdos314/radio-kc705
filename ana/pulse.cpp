@@ -2314,9 +2314,9 @@ void TPulse::CalcFreq()
     rel = FMaxFiltInd;
 
     if (FUseA)
-        data = FFiltA + rel;
+        data = FChanA + rel;
     else
-        data = FFiltB + rel;
+        data = FChanB + rel;
 
     for (i = 0; i < 601; i++)
     {
@@ -2388,12 +2388,12 @@ void TPulse::CalcFreq()
     if (FUseA)
     {
         rel = FCalcAPos + diff;
-        data = FFiltB + rel;
+        data = FChanB + rel;
     }
     else
     {
         rel = FCalcBPos + diff;
-        data = FFiltA + rel;
+        data = FChanA + rel;
     }
 
     amp_arr = FTempAmp + 300 - 451 / 2;
