@@ -147,6 +147,7 @@ protected:
     bool UpdatePhase(int *data, int samples, int phase, int *amp, int *pherr);
     int Update(int *data, int size);
 
+    int SelectFreq(int *data, int samples);
     void CalcFreq();
     void CalcSect();
     void CalcPhaseDiff();

@@ -469,7 +469,7 @@ void TPulse::Filter()
 
 #ifdef USE_BOTH
     CalcAltSect();
-    if (FAltFreq)
+    if (FFreq && FAltFreq)
         CalcAltPhaseDiff();
 #endif
 }
@@ -2165,6 +2165,53 @@ int TPulse::Update(int *data, int size)
 
 /*##########################################################################
 #
+#   Name       : TPulse::SelectFreq
+#
+#   Purpose....: Select initial freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::SelectFreq(int *data, int samples)
+{
+    int f;
+    double val;
+    int incr;
+    double amp;
+    double max_amp;
+    int freq;
+    int periods;
+    int size;
+
+    max_amp = 0;
+
+    for (f = 40; f <= 50; f++)
+    {
+        val = (double)f / 750.0;
+        val = val * (double)0x100000000L;
+        incr = (int)(val + 0.5);
+
+        periods = samples * f / 750;
+        size = periods * 750 / f;
+
+        amp = CalcAmp(data, size, incr);
+        if (amp > max_amp)
+        {
+            max_amp = amp;
+            freq = 1000 * f;
+        }
+    }
+
+    if (max_amp > 25.0)
+        return 1000 * freq;
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcSect
 #
 #   Purpose....: Calc section data
@@ -2191,6 +2238,7 @@ void TPulse::CalcSect()
     else
         data = FFiltB + rel;
 
+    FFreq = SelectFreq(data - 250, 501);
     if (FFreq)
         FFreq = CalcCourseFreq(data - 250, 501, FFreq);
 
