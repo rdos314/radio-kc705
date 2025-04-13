@@ -196,8 +196,8 @@ int main(int argc, char **argv)
     TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
     handler.Add(sectpower);
 
-//    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
-//    handler.Add(freq);
+    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
+    handler.Add(freq);
 
 #ifdef USE_HIGH
     Start = 183000000;
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
     inp.StartUp(Start, Incr, 150);
 
 #else
-    Start = 38000000;
+    Start = 40000000;
     Incr =   1000000;
 
     RdosSetAdcAmpLimit(0, 250);

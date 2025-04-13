@@ -38,23 +38,23 @@
 #define SPEED_OF_LIGHT  299792458
 #define PI              3.1415926535897932384626433832795028841971693993751
 
-// low filt: 37.5-49.5 MHz
+// low filt: 37.5-52.5 MHz
 // high filt: 180.0-202.5 MHz
 
 #define LOW_DELAY  61
 #define HIGH_DELAY 48
 
-double la1[] = {1.0, 1.7701140391214634, -0.9068567994396719};
-double lb1[] = {0.02300543912501806, 0.04601087825003612, 0.02300543912501806};
+double la1[] = {1.0, 1.7463519993160523, -0.8878253358347052};
+double lb1[] = {0.013220781647854075, 0.02644156329570815, 0.013220781647854075};
 
-double la2[] = {1.0, 1.8045188176017657, -0.915570649433825};
+double la2[] = {1.0, 1.778494914214068, -0.896829078263865};
 double lb2[] = {0.25, -0.5, 0.25};
 
-double la3[] = {1.0, 1.7951741061364006, -0.9577942898030505};
-double lb3[] = {0.0078125, 0.015625, 0.0078125};
+double la3[] = {1.0, 1.738358195434566, -0.9107073228623197};
+double lb3[] = {0.015625, 0.03125, 0.015625};
 
-double la4[] = {1.0, 1.8685686308300082, -0.9668334033620005};
-double lb4[] = {0.125, -0.25, 0.125};
+double la4[] = {1.0, 1.8311572862904428, -0.9309943657486258};
+double lb4[] = {0.25, -0.5, 0.25};
 
 double ha1[] = {1.0, -0.01077374458966551, -0.8424048462509209};
 double hb1[] = {0.12228115147709266, -0.24456230295418532, 0.12228115147709266};
@@ -1601,11 +1601,11 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
     data = indata;
 
     dval = CalcPhase(data, samples, 0, incr);
-    dval = dval * (double)0x7FFFFFFF;
+    dval = dval * (double)0x100000000L;
     ref_phase = (int)dval;
 ;
     dval = CalcPhase(data, size, 0, incr);
-    dval = dval * (double)0x7FFFFFFF;
+    dval = dval * (double)0x100000000L;
     base = (int)dval;
     base -= ref_phase;
 
@@ -1616,7 +1616,7 @@ void TPulse::CalcAmp(int *indata, int samples, int size, int *amp, int *phase)
             ref_phase += incr;
 
         dval = CalcPhase(data, size, 0, incr);
-        dval = dval * (double)0x7FFFFFFF;
+        dval = dval * (double)0x100000000L;
         val = (int)dval;
         val -= ref_phase;
 
@@ -2061,10 +2061,10 @@ bool TPulse::UpdateLinearAmp(int *data, int samples, int phase, int *amp, int *p
         for (i = 0; i < samples; i++)
             amp[i] = tbuf[i];
 
-        return true;
+        return false;
     }
     else
-        return false;
+        return true;
 }
 
 /*##########################################################################
@@ -2097,7 +2097,7 @@ int TPulse::Update(int *data, int size)
     data -= samples / 2;
 
     val = CalcPhase(data, samples, 0, FIncr);
-    val = val * (double)0x7FFFFFFF;
+    val = val * (double)0x100000000L;
     phase = (int)val;
 
     amp_arr = FTempAmp + 300 - samples / 2;
