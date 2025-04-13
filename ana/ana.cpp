@@ -183,9 +183,9 @@ int main(int argc, char **argv)
 
 //    TestSin();
 
-//    vbe = new TVideoGraphicDevice(32, 1920, 1080);
-//    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
-//    handler.Add(chart);
+    vbe = new TVideoGraphicDevice(32, 1920, 1080);
+    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
+    handler.Add(chart);
 
 //     TAnaPos *pos = new TAnaPos("pos.csv");
 //     handler.Add(pos);
@@ -193,11 +193,11 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 
-    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
-    handler.Add(sectpower);
+//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
+//    handler.Add(sectpower);
 
-    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
-    handler.Add(freq);
+//    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
+//    handler.Add(freq);
 
 #ifdef USE_HIGH
     Start = 183000000;
