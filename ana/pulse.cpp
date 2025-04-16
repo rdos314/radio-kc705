@@ -232,6 +232,9 @@ TPulse::TPulse(struct TFilterData *data, int base, int incr)
         chan++;
     }
 
+    FFreqStart = base;
+    FFreqEnd = base + 11 * incr;
+
     FFreq = base + data->ChanArr[max_ind].Chan * incr;
 }
 
@@ -282,6 +285,9 @@ TPulse::TPulse(int *data, int freq)
         FChanA[i] = data[i];
         FChanB[i] = data[i];
     }
+
+    FFreqStart = freq - 5000000;
+    FFreqEnd = freq + 5000000;
 
     FFreq = freq;
 }
@@ -461,17 +467,23 @@ void TPulse::Filter()
     }
 
     CalcSect();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
     if (FFreq)
     {
         CalcFreq();
         CalcPhaseDiff();
-    }
 
 #ifdef USE_BOTH
-    CalcAltSect();
-    if (FFreq && FAltFreq)
-        CalcAltPhaseDiff();
+        CalcAltSect();
+        if (FAltFreq)
+            CalcAltPhaseDiff();
 #endif
+
+    }
+
 }
 
 /*##########################################################################
@@ -2184,14 +2196,12 @@ int TPulse::SelectFreq(int *data, int samples)
     int freq;
     int periods;
     int size;
+    int base = FFreqStart / 1000000;
+    int end = FFreqEnd / 1000000;
 
     max_amp = 0;
 
-#ifdef USE_HIGH
-    for (f = 180; f <= 200; f++)
-#else
-    for (f = 40; f <= 50; f++)
-#endif
+    for (f = base; f <= end; f++)
     {
         val = (double)f / 750.0;
         val = val * (double)0x100000000L;

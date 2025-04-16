@@ -152,6 +152,9 @@ protected:
     void CalcSect();
     void CalcPhaseDiff();
 
+    int FFreqStart;
+    int FFreqEnd;
+
     int FChanA[8128];
     int FChanB[8128];
     int FFiltA[8128];
