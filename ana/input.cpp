@@ -79,13 +79,51 @@ TAdcInput::~TAdcInput()
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcInput::StartUp(int StartFreq, int Incr, int Periods)
+void TAdcInput::StartUp(int StartFreq, int Incr, int Limit, int Periods)
 {
     int i;
     int freq;
 
     FStartFreq = StartFreq;
     FIncrFreq = Incr;
+    FAmpLimit = Limit;
+
+    FAltStartFreq = 0;
+    FAltIncrFreq = 0;
+    FAltAmpLimit = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        freq = StartFreq + i * Incr;
+        FTimeArr[i] = RdosConfigAdcChannel(FDevice, i, freq, Periods);
+    }
+
+    Start("Adc Input", 0x4000);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartUp
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartUp(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods)
+{
+    int i;
+    int freq;
+
+    FStartFreq = StartFreq;
+    FIncrFreq = Incr;
+    FAmpLimit = Limit;
+
+    FAltStartFreq = AltStartFreq;
+    FAltIncrFreq = AltIncr;
+    FAltAmpLimit = AltLimit;
 
     for (i = 0; i < 11; i++)
     {
@@ -121,7 +159,16 @@ void TAdcInput::Execute()
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
 
-        pulse = new TPulse(data, FStartFreq, FIncrFreq);
+        if (FAltStartFreq)
+            pulse = new TPulseBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
+        else
+        {
+            if (FStartFreq > 100000000)
+                pulse = new TPulseHigh(data, FStartFreq, FIncrFreq, FAmpLimit);
+            else
+                pulse = new TPulseLow(data, FStartFreq, FIncrFreq, FAmpLimit);
+        }
+
         done = !FHandler->Notify(pulse);
 
 //        count++;

@@ -68,32 +68,6 @@ double hb3[] = {0.0625, -0.125, 0.0625};
 double ha4[] = {1.0, -0.20667239595215095, -0.883965979357381};
 double hb4[] = {0.0625, 0.125, 0.0625};
 
-#ifdef USE_HIGH
-
-#define fa1 ha1
-#define fb1 hb1
-#define fa2 ha2
-#define fb2 hb2
-#define fa3 ha3
-#define fb3 hb3
-#define fa4 ha4
-#define fb4 hb4
-
-#endif
-
-#ifdef USE_LOW
-
-#define fa1 la1
-#define fb1 lb1
-#define fa2 la2
-#define fb2 lb2
-#define fa3 la3
-#define fb3 lb3
-#define fa4 lb4
-#define fb4 lb4
-
-#endif
-
 /*##########################################################################
 #
 #   Name       : TIir::TIir
@@ -180,116 +154,12 @@ int TIir::Add(int val)
 #   Returns....: *
 #
 ##########################################################################*/
-TPulse::TPulse(struct TFilterData *data, int base, int incr)
-#ifdef USE_BOTH
- :  st1a(la1, lb1),
-    st2a(la2, lb2),
-    st3a(la3, lb3),
-    st4a(la4, lb4),
-    st1b(la1, lb1),
-    st2b(la2, lb2),
-    st3b(la3, lb3),
-    st4b(la4, lb4),
-    ast1a(ha1, hb1),
-    ast2a(ha2, hb2),
-    ast3a(ha3, hb3),
-    ast4a(ha4, hb4),
-    ast1b(ha1, hb1),
-    ast2b(ha2, hb2),
-    ast3b(ha3, hb3),
-    ast4b(ha4, hb4)
-#else
- :  st1a(fa1, fb1),
-    st2a(fa2, fb2),
-    st3a(fa3, fb3),
-    st4a(fa4, fb4),
-    st1b(fa1, fb1),
-    st2b(fa2, fb2),
-    st3b(fa3, fb3),
-    st4b(fa4, fb4)
-#endif
+TPulse::TPulse(int base, int incr, int limit)
 {
-    int i;
-    int max_amp = 0;
-    int max_ind;
-    struct TFilterRaw *raw = data->RawArr;
-    struct TFilterChan *chan = data->ChanArr;
-
-    for (i = 0; i < 8128; i++)
-    {
-        FChanA[i] = raw->AmpA;
-        FChanB[i] = raw->AmpB;
-        raw++;
-    }
-
-    for (i = 0; i < data->ChanCount; i++)
-    {
-        if (chan->Amp > max_amp)
-        {
-            max_amp = chan->Amp;
-            max_ind = i;
-        }
-        chan++;
-    }
-
     FFreqStart = base;
     FFreqEnd = base + 11 * incr;
-
-    FFreq = base + data->ChanArr[max_ind].Chan * incr;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::TPulse
-#
-#   Purpose....: Constructor for test data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TPulse::TPulse(int *data, int freq)
-#ifdef USE_BOTH
- :  st1a(la1, lb1),
-    st2a(la2, lb2),
-    st3a(la3, lb3),
-    st4a(la4, lb4),
-    st1b(la1, lb1),
-    st2b(la2, lb2),
-    st3b(la3, lb3),
-    st4b(la4, lb4),
-    ast1a(ha1, hb1),
-    ast2a(ha2, hb2),
-    ast3a(ha3, hb3),
-    ast4a(ha4, hb4),
-    ast1b(ha1, hb1),
-    ast2b(ha2, hb2),
-    ast3b(ha3, hb3),
-    ast4b(ha4, hb4)
-#else
- :  st1a(fa1, fb1),
-    st2a(fa2, fb2),
-    st3a(fa3, fb3),
-    st4a(fa4, fb4),
-    st1b(fa1, fb1),
-    st2b(fa2, fb2),
-    st3b(fa3, fb3),
-    st4b(fa4, fb4)
-#endif
-{
-    int i;
-
-    for (i = 0; i < 8128; i++)
-    {
-        FChanA[i] = data[i];
-        FChanB[i] = data[i];
-    }
-
-    FFreqStart = freq - 5000000;
-    FFreqEnd = freq + 5000000;
-
-    FFreq = freq;
+    FAmpLimit = limit;
+    FFreq = 0;
 }
 
 /*##########################################################################
@@ -309,24 +179,24 @@ TPulse::~TPulse()
 
 /*##########################################################################
 #
-#   Name       : TPulse::Filter
+#   Name       : TPulse::InitFilter
 #
-#   Purpose....: Filter data
+#   Purpose....: Init filter
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::Filter()
+void TPulse::InitFilter()
 {
     int i;
-    int rval;
-    int val;
 
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
     FChanDiffNs = 0.0;
+
+    FHasFreq = false;
 
     for (i = 0; i < 22; i++)
     {
@@ -335,155 +205,110 @@ void TPulse::Filter()
         FFftSectA[i] = 0.0;
         FFftSectB[i] = 0.0;
     }
+}
 
-#ifdef USE_BOTH
-    FMaxAltFiltVal = 0;
-    FAltFreq = 0;
-    FAltChanDiffNs = 0.0;
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateRawA
+#
+#   Purpose....: Update raw A
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::UpdateRawA(int index, int val)
+{
+    if (val < 0)
+        val = -val;
 
-    for (i = 0; i < 22; i++)
+    if (val > FMaxRawVal)
     {
-        FAltFiltSectA[i] = 0.0;
-        FAltFiltSectB[i] = 0.0;
-        FAltFftSectA[i] = 0.0;
-        FAltFftSectB[i] = 0.0;
+        FMaxRawVal = val;
+        FMaxRawInd = index;
+        FUseA = true;
     }
+}
 
-#endif
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateRawB
+#
+#   Purpose....: Update raw B
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::UpdateRawB(int index, int val)
+{
+    if (val < 0)
+        val = -val;
 
-    FHasFreq = false;
-
-    for (i = 0; i < 8128; i++)
+    if (val > FMaxRawVal)
     {
-        rval = FChanA[i];
+        FMaxRawVal = val;
+        FMaxRawInd = index;
+        FUseA = false;
+    }
+}
 
-        val = rval;
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateFiltA
+#
+#   Purpose....: Update filtered A
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::UpdateFiltA(int index, int val)
+{
+    FFiltA[index] = val;
 
+    if (index > 3300 && index < 4200)
+    {
         if (val < 0)
             val = -val;
 
-        if (val > FMaxRawVal)
+        if (val > FMaxFiltVal)
         {
-            FMaxRawVal = val;
-            FMaxRawInd = i;
-            FUseA = true;
+            FMaxFiltVal = val;
+            FMaxFiltInd = index;
         }
+    }
+}
 
-        val = st1a.Add(rval);
-        val = st2a.Add(val);
-        val = st3a.Add(val);
-        val = st4a.Add(val);
-        FFiltA[i] = val;
+/*##########################################################################
+#
+#   Name       : TPulse::UpdateFiltB
+#
+#   Purpose....: Update filtered B
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::UpdateFiltB(int index, int val)
+{
+    FFiltB[index] = val;
 
-        if (i > 3300 && i < 4200)
-        {
-            if (val < 0)
-                val = -val;
-
-            if (val > FMaxFiltVal)
-            {
-                FMaxFiltVal = val;
-                FMaxFiltInd = i;
-            }
-        }
-
-#ifdef USE_BOTH
-
-        val = ast1a.Add(rval);
-        val = ast2a.Add(val);
-        val = ast3a.Add(val);
-        val = ast4a.Add(val);
-
-        FAltFiltA[i] = val;
-
-        if (i > 3300 && i < 4200)
-        {
-            if (val < 0)
-                val = -val;
-
-            if (val > FMaxAltFiltVal)
-            {
-                FMaxAltFiltVal = val;
-                FMaxAltFiltInd = i;
-            }
-        }
-#endif
-
-        rval = FChanB[i];
-
-        val = rval;
-
+    if (index > 3300 && index < 4200)
+    {
         if (val < 0)
             val = -val;
 
-        if (val > FMaxRawVal)
+        if (val > FMaxFiltVal)
         {
-            FMaxRawVal = val;
-            FMaxRawInd = i;
-            FUseA = false;
+            FMaxFiltVal = val;
+            FMaxFiltInd = index;
         }
-
-        val = st1b.Add(rval);
-        val = st2b.Add(val);
-        val = st3b.Add(val);
-        val = st4b.Add(val);
-
-        FFiltB[i] = val;
-
-        if (i > 3300 && i < 4200)
-        {
-            if (val < 0)
-                val = -val;
-
-            if (val > FMaxFiltVal)
-            {
-                FMaxFiltVal = val;
-                FMaxFiltInd = i;
-            }
-        }
-
-#ifdef USE_BOTH
-
-        val = ast1b.Add(rval);
-        val = ast2b.Add(val);
-        val = ast3b.Add(val);
-        val = ast4b.Add(val);
-
-        FAltFiltB[i] = val;
-
-        if (i > 3300 && i < 4200)
-        {
-            if (val < 0)
-                val = -val;
-
-            if (val > FMaxAltFiltVal)
-            {
-                FMaxAltFiltVal = val;
-                FMaxAltFiltInd = i;
-            }
-        }
-#endif
-
     }
-
-    CalcSect();
-
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
-
-    if (FFreq)
-    {
-        CalcFreq();
-        CalcPhaseDiff();
-
-#ifdef USE_BOTH
-        CalcAltSect();
-        if (FAltFreq)
-            CalcAltPhaseDiff();
-#endif
-
-    }
-
 }
 
 /*##########################################################################
@@ -842,18 +667,7 @@ double TPulse::GetFftSectB(int index)
 ##########################################################################*/
 int TPulse::GetAltFilt(int index)
 {
-#ifdef USE_BOTH
-    int val;
-
-    if (FUseA)
-        val = FAltFiltA[index];
-    else
-        val = FAltFiltB[index];
-
-    return val;
-#else
     return 0;
-#endif
 }
 
 /*##########################################################################
@@ -869,26 +683,7 @@ int TPulse::GetAltFilt(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFilt(int index)
 {
-#ifdef USE_BOTH
-    int rel;
-    int val;
-
-     rel = index + FMaxAltFiltInd;
-
-    if (rel >= 128 && rel < 8128)
-    {
-        if (FUseA)
-            val = FAltFiltA[rel];
-        else
-            val = FAltFiltB[rel];
-    }
-    else
-        val = 0;
-
-    return val;
-#else
     return 0;
-#endif
 }
 
 /*##########################################################################
@@ -904,21 +699,7 @@ int TPulse::GetRelAltFilt(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFiltA(int index)
 {
-#ifdef USE_BOTH
-    int rel;
-    int val;
-
-     rel = index + FMaxAltFiltInd;
-
-    if (rel >= 128 && rel < 8128)
-        val = FAltFiltA[rel];
-    else
-        val = 0;
-
-    return val;
-#else
     return 0;
-#endif
 }
 
 /*##########################################################################
@@ -934,21 +715,7 @@ int TPulse::GetRelAltFiltA(int index)
 ##########################################################################*/
 int TPulse::GetRelAltFiltB(int index)
 {
-#ifdef USE_BOTH
-    int rel;
-    int val;
-
-     rel = index + FMaxAltFiltInd;
-
-    if (rel >= 128 && rel < 8128)
-        val = FAltFiltB[rel];
-    else
-        val = 0;
-
-    return val;
-#else
     return 0;
-#endif
 }
 
 /*##########################################################################
@@ -964,10 +731,6 @@ int TPulse::GetRelAltFiltB(int index)
 ##########################################################################*/
 double TPulse::GetAltFiltSectA(int index)
 {
-#ifdef USE_BOTH
-    if (index >= -9 && index <= 12)
-        return FAltFiltSectA[index + 9];
-#endif
     return 0.0;
 }
 
@@ -984,10 +747,6 @@ double TPulse::GetAltFiltSectA(int index)
 ##########################################################################*/
 double TPulse::GetAltFiltSectB(int index)
 {
-#ifdef USE_BOTH
-    if (index >= -9 && index <= 12)
-        return FAltFiltSectB[index + 9];
-#endif
     return 0.0;
 }
 
@@ -1004,10 +763,6 @@ double TPulse::GetAltFiltSectB(int index)
 ##########################################################################*/
 double TPulse::GetAltFftSectA(int index)
 {
-#ifdef USE_BOTH
-    if (index >= -9 && index <= 12)
-        return FAltFftSectA[index + 9];
-#endif
     return 0.0;
 }
 
@@ -1024,10 +779,6 @@ double TPulse::GetAltFftSectA(int index)
 ##########################################################################*/
 double TPulse::GetAltFftSectB(int index)
 {
-#ifdef USE_BOTH
-    if (index >= -9 && index <= 12)
-        return FAltFftSectB[index + 9];
-#endif
     return 0.0;
 }
 
@@ -1063,10 +814,6 @@ int TPulse::GetFreq()
 ##########################################################################*/
 int TPulse::GetAltFreq()
 {
-#ifdef USE_BOTH
-    if (FHasFreq)
-        return FAltFreq;
-#endif
     return 0;
 }
 
@@ -1186,10 +933,6 @@ double TPulse::GetChanDiffNs()
 ##########################################################################*/
 double TPulse::GetAltChanDiffNs()
 {
-#ifdef USE_BOTH
-    if (FHasFreq)
-        return FAltChanDiffNs;
-#endif
     return 0.0;
 }
 
@@ -2218,11 +1961,7 @@ int TPulse::SelectFreq(int *data, int samples)
         }
     }
 
-#ifdef USE_HIGH
-    if (max_amp > 5.0)
-#else
-    if (max_amp > 25.0)
-#endif
+    if (max_amp > FAmpLimit / 10)
         return 1000 * freq;
     else
         return 0;
@@ -2501,11 +2240,791 @@ void TPulse::CalcPhaseDiff()
     FChanDiffNs = diff * period;
 }
 
-#ifdef USE_BOTH
+/*##########################################################################
+#
+#   Name       : TPulseTest::TPulseTest
+#
+#   Purpose....: Constructor for test data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseTest::TPulseTest(int *data, int freq)
+ :  TPulse(freq - 5000000, 1000000, 1),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4)
+{
+    int i;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = data[i];
+        FChanB[i] = data[i];
+    }
+
+    FFreq = freq;
+}
 
 /*##########################################################################
 #
-#   Name       : TPulse::SelectAltFreq
+#   Name       : TPulseTest::~TPulseTest
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseTest::~TPulseTest()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseTest::Filter
+#
+#   Purpose....: Filter data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseTest::Filter()
+{
+    int i;
+    int rval;
+    int val;
+
+    InitFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+    }
+
+    CalcSect();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
+    if (FFreq)
+    {
+        CalcFreq();
+        CalcPhaseDiff();
+    }
+
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseLow::TPulseLow
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseLow::TPulseLow(struct TFilterData *data, int base, int incr, int limit)
+ :  TPulse(base, incr, limit),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4)
+{
+    int i;
+    int max_amp = 0;
+    int max_ind;
+    struct TFilterRaw *raw = data->RawArr;
+    struct TFilterChan *chan = data->ChanArr;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = raw->AmpA;
+        FChanB[i] = raw->AmpB;
+        raw++;
+    }
+
+    for (i = 0; i < data->ChanCount; i++)
+    {
+        if (chan->Amp > max_amp)
+        {
+            max_amp = chan->Amp;
+            max_ind = i;
+        }
+        chan++;
+    }
+
+    FFreq = base + data->ChanArr[max_ind].Chan * incr;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseLow::~TPulseLow
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseLow::~TPulseLow()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseLow::Filter
+#
+#   Purpose....: Filter data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseLow::Filter()
+{
+    int i;
+    int rval;
+    int val;
+
+    InitFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+    }
+
+    CalcSect();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
+    if (FFreq)
+    {
+        CalcFreq();
+        CalcPhaseDiff();
+    }
+
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseHigh::TPulseHigh
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseHigh::TPulseHigh(struct TFilterData *data, int base, int incr, int limit)
+ :  TPulse(base, incr, limit),
+    st1a(ha1, hb1),
+    st2a(ha2, hb2),
+    st3a(ha3, hb3),
+    st4a(ha4, hb4),
+    st1b(ha1, hb1),
+    st2b(ha2, hb2),
+    st3b(ha3, hb3),
+    st4b(ha4, hb4)
+{
+    int i;
+    int max_amp = 0;
+    int max_ind;
+    struct TFilterRaw *raw = data->RawArr;
+    struct TFilterChan *chan = data->ChanArr;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = raw->AmpA;
+        FChanB[i] = raw->AmpB;
+        raw++;
+    }
+
+    for (i = 0; i < data->ChanCount; i++)
+    {
+        if (chan->Amp > max_amp)
+        {
+            max_amp = chan->Amp;
+            max_ind = i;
+        }
+        chan++;
+    }
+
+    FFreq = base + data->ChanArr[max_ind].Chan * incr;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseHigh::~TPulseHigh
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseHigh::~TPulseHigh()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseHigh::Filter
+#
+#   Purpose....: Filter data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseHigh::Filter()
+{
+    int i;
+    int rval;
+    int val;
+
+    InitFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+    }
+
+    CalcSect();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
+    if (FFreq)
+    {
+        CalcFreq();
+        CalcPhaseDiff();
+    }
+
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::TPulseBoth
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseBoth::TPulseBoth(struct TFilterData *data, int lowbase, int lowincr, int lowlimit, int highbase, int highincr, int highlimit)
+ :  TPulse(lowbase, lowincr, lowlimit),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4),
+    ast1a(ha1, hb1),
+    ast2a(ha2, hb2),
+    ast3a(ha3, hb3),
+    ast4a(ha4, hb4),
+    ast1b(ha1, hb1),
+    ast2b(ha2, hb2),
+    ast3b(ha3, hb3),
+    ast4b(ha4, hb4)
+{
+    int i;
+    int max_amp = 0;
+    int max_ind;
+    struct TFilterRaw *raw = data->RawArr;
+    struct TFilterChan *chan = data->ChanArr;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = raw->AmpA;
+        FChanB[i] = raw->AmpB;
+        raw++;
+    }
+
+    for (i = 0; i < data->ChanCount; i++)
+    {
+        if (chan->Amp > max_amp)
+        {
+            max_amp = chan->Amp;
+            max_ind = i;
+        }
+        chan++;
+    }
+
+    FAltFreqStart = highbase;
+    FAltFreqEnd = highbase + 11 * highincr;
+    FAltAmpLimit = highlimit;
+
+    FFreq = lowbase + data->ChanArr[max_ind].Chan * lowincr;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::~TPulseBoth
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseBoth::~TPulseBoth()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::InitAltFilter
+#
+#   Purpose....: Init alt filter
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::InitAltFilter()
+{
+    int i;
+
+    InitFilter();
+
+    FMaxAltFiltVal = 0;
+    FAltFreq = 0;
+    FAltChanDiffNs = 0.0;
+
+    for (i = 0; i < 22; i++)
+    {
+        FAltFiltSectA[i] = 0.0;
+        FAltFiltSectB[i] = 0.0;
+        FAltFftSectA[i] = 0.0;
+        FAltFftSectB[i] = 0.0;
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::UpdateAltFiltA
+#
+#   Purpose....: Update alt filter
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::UpdateAltFiltA(int index, int val)
+{
+    FAltFiltA[index] = val;
+
+    if (index > 3300 && index < 4200)
+    {
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxAltFiltVal)
+        {
+            FMaxAltFiltVal = val;
+            FMaxAltFiltInd = index;
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::UpdateAltFiltB
+#
+#   Purpose....: Update alt filter
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::UpdateAltFiltB(int index, int val)
+{
+    FAltFiltB[index] = val;
+
+    if (index > 3300 && index < 4200)
+    {
+        if (val < 0)
+            val = -val;
+
+        if (val > FMaxAltFiltVal)
+        {
+            FMaxAltFiltVal = val;
+            FMaxAltFiltInd = index;
+        }
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::Filter
+#
+#   Purpose....: Filter data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::Filter()
+{
+    int i;
+    int rval;
+    int val;
+
+    InitAltFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        val = ast1a.Add(rval);
+        val = ast2a.Add(val);
+        val = ast3a.Add(val);
+        val = ast4a.Add(val);
+        UpdateAltFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+
+        val = ast1b.Add(rval);
+        val = ast2b.Add(val);
+        val = ast3b.Add(val);
+        val = ast4b.Add(val);
+        UpdateAltFiltB(i, val);
+    }
+
+    CalcSect();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
+    if (FFreq)
+    {
+        CalcFreq();
+        CalcPhaseDiff();
+
+        CalcAltSect();
+        if (FAltFreq)
+            CalcAltPhaseDiff();
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFilt
+#
+#   Purpose....: Get filtered value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetAltFilt(int index)
+{
+    int val;
+
+    if (FUseA)
+        val = FAltFiltA[index];
+    else
+        val = FAltFiltB[index];
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetRelAltFilt
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetRelAltFilt(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+    {
+        if (FUseA)
+            val = FAltFiltA[rel];
+        else
+            val = FAltFiltB[rel];
+    }
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetRelAltFiltA
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetRelAltFiltA(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FAltFiltA[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetRelAltFiltB
+#
+#   Purpose....: Get relative filtered
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetRelAltFiltB(int index)
+{
+    int rel;
+    int val;
+
+     rel = index + FMaxAltFiltInd;
+
+    if (rel >= 128 && rel < 8128)
+        val = FAltFiltB[rel];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFiltSectA
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulseBoth::GetAltFiltSectA(int index)
+{
+    if (index >= -9 && index <= 12)
+        return FAltFiltSectA[index + 9];
+    else
+       return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFiltSectB
+#
+#   Purpose....: Get filtered section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulseBoth::GetAltFiltSectB(int index)
+{
+    if (index >= -9 && index <= 12)
+        return FAltFiltSectB[index + 9];
+    else
+        return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFftSectA
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulseBoth::GetAltFftSectA(int index)
+{
+    if (index >= -9 && index <= 12)
+        return FAltFftSectA[index + 9];
+    else
+        return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFftSectB
+#
+#   Purpose....: Get FFT section
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulseBoth::GetAltFftSectB(int index)
+{
+    if (index >= -9 && index <= 12)
+        return FAltFftSectB[index + 9];
+    else
+        return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltFreq
+#
+#   Purpose....: Get alt freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetAltFreq()
+{
+    if (FHasFreq)
+        return FAltFreq;
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltChanDiffNs
+#
+#   Purpose....: Get chan diff in ns
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulseBoth::GetAltChanDiffNs()
+{
+    if (FHasFreq)
+        return FAltChanDiffNs;
+    else
+        return 0.0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::SelectAltFreq
 #
 #   Purpose....: Select initial freq
 #
@@ -2514,7 +3033,7 @@ void TPulse::CalcPhaseDiff()
 #   Returns....: *
 #
 ##########################################################################*/
-int TPulse::SelectAltFreq(int *data, int samples)
+int TPulseBoth::SelectAltFreq(int *data, int samples)
 {
     int f;
     double val;
@@ -2552,7 +3071,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcAltSect
+#   Name       : TPulseBoth::CalcAltSect
 #
 #   Purpose....: Calc section data
 #
@@ -2561,7 +3080,7 @@ int TPulse::SelectAltFreq(int *data, int samples)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcAltSect()
+void TPulseBoth::CalcAltSect()
 {
     int incr;
     int periods;
@@ -2618,7 +3137,7 @@ void TPulse::CalcAltSect()
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcAltPhaseDiff
+#   Name       : TPulseBoth::CalcAltPhaseDiff
 #
 #   Purpose....: Calc phase difference
 #
@@ -2627,7 +3146,7 @@ void TPulse::CalcAltSect()
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcAltPhaseDiff()
+void TPulseBoth::CalcAltPhaseDiff()
 {
     int *data;
     double phaseA;
@@ -2659,5 +3178,3 @@ void TPulse::CalcAltPhaseDiff()
     FAltChanDiffNs = diff;
 
 }
-
-#endif

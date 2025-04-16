@@ -28,10 +28,6 @@
 #ifndef _PULSE_H
 #define _PULSE_H
 
-#if !defined(USE_LOW) && !defined(USE_HIGH)
-#define USE_BOTH
-#endif
-
 struct TFilterChan
 {
     short int Chan;
@@ -73,11 +69,10 @@ public:
 class TPulse
 {
 public:
-    TPulse(struct TFilterData *data, int base, int incr);
-    TPulse(int *data, int freq);
+    TPulse(int base, int incr, int limit);
     virtual ~TPulse();
 
-    void Filter();
+    virtual void Filter() = 0;
 
     int GetRawPos();
     int GetFiltPos();
@@ -99,21 +94,21 @@ public:
     double GetFftSectA(int index);
     double GetFftSectB(int index);
 
-    int GetAltFilt(int index);
-    int GetRelAltFilt(int index);
-    int GetRelAltFiltA(int index);
-    int GetRelAltFiltB(int index);
-
-    double GetAltFiltSectA(int index);
-    double GetAltFiltSectB(int index);
-    double GetAltFftSectA(int index);
-    double GetAltFftSectB(int index);
-
     int GetFreq();
-    int GetAltFreq();
-
     double GetChanDiffNs();
-    double GetAltChanDiffNs();
+
+    virtual int GetAltFilt(int index);
+    virtual int GetRelAltFilt(int index);
+    virtual int GetRelAltFiltA(int index);
+    virtual int GetRelAltFiltB(int index);
+
+    virtual double GetAltFiltSectA(int index);
+    virtual double GetAltFiltSectB(int index);
+    virtual double GetAltFftSectA(int index);
+    virtual double GetAltFftSectB(int index);
+
+    virtual int GetAltFreq();
+    virtual double GetAltChanDiffNs();
 
     int GetCalcAmpA(int index);
     int GetCalcAmpB(int index);
@@ -126,6 +121,12 @@ protected:
     static double CalcPhase(int *data, int samples, int freq);
     static double CalcAmp(int *data, int samples, int incr);
     static int CalcPeak(int *data, int samples, int incr);
+
+    void InitFilter();
+    void UpdateRawA(int index, int val);
+    void UpdateRawB(int index, int val);
+    void UpdateFiltA(int index, int val);
+    void UpdateFiltB(int index, int val);
 
     int CalcCourseFreq(int *data, int samples, int freq);
     int CalcFineFreq(int *data, int size, int freq);
@@ -154,6 +155,7 @@ protected:
 
     int FFreqStart;
     int FFreqEnd;
+    int FAmpLimit;
 
     int FChanA[8128];
     int FChanB[8128];
@@ -198,6 +200,21 @@ protected:
 
     bool FHasFreq;
 
+    bool FUseA;
+
+private:
+
+};
+
+class TPulseTest : public TPulse
+{
+public:
+    TPulseTest(int *data, int freq);
+    virtual ~TPulseTest();
+
+    virtual void Filter();
+
+protected:
     TIir st1a;
     TIir st2a;
     TIir st3a;
@@ -206,12 +223,80 @@ protected:
     TIir st2b;
     TIir st3b;
     TIir st4b;
+};
 
-#ifdef USE_BOTH
+class TPulseLow : public TPulse
+{
+public:
+    TPulseLow(struct TFilterData *data, int base, int incr, int limit);
+    virtual ~TPulseLow();
+
+    virtual void Filter();
+
+protected:
+    TIir st1a;
+    TIir st2a;
+    TIir st3a;
+    TIir st4a;
+    TIir st1b;
+    TIir st2b;
+    TIir st3b;
+    TIir st4b;
+};
+
+
+class TPulseHigh : public TPulse
+{
+public:
+    TPulseHigh(struct TFilterData *data, int base, int incr, int limit);
+    virtual ~TPulseHigh();
+
+    virtual void Filter();
+
+protected:
+    TIir st1a;
+    TIir st2a;
+    TIir st3a;
+    TIir st4a;
+    TIir st1b;
+    TIir st2b;
+    TIir st3b;
+    TIir st4b;
+};
+
+class TPulseBoth : public TPulse
+{
+public:
+    TPulseBoth(struct TFilterData *data, int lowbase, int lowincr, int lowlimit, int highbase, int highincr, int highlimit);
+    virtual ~TPulseBoth();
+
+    virtual void Filter();
+
+protected:
+    void InitAltFilter();
+    void UpdateAltFiltA(int index, int val);
+    void UpdateAltFiltB(int index, int val);
 
     int SelectAltFreq(int *data, int samples);
     void CalcAltSect();
     void CalcAltPhaseDiff();
+
+    virtual int GetAltFilt(int index);
+    virtual int GetRelAltFilt(int index);
+    virtual int GetRelAltFiltA(int index);
+    virtual int GetRelAltFiltB(int index);
+
+    virtual double GetAltFiltSectA(int index);
+    virtual double GetAltFiltSectB(int index);
+    virtual double GetAltFftSectA(int index);
+    virtual double GetAltFftSectB(int index);
+
+    virtual int GetAltFreq();
+    virtual double GetAltChanDiffNs();
+
+    int FAltFreqStart;
+    int FAltFreqEnd;
+    int FAltAmpLimit;
 
     int FAltFiltA[8128];
     int FAltFiltB[8128];
@@ -227,6 +312,15 @@ protected:
     int FAltFreq;
     double FAltChanDiffNs;
 
+    TIir st1a;
+    TIir st2a;
+    TIir st3a;
+    TIir st4a;
+    TIir st1b;
+    TIir st2b;
+    TIir st3b;
+    TIir st4b;
+
     TIir ast1a;
     TIir ast2a;
     TIir ast3a;
@@ -235,12 +329,8 @@ protected:
     TIir ast2b;
     TIir ast3b;
     TIir ast4b;
-#endif
-
-    bool FUseA;
-
-private:
 
 };
+
 
 #endif

@@ -41,7 +41,8 @@ public:
     TAdcInput(int device, TAdcHandler *handler);
     virtual ~TAdcInput();
 
-    void StartUp(int Start, int Incr, int Periods);
+    void StartUp(int StartFreq, int Incr, int Limit, int Periods);
+    void StartUp(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
 
 protected:
     virtual void Execute();
@@ -51,7 +52,12 @@ protected:
     int FDevice;
     int FStartFreq;
     int FIncrFreq;
+    int FAmpLimit;
     int FTimeArr[11];
+
+    int FAltStartFreq;
+    int FAltIncrFreq;
+    int FAltAmpLimit;
 
 private:
 

@@ -42,6 +42,16 @@
 
 #define PI 3.1415926373
 
+#define LOW_START   40000000
+#define LOW_INCR     1000000
+#define LOW_LIMIT        250
+#define LOW_PERIODS       30
+
+#define HIGH_START 183000000
+#define HIGH_INCR    1000000
+#define HIGH_LIMIT        25
+#define HIGH_PERIODS     150
+
 /*##########################################################################
 #
 #   Name       : CreateSignal
@@ -152,7 +162,7 @@ void TestSin()
     {
         CreateSignal(data, phase);
 
-        pulse = new TPulse(data, 44000000);
+        pulse = new TPulseTest(data, 44000000);
         pulse->Filter();
         delete pulse;
 
@@ -175,8 +185,6 @@ void TestSin()
 ##########################################################################*/
 int main(int argc, char **argv)
 {
-    int Start = 0;
-    int Incr =   1000000;
     TAdcHandler handler(0);
     TAdcInput inp(0, &handler);
     TGraphicDevice *vbe;
@@ -200,26 +208,25 @@ int main(int argc, char **argv)
 //    handler.Add(freq);
 
 #ifdef USE_HIGH
-    Start = 183000000;
-    Incr =    1000000;
-
-    RdosSetAdcAmpLimit(0, 25);
+    RdosSetAdcAmpLimit(0, HIGH_LIMIT);
     RdosSetAdcPhaseLimit(0, 7000);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
-    inp.StartUp(Start, Incr, 150);
+    inp.StartUp(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
 
 #else
-    Start = 40000000;
-    Incr =   1000000;
-
-    RdosSetAdcAmpLimit(0, 250);
+    RdosSetAdcAmpLimit(0, LOW_LIMIT);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
-    inp.StartUp(Start, Incr, 30);
+
+#ifdef USE_BOTH
+    inp.StartUp(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
+#else
+    inp.StartUp(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+#endif
 #endif
 
     for(;;)
