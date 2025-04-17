@@ -194,6 +194,20 @@ int main(int argc, char **argv)
 
 //    TestSin();
 
+#ifdef USE_COUNT
+
+     TAnaCount *cnt = new TAnaCount("c:/count");
+     handler.Add(cnt);
+
+    RdosSetAdcAmpLimit(0, LOW_LIMIT);
+    RdosSetAdcPhaseLimit(0, 3500);
+    RdosSetAdcChannels(0, 3);
+
+    handler.StartUp(30);
+    inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+
+#else
+
     vbe = new TVideoGraphicDevice(32, 1920, 1080);
     TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
     handler.Add(chart);
@@ -209,16 +223,6 @@ int main(int argc, char **argv)
 
 //    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
 //    handler.Add(freq);
-
-#ifdef USE_COUNT
-    RdosSetAdcAmpLimit(0, LOW_LIMIT);
-    RdosSetAdcPhaseLimit(0, 3500);
-    RdosSetAdcChannels(0, 3);
-
-    handler.StartUp(30);
-    inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
-
-#else
 
 #ifdef USE_HIGH
     RdosSetAdcAmpLimit(0, HIGH_LIMIT);

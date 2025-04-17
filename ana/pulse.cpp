@@ -2000,6 +2000,43 @@ int TPulse::SelectFreq(int *data, int samples)
 
 /*##########################################################################
 #
+#   Name       : TPulse::CalcFreq
+#
+#   Purpose....: Calc freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::CalcFreq()
+{
+    int periods;
+    int size;
+    int *data;
+    int rel;
+
+    rel = FMaxFiltInd;
+
+    if (FUseA)
+        data = FFiltA + rel;
+    else
+        data = FFiltB + rel;
+
+    FFreq = SelectFreq(data - 250, 501);
+    if (FFreq)
+        FFreq = CalcCourseFreq(data - 250, 501, FFreq);
+
+    if (FFreq)
+    {
+        periods = GetPeriods(FFreq, 500);
+        size = GetSize(FFreq, periods);
+        FFreq = CalcFineFreq(data - size / 2, size, FFreq);
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::CalcSect
 #
 #   Purpose....: Calc section data
@@ -2026,19 +2063,9 @@ void TPulse::CalcSect()
     else
         data = FFiltB + rel;
 
-    FFreq = SelectFreq(data - 250, 501);
-    if (FFreq)
-        FFreq = CalcCourseFreq(data - 250, 501, FFreq);
-
     if (FFreq)
     {
         FHasFreq = true;
-
-        incr = GetIncr(FFreq);
-        periods = GetPeriods(FFreq, 500);
-        size = GetSize(FFreq, periods);
-
-        FFreq = CalcFineFreq(data - size / 2, size, FFreq);
 
         incr = GetIncr(FFreq);
         periods = GetPeriods(FFreq, 500);
@@ -2068,16 +2095,16 @@ void TPulse::CalcSect()
 
 /*##########################################################################
 #
-#   Name       : TPulse::CalcFreq
+#   Name       : TPulse::CalcOpt
 #
-#   Purpose....: Calc low freq
+#   Purpose....: Calc opt params
 #
 #   In params..: *
 #   Out params.: *
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::CalcFreq()
+void TPulse::CalcOpt()
 {
     int *data;
     int pos;
@@ -2359,6 +2386,7 @@ void TPulseTest::Filter()
         UpdateFiltB(i, val);
     }
 
+    CalcFreq();
     CalcSect();
 
     if (FFreq < FFreqStart || FFreq > FFreqEnd)
@@ -2366,7 +2394,7 @@ void TPulseTest::Filter()
 
     if (FFreq)
     {
-        CalcFreq();
+        CalcOpt();
         CalcPhaseDiff();
     }
 
@@ -2474,6 +2502,14 @@ void TPulseCount::Filter()
         val = st4b.Add(val);
         UpdateFiltB(i, val);
     }
+
+    CalcFreq();
+
+    if (FFreq < FFreqStart || FFreq > FFreqEnd)
+        FFreq = 0;
+
+    if (FFreq)
+        CalcPhaseDiff();
 }
 
 /*##########################################################################
@@ -2579,6 +2615,7 @@ void TPulseLow::Filter()
         UpdateFiltB(i, val);
     }
 
+    CalcFreq();
     CalcSect();
 
     if (FFreq < FFreqStart || FFreq > FFreqEnd)
@@ -2586,7 +2623,7 @@ void TPulseLow::Filter()
 
     if (FFreq)
     {
-        CalcFreq();
+        CalcOpt();
         CalcPhaseDiff();
     }
 
@@ -2695,6 +2732,7 @@ void TPulseHigh::Filter()
         UpdateFiltB(i, val);
     }
 
+    CalcFreq();
     CalcSect();
 
     if (FFreq < FFreqStart || FFreq > FFreqEnd)
@@ -2702,7 +2740,7 @@ void TPulseHigh::Filter()
 
     if (FFreq)
     {
-        CalcFreq();
+        CalcOpt();
         CalcPhaseDiff();
     }
 
@@ -2921,6 +2959,7 @@ void TPulseBoth::Filter()
         UpdateAltFiltB(i, val);
     }
 
+    CalcFreq();
     CalcSect();
 
     if (FFreq < FFreqStart || FFreq > FFreqEnd)
@@ -2928,7 +2967,7 @@ void TPulseBoth::Filter()
 
     if (FFreq)
     {
-        CalcFreq();
+        CalcOpt();
         CalcPhaseDiff();
 
         CalcAltSect();

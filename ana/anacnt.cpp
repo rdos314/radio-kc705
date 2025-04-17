@@ -59,6 +59,8 @@ TAnaCount::TAnaCount(const char *pathname)
 
     FCount = 0;
     FMax = 0;
+    FMaxFreq = 0;
+    FMaxDiff = 0.0;
     FSum = 0;
     FFirst = true;
 
@@ -130,7 +132,7 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
         delete FCurrFile;
         FCurrFile = new TFile(filename.GetData(), 0);
 
-        str = "Hour;Min;Count;Max;Average\r\n";
+        str = "Hour;Min;Count;Mean;Max;Freq;Diff\r\n";
         FCurrFile->Write(str.GetData(), str.GetSize());
     }
 
@@ -170,6 +172,7 @@ bool TAnaCount::Add(TPulse *pulse)
     TString str;
     TDateTime currtime;
     int val;
+    double freq;
     bool newmin = false;
 
     if (FDay != currtime.GetDay())
@@ -190,7 +193,7 @@ bool TAnaCount::Add(TPulse *pulse)
 
         if (!FFirst)
         {
-            str.printf("%d;%d;%d;%d;%d\r\n", FHour, FMin, FCount, FMax, val);
+            str.printf("%d;%d;%d;%d;%d;%4.3Lf;%4.3Lf\r\n", FHour, FMin, FCount, val, FMax, FMaxFreq, FMaxDiff);
             FCurrFile->Write(str.GetData(), str.GetSize());
 
             if (FDay != currtime.GetDay())
@@ -206,14 +209,25 @@ bool TAnaCount::Add(TPulse *pulse)
         FCount = 0;
         FMax = 0;
         FSum = 0;
+        FMaxFreq = 0;
+        FMaxDiff = 0.0;
     }
 
-    val = pulse->GetMaxFilt();
-    FCount++;
-    FSum += val;
+    val = pulse->GetFreq();
+    if (val)
+    {
+        freq = (double)val / 1000000.0;
+        val = pulse->GetMaxFilt();
+        FCount++;
+        FSum += val;
 
-    if (val > FMax)
-        FMax = val;
+        if (val > FMax)
+        {
+            FMax = val;
+            FMaxFreq = freq;
+            FMaxDiff = pulse->GetChanDiffNs();
+        }
+    }
 
     return true;
 }

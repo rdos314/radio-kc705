@@ -152,6 +152,7 @@ protected:
 
     int SelectFreq(int *data, int samples);
     void CalcFreq();
+    void CalcOpt();
     void CalcSect();
     void CalcPhaseDiff();
 
