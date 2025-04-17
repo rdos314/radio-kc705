@@ -88,8 +88,8 @@ TIir::TIir(double ac[3], double bc[3])
         x[i] = 0;
         y[i] = 0;
 
-        a[i] = (int)(ac[i] * (double)0x40000);
-        b[i] = (int)(bc[i] * (double)0x40000);
+        a[i] = ac[i];
+        b[i] = bc[i];
     }
 }
 
@@ -121,9 +121,10 @@ TIir::~TIir()
 ##########################################################################*/
 int TIir::Add(int val)
 {
-    int acc;
+    double dval = (double)val;
+    double acc;
 
-    x[0] = val;
+    x[0] = dval;
 
     acc = x[2] * b[2];
     acc += x[1] * b[1];
@@ -135,12 +136,10 @@ int TIir::Add(int val)
     acc += y[2] * a[2];
     acc += y[1] * a[1];
 
-    acc = acc / 0x40000;
-
     y[2] = y[1];
     y[1] = acc;
 
-    return acc;
+    return (int)(acc + 0.5);
 }
 
 /*##########################################################################
@@ -2339,6 +2338,110 @@ void TPulseTest::Filter()
         CalcPhaseDiff();
     }
 
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseLow::TPulseLow
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseCount::TPulseCount(struct TFilterData *data, int base, int incr, int limit)
+ :  TPulse(base, incr, limit),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4)
+{
+    int i;
+    int max_amp = 0;
+    int max_ind;
+    struct TFilterRaw *raw = data->RawArr;
+    struct TFilterChan *chan = data->ChanArr;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = raw->AmpA;
+        FChanB[i] = raw->AmpB;
+        raw++;
+    }
+
+    for (i = 0; i < data->ChanCount; i++)
+    {
+        if (chan->Amp > max_amp)
+        {
+            max_amp = chan->Amp;
+            max_ind = i;
+        }
+        chan++;
+    }
+
+    FFreq = base + data->ChanArr[max_ind].Chan * incr;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseLow::~TPulseLow
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TPulseCount::~TPulseCount()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseCount::Filter
+#
+#   Purpose....: Filter data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseCount::Filter()
+{
+    int i;
+    int rval;
+    int val;
+
+    InitFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+    }
 }
 
 /*##########################################################################

@@ -59,11 +59,11 @@ public:
 
     int Add(int val);
 
-    int a[3];
-    int b[3];
+    double a[3];
+    double b[3];
 
-    int x[3];
-    int y[3];
+    double x[3];
+    double y[3];
 };
 
 class TPulse
@@ -211,6 +211,25 @@ class TPulseTest : public TPulse
 public:
     TPulseTest(int *data, int freq);
     virtual ~TPulseTest();
+
+    virtual void Filter();
+
+protected:
+    TIir st1a;
+    TIir st2a;
+    TIir st3a;
+    TIir st4a;
+    TIir st1b;
+    TIir st2b;
+    TIir st3b;
+    TIir st4b;
+};
+
+class TPulseCount : public TPulse
+{
+public:
+    TPulseCount(struct TFilterData *data, int base, int incr, int limit);
+    virtual ~TPulseCount();
 
     virtual void Filter();
 
