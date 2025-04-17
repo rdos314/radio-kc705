@@ -51,7 +51,7 @@ protected:
     int FCount;
     int FSum;
     int FMax;
-    int FMaxFreq;
+    double FMaxFreq;
     double FMaxDiff;
 
     bool FFirst;

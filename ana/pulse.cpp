@@ -826,10 +826,7 @@ double TPulse::GetAltFftSectB(int index)
 ##########################################################################*/
 int TPulse::GetFreq()
 {
-    if (FHasFreq)
-        return FFreq;
-    else
-        return 0;
+    return FFreq;
 }
 
 /*##########################################################################
@@ -2282,10 +2279,10 @@ void TPulse::CalcPhaseDiff()
 
     period = 1000000.0 / (double)f;
 
-    data = FFiltA + FCalcAPos;
+    data = FFiltA + FMaxFiltInd;
     phaseA = CalcPhase(data - 250, 500, FFreq);
 
-    data = FFiltB + FCalcAPos;
+    data = FFiltB + FMaxFiltInd;
     phaseB = CalcPhase(data - 250, 500, FFreq);
     diff = phaseB - phaseA;
 
@@ -2509,7 +2506,10 @@ void TPulseCount::Filter()
         FFreq = 0;
 
     if (FFreq)
+    {
+        FHasFreq = true;
         CalcPhaseDiff();
+    }
 }
 
 /*##########################################################################

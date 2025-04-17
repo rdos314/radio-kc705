@@ -191,6 +191,11 @@ int main(int argc, char **argv)
     TAdcHandler handler(0);
     TAdcInput inp(0, &handler);
     TGraphicDevice *vbe;
+    long ip;
+
+    ip = RdosNameToIp("pool.ntp.org");
+    if (ip)
+        RdosSyncTime(ip);
 
 //    TestSin();
 

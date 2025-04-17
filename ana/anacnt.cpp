@@ -199,8 +199,9 @@ bool TAnaCount::Add(TPulse *pulse)
             if (FDay != currtime.GetDay())
                 CreateDayFile(currtime.GetYear(), currtime.GetMonth(), currtime.GetDay());
 
-            FFirst = false;
         }
+
+        FFirst = false;
 
         FDay = currtime.GetDay();
         FHour = currtime.GetHour();
