@@ -496,6 +496,22 @@ int TPulse::GetFilt(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetMaxFilt
+#
+#   Purpose....: Get max filtered value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetMaxFilt()
+{
+    return FMaxFiltVal;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetRelFilt
 #
 #   Purpose....: Get relative filtered
@@ -665,6 +681,22 @@ double TPulse::GetFftSectB(int index)
 #
 ##########################################################################*/
 int TPulse::GetAltFilt(int index)
+{
+    return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetAltMaxFilt
+#
+#   Purpose....: Get max filtered value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetAltMaxFilt()
 {
     return 0;
 }
@@ -2926,6 +2958,22 @@ int TPulseBoth::GetAltFilt(int index)
         val = FAltFiltB[index];
 
     return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseBoth::GetAltMaxFilt
+#
+#   Purpose....: Get max filtered value
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulseBoth::GetAltMaxFilt()
+{
+    return FMaxAltFiltVal;
 }
 
 /*##########################################################################

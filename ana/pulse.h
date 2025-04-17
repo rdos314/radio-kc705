@@ -96,6 +96,7 @@ public:
 
     int GetFreq();
     double GetChanDiffNs();
+    int GetMaxFilt();
 
     virtual int GetAltFilt(int index);
     virtual int GetRelAltFilt(int index);
@@ -109,6 +110,7 @@ public:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
+    virtual int GetAltMaxFilt();
 
     int GetCalcAmpA(int index);
     int GetCalcAmpB(int index);
@@ -312,6 +314,7 @@ protected:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
+    virtual int GetAltMaxFilt();
 
     int FAltFreqStart;
     int FAltFreqEnd;
