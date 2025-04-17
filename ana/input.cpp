@@ -36,6 +36,11 @@
 #include "input.h"
 #include "handler.h"
 
+#define TYPE_COUNT  1
+#define TYPE_LOW    2
+#define TYPE_HIGH   3
+#define TYPE_BOTH   4
+
 /*##########################################################################
 #
 #   Name       : TAdcInput::TAdcInput
@@ -51,6 +56,7 @@ TAdcInput::TAdcInput(int device, TAdcHandler *handler)
 {
     FDevice = device;
     FHandler = handler;
+    FType = 0;
 }
 
 /*##########################################################################
@@ -66,6 +72,74 @@ TAdcInput::TAdcInput(int device, TAdcHandler *handler)
 ##########################################################################*/
 TAdcInput::~TAdcInput()
 {
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartCount
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartCount(int StartFreq, int Incr, int Limit, int Periods)
+{
+    FType = TYPE_COUNT;
+    StartUp(StartFreq, Incr, Limit, Periods);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartLow
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartLow(int StartFreq, int Incr, int Limit, int Periods)
+{
+    FType = TYPE_LOW;
+    StartUp(StartFreq, Incr, Limit, Periods);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartHigh
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartHigh(int StartFreq, int Incr, int Limit, int Periods)
+{
+    FType = TYPE_HIGH;
+    StartUp(StartFreq, Incr, Limit, Periods);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartBoth
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods)
+{
+    FType = TYPE_BOTH;
+    StartUp(StartFreq, Incr, Limit, AltStartFreq, AltIncr, AltLimit, Periods);
 }
 
 /*##########################################################################
@@ -158,18 +232,29 @@ void TAdcInput::Execute()
     while (!done)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
+        pulse = 0;
 
-        if (FAltStartFreq)
-            pulse = new TPulseBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
-        else
+        switch (FType)
         {
-            if (FStartFreq > 100000000)
-                pulse = new TPulseHigh(data, FStartFreq, FIncrFreq, FAmpLimit);
-            else
+            case TYPE_COUNT:
+                pulse = new TPulseCount(data, FStartFreq, FIncrFreq, FAmpLimit);
+                break;
+
+            case TYPE_LOW:
                 pulse = new TPulseLow(data, FStartFreq, FIncrFreq, FAmpLimit);
+                break;
+
+            case TYPE_HIGH:
+                pulse = new TPulseHigh(data, FStartFreq, FIncrFreq, FAmpLimit);
+                break;
+
+            case TYPE_BOTH:
+                pulse = new TPulseBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
+                break;
         }
 
-        done = !FHandler->Notify(pulse);
+        if (pulse)
+            done = !FHandler->Notify(pulse);
 
 //        count++;
 //        if ((count % 10000) == 0)

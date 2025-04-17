@@ -213,7 +213,7 @@ int main(int argc, char **argv)
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
-    inp.StartUp(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
+    inp.StartHigh(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
 
 #else
     RdosSetAdcAmpLimit(0, LOW_LIMIT);
@@ -223,9 +223,9 @@ int main(int argc, char **argv)
     handler.StartUp(30);
 
 #ifdef USE_BOTH
-    inp.StartUp(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
+    inp.StartBoth(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
 #else
-    inp.StartUp(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+    inp.StartLow(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
 #endif
 #endif
 
