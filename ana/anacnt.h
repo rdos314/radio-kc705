@@ -28,6 +28,7 @@
 #ifndef _ANA_COUNT_H
 #define _ANA_COUNT_H
 
+#include "str.h"
 #include "file.h"
 #include "pulse.h"
 #include "anabase.h"

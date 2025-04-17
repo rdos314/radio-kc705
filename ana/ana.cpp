@@ -32,6 +32,7 @@
 #include <math.h>
 #include "rdos.h"
 #include "videodev.h"
+#include "anacnt.h"
 #include "anachart.h"
 #include "anafreq.h"
 #include "sectpow.h"
@@ -51,6 +52,8 @@
 #define HIGH_INCR    1000000
 #define HIGH_LIMIT        25
 #define HIGH_PERIODS     150
+
+#define USE_COUNT   1
 
 /*##########################################################################
 #
@@ -207,6 +210,16 @@ int main(int argc, char **argv)
 //    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
 //    handler.Add(freq);
 
+#ifdef USE_COUNT
+    RdosSetAdcAmpLimit(0, LOW_LIMIT);
+    RdosSetAdcPhaseLimit(0, 3500);
+    RdosSetAdcChannels(0, 3);
+
+    handler.StartUp(30);
+    inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+
+#else
+
 #ifdef USE_HIGH
     RdosSetAdcAmpLimit(0, HIGH_LIMIT);
     RdosSetAdcPhaseLimit(0, 7000);
@@ -226,6 +239,7 @@ int main(int argc, char **argv)
     inp.StartBoth(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
 #else
     inp.StartLow(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+#endif
 #endif
 #endif
 
