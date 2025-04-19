@@ -43,8 +43,8 @@
 
 #define PI 3.1415926373
 
-#define LOW_START   40000000
-#define LOW_INCR     1000000
+#define LOW_START   44000000
+#define LOW_INCR      500000
 #define LOW_LIMIT        250
 #define LOW_PERIODS       30
 
