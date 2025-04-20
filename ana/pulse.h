@@ -213,6 +213,7 @@ class TPulseTest : public TPulse
 {
 public:
     TPulseTest(int *data, int freq);
+    TPulseTest(int *dataA, int *dataB, int freq);
     virtual ~TPulseTest();
 
     virtual void Filter();

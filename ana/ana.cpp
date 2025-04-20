@@ -48,12 +48,14 @@
 #define LOW_LIMIT        250
 #define LOW_PERIODS       30
 
-#define HIGH_START 183000000
-#define HIGH_INCR    1000000
+#define HIGH_START 186000000
+#define HIGH_INCR     500000
 #define HIGH_LIMIT        25
 #define HIGH_PERIODS     150
 
 #define USE_COUNT   1
+// #define USE_HIGH    1
+// #define USE_BOTH       1
 
 /*##########################################################################
 #
@@ -80,7 +82,7 @@ void CreateSignal(int *data, double phase)
     double dh;
     double ah;
 
-    val = 44.367 / 750.0;
+    val = 46.367 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
@@ -89,13 +91,13 @@ void CreateSignal(int *data, double phase)
     while (rel > 0.5)
         rel -= 1.0;
 
-    p = rel * PI;
+    p = 2.0 * rel * PI;
     pd = 0.0;
 
     a = 50.0;
 
-    rel = (double)incr / (double)0x7FFFFFFF;
-    d = rel * PI;
+    rel = (double)incr / (double)0x100000000L;
+    d = 2.0 * rel * PI;
 
     val = 186.367 / 750.0;
     val = val * (double)0x100000000L;
@@ -106,14 +108,14 @@ void CreateSignal(int *data, double phase)
     while (rel > 0.5)
         rel -= 1.0;
 
-    ph = rel * PI;
+    ph = 2.0 * rel * PI;
 
-    rel = (double)incr / (double)0x7FFFFFFF;
-    dh = rel * PI;
+    rel = (double)incr / (double)0x100000000L;
+    dh = 2.0 * rel * PI;
 
     ah = 75.0;
 
-    for (i = 0; i < 8192; i++)
+    for (i = 0; i < 8200; i++)
     {
         val = a * sin(p + pd) + ah * sin(ph);
         data[i] = (int)(val + 0.5);
@@ -154,25 +156,31 @@ void CreateSignal(int *data, double phase)
 ##########################################################################*/
 void TestSin()
 {
-    int *data;
+    int *dataA;
+    int *dataB;
     TPulse *pulse;
-    double phase = 0.0;
+    double phaseA = 0.0;
+    double phaseB = 0.0;
     int i;
 
-    data = new int[8192];
+    dataA = new int[8200];
+    dataB = new int[8200];
 
     for (i = 0; i < 16; i++)
     {
-        CreateSignal(data, phase);
+        CreateSignal(dataA, phaseA);
+        CreateSignal(dataB, phaseB);
 
-        pulse = new TPulseTest(data, 44000000);
+        pulse = new TPulseTest(dataA, dataB, 45000000);
         pulse->Filter();
         delete pulse;
 
-        phase += 0.0625;
+        phaseA += 0.0625;
+        phaseB += 0.1;
     }
 
-    delete data;
+    delete dataA;
+    delete dataB;
 }
 
 /*##########################################################################
@@ -204,12 +212,23 @@ int main(int argc, char **argv)
      TAnaCount *cnt = new TAnaCount("c:/count");
      handler.Add(cnt);
 
+#ifdef USE_HIGH
+
+    RdosSetAdcAmpLimit(0, HIGH_LIMIT);
+    RdosSetAdcPhaseLimit(0, 7000);
+    RdosSetAdcChannels(0, 3);
+
+    handler.StartUp(30);
+    inp.StartCount(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
+
+#else
     RdosSetAdcAmpLimit(0, LOW_LIMIT);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
     inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+#endif
 
 #else
 
