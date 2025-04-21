@@ -49,6 +49,7 @@ protected:
     int FHour;
     int FMin;
     int FCount;
+    int FErrCount;
     int FSum;
     int FMax;
     double FMaxFreq;

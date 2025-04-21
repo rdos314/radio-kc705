@@ -58,6 +58,7 @@ TAnaCount::TAnaCount(const char *pathname)
     FMin = currtime.GetMin();
 
     FCount = 0;
+    FErrCount = 0;
     FMax = 0;
     FMaxFreq = 0;
     FMaxDiff = 0.0;
@@ -173,6 +174,7 @@ bool TAnaCount::Add(TPulse *pulse)
     TDateTime currtime;
     int val;
     double freq;
+    double perc;
     bool newmin = false;
 
     if (FDay != currtime.GetDay())
@@ -187,13 +189,19 @@ bool TAnaCount::Add(TPulse *pulse)
     if (newmin)
     {
         if (FCount)
+        {
             val = FSum / FCount;
+            perc = (double)FErrCount / (double)FCount;
+        }
         else
+        {
             val = 0;
+            perc = 0.0;
+        }
 
         if (!FFirst)
         {
-            str.printf("%d;%d;%d;%d;%d;%4.3Lf;%4.3Lf\r\n", FHour, FMin, FCount, val, FMax, FMaxFreq, FMaxDiff);
+            str.printf("%d;%d;%d;%4.3Lf;%d;%d;%4.3Lf;%4.3Lf\r\n", FHour, FMin, FCount, perc, val, FMax, FMaxFreq, FMaxDiff);
             FCurrFile->Write(str.GetData(), str.GetSize());
 
             if (FDay != currtime.GetDay())
@@ -208,6 +216,7 @@ bool TAnaCount::Add(TPulse *pulse)
         FMin = currtime.GetMin();
 
         FCount = 0;
+        FErrCount = 0;
         FMax = 0;
         FSum = 0;
         FMaxFreq = 0;
@@ -221,6 +230,9 @@ bool TAnaCount::Add(TPulse *pulse)
         val = pulse->GetMaxFilt();
         FCount++;
         FSum += val;
+
+        if (freq < 43.5 || freq > 48.0)
+            FErrCount++;
 
         if (val > FMax)
         {
