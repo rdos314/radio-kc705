@@ -205,7 +205,7 @@ int main(int argc, char **argv)
     if (ip)
         RdosSyncTime(ip);
 
-//    TestSin();
+    TestSin();
 
 #ifdef USE_COUNT
 
