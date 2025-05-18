@@ -1007,12 +1007,21 @@ double TPulse::CalcPower(int *data, int samples)
 ##########################################################################*/
 double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
 {
+    int isval;
+    int icval;
     double sval;
     double cval;
     double val;
 
-    sval = (double)CalcSin(data, samples, phase, incr);
-    cval = (double)CalcCos(data, samples, phase, incr);
+    isval = CalcSin(data, samples, phase, incr);
+    icval = CalcCos(data, samples, phase, incr);
+
+    isval = isval / samples;
+    icval = icval / samples;
+
+    sval = (double)isval / (double)0x2000;
+    cval = (double)icval / (double)0x2000;
+
     val = atan2(cval, sval) / (2.0 * PI);
 
     return val;
@@ -1031,6 +1040,8 @@ double TPulse::CalcPhase(int *data, int samples, int phase, int incr)
 ##########################################################################*/
 double TPulse::CalcPhase(int *data, int samples, int freq)
 {
+    int isval;
+    int icval;
     double sval;
     double cval;
     double val;
@@ -1048,8 +1059,15 @@ double TPulse::CalcPhase(int *data, int samples, int freq)
     periods = samples * f / 750000;
     size = periods * 750000 / f;
 
-    sval = (double)CalcSin(data, size, 0, incr);
-    cval = (double)CalcCos(data, size, 0, incr);
+    isval = CalcSin(data, size, 0, incr);
+    icval = CalcCos(data, size, 0, incr);
+
+    isval = isval / size;
+    icval = icval / size;
+
+    sval = (double)isval / (double)0x2000;;
+    cval = (double)icval / (double)0x2000;;
+
     val = atan2(cval, sval) / (2.0 * PI);
 
     return val;
