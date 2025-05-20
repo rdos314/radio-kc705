@@ -16471,6 +16471,8 @@ CalcSin_  Proc near
     push edx
     push esi
 ;
+    push ecx
+;
     xor eax,eax
     push eax
 ;
@@ -16492,7 +16494,10 @@ csLoop:
 ;
     pop eax
     pop edx
-    shrd eax, edx, 15
+;
+    pop ecx
+    idiv ecx
+    sar eax,15
 ;
     pop esi
     pop edx
@@ -16525,6 +16530,8 @@ CalcCos_  Proc near
     push edx
     push esi
 ;
+    push ecx
+;
     xor eax,eax
     push eax
 ;
@@ -16548,7 +16555,10 @@ ccLoop:
 ;
     pop eax
     pop edx
-    shrd eax, edx, 15
+;
+    pop ecx
+    idiv ecx
+    sar eax,15
 ;
     pop esi
     pop edx
