@@ -54,8 +54,8 @@
 #define HIGH_PERIODS     150
 
 #define USE_COUNT   1
-// #define USE_HIGH    1
-// #define USE_BOTH       1
+//#define USE_HIGH    1
+//#define USE_BOTH       1
 
 /*##########################################################################
 #
@@ -175,8 +175,8 @@ void TestSin()
         pulse->Filter();
         delete pulse;
 
-        phaseA += 0.0625;
-        phaseB += 0.1;
+        phaseA += 0.1;
+//        phaseB += 0.1;
     }
 
     delete dataA;
@@ -205,7 +205,7 @@ int main(int argc, char **argv)
     if (ip)
         RdosSyncTime(ip);
 
-    TestSin();
+//    TestSin();
 
 #ifdef USE_COUNT
 

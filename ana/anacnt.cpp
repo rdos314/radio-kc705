@@ -52,17 +52,21 @@ TAnaCount::TAnaCount(const char *pathname)
     FPath(pathname)
 {
     TDateTime currtime;
+    int i;
 
     FDay = currtime.GetDay();
     FHour = currtime.GetHour();
     FMin = currtime.GetMin();
 
     FCount = 0;
-    FErrCount = 0;
-    FMax = 0;
-    FMaxFreq = 0;
-    FMaxDiff = 0.0;
-    FSum = 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        FCountArr[i] = 0;
+        FAmpSumArr[i] = 0;
+        FFreqCountArr[i] = 0;
+    }
+
     FFirst = true;
 
     FCurrFile = 0;
@@ -133,7 +137,7 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
         delete FCurrFile;
         FCurrFile = new TFile(filename.GetData(), 0);
 
-        str = "Hour;Min;Count;Mean;Max;Freq;Diff\r\n";
+        str = "Hour;Min;Count;f40;f41;f42;f43;f44;f45;f46;f47;f48;f49;f50;nc5;nc4;nc3;nc2;nc1;c0;pc1;pc2;pc3;pc4;pc5;na5;na4;na3;na2;na1;a0;pa1;pa2;pa3;pa4;pa5\r\n";
         FCurrFile->Write(str.GetData(), str.GetSize());
     }
 
@@ -171,11 +175,11 @@ bool TAnaCount::Check(TPulse *pulse)
 bool TAnaCount::Add(TPulse *pulse)
 {
     TString str;
+    TString tstr;
     TDateTime currtime;
     int val;
-    double freq;
-    double perc;
     bool newmin = false;
+    int i;
 
     if (FDay != currtime.GetDay())
         newmin = true;
@@ -190,23 +194,43 @@ bool TAnaCount::Add(TPulse *pulse)
     {
         if (FCount)
         {
-            val = FSum / FCount;
-            perc = (double)FErrCount / (double)FCount;
-        }
-        else
-        {
-            val = 0;
-            perc = 0.0;
-        }
+            if (!FFirst)
+            {
+                str.printf("%d;%d;%d;", FHour, FMin, FCount);
 
-        if (!FFirst)
-        {
-            str.printf("%d;%d;%d;%4.3Lf;%d;%d;%4.3Lf;%4.3Lf\r\n", FHour, FMin, FCount, perc, val, FMax, FMaxFreq, FMaxDiff);
-            FCurrFile->Write(str.GetData(), str.GetSize());
+                for (i = 0; i < 11; i++)
+                {
+                    tstr.printf("%d;", FFreqCountArr[i]);
+                    str += tstr;
+                }
 
-            if (FDay != currtime.GetDay())
-                CreateDayFile(currtime.GetYear(), currtime.GetMonth(), currtime.GetDay());
+                for (i = 0; i < 11; i++)
+                {
+                    tstr.printf("%d;", FCountArr[i]);
+                    str += tstr;
+                }
 
+                for (i = 0; i < 11; i++)
+                {
+                    if (FCountArr[i])
+                        val = FAmpSumArr[i] / FCountArr[i];
+                    else
+                        val = 0;
+
+                    if (i == 10)
+                        tstr.printf("%d\r\n", val);
+                    else
+                        tstr.printf("%d;", val);
+
+                    str += tstr;
+                }
+
+                FCurrFile->Write(str.GetData(), str.GetSize());
+
+
+                if (FDay != currtime.GetDay())
+                    CreateDayFile(currtime.GetYear(), currtime.GetMonth(), currtime.GetDay());
+            }
         }
 
         FFirst = false;
@@ -216,30 +240,40 @@ bool TAnaCount::Add(TPulse *pulse)
         FMin = currtime.GetMin();
 
         FCount = 0;
-        FErrCount = 0;
-        FMax = 0;
-        FSum = 0;
-        FMaxFreq = 0;
-        FMaxDiff = 0.0;
+
+        for (i = 0; i < 11; i++)
+        {
+            FCountArr[i] = 0;
+            FAmpSumArr[i] = 0;
+            FFreqCountArr[i] = 0;
+        }
     }
 
     val = pulse->GetFreq();
     if (val)
     {
-        freq = (double)val / 1000000.0;
-        val = pulse->GetMaxFilt();
+        val = (val + 500000) / 1000000;
+        if (val < 40)
+            val = 40;
+
+        if (val > 50)
+            val = 50;
+
+        val -= 40;
+        FFreqCountArr[val]++;
+
         FCount++;
-        FSum += val;
 
-        if (freq < 43.5 || freq > 48.0)
-            FErrCount++;
+        val = (int)(pulse->GetChanDiffNs() + 0.5);
+        if (val < -5)
+            val = -5;
 
-        if (val > FMax)
-        {
-            FMax = val;
-            FMaxFreq = freq;
-            FMaxDiff = pulse->GetChanDiffNs();
-        }
+        if (val > 5)
+            val = 5;
+
+        val += 5;
+        FCountArr[val]++;
+        FAmpSumArr[val] += pulse->GetMaxFilt();
     }
 
     return true;

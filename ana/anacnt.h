@@ -49,11 +49,9 @@ protected:
     int FHour;
     int FMin;
     int FCount;
-    int FErrCount;
-    int FSum;
-    int FMax;
-    double FMaxFreq;
-    double FMaxDiff;
+    int FCountArr[11];
+    int FAmpSumArr[11];
+    int FFreqCountArr[11];
 
     bool FFirst;
 

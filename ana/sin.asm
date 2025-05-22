@@ -16467,7 +16467,6 @@ GetSin_    Endp
 
 CalcSin_  Proc near
     push ebx
-    push ecx
     push edx
     push esi
 ;
@@ -16501,7 +16500,6 @@ csLoop:
 ;
     pop esi
     pop edx
-    pop ecx
     pop ebx
     ret
 CalcSin_    Endp
@@ -16526,7 +16524,6 @@ CalcSin_    Endp
 
 CalcCos_  Proc near
     push ebx
-    push ecx
     push edx
     push esi
 ;
@@ -16562,7 +16559,6 @@ ccLoop:
 ;
     pop esi
     pop edx
-    pop ecx
     pop ebx
     ret
 CalcCos_    Endp
