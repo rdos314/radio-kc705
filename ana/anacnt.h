@@ -42,6 +42,11 @@ public:
     virtual bool Check(TPulse *pulse);
     virtual bool Add(TPulse *pulse);
 
+    int FDirCountArr[24];
+    int FAltDirCountArr[24];
+    int FDirAmpArr[24];
+    int FAltDirAmpArr[24];
+
 protected:
     void CreateDayFile(int year, int month, int day);
 
@@ -49,9 +54,8 @@ protected:
     int FHour;
     int FMin;
     int FCount;
-    int FCountArr[11];
-    int FAmpSumArr[11];
-    int FFreqCountArr[11];
+    int FFreqArr[11];
+    int FAltFreqArr[11];
 
     bool FFirst;
 

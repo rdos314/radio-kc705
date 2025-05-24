@@ -55,7 +55,7 @@
 
 #define USE_COUNT   1
 //#define USE_HIGH    1
-//#define USE_BOTH       1
+#define USE_BOTH       1
 
 /*##########################################################################
 #
@@ -227,7 +227,12 @@ int main(int argc, char **argv)
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
+
+#ifdef USE_BOTH
+    inp.StartCountBoth(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
+#else
     inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
+#endif
 #endif
 
 #else

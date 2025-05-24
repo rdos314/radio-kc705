@@ -42,6 +42,7 @@ public:
     virtual ~TAdcInput();
 
     void StartCount(int StartFreq, int Incr, int Limit, int Periods);
+    void StartCountBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
     void StartLow(int StartFreq, int Incr, int Limit, int Periods);
     void StartHigh(int StartFreq, int Incr, int Limit, int Periods);
     void StartBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);

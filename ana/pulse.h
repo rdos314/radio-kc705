@@ -96,6 +96,7 @@ public:
 
     int GetFreq();
     double GetChanDiffNs();
+    void ReportDirection(void *param, double distance);
     int GetMaxFilt();
 
     virtual int GetAltFilt(int index);
@@ -110,12 +111,16 @@ public:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
+    virtual void ReportAltDirection(void *param, double distance);
     virtual int GetAltMaxFilt();
 
     int GetCalcAmpA(int index);
     int GetCalcAmpB(int index);
     double GetCalcPhaseA(int index);
     double GetCalcPhaseB(int index);
+
+    void (*NotifyDir)(void *param, TPulse *pulse, double dir);
+    void (*NotifyAltDir)(void *param, TPulse *pulse, double dir);
 
 protected:
     static double CalcPower(int *data, int samples);
@@ -316,6 +321,7 @@ protected:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
+    virtual void ReportAltDirection(void *param, double distance);
     virtual int GetAltMaxFilt();
 
     int FAltFreqStart;
@@ -356,5 +362,18 @@ protected:
 
 };
 
+
+class TPulseCountBoth : public TPulseBoth
+{
+public:
+    TPulseCountBoth(struct TFilterData *data, int lowbase, int lowincr, int lowlimit, int highbase, int highincr, int highlimit);
+    virtual ~TPulseCountBoth();
+
+    virtual void Filter();
+
+protected:
+    void CalcAltFreq();
+    void CalcAltPhaseDiff();
+};
 
 #endif

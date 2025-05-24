@@ -36,6 +36,40 @@
 #include "pulse.h"
 #include "anacnt.h"
 
+#define DISTANCE 1.7
+
+/*##########################################################################
+#
+#   Name       : NotifyDir
+#
+#   Purpose....: Notify dir
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void NotifyDir(void *param, TPulse *pulse, double dir)
+{
+    TAnaCount *ana = (TAnaCount*)param;
+}
+
+/*##########################################################################
+#
+#   Name       : NotifyAltDir
+#
+#   Purpose....: Notify alt dir
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void NotifyAltDir(void *param, TPulse *pulse, double dir)
+{
+    TAnaCount *ana = (TAnaCount*)param;
+}
+
 /*##########################################################################
 #
 #   Name       : TAnaCount::TAnaCount
@@ -62,9 +96,16 @@ TAnaCount::TAnaCount(const char *pathname)
 
     for (i = 0; i < 11; i++)
     {
-        FCountArr[i] = 0;
-        FAmpSumArr[i] = 0;
-        FFreqCountArr[i] = 0;
+        FFreqArr[i] = 0;
+        FAltFreqArr[i] = 0;
+    }
+
+    for (i = 0; i < 24; i++)
+    {
+        FDirCountArr[i] = 0;
+        FAltDirCountArr[i] = 0;
+        FDirAmpArr[i] = 0;
+        FAltDirAmpArr[i] = 0;
     }
 
     FFirst = true;
@@ -137,7 +178,25 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
         delete FCurrFile;
         FCurrFile = new TFile(filename.GetData(), 0);
 
-        str = "Hour;Min;Count;f40;f41;f42;f43;f44;f45;f46;f47;f48;f49;f50;nc5;nc4;nc3;nc2;nc1;c0;pc1;pc2;pc3;pc4;pc5;na5;na4;na3;na2;na1;a0;pa1;pa2;pa3;pa4;pa5\r\n";
+        str = "Hour;Min;Count;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "f40;f41;f42;f43;f44;f45;f46;f47;f48;f49;f50;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "f183;f184;f185;f186;f187;f188;f189;f190;f191;f192;f193;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "fc0;fc15;fc30;fc45;fc60;fc75;fc90;fc105;fc120;fc135;fc150;fc165;fc180;fc195;fc210;fc225;fc240;fc255;fc270;fc285;fc300;fc315;fc330;fc345;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "afc0;afc15;afc30;afc45;afc60;afc75;afc90;afc105;afc120;afc135;afc150;afc165;afc180;afc195;afc210;afc225;afc240;afc255;afc270;afc285;afc300;afc315;afc330;afc345;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "fa0;fa15;fa30;fa45;fa60;fa75;fa90;fa105;fa120;fa135;fa150;fa165;fa180;fa195;fa210;fa225;fa240;fa255;fa270;fa285;fa300;fa315;fa330;fa345;";
+        FCurrFile->Write(str.GetData(), str.GetSize());
+
+        str = "afa0;afa15;afa30;afa45;afa60;afa75;afa90;afa105;afa120;afa135;afa150;afa165;afa180;afa195;afa210;afa225;afa240;afa255;afa270;afa285;afa300;afa315;afa330;afa345;";
         FCurrFile->Write(str.GetData(), str.GetSize());
     }
 
@@ -200,33 +259,44 @@ bool TAnaCount::Add(TPulse *pulse)
 
                 for (i = 0; i < 11; i++)
                 {
-                    tstr.printf("%d;", FFreqCountArr[i]);
+                    tstr.printf("%d;", FFreqArr[i]);
                     str += tstr;
                 }
 
                 for (i = 0; i < 11; i++)
                 {
-                    tstr.printf("%d;", FCountArr[i]);
+                    tstr.printf("%d;", FAltFreqArr[i]);
                     str += tstr;
                 }
 
-                for (i = 0; i < 11; i++)
+                for (i = 0; i < 24; i++)
                 {
-                    if (FCountArr[i])
-                        val = FAmpSumArr[i] / FCountArr[i];
-                    else
-                        val = 0;
+                    tstr.printf("%d;", FDirCountArr[i]);
+                    str += tstr;
+                }
 
-                    if (i == 10)
-                        tstr.printf("%d\r\n", val);
-                    else
-                        tstr.printf("%d;", val);
+                for (i = 0; i < 24; i++)
+                {
+                    tstr.printf("%d;", FAltDirCountArr[i]);
+                    str += tstr;
+                }
 
+                for (i = 0; i < 24; i++)
+                {
+                    tstr.printf("%d;", FDirAmpArr[i]);
+                    str += tstr;
+                }
+
+                for (i = 0; i < 24; i++)
+                {
+                    if (i == 23)
+                        tstr.printf("%d\n", FAltDirAmpArr[i]);
+                    else
+                        tstr.printf("%d;", FAltDirAmpArr[i]);
                     str += tstr;
                 }
 
                 FCurrFile->Write(str.GetData(), str.GetSize());
-
 
                 if (FDay != currtime.GetDay())
                     CreateDayFile(currtime.GetYear(), currtime.GetMonth(), currtime.GetDay());
@@ -243,11 +313,21 @@ bool TAnaCount::Add(TPulse *pulse)
 
         for (i = 0; i < 11; i++)
         {
-            FCountArr[i] = 0;
-            FAmpSumArr[i] = 0;
-            FFreqCountArr[i] = 0;
+            FFreqArr[i] = 0;
+            FAltFreqArr[i] = 0;
+        }
+
+        for (i = 0; i < 24; i++)
+        {
+            FDirCountArr[i] = 0;
+            FAltDirCountArr[i] = 0;
+            FDirAmpArr[i] = 0;
+            FAltDirAmpArr[i] = 0;
         }
     }
+
+    pulse->NotifyDir = NotifyDir;
+    pulse->NotifyAltDir = NotifyAltDir;
 
     val = pulse->GetFreq();
     if (val)
@@ -260,20 +340,27 @@ bool TAnaCount::Add(TPulse *pulse)
             val = 50;
 
         val -= 40;
-        FFreqCountArr[val]++;
+        FFreqArr[val]++;
+
+        pulse->ReportDirection(this, DISTANCE);
+
+        val = pulse->GetAltFreq();
+        if (val)
+        {
+            val = (val + 500000) / 1000000;
+            if (val < 183)
+                val = 183;
+
+            if (val > 193)
+                val = 193;
+
+            val -= 183;
+            FAltFreqArr[val]++;
+
+            pulse->ReportAltDirection(this, DISTANCE);
+        }
 
         FCount++;
-
-        val = (int)(pulse->GetChanDiffNs() + 0.5);
-        if (val < -5)
-            val = -5;
-
-        if (val > 5)
-            val = 5;
-
-        val += 5;
-        FCountArr[val]++;
-        FAmpSumArr[val] += pulse->GetMaxFilt();
     }
 
     return true;

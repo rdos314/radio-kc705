@@ -36,10 +36,11 @@
 #include "input.h"
 #include "handler.h"
 
-#define TYPE_COUNT  1
-#define TYPE_LOW    2
-#define TYPE_HIGH   3
-#define TYPE_BOTH   4
+#define TYPE_COUNT      1
+#define TYPE_LOW        2
+#define TYPE_HIGH       3
+#define TYPE_BOTH       4
+#define TYPE_COUNT_BOTH 5
 
 /*##########################################################################
 #
@@ -89,6 +90,23 @@ void TAdcInput::StartCount(int StartFreq, int Incr, int Limit, int Periods)
 {
     FType = TYPE_COUNT;
     StartUp(StartFreq, Incr, Limit, Periods);
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::StartCountBoth
+#
+#   Purpose....: Start channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::StartCountBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods)
+{
+    FType = TYPE_COUNT_BOTH;
+    StartUp(StartFreq, Incr, Limit, AltStartFreq, AltIncr, AltLimit, Periods);
 }
 
 /*##########################################################################
@@ -238,6 +256,10 @@ void TAdcInput::Execute()
         {
             case TYPE_COUNT:
                 pulse = new TPulseCount(data, FStartFreq, FIncrFreq, FAmpLimit);
+                break;
+
+            case TYPE_COUNT_BOTH:
+                pulse = new TPulseCountBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
                 break;
 
             case TYPE_LOW:
