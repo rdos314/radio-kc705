@@ -74,6 +74,8 @@ public:
 
     virtual void Filter() = 0;
 
+    void SetupDirection(double distance, double angle);
+
     int GetRawPos();
     int GetFiltPos();
 
@@ -96,7 +98,7 @@ public:
 
     int GetFreq();
     double GetChanDiffNs();
-    void ReportDirection(void *param, double distance);
+    void ReportDirection(void *param);
     int GetMaxFilt();
 
     virtual int GetAltFilt(int index);
@@ -111,7 +113,7 @@ public:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
-    virtual void ReportAltDirection(void *param, double distance);
+    virtual void ReportAltDirection(void *param);
     virtual int GetAltMaxFilt();
 
     int GetCalcAmpA(int index);
@@ -119,8 +121,8 @@ public:
     double GetCalcPhaseA(int index);
     double GetCalcPhaseB(int index);
 
-    void (*NotifyDir)(void *param, TPulse *pulse, double dir);
-    void (*NotifyAltDir)(void *param, TPulse *pulse, double dir);
+    void (*NotifyDir)(void *param, TPulse *pulse, double angle);
+    void (*NotifyAltDir)(void *param, TPulse *pulse, double angle);
 
 protected:
     static double CalcPower(int *data, int samples);
@@ -128,6 +130,8 @@ protected:
     static double CalcPhase(int *data, int samples, int freq);
     static double CalcAmp(int *data, int samples, int incr);
     static int CalcPeak(int *data, int samples, int incr);
+
+    void DoNotifyDir(void *param, double angle);
 
     void InitFilter();
     void UpdateRawA(int index, int val);
@@ -160,6 +164,9 @@ protected:
     void CalcOpt();
     void CalcSect();
     void CalcPhaseDiff();
+
+    double FDistance;
+    double FAngle;
 
     int FFreqStart;
     int FFreqEnd;
@@ -205,8 +212,6 @@ protected:
     int FCalcBPos;
     int FCalcBAmpArr[301];
     int FCalcBPhaseArr[301];
-
-    bool FHasFreq;
 
     bool FUseA;
 
@@ -301,11 +306,14 @@ public:
     virtual void Filter();
 
 protected:
+    void DoNotifyAltDir(void *param, double angle);
+
     void InitAltFilter();
     void UpdateAltFiltA(int index, int val);
     void UpdateAltFiltB(int index, int val);
 
     int SelectAltFreq(int *data, int samples);
+    void CalcAltFreq();
     void CalcAltSect();
     void CalcAltPhaseDiff();
 
@@ -321,7 +329,7 @@ protected:
 
     virtual int GetAltFreq();
     virtual double GetAltChanDiffNs();
-    virtual void ReportAltDirection(void *param, double distance);
+    virtual void ReportAltDirection(void *param);
     virtual int GetAltMaxFilt();
 
     int FAltFreqStart;
@@ -372,7 +380,6 @@ public:
     virtual void Filter();
 
 protected:
-    void CalcAltFreq();
     void CalcAltPhaseDiff();
 };
 

@@ -58,6 +58,8 @@ TAdcInput::TAdcInput(int device, TAdcHandler *handler)
     FDevice = device;
     FHandler = handler;
     FType = 0;
+    FDistance = 1.0;
+    FAngle = 0.0;
 }
 
 /*##########################################################################
@@ -73,6 +75,23 @@ TAdcInput::TAdcInput(int device, TAdcHandler *handler)
 ##########################################################################*/
 TAdcInput::~TAdcInput()
 {
+}
+
+/*##########################################################################
+#
+#   Name       : TAdcInput::SetupDirection
+#
+#   Purpose....: Setup direction
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAdcInput::SetupDirection(double distance, double angle)
+{
+    FDistance = distance;
+    FAngle = angle;
 }
 
 /*##########################################################################
@@ -276,7 +295,10 @@ void TAdcInput::Execute()
         }
 
         if (pulse)
+        {
+            pulse->SetupDirection(FDistance, FAngle);
             done = !FHandler->Notify(pulse);
+        }
 
 //        count++;
 //        if ((count % 10000) == 0)

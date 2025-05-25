@@ -43,6 +43,9 @@
 
 #define PI 3.1415926373
 
+#define DISTANCE      1.2
+#define ANGLE       135.0
+
 #define LOW_START   40000000
 #define LOW_INCR     1000000
 #define LOW_LIMIT        250
@@ -200,6 +203,8 @@ int main(int argc, char **argv)
     TAdcInput inp(0, &handler);
     TGraphicDevice *vbe;
     long ip;
+
+    inp.SetupDirection(DISTANCE, ANGLE);
 
     ip = RdosNameToIp("pool.ntp.org");
     if (ip)

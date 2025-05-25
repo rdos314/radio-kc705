@@ -36,8 +36,6 @@
 #include "pulse.h"
 #include "anacnt.h"
 
-#define DISTANCE 1.7
-
 /*##########################################################################
 #
 #   Name       : NotifyDir
@@ -49,9 +47,19 @@
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyDir(void *param, TPulse *pulse, double dir)
+void NotifyDir(void *param, TPulse *pulse, double angle)
 {
     TAnaCount *ana = (TAnaCount*)param;
+    int index;
+
+    angle = angle / 15.0;
+    index = (int)(angle + 0.5);
+
+    if (index < 0 || index >= 24)
+        index = 0;
+
+    ana->FDirCountArr[index]++;
+    ana->FDirAmpArr[index] += pulse->GetMaxFilt();
 }
 
 /*##########################################################################
@@ -65,9 +73,19 @@ void NotifyDir(void *param, TPulse *pulse, double dir)
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyAltDir(void *param, TPulse *pulse, double dir)
+void NotifyAltDir(void *param, TPulse *pulse, double angle)
 {
     TAnaCount *ana = (TAnaCount*)param;
+    int index;
+
+    angle = angle / 15.0;
+    index = (int)(angle + 0.5);
+
+    if (index < 0 || index >= 24)
+        index = 0;
+
+    ana->FAltDirCountArr[index]++;
+    ana->FAltDirAmpArr[index] += pulse->GetAltMaxFilt();
 }
 
 /*##########################################################################
@@ -196,7 +214,7 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
         str = "fa0;fa15;fa30;fa45;fa60;fa75;fa90;fa105;fa120;fa135;fa150;fa165;fa180;fa195;fa210;fa225;fa240;fa255;fa270;fa285;fa300;fa315;fa330;fa345;";
         FCurrFile->Write(str.GetData(), str.GetSize());
 
-        str = "afa0;afa15;afa30;afa45;afa60;afa75;afa90;afa105;afa120;afa135;afa150;afa165;afa180;afa195;afa210;afa225;afa240;afa255;afa270;afa285;afa300;afa315;afa330;afa345;";
+        str = "afa0;afa15;afa30;afa45;afa60;afa75;afa90;afa105;afa120;afa135;afa150;afa165;afa180;afa195;afa210;afa225;afa240;afa255;afa270;afa285;afa300;afa315;afa330;afa345\r\n";
         FCurrFile->Write(str.GetData(), str.GetSize());
     }
 
@@ -342,7 +360,7 @@ bool TAnaCount::Add(TPulse *pulse)
         val -= 40;
         FFreqArr[val]++;
 
-        pulse->ReportDirection(this, DISTANCE);
+        pulse->ReportDirection(this);
 
         val = pulse->GetAltFreq();
         if (val)
@@ -357,7 +375,7 @@ bool TAnaCount::Add(TPulse *pulse)
             val -= 183;
             FAltFreqArr[val]++;
 
-            pulse->ReportAltDirection(this, DISTANCE);
+            pulse->ReportAltDirection(this);
         }
 
         FCount++;

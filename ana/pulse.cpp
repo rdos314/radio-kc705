@@ -155,6 +155,9 @@ int TIir::Add(int val)
 ##########################################################################*/
 TPulse::TPulse(int base, int incr, int limit)
 {
+    FDistance = 1.0;
+    FAngle = 0.0;
+
     FFreqStart = base;
     FFreqEnd = base + 11 * incr;
     FAmpLimit = limit;
@@ -180,6 +183,23 @@ TPulse::~TPulse()
 
 /*##########################################################################
 #
+#   Name       : TPulse::SetupDirection
+#
+#   Purpose....: Setup direction
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::SetupDirection(double distance, double angle)
+{
+    FDistance = distance;
+    FAngle = angle;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::InitFilter
 #
 #   Purpose....: Init filter
@@ -196,8 +216,6 @@ void TPulse::InitFilter()
     FMaxRawVal = 0;
     FMaxFiltVal = 0;
     FChanDiffNs = 0.0;
-
-    FHasFreq = false;
 
     for (i = 0; i < 22; i++)
     {
@@ -860,7 +878,7 @@ int TPulse::GetAltFreq()
 ##########################################################################*/
 int TPulse::GetCalcAmpA(int index)
 {
-    if (FHasFreq && index >= -150 && index <= 150)
+    if (FFreq && index >= -150 && index <= 150)
         return FCalcAAmpArr[150 + index];
     else
         return 0;
@@ -882,7 +900,7 @@ double TPulse::GetCalcPhaseA(int index)
     int val = 0;
     double dval;
 
-    if (FHasFreq && index >= -150 && index <= 150)
+    if (FFreq && index >= -150 && index <= 150)
         val = FCalcAPhaseArr[150 + index];
 
     dval = (double)val / (double)0x100000000L;
@@ -902,7 +920,7 @@ double TPulse::GetCalcPhaseA(int index)
 ##########################################################################*/
 int TPulse::GetCalcAmpB(int index)
 {
-    if (FHasFreq && index >= -150 && index <= 150)
+    if (FFreq && index >= -150 && index <= 150)
         return FCalcBAmpArr[150 + index];
     else
         return 0;
@@ -924,7 +942,7 @@ double TPulse::GetCalcPhaseB(int index)
     int val = 0;
     double dval;
 
-    if (FHasFreq && index >= -150 && index <= 150)
+    if (FFreq && index >= -150 && index <= 150)
         val = FCalcBPhaseArr[150 + index];
 
     dval = (double)val / (double)0x100000000L;
@@ -944,7 +962,7 @@ double TPulse::GetCalcPhaseB(int index)
 ##########################################################################*/
 double TPulse::GetChanDiffNs()
 {
-    if (FHasFreq)
+    if (FFreq)
         return FChanDiffNs;
     else
         return 0.0;
@@ -968,6 +986,31 @@ double TPulse::GetAltChanDiffNs()
 
 /*##########################################################################
 #
+#   Name       : TPulse::DoNotifyDir
+#
+#   Purpose....:
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::DoNotifyDir(void *param, double angle)
+{
+    angle += FAngle - 90.0;
+
+    while (angle < 0.0)
+        angle += 360.0;
+
+    while (angle >= 360.0)
+        angle -= 360.0;
+
+    if (NotifyDir)
+        (*NotifyDir)(param, this, angle);
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::ReportDirection
 #
 #   Purpose....:
@@ -977,15 +1020,13 @@ double TPulse::GetAltChanDiffNs()
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::ReportDirection(void *param, double distance)
+void TPulse::ReportDirection(void *param)
 {
     double pos;
     double wl;
     double val;
-    int freq = (double)GetFreq();
-
-    if (!NotifyDir)
-        return;
+    bool reported = false;
+    int freq = GetFreq();
 
     if (!freq)
         return;
@@ -993,36 +1034,38 @@ void TPulse::ReportDirection(void *param, double distance)
     pos = GetChanDiffNs() / 1000000000.0 * (double)SPEED_OF_LIGHT;
     wl = (double)SPEED_OF_LIGHT / (double)freq;
 
-    while (pos - wl > -distance)
+    while (pos - wl > -FDistance)
         pos -= wl;
 
     for (;;)
     {
-        if (pos <= -distance)
+        if (pos <= -FDistance)
+        {
+            if (!reported && FDistance / pos < 1.4)
+                DoNotifyDir(param, -90.0);
             break;
+        }
         else
         {
-            if (pos >= distance)
+            if (pos >= FDistance)
+            {
+                if (!reported && FDistance / pos < 1.4)
+                    DoNotifyDir(param, 90.0);
                 break;
+            }
             else
             {
-                val = pos / distance;
+                reported = true;
+
+                val = pos / FDistance;
                 val = asin(val) * 180.0 / PI;
 
-                if (val >= 0)
-                {
-                    (*NotifyDir)(param, this, val);
-                    (*NotifyDir)(param, this, 180.0 - val);
-                }
-                else
-                {
-                    (*NotifyDir)(param, this, 360.0 + val);
-                    (*NotifyDir)(param, this, 180.0 - val);
-                }
+                DoNotifyDir(param, val);
+                DoNotifyDir(param, 180.0 - val);
             }
         }
 
-        if (pos + wl < distance)
+        if (pos + wl < FDistance)
             pos += wl;
         else
             break;
@@ -1040,7 +1083,7 @@ void TPulse::ReportDirection(void *param, double distance)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::ReportAltDirection(void *param, double distance)
+void TPulse::ReportAltDirection(void *param)
 {
 }
 
@@ -2121,6 +2164,10 @@ void TPulse::CalcFreq()
         periods = GetPeriods(FFreq, 500);
         size = GetSize(FFreq, periods);
         FFreq = CalcFineFreq(data - size / 2, size, FFreq);
+
+        if (FFreq < FFreqStart || FFreq > FFreqEnd)
+            FFreq = 0;
+
     }
 }
 
@@ -2154,8 +2201,6 @@ void TPulse::CalcSect()
 
     if (FFreq)
     {
-        FHasFreq = true;
-
         incr = GetIncr(FFreq);
         periods = GetPeriods(FFreq, 500);
         size = GetSize(FFreq, periods);
@@ -2207,7 +2252,7 @@ void TPulse::CalcOpt()
     int *amp_arr;
     int *phase_arr;
 
-    rel = FMaxFiltInd;
+    rel = FMaxFiltInd - LOW_DELAY;
 
     if (FUseA)
         data = FChanA + rel;
@@ -2509,13 +2554,10 @@ void TPulseTest::Filter()
     }
 
     CalcFreq();
-    CalcSect();
-
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
 
     if (FFreq)
     {
+        CalcSect();
         CalcOpt();
         CalcPhaseDiff();
     }
@@ -2627,14 +2669,8 @@ void TPulseCount::Filter()
 
     CalcFreq();
 
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
-
     if (FFreq)
-    {
-        FHasFreq = true;
         CalcPhaseDiff();
-    }
 }
 
 /*##########################################################################
@@ -2741,17 +2777,13 @@ void TPulseLow::Filter()
     }
 
     CalcFreq();
-    CalcSect();
-
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
 
     if (FFreq)
     {
+        CalcSect();
         CalcOpt();
         CalcPhaseDiff();
     }
-
 }
 
 /*##########################################################################
@@ -2858,17 +2890,13 @@ void TPulseHigh::Filter()
     }
 
     CalcFreq();
-    CalcSect();
-
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
 
     if (FFreq)
     {
+        CalcSect();
         CalcOpt();
         CalcPhaseDiff();
     }
-
 }
 
 /*##########################################################################
@@ -3085,19 +3113,20 @@ void TPulseBoth::Filter()
     }
 
     CalcFreq();
-    CalcSect();
-
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
 
     if (FFreq)
     {
+        CalcSect();
         CalcOpt();
         CalcPhaseDiff();
 
-        CalcAltSect();
+        CalcAltFreq();
+
         if (FAltFreq)
+        {
+            CalcAltSect();
             CalcAltPhaseDiff();
+        }
     }
 }
 
@@ -3312,10 +3341,7 @@ double TPulseBoth::GetAltFftSectB(int index)
 ##########################################################################*/
 int TPulseBoth::GetAltFreq()
 {
-    if (FHasFreq)
-        return FAltFreq;
-    else
-        return 0;
+    return FAltFreq;
 }
 
 /*##########################################################################
@@ -3331,10 +3357,7 @@ int TPulseBoth::GetAltFreq()
 ##########################################################################*/
 double TPulseBoth::GetAltChanDiffNs()
 {
-    if (FHasFreq)
-        return FAltChanDiffNs;
-    else
-        return 0.0;
+    return FAltChanDiffNs;
 }
 
 /*##########################################################################
@@ -3358,10 +3381,12 @@ int TPulseBoth::SelectAltFreq(int *data, int samples)
     int freq;
     int periods;
     int size;
+    int base = FAltFreqStart / 1000000;
+    int end = FAltFreqEnd / 1000000;
 
     max_amp = 0;
 
-    for (f = 180; f <= 200; f++)
+    for (f = base; f <= end; f++)
     {
         val = (double)f / 750.0;
         val = val *(double)0x100000000L;
@@ -3386,6 +3411,48 @@ int TPulseBoth::SelectAltFreq(int *data, int samples)
 
 /*##########################################################################
 #
+#   Name       : TPulseBoth::CalcAltFreq
+#
+#   Purpose....: Calc alt freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::CalcAltFreq()
+{
+    int incr;
+    int periods;
+    int size;
+    int *data;
+    int pos;
+    int i;
+
+    if (FUseA)
+        data = FAltFiltA + FMaxAltFiltInd;
+    else
+        data = FAltFiltB + FMaxAltFiltInd;
+
+    FAltFreq = SelectAltFreq(data - 250, 501);
+    if (FAltFreq)
+        FAltFreq = CalcCourseFreq(data - 250, 501, FAltFreq);
+
+    if (FAltFreq)
+    {
+        incr = GetIncr(FAltFreq);
+        periods = GetPeriods(FAltFreq, 500);
+        size = GetSize(FAltFreq, periods);
+
+        FAltFreq = CalcFineFreq(data - size / 2, size, FAltFreq);
+
+        if (FAltFreq < FAltFreqStart || FAltFreq > FAltFreqEnd)
+            FAltFreq = 0;
+    }
+}
+
+/*##########################################################################
+#
 #   Name       : TPulseBoth::CalcAltSect
 #
 #   Purpose....: Calc section data
@@ -3405,30 +3472,13 @@ void TPulseBoth::CalcAltSect()
     int pos;
     int i;
 
-    rel = FMaxFiltInd;
-
-    if (FUseA)
-        data = FAltFiltA + rel;
-    else
-        data = FAltFiltB + rel;
-
-    FAltFreq = SelectAltFreq(data - 250, 501);
-    if (FAltFreq)
-        FAltFreq = CalcCourseFreq(data - 250, 501, FAltFreq);
-
     if (FAltFreq)
     {
         incr = GetIncr(FAltFreq);
         periods = GetPeriods(FAltFreq, 500);
         size = GetSize(FAltFreq, periods);
 
-        FAltFreq = CalcFineFreq(data - size / 2, size, FAltFreq);
-
-        incr = GetIncr(FAltFreq);
-        periods = GetPeriods(FAltFreq, 500);
-        size = GetSize(FAltFreq, periods);
-
-        rel = FMaxFiltInd;
+        rel = FMaxAltFiltInd;
         rel -= size / 2;
 
         for (i = -9; i <= 12; i++)
@@ -3473,10 +3523,10 @@ void TPulseBoth::CalcAltPhaseDiff()
 
     period = 1000000.0 / (double)f;
 
-    data = FAltFiltA + FCalcAPos;
+    data = FAltFiltA + FMaxAltFiltInd;
     phaseA = CalcPhase(data - 250, 500, FAltFreq);
 
-    data = FAltFiltB + FCalcAPos;
+    data = FAltFiltB + FMaxAltFiltInd;
     phaseB = CalcPhase(data - 250, 500, FAltFreq);
     diff = phaseB - phaseA;
 
@@ -3491,7 +3541,31 @@ void TPulseBoth::CalcAltPhaseDiff()
     diff = diff * period;
 
     FAltChanDiffNs = diff;
+}
 
+/*##########################################################################
+#
+#   Name       : TPulseBoth::DoNotifyAltDir
+#
+#   Purpose....:
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulseBoth::DoNotifyAltDir(void *param, double angle)
+{
+    angle += FAngle - 90.0;
+
+    while (angle < 0.0)
+        angle += 360.0;
+
+    while (angle >= 360.0)
+        angle -= 360.0;
+
+    if (NotifyAltDir)
+        (*NotifyAltDir)(param, this, angle);
 }
 
 /*##########################################################################
@@ -3505,15 +3579,13 @@ void TPulseBoth::CalcAltPhaseDiff()
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulseBoth::ReportAltDirection(void *param, double distance)
+void TPulseBoth::ReportAltDirection(void *param)
 {
     double pos;
     double wl;
     double val;
-    int freq = (double)GetAltFreq();
-
-    if (!NotifyAltDir)
-        return;
+    bool reported = false;
+    int freq = GetAltFreq();
 
     if (!freq)
         return;
@@ -3521,36 +3593,38 @@ void TPulseBoth::ReportAltDirection(void *param, double distance)
     pos = GetAltChanDiffNs() / 1000000000.0 * (double)SPEED_OF_LIGHT;
     wl = (double)SPEED_OF_LIGHT / (double)freq;
 
-    while (pos - wl > -distance)
+    while (pos - wl > -FDistance)
         pos -= wl;
 
     for (;;)
     {
-        if (pos <= -distance)
+        if (pos <= -FDistance)
+        {
+            if (!reported && FDistance / pos < 1.4)
+                DoNotifyAltDir(param, -90.0);
             break;
+        }
         else
         {
-            if (pos >= distance)
+            if (pos >= FDistance)
+            {
+                if (!reported && FDistance / pos < 1.4)
+                    DoNotifyAltDir(param, 90.0);
                 break;
+            }
             else
             {
-                val = pos / distance;
+                reported = true;
+
+                val = pos / FDistance;
                 val = asin(val) * 180.0 / PI;
 
-                if (val >= 0)
-                {
-                    (*NotifyAltDir)(param, this, val);
-                    (*NotifyAltDir)(param, this, 180.0 - val);
-                }
-                else
-                {
-                    (*NotifyAltDir)(param, this, 360.0 + val);
-                    (*NotifyAltDir)(param, this, 180.0 - val);
-                }
+                DoNotifyAltDir(param, val);
+                DoNotifyAltDir(param, 180.0 - val);
             }
         }
 
-        if (pos + wl < distance)
+        if (pos + wl < FDistance)
             pos += wl;
         else
             break;
@@ -3590,48 +3664,6 @@ TPulseCountBoth::~TPulseCountBoth()
 
 /*##########################################################################
 #
-#   Name       : TPulseCountBoth::CalcAltFreq
-#
-#   Purpose....: Calc alt freq
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TPulseCountBoth::CalcAltFreq()
-{
-    int incr;
-    int periods;
-    int size;
-    int *data;
-    int rel;
-    int pos;
-    int i;
-
-    rel = FMaxFiltInd;
-
-    if (FUseA)
-        data = FAltFiltA + rel;
-    else
-        data = FAltFiltB + rel;
-
-    FAltFreq = SelectAltFreq(data - 250, 501);
-    if (FAltFreq)
-        FAltFreq = CalcCourseFreq(data - 250, 501, FAltFreq);
-
-    if (FAltFreq)
-    {
-        incr = GetIncr(FAltFreq);
-        periods = GetPeriods(FAltFreq, 500);
-        size = GetSize(FAltFreq, periods);
-
-        FAltFreq = CalcFineFreq(data - size / 2, size, FAltFreq);
-    }
-}
-
-/*##########################################################################
-#
 #   Name       : TPulseCountBoth::CalcAltPhaseDiff
 #
 #   Purpose....: Calc phase difference
@@ -3647,20 +3679,17 @@ void TPulseCountBoth::CalcAltPhaseDiff()
     double phaseA;
     double phaseB;
     double diff;
-    double ref;
     double period;
     int f = FAltFreq / 1000;
 
     period = 1000000.0 / (double)f;
 
-    data = FAltFiltA + FCalcAPos;
+    data = FAltFiltA + FMaxAltFiltInd;
     phaseA = CalcPhase(data - 250, 500, FAltFreq);
 
-    data = FAltFiltB + FCalcAPos;
+    data = FAltFiltB + FMaxAltFiltInd;
     phaseB = CalcPhase(data - 250, 500, FAltFreq);
     diff = phaseB - phaseA;
-
-    ref = FChanDiffNs / period;
 
     while (diff > 0.5)
         diff -= 1.0;
@@ -3671,7 +3700,6 @@ void TPulseCountBoth::CalcAltPhaseDiff()
     diff = diff * period;
 
     FAltChanDiffNs = diff;
-
 }
 
 /*##########################################################################
@@ -3728,14 +3756,11 @@ void TPulseCountBoth::Filter()
 
     CalcFreq();
 
-    if (FFreq < FFreqStart || FFreq > FFreqEnd)
-        FFreq = 0;
-
     if (FFreq)
     {
         CalcPhaseDiff();
-
         CalcAltFreq();
+
         if (FAltFreq)
             CalcAltPhaseDiff();
     }

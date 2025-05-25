@@ -41,6 +41,8 @@ public:
     TAdcInput(int device, TAdcHandler *handler);
     virtual ~TAdcInput();
 
+    void SetupDirection(double distance, double angle);
+
     void StartCount(int StartFreq, int Incr, int Limit, int Periods);
     void StartCountBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
     void StartLow(int StartFreq, int Incr, int Limit, int Periods);
@@ -55,6 +57,8 @@ protected:
     TAdcHandler *FHandler;
 
     int FType;
+    double FDistance;
+    double FAngle;
 
     int FDevice;
     int FStartFreq;
