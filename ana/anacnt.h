@@ -44,8 +44,8 @@ public:
 
     int FDirCountArr[24];
     int FAltDirCountArr[24];
-    int FDirAmpArr[24];
-    int FAltDirAmpArr[24];
+    int FAmpArr[50];
+    int FAltAmpArr[50];
 
 protected:
     void CreateDayFile(int year, int month, int day);

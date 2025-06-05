@@ -44,11 +44,11 @@
 #define PI 3.1415926373
 
 #define DISTANCE      1.2
-#define ANGLE       135.0
+#define ANGLE         90.0
 
 #define LOW_START   40000000
 #define LOW_INCR     1000000
-#define LOW_LIMIT        250
+#define LOW_LIMIT        125
 #define LOW_PERIODS       30
 
 #define HIGH_START 183000000

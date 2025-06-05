@@ -59,7 +59,6 @@ void NotifyDir(void *param, TPulse *pulse, double angle)
         index = 0;
 
     ana->FDirCountArr[index]++;
-    ana->FDirAmpArr[index] += pulse->GetMaxFilt();
 }
 
 /*##########################################################################
@@ -85,7 +84,6 @@ void NotifyAltDir(void *param, TPulse *pulse, double angle)
         index = 0;
 
     ana->FAltDirCountArr[index]++;
-    ana->FAltDirAmpArr[index] += pulse->GetAltMaxFilt();
 }
 
 /*##########################################################################
@@ -122,8 +120,12 @@ TAnaCount::TAnaCount(const char *pathname)
     {
         FDirCountArr[i] = 0;
         FAltDirCountArr[i] = 0;
-        FDirAmpArr[i] = 0;
-        FAltDirAmpArr[i] = 0;
+    }
+
+    for (i = 0; i < 50; i++)
+    {
+        FAmpArr[i] = 0;
+        FAltAmpArr[i] = 0;
     }
 
     FFirst = true;
@@ -165,6 +167,7 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
 {
     TString str;
     TString filename;
+    int i;
 
     if (!RdosSetCurDir(FPath.GetData()))
         RdosMakeDir(FPath.GetData());
@@ -211,11 +214,20 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
         str = "afc0;afc15;afc30;afc45;afc60;afc75;afc90;afc105;afc120;afc135;afc150;afc165;afc180;afc195;afc210;afc225;afc240;afc255;afc270;afc285;afc300;afc315;afc330;afc345;";
         FCurrFile->Write(str.GetData(), str.GetSize());
 
-        str = "fa0;fa15;fa30;fa45;fa60;fa75;fa90;fa105;fa120;fa135;fa150;fa165;fa180;fa195;fa210;fa225;fa240;fa255;fa270;fa285;fa300;fa315;fa330;fa345;";
-        FCurrFile->Write(str.GetData(), str.GetSize());
+        for (i = 0; i < 50; i++)
+        {
+            str.printf("fa%d;", 150 + 50 * i);
+            FCurrFile->Write(str.GetData(), str.GetSize());
+        }
 
-        str = "afa0;afa15;afa30;afa45;afa60;afa75;afa90;afa105;afa120;afa135;afa150;afa165;afa180;afa195;afa210;afa225;afa240;afa255;afa270;afa285;afa300;afa315;afa330;afa345\r\n";
-        FCurrFile->Write(str.GetData(), str.GetSize());
+        for (i = 0; i < 50; i++)
+        {
+            if (i == 49)
+                str.printf("afa%d\r\n", 25 + 5 * i);
+            else
+                str.printf("afa%d;", 25 + 5 * i);
+            FCurrFile->Write(str.GetData(), str.GetSize());
+        }
     }
 
     if (FCurrFile->IsOpen())
@@ -299,18 +311,18 @@ bool TAnaCount::Add(TPulse *pulse)
                     str += tstr;
                 }
 
-                for (i = 0; i < 24; i++)
+                for (i = 0; i < 50; i++)
                 {
-                    tstr.printf("%d;", FDirAmpArr[i]);
+                    tstr.printf("%d;", FAmpArr[i]);
                     str += tstr;
                 }
 
-                for (i = 0; i < 24; i++)
+                for (i = 0; i < 50; i++)
                 {
-                    if (i == 23)
-                        tstr.printf("%d\n", FAltDirAmpArr[i]);
+                    if (i == 49)
+                        tstr.printf("%d\r\n", FAltAmpArr[i]);
                     else
-                        tstr.printf("%d;", FAltDirAmpArr[i]);
+                        tstr.printf("%d;", FAltAmpArr[i]);
                     str += tstr;
                 }
 
@@ -339,8 +351,12 @@ bool TAnaCount::Add(TPulse *pulse)
         {
             FDirCountArr[i] = 0;
             FAltDirCountArr[i] = 0;
-            FDirAmpArr[i] = 0;
-            FAltDirAmpArr[i] = 0;
+        }
+
+        for (i = 0; i < 50; i++)
+        {
+            FAmpArr[i] = 0;
+            FAltAmpArr[i] = 0;
         }
     }
 
@@ -360,6 +376,18 @@ bool TAnaCount::Add(TPulse *pulse)
         val -= 40;
         FFreqArr[val]++;
 
+        val = pulse->GetMaxFilt();
+
+        val = (val - 125) / 50;
+
+        if (val < 0)
+            val = 0;
+
+        if (val >= 50)
+            val = 49;
+
+        FAmpArr[val]++;
+
         pulse->ReportDirection(this);
 
         val = pulse->GetAltFreq();
@@ -376,6 +404,18 @@ bool TAnaCount::Add(TPulse *pulse)
             FAltFreqArr[val]++;
 
             pulse->ReportAltDirection(this);
+
+            val = pulse->GetAltMaxFilt();
+
+            val = (val - 22) / 5;
+
+            if (val < 0)
+                val = 0;
+
+            if (val >= 50)
+                val = 49;
+
+            FAltAmpArr[val]++;
         }
 
         FCount++;
