@@ -36,6 +36,7 @@
 #include "anachart.h"
 #include "anafreq.h"
 #include "sectpow.h"
+#include "basic.h"
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
@@ -44,11 +45,11 @@
 #define PI 3.1415926373
 
 #define DISTANCE      1.2
-#define ANGLE         90.0
+#define ANGLE         -60.0
 
-#define LOW_START   40000000
-#define LOW_INCR     1000000
-#define LOW_LIMIT        125
+#define LOW_START   44000000
+#define LOW_INCR      400000
+#define LOW_LIMIT        250
 #define LOW_PERIODS       30
 
 #define HIGH_START 183000000
@@ -56,7 +57,7 @@
 #define HIGH_LIMIT        25
 #define HIGH_PERIODS     150
 
-#define USE_COUNT   1
+//#define USE_COUNT   1
 //#define USE_HIGH    1
 #define USE_BOTH       1
 
@@ -252,11 +253,14 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 
-    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
-    handler.Add(sectpower);
+     TAnaBasic *basic = new TAnaBasic("basic.csv", 10000000);
+     handler.Add(basic);
 
-    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
-    handler.Add(freq);
+//    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
+//    handler.Add(sectpower);
+
+//    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
+//    handler.Add(freq);
 
 #ifdef USE_HIGH
     RdosSetAdcAmpLimit(0, HIGH_LIMIT);

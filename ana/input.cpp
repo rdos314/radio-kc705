@@ -277,6 +277,7 @@ void TAdcInput::Execute()
                 pulse = new TPulseCount(data, FStartFreq, FIncrFreq, FAmpLimit);
                 break;
 
+            case TYPE_BOTH:
             case TYPE_COUNT_BOTH:
                 pulse = new TPulseCountBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
                 break;
@@ -289,8 +290,8 @@ void TAdcInput::Execute()
                 pulse = new TPulseHigh(data, FStartFreq, FIncrFreq, FAmpLimit);
                 break;
 
-            case TYPE_BOTH:
-                pulse = new TPulseBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
+//            case TYPE_BOTH:
+//                pulse = new TPulseBoth(data, FStartFreq, FIncrFreq, FAmpLimit, FAltStartFreq, FAltIncrFreq, FAltAmpLimit);
                 break;
         }
 
