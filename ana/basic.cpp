@@ -35,6 +35,56 @@
 #include "pulse.h"
 #include "basic.h"
 
+#define PI 3.1415926373
+
+/*##########################################################################
+#
+#   Name       : NotifyDir
+#
+#   Purpose....: Notify dir
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void NotifyDir(void *param, TPulse *pulse, double angle)
+{
+    TAnaBasic *ana = (TAnaBasic*)param;
+    double invamp = 1000.0 / (double)pulse->GetMaxFilt();
+    double x, y;
+
+    angle = angle * PI / 180;
+    x = invamp * sin(angle);
+    y = invamp * cos(angle);
+
+    ana->AddLow(x, y);
+}
+
+/*##########################################################################
+#
+#   Name       : NotifyAltDir
+#
+#   Purpose....: Notify alt dir
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void NotifyAltDir(void *param, TPulse *pulse, double angle)
+{
+    TAnaBasic *ana = (TAnaBasic*)param;
+    double invamp = 100.0 / (double)pulse->GetAltMaxFilt();
+    double x, y;
+
+    angle = angle * PI / 180;
+    x = invamp * sin(angle);
+    y = invamp * cos(angle);
+
+    ana->AddHigh(x, y);
+}
+
 /*##########################################################################
 #
 #   Name       : TAnaBasic::TAnaBasic
@@ -68,7 +118,31 @@ TAnaBasic::TAnaBasic(const char *filename, int count)
     str = "Diff;";
     FFile.Write(str.GetData(), str.GetSize());
 
-    str = "AltDiff\r\n";
+    str = "AltDiff;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "lx1;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "ly1;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "lx2;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "ly2;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "hx1;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "hy1;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "hx2;";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    str = "hy2\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 }
 
@@ -85,6 +159,50 @@ TAnaBasic::TAnaBasic(const char *filename, int count)
 ##########################################################################*/
 TAnaBasic::~TAnaBasic()
 {
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaBasic::AddLow
+#
+#   Purpose....: Add low coord
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaBasic::AddLow(double x, double y)
+{
+    if (FLowCount < 2)
+    {
+        FLowX[FLowCount] = x;
+        FLowY[FLowCount] = y;
+    }
+
+    FLowCount++;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaBasic::AddHigh
+#
+#   Purpose....: Add high coord
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TAnaBasic::AddHigh(double x, double y)
+{
+    if (FHighCount < 2)
+    {
+        FHighX[FHighCount] = x;
+        FHighY[FHighCount] = y;
+    }
+
+    FHighCount++;
 }
 
 /*##########################################################################
@@ -115,6 +233,25 @@ bool TAnaBasic::Add(TPulse *pulse)
     if (high == 0)
         use = false;
 
+    pulse->NotifyDir = NotifyDir;
+    pulse->NotifyAltDir = NotifyAltDir;
+
+    if (use)
+    {
+        FLowCount = 0;
+        FHighCount = 0;
+
+        pulse->ReportDirection(this);
+        pulse->ReportAltDirection(this);
+
+        if (FLowCount < 2)
+            use = false;
+    }
+
+    if (use)
+        if (FHighCount < 2)
+            use = false;
+
     if (use)
     {
         dval = (double)low / 1000000.0;
@@ -137,6 +274,38 @@ bool TAnaBasic::Add(TPulse *pulse)
         str += tstr;
 
         dval = pulse->GetAltChanDiffNs();
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FLowX[0];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FLowY[0];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FLowX[1];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FLowY[1];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FHighX[0];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FHighY[0];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FHighX[1];
+        tstr.printf("%4.2Lf;", dval);
+        str += tstr;
+
+        dval = FHighY[1];
         tstr.printf("%4.2Lf\r\n", dval);
         str += tstr;
 

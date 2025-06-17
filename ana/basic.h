@@ -40,7 +40,17 @@ public:
 
     virtual bool Add(TPulse *pulse);
 
+    void AddLow(double x, double y);
+    void AddHigh(double x, double y);
+
 protected:
+    int FLowCount;
+    int FHighCount;
+    double FLowX[2];
+    double FLowY[2];
+    double FHighX[2];
+    double FHighY[2];
+
     TFile FFile;
 };
 
