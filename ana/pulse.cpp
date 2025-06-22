@@ -2155,13 +2155,13 @@ void TPulse::CalcFreq()
     else
         data = FFiltB + rel;
 
-    FFreq = SelectFreq(data - 250, 501);
+    FFreq = SelectFreq(data - 166, 333);
     if (FFreq)
-        FFreq = CalcCourseFreq(data - 250, 501, FFreq);
+        FFreq = CalcCourseFreq(data - 166, 333, FFreq);
 
     if (FFreq)
     {
-        periods = GetPeriods(FFreq, 500);
+        periods = GetPeriods(FFreq, 333);
         size = GetSize(FFreq, periods);
         FFreq = CalcFineFreq(data - size / 2, size, FFreq);
 

@@ -48,7 +48,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyDir(void *param, TPulse *pulse, double angle)
+static void NotifyDir(void *param, TPulse *pulse, double angle)
 {
     TAnaBasic *ana = (TAnaBasic*)param;
     double invamp = 1000.0 / (double)pulse->GetMaxFilt();
@@ -72,7 +72,7 @@ void NotifyDir(void *param, TPulse *pulse, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyAltDir(void *param, TPulse *pulse, double angle)
+static void NotifyAltDir(void *param, TPulse *pulse, double angle)
 {
     TAnaBasic *ana = (TAnaBasic*)param;
     double invamp = 100.0 / (double)pulse->GetAltMaxFilt();
@@ -230,6 +230,9 @@ bool TAnaBasic::Add(TPulse *pulse)
     low = pulse->GetFreq();
     high = pulse->GetAltFreq();
 
+    if (low == 0)
+        use = false;
+
     if (high == 0)
         use = false;
 
@@ -242,7 +245,9 @@ bool TAnaBasic::Add(TPulse *pulse)
         FHighCount = 0;
 
         pulse->ReportDirection(this);
-        pulse->ReportAltDirection(this);
+
+        if (high)
+            pulse->ReportAltDirection(this);
 
         if (FLowCount < 2)
             use = false;
@@ -255,59 +260,96 @@ bool TAnaBasic::Add(TPulse *pulse)
     if (use)
     {
         dval = (double)low / 1000000.0;
-        str.printf("%4.3Lf;", dval);
+        str.printf("%4.3Lf", dval);
 
-        dval = (double)high / 1000000.0;
-        tstr.printf("%4.3Lf;", dval);
-        str += tstr;
+        if (high)
+        {
+            dval = (double)high / 1000000.0;
+            tstr.printf(";%4.3Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";";
 
         ival = pulse->GetMaxFilt();
-        tstr.printf("%d;", ival);
+        tstr.printf(";%d", ival);
         str += tstr;
 
-        ival = pulse->GetAltMaxFilt();
-        tstr.printf("%d;", ival);
-        str += tstr;
+        if (high)
+        {
+            ival = pulse->GetAltMaxFilt();
+            tstr.printf(";%d", ival);
+            str += tstr;
+        }
+        else
+            str += ";";
 
         dval = pulse->GetChanDiffNs();
-        tstr.printf("%4.2Lf;", dval);
+        tstr.printf(";%4.2Lf", dval);
         str += tstr;
 
-        dval = pulse->GetAltChanDiffNs();
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+        if (high)
+        {
+            dval = pulse->GetAltChanDiffNs();
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";";
 
-        dval = FLowX[0];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+        if (FLowCount > 0)
+        {
+            dval = FLowX[0];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
 
-        dval = FLowY[0];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+            dval = FLowY[0];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";;";
 
-        dval = FLowX[1];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+        if (FLowCount > 1)
+        {
+            dval = FLowX[1];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
 
-        dval = FLowY[1];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+            dval = FLowY[1];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";;";
 
-        dval = FHighX[0];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+        if (FHighCount > 0)
+        {
+            dval = FHighX[0];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
 
-        dval = FHighY[0];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+            dval = FHighY[0];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";;";
 
-        dval = FHighX[1];
-        tstr.printf("%4.2Lf;", dval);
-        str += tstr;
+        if (FHighCount > 1)
+        {
+            dval = FHighX[1];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
 
-        dval = FHighY[1];
-        tstr.printf("%4.2Lf\r\n", dval);
-        str += tstr;
+            dval = FHighY[1];
+            tstr.printf(";%4.2Lf", dval);
+            str += tstr;
+        }
+        else
+            str += ";";
+
+        str += "\r\n";
 
         FFile.Write(str.GetData(), str.GetSize());
 

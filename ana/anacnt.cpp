@@ -47,7 +47,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyDir(void *param, TPulse *pulse, double angle)
+static void NotifyDir(void *param, TPulse *pulse, double angle)
 {
     TAnaCount *ana = (TAnaCount*)param;
     int index;
@@ -72,7 +72,7 @@ void NotifyDir(void *param, TPulse *pulse, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-void NotifyAltDir(void *param, TPulse *pulse, double angle)
+static void NotifyAltDir(void *param, TPulse *pulse, double angle)
 {
     TAnaCount *ana = (TAnaCount*)param;
     int index;

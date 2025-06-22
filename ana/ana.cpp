@@ -45,12 +45,12 @@
 #define PI 3.1415926373
 
 #define DISTANCE      1.2
-#define ANGLE         -30.0
+#define ANGLE          330.0
 
 #define LOW_START   44000000
 #define LOW_INCR      400000
-#define LOW_LIMIT        500
-#define LOW_PERIODS       30
+#define LOW_LIMIT        750
+#define LOW_PERIODS       20
 
 #define HIGH_START 183000000
 #define HIGH_INCR    1000000
@@ -253,7 +253,7 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 
-     TAnaBasic *basic = new TAnaBasic("basic.csv", 10000000);
+     TAnaBasic *basic = new TAnaBasic("basic.csv", 1000000);
      handler.Add(basic);
 
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
