@@ -5,6 +5,8 @@
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
 
+#define MAX_DIFF    0.1
+
 struct Vec2
 {
     double x, y;
@@ -182,15 +184,22 @@ double CalcDoA(double wave_pos[3], double antenna_distance, double delay[3])
         for (i = 0; i < 3; i++)
             delay[i] = -(ax[i] * cx + ay[i] * cy);
 
-        printf("Delay: {%.2f %.2f %.2f}\n", delay[0], delay[1], delay[2]);
+        if (use_ind)
+            diff = wave_pos[0] - delay[0];
+        else
+            diff = wave_pos[1] - delay[1];
 
-        return dir;
+        diff -= wave_pos[use_ind] - delay[use_ind];
+        diff = fabs(diff) / antenna_distance;
+
+        if (diff > MAX_DIFF)
+            return -1.0;
+        else
+            return dir;
     }
     else
         return -1.0;
-
 }
-
 
 int main()
 {
@@ -217,7 +226,7 @@ int main()
         dirv = compass_to_vector((double)angle, antenna_distance);
 
         for (i = 0; i < 3; i++)
-            pos[i] = -vec2_dot(positions[i], dirv);
+            pos[i] = 1.25 - vec2_dot(positions[i], dirv);
 
         printf("Angle %d {%.2f %.2f %.2f}\n", angle, pos[0], pos[1], pos[2]);
 
