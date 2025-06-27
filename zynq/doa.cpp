@@ -5,25 +5,31 @@
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
 
-int main()
+struct Vec2
 {
-    double antenna_distance = 2.0; // meters
-    double hysteresis_margin = 0.1; // meters
+    double x, y;
+    double dot(const Vec2& other) const;
+};
 
-/*
-    Vec2 positions[3] =
-    {
-        {0.0, antenna_distance / sqrt(3)},     // A1 (North)
-        {-0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}, // A2 (240°)
-        {0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}   // A3 (120°)
-    };
-*/
+double vec2_dot(Vec2 a, Vec2 b)
+{
+    return a.x * b.x + a.y * b.y;
+}
 
-    // Simulated wave positions (peaks) from each antenna
-    double wave_pos[3] = {2 * 0.866, 0.2, -0.2};
+Vec2 compass_to_vector(double compass_deg)
+{
+    Vec2 v;
+    double angle_rad = compass_deg * DEG2RAD;
+    v.x = sin(angle_rad);
+    v.y = cos(angle_rad);
+    return v;
+}
 
-    int i;
+
+double CalcDoA(double wave_pos[3], double antenna_distance, int *used)
+{
     double val;
+    int i;
     double score;
     int far_ind;
     int near_ind;
@@ -132,29 +138,63 @@ int main()
         diff = far_diff;
     }
 
+    *used = use_ind;
+
     if (diff <= antenna_distance)
     {
         dir += 180.0 * asin(diff / antenna_distance) / PI;
         while (dir < 0)
             dir += 360.0;
-        printf("Compass angle: %.2f degrees\n", dir);
-    }
 
-    switch (use_ind)
+        return dir;
+    }
+    else
+        return -1.0;
+
+}
+
+
+int main()
+{
+    double antenna_distance = 1.0; // meters
+    double hysteresis_margin = 0.1; // meters
+
+/*
+    Vec2 positions[3] =
     {
-        case 0:
-            printf("Used A2 and A3\n");
-            break;
+        {0.0, antenna_distance / sqrt(3)},     // A1 (North)
+        {-0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}, // A2 (240°)
+        {0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}   // A3 (120°)
+    };
+*/
 
-        case 1:
-            printf("Used A1 and A3\n");
-            break;
+    // Simulated wave positions (peaks) from each antenna
+    double wave_pos[3] = {0.866, 0.0, 0.0};
+    int used;
 
-        case 2:
-            printf("Used A1 and A2\n");
-            break;
+    double dir = CalcDoA(wave_pos, antenna_distance, &used);
+
+    if (dir >= 0)
+    {
+        printf("Compass %.2f\n", dir);
+
+       switch (used)
+        {
+            case 0:
+                printf("Used A2 and A3\n");
+                break;
+
+            case 1:
+                printf("Used A1 and A3\n");
+                break;
+
+            case 2:
+                printf("Used A1 and A2\n");
+                break;
+        }
     }
-
+    else
+        printf("Inconsistent\n");
 
     return 0;
 }
