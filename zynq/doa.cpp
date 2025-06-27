@@ -26,9 +26,12 @@ Vec2 compass_to_vector(double compass_deg, double antenna_distance)
 }
 
 
-double CalcDoA(double wave_pos[3], double antenna_distance, int *used)
+double CalcDoA(double wave_pos[3], double antenna_distance, double delay[3])
 {
     double val;
+    double ax[3];
+    double ay[3];
+    double cx, cy;
     int i;
     double score;
     int far_ind;
@@ -144,13 +147,42 @@ double CalcDoA(double wave_pos[3], double antenna_distance, int *used)
         diff = far_diff;
     }
 
-    *used = use_ind;
+    switch (use_ind)
+    {
+        case 0:
+            printf("Used A2 and A3\n");
+            break;
+
+        case 1:
+            printf("Used A1 and A3\n");
+            break;
+
+        case 2:
+            printf("Used A1 and A2\n");
+            break;
+    }
 
     if (diff <= antenna_distance)
     {
         dir += 180.0 * asin(diff / antenna_distance) / PI;
         while (dir < 0)
             dir += 360.0;
+
+        val = dir * PI / 180.0;
+        cx = antenna_distance * sin(val);
+        cy = antenna_distance * cos(val);
+
+        ax[0] = 0;
+        ay[0] = antenna_distance / sqrt(3);
+        ax[1] = 0.5 * antenna_distance;
+        ay[1] = -0.5 * antenna_distance / sqrt(3);
+        ax[2] = -ax[1];
+        ay[2] = ay[1];
+
+        for (i = 0; i < 3; i++)
+            delay[i] = -(ax[i] * cx + ay[i] * cy);
+
+        printf("Delay: {%.2f %.2f %.2f}\n", delay[0], delay[1], delay[2]);
 
         return dir;
     }
@@ -173,8 +205,8 @@ int main()
         {-0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}   // A3 (120°)
     };
 
-    int used;
     double pos[3];
+    double delay[3];
     double dir;
     int i;
     int angle;
@@ -189,26 +221,12 @@ int main()
 
         printf("Angle %d {%.2f %.2f %.2f}\n", angle, pos[0], pos[1], pos[2]);
 
-        dir = CalcDoA(pos, antenna_distance, &used);
+        dir = CalcDoA(pos, antenna_distance, delay);
 
         if (dir >= 0)
         {
             printf("Compass %.2f\n", dir);
 
-            switch (used)
-            {
-                case 0:
-                    printf("Used A2 and A3\n");
-                    break;
-
-                case 1:
-                    printf("Used A1 and A3\n");
-                    break;
-
-                case 2:
-                    printf("Used A1 and A2\n");
-                    break;
-            }
         }
         else
             printf("Inconsistent\n");
