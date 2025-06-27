@@ -38,6 +38,7 @@ double CalcDoA(double wave_pos[3], double antenna_distance, int *used)
     double near_diff;
     double diff;
     double dir;
+    bool use_near;
 
     val = wave_pos[0];
     score = val;
@@ -100,6 +101,11 @@ double CalcDoA(double wave_pos[3], double antenna_distance, int *used)
     }
 
     if (fabs(near_diff) < fabs(far_diff))
+        use_near = true;
+    else
+        use_near = false;
+
+    if (use_near)
     {
         switch (near_ind)
         {
