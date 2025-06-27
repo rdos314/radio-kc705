@@ -16,12 +16,12 @@ double vec2_dot(Vec2 a, Vec2 b)
     return a.x * b.x + a.y * b.y;
 }
 
-Vec2 compass_to_vector(double compass_deg)
+Vec2 compass_to_vector(double compass_deg, double antenna_distance)
 {
     Vec2 v;
     double angle_rad = compass_deg * DEG2RAD;
-    v.x = sin(angle_rad);
-    v.y = cos(angle_rad);
+    v.x = antenna_distance * sin(angle_rad);
+    v.y = antenna_distance * cos(angle_rad);
     return v;
 }
 
@@ -159,42 +159,54 @@ int main()
     double antenna_distance = 1.0; // meters
     double hysteresis_margin = 0.1; // meters
 
-/*
+
     Vec2 positions[3] =
     {
         {0.0, antenna_distance / sqrt(3)},     // A1 (North)
-        {-0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}, // A2 (240°)
-        {0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}   // A3 (120°)
+        {0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}, // A2 (240°)
+        {-0.5 * antenna_distance, -0.5 * antenna_distance / sqrt(3)}   // A3 (120°)
     };
-*/
 
-    // Simulated wave positions (peaks) from each antenna
-    double wave_pos[3] = {0.866, 0.0, 0.0};
     int used;
+    double pos[3];
+    double dir;
+    int i;
+    int angle;
+    Vec2 dirv;
 
-    double dir = CalcDoA(wave_pos, antenna_distance, &used);
-
-    if (dir >= 0)
+    for (angle = 0; angle < 360; angle += 5)
     {
-        printf("Compass %.2f\n", dir);
+        dirv = compass_to_vector((double)angle, antenna_distance);
 
-       switch (used)
+        for (i = 0; i < 3; i++)
+            pos[i] = -vec2_dot(positions[i], dirv);
+
+        printf("Angle %d {%.2f %.2f %.2f}\n", angle, pos[0], pos[1], pos[2]);
+
+        dir = CalcDoA(pos, antenna_distance, &used);
+
+        if (dir >= 0)
         {
-            case 0:
-                printf("Used A2 and A3\n");
-                break;
+            printf("Compass %.2f\n", dir);
 
-            case 1:
-                printf("Used A1 and A3\n");
-                break;
+            switch (used)
+            {
+                case 0:
+                    printf("Used A2 and A3\n");
+                    break;
 
-            case 2:
-                printf("Used A1 and A2\n");
-                break;
+                case 1:
+                    printf("Used A1 and A3\n");
+                    break;
+
+                case 2:
+                    printf("Used A1 and A2\n");
+                    break;
+            }
         }
+        else
+            printf("Inconsistent\n");
     }
-    else
-        printf("Inconsistent\n");
 
     return 0;
 }
