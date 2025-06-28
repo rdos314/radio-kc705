@@ -4,6 +4,8 @@
 #define PI 3.141592653589793
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
+#define SPEED_OF_LIGHT 299792458.0 // m/s
+#define SHADOW_LIMIT   0.4
 
 #define MAX_DIFF    0.1
 
@@ -106,7 +108,12 @@ double CalcDoA(double wave_pos[3], double antenna_distance, double delay[3])
     }
 
     if (fabs(near_diff) < fabs(far_diff))
-        use_near = true;
+    {
+        if (fabs(near_diff) < SHADOW_LIMIT * antenna_distance)
+            use_near = true;
+        else
+            use_near = false;
+    }
     else
         use_near = false;
 
@@ -192,6 +199,9 @@ double CalcDoA(double wave_pos[3], double antenna_distance, double delay[3])
         diff -= wave_pos[use_ind] - delay[use_ind];
         diff = fabs(diff) / antenna_distance;
 
+        for (i = 0; i < 3; i++)
+            delay[i] = delay[i] / SPEED_OF_LIGHT * 1000000000.0;
+
         if (diff > MAX_DIFF)
             return -1.0;
         else
@@ -221,7 +231,7 @@ int main()
     int angle;
     Vec2 dirv;
 
-    for (angle = 0; angle < 360; angle += 5)
+    for (angle = 0; angle < 360; angle += 2)
     {
         dirv = compass_to_vector((double)angle, antenna_distance);
 
@@ -234,8 +244,7 @@ int main()
 
         if (dir >= 0)
         {
-            printf("Compass %.2f\n", dir);
-
+            printf("Compass %.2f Delay {%.2f %.2f %.2f}\n", dir, delay[0], delay[1], delay[2]);
         }
         else
             printf("Inconsistent\n");
