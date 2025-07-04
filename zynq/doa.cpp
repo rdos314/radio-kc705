@@ -46,7 +46,7 @@ TMorlet::TMorlet(double f, double fs, int periods)
     double mult;
     double gaus;
     double incr = 2.0 * PI * f / fs;
-    long long sum = 0;
+    double sum = 0.0;
     double norm;
     double i, r;
 
@@ -74,8 +74,7 @@ TMorlet::TMorlet(double f, double fs, int periods)
             ival = -(int)(-16777216.0 * r + 0.5);
 
         FCosArr[p] = ival;
-        lval = (long long)ival;
-        sum += lval * lval;
+        sum += r * r;
 
         i = gaus * sin(dval * incr);
         if (i >= 0.0)
@@ -84,12 +83,10 @@ TMorlet::TMorlet(double f, double fs, int periods)
             ival = -(int)(-16777216.0 * i + 0.5);
 
         FSinArr[p] = ival;
-        lval = (long long)ival;
-        sum += lval * lval;
+        sum += i * i;
     }
 
-    dval = (double)sum / 16777216.0 / 16777216.0;
-    FScale = sqrt(2.0) / (1.0 + 2.0 * dval);
+    FScale = sqrt(2.0) / (1.0 + 2.0 * sum);
 }
 
 /*##########################################################################
@@ -121,22 +118,19 @@ void TMorlet::Calc(int *base, int *amp, double *phase)
     {
         pos = base[1 + p];
         neg = base[-1 - p];
-        ival = (pos + neg);
+        ival = pos + neg;
         lval = (long long)ival * (long long)FCosArr[p];
         r += lval;
 
-        ival = (pos - neg);
+        ival = neg - pos;
         lval = (long long)ival * (long long)FSinArr[p];
         i += lval;
     }
 
     dr = (double)r / 16777216.0;
-    dr = dr * dr;
-
     di = (double)i / 16777216.0 ;
-    di = di * di;
 
-    val = dr + di;
+    val = dr * dr + di * di;
     val = FScale * sqrt(val);
     *amp = (int)(val + 0.5);
     *phase = atan2(di, dr);
@@ -367,21 +361,40 @@ int main()
     double hysteresis_margin = 0.1; // meters
 
     double ph = 0;
-    double incr = 2.0 * PI * 46.0 / 750.0;
-    int data[500];
+    double sph;
+    int pwraps = 0;
+    double pph;
+    double pdiff;
+    double freq;
+    double incr = 2.0 * PI * 42.5 / 750.0;
+    int data[700];
     int p;
     int amp;
 
-    TMorlet lowf(46.0, 750.0, 11);
+    TMorlet lowf(46.0, 750.0, 21);
 
-    for (p = 0; p < 500; p++)
+    for (p = 0; p < 700; p++)
     {
-        data[p] = (int)(15000.0 * cos(ph));
+        data[p] = (int)(1000.0 * cos(ph));
         ph += incr;
     }
 
-    for (p = 100; p < 400; p++)
+    lowf.Calc(data + 199, &amp, &pph);
+    pph = pph / PI;
+    sph = pph;
+
+    for (p = 200; p < 500; p++)
+    {
         lowf.Calc(data + p, &amp, &ph);
+        ph = ph / PI;
+        pdiff = ph - pph;
+        pph = ph;
+        if (pdiff <= -1.0)
+            pwraps++;
+    }
+
+    ph += pwraps;
+    freq = (ph - sph) / 300.0 * 750.0;
 
     Vec2 positions[3] =
     {
