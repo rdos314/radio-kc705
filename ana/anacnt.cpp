@@ -216,7 +216,7 @@ void TAnaCount::CreateDayFile(int year, int month, int day)
 
         for (i = 0; i < 50; i++)
         {
-            str.printf("fa%d;", 150 + 50 * i);
+            str.printf("fa%d;", 1400 + 50 * i);
             FCurrFile->Write(str.GetData(), str.GetSize());
         }
 
@@ -378,7 +378,7 @@ bool TAnaCount::Add(TPulse *pulse)
 
         val = pulse->GetMaxFilt();
 
-        val = (val - 125) / 50;
+        val = (val - 1375) / 50;
 
         if (val < 0)
             val = 0;

@@ -47,9 +47,9 @@
 #define DISTANCE      1.2
 #define ANGLE          330.0
 
-#define LOW_START   44000000
-#define LOW_INCR      400000
-#define LOW_LIMIT        750
+#define LOW_START   40000000
+#define LOW_INCR     1000000
+#define LOW_LIMIT       1500
 #define LOW_PERIODS       20
 
 #define HIGH_START 183000000
