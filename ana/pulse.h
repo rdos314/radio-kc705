@@ -66,6 +66,31 @@ public:
     double y[3];
 };
 
+class TMorlet
+{
+public:
+    TMorlet(double f, double fs, int periods);
+    ~TMorlet();
+
+    int Calc(int *base);
+    double GetPhaseDiff();
+
+    void SetupFreq();
+    double GetFreq();
+
+protected:
+    double FSampleFreq;
+    double FCurrPhase;
+    double FPhaseDiff;
+    double FBasePhase;
+    int FWraps;
+    int FCount;
+    int FSize;
+    double FScale;
+    int *FCosArr;
+    int *FSinArr;
+};
+
 class TPulse
 {
 public:

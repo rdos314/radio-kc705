@@ -15,9 +15,19 @@ public:
     TMorlet(double f, double fs, int periods);
     ~TMorlet();
 
-    void Calc(int *base, int *amp, double *phase);
+    int Calc(int *base);
+    double GetPhaseDiff();
+
+    void SetupFreq();
+    double GetFreq();
 
 protected:
+    double FSampleFreq;
+    double FCurrPhase;
+    double FPhaseDiff;
+    double FBasePhase;
+    int FWraps;
+    int FCount;
     int FSize;
     double FScale;
     int *FCosArr;
@@ -69,71 +79,29 @@ TMorlet::TMorlet(double f, double fs, int periods)
         gaus = exp(mult * dval * dval);
         r = gaus * cos(dval * incr);
         if (r >= 0.0)
-            ival = (int)(16777216.0 * r + 0.5);
+            ival = (int)(262144.0 * r + 0.5);
         else
-            ival = -(int)(-16777216.0 * r + 0.5);
+            ival = -(int)(-262144.0 * r + 0.5);
 
         FCosArr[p] = ival;
         sum += r * r;
 
         i = gaus * sin(dval * incr);
         if (i >= 0.0)
-            ival = (int)(16777216.0 * i + 0.5);
+            ival = (int)(262144.0 * i + 0.5);
         else
-            ival = -(int)(-16777216.0 * i + 0.5);
+            ival = -(int)(-262144.0 * i + 0.5);
 
         FSinArr[p] = ival;
         sum += i * i;
     }
 
     FScale = sqrt(2.0) / (1.0 + 2.0 * sum);
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::Calc
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TMorlet::Calc(int *base, int *amp, double *phase)
-{
-    int p;
-    long long r;
-    long long i = 0;
-    int ival;
-    long long lval;
-    int pos, neg;
-    double val;
-    double dr, di;
-
-    r = base[0];
-    r = r << 24;
-
-    for (p = 0; p < FSize; p++)
-    {
-        pos = base[1 + p];
-        neg = base[-1 - p];
-        ival = pos + neg;
-        lval = (long long)ival * (long long)FCosArr[p];
-        r += lval;
-
-        ival = neg - pos;
-        lval = (long long)ival * (long long)FSinArr[p];
-        i += lval;
-    }
-
-    dr = (double)r / 16777216.0;
-    di = (double)i / 16777216.0 ;
-
-    val = dr * dr + di * di;
-    val = FScale * sqrt(val);
-    *amp = (int)(val + 0.5);
-    *phase = atan2(di, dr);
+    FSampleFreq = fs;
+    FPhaseDiff = 0.0;
+    FCurrPhase = 0.0;
+    FWraps = 0;
+    FCount = 0;
 }
 
 /*##########################################################################
@@ -152,6 +120,127 @@ TMorlet::~TMorlet()
     delete FCosArr;
     delete FSinArr;
 }
+
+/*##########################################################################
+#
+#   Name       : TMorlet::Calc
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TMorlet::Calc(int *base)
+{
+    int p;
+    long long r;
+    long long i = 0;
+    int ival;
+    int pos, neg;
+    bool wrap;
+    double val;
+    double dr, di;
+
+    r = base[0];
+    r = r << 18;
+
+    for (p = 0; p < FSize; p++)
+    {
+        pos = base[1 + p];
+        neg = base[-1 - p];
+        ival = (pos + neg) * FCosArr[p];
+        r += ival;
+
+        ival = (neg - pos) * FSinArr[p];
+        i += ival;
+    }
+
+    dr = (double)r / 262144.0;
+    di = (double)i / 262144.0 ;
+
+    val = atan2(di, dr) / 2.0 / PI;
+
+    if (val < 0.0 && FCurrPhase > 0.0)
+        wrap = true;
+    else
+        wrap = false;
+
+    FPhaseDiff = val - FCurrPhase;
+    FCurrPhase = val;
+
+    if (wrap)
+    {
+        FWraps++;
+        FPhaseDiff += 1.0;
+    }
+
+    FCount++;
+
+    val = dr * dr + di * di;
+    val = FScale * sqrt(val);
+    return (int)(val + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TMorlet::GetPhaseDiff
+#
+#   Purpose....: Get phase difference
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TMorlet::GetPhaseDiff()
+{
+    return FPhaseDiff;
+}
+
+/*##########################################################################
+#
+#   Name       : TMorlet::SetupFreq
+#
+#   Purpose....: Setup freq estimation
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TMorlet::SetupFreq()
+{
+    FBasePhase = FCurrPhase;
+    FWraps = 0;
+    FCount = 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TMorlet::GetFreq
+#
+#   Purpose....: Get freq
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TMorlet::GetFreq()
+{
+    double ph;
+
+    if (FCount)
+    {
+        ph = FCurrPhase - FBasePhase + (double)FWraps;
+        return ph / (double)FCount * FSampleFreq;
+    }
+    else
+        return 0.0;
+}
+
 
 struct Vec2
 {
@@ -361,17 +450,13 @@ int main()
     double hysteresis_margin = 0.1; // meters
 
     double ph = 0;
-    double sph;
-    int pwraps = 0;
-    double pph;
-    double pdiff;
     double freq;
-    double incr = 2.0 * PI * 42.5 / 750.0;
+    double incr = 2.0 * PI * 193.0 / 500.0;
     int data[700];
     int p;
     int amp;
 
-    TMorlet lowf(46.0, 750.0, 21);
+    TMorlet lowf(189.0, 500.0, 65);
 
     for (p = 0; p < 700; p++)
     {
@@ -379,22 +464,13 @@ int main()
         ph += incr;
     }
 
-    lowf.Calc(data + 199, &amp, &pph);
-    pph = pph / PI;
-    sph = pph;
+    amp = lowf.Calc(data + 199);
+    lowf.SetupFreq();
 
     for (p = 200; p < 500; p++)
-    {
-        lowf.Calc(data + p, &amp, &ph);
-        ph = ph / PI;
-        pdiff = ph - pph;
-        pph = ph;
-        if (pdiff <= -1.0)
-            pwraps++;
-    }
+        amp = lowf.Calc(data + p);
 
-    ph += pwraps;
-    freq = (ph - sph) / 300.0 * 750.0;
+    freq = lowf.GetFreq();
 
     Vec2 positions[3] =
     {
