@@ -449,64 +449,87 @@ void TPulse::SetupDirection(double distance, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::FindPulse(int MinAmp)
+bool TPulse::FindPulse(TMorlet *wave, int MinAmp)
 {
+    bool ok = false;
+    int size = wave->GetSize();
     int i;
+    int *AmpA;
+    int *AmpB;
+    double *PhaseA;
+    double *PhaseB;
+    int val;
     int indA, indB;
+    int maxA, maxB;
     double sp, cp, phase;
+    double freqA, freqB;
     double freq;
+    int wc;
+    int start;
     int ps, pe, pl;
     double period;
     double sum, diff;
 
-    FMaxAmpA = 0;
-    FMaxAmpB = 0;
+    AmpA = new int[900];
+    AmpB = new int[900];
+
+    PhaseA = new double[900];
+    PhaseB = new double[900];
+
+    maxA = 0;
+    maxB = 0;
+
+    for (i = 0; i < 900; i++)
+    {
+        val = wave->Calc(FChanA + i + 3300);
+        AmpA[i] = val;
+        if (val > maxA)
+        {
+            indA = i;
+            maxA = val;
+        }
+        PhaseA[i] = wave->GetPhase();
+
+        val = wave->Calc(FChanB + i + 3300);
+        AmpB[i] = val;
+        if (val > maxB)
+        {
+            indB = i;
+            maxB = val;
+        }
+        PhaseB[i] = wave->GetPhase();
+    }
+
     FPulseStartA = 0;
     FPulseStartB = 0;
     FPulseLenA = 0;
     FPulseLenB = 0;
-    int wc;
 
-    for (i = 3300; i < 4200; i++)
+    for (i = indA; i >= 0; i--)
     {
-        if (FAmpA[i] > FMaxAmpA)
-        {
-            indA = i;
-            FMaxAmpA = FAmpA[i];
-        }
-
-        if (FAmpB[i] > FMaxAmpB)
-        {
-            indB = i;
-            FMaxAmpB = FAmpB[i];
-        }
+        if (AmpA[i] > MinAmp)
+            FPulseStartA = 3300 + i;
     }
 
-    for (i = indA; i >= 3300; i--)
+    for (i = indB; i >= 0; i--)
     {
-        if (FAmpA[i] > MinAmp)
-            FPulseStartA = i;
-    }
-
-    for (i = indB; i >= 3300; i--)
-    {
-        if (FAmpB[i] > MinAmp)
-            FPulseStartB = i;
+        if (AmpB[i] > MinAmp)
+            FPulseStartB = 3300 + i;
     }
 
     if (FPulseStartA && FPulseStartB)
     {
-        for (i = FPulseStartA; i < 4200; i++)
+        for (i = FPulseStartA - 3300; i < 900; i++)
         {
-            if (FAmpA[i] > MinAmp)
+            if (AmpA[i] > MinAmp)
                 FPulseLenA++;
             else
                 break;
         }
 
-        for (i = FPulseStartB; i < 4200; i++)
+        for (i = FPulseStartB - 3300; i < 900; i++)
         {
-            if (FAmpB[i] > MinAmp)
+            if (AmpB[i] > MinAmp)
                 FPulseLenB++;
             else
                 break;
@@ -515,13 +538,14 @@ bool TPulse::FindPulse(int MinAmp)
 
     if (FPulseLenA > 1 && FPulseLenB > 1)
     {
-        sp = FPhaseA[FPulseStartA];
+        start = FPulseStartA - 3300;
+        sp = PhaseA[start];
         cp = sp;
         wc = 0;
 
         for (i = 1; i < FPulseLenA; i++)
         {
-            phase = FPhaseA[FPulseStartA + i];
+            phase = PhaseA[start + i];
 
             if (phase < 0.0 && cp > 0.0)
                 wc++;
@@ -530,15 +554,16 @@ bool TPulse::FindPulse(int MinAmp)
         }
 
         phase = phase - sp + (double)wc;
-        FFreqA = phase / (double)(FPulseLenA - 1) * 750.0;
+        freqA = phase / (double)(FPulseLenA - 1) * 750.0;
 
-        sp = FPhaseB[FPulseStartB];
+        start = FPulseStartB - 3300;
+        sp = PhaseB[start];
         cp = sp;
         wc = 0;
 
         for (i = 1; i < FPulseLenB; i++)
         {
-            phase = FPhaseB[FPulseStartB + i];
+            phase = PhaseB[start + i];
 
             if (phase < 0.0 && cp > 0.0)
                 wc++;
@@ -547,20 +572,20 @@ bool TPulse::FindPulse(int MinAmp)
         }
 
         phase = phase - sp + (double)wc;
-        FFreqB = phase / (double)(FPulseLenB - 1) * 750.0;
+        freqB = phase / (double)(FPulseLenB - 1) * 750.0;
 
-        freq = 1000000 * (FFreqA + FFreqB) / 2.0;
+        freq = 1000000 * (freqA + freqB) / 2.0;
         FFreq = (int)(freq + 0.5);
 
         if (FPulseStartA > FPulseStartB)
-            ps = FPulseStartA;
+            ps = FPulseStartA - 3300;
         else
-            ps = FPulseStartB;
+            ps = FPulseStartB - 3300;
 
         if (FPulseStartA + FPulseLenA > FPulseStartB + FPulseLenB)
-            pe = FPulseStartA + FPulseLenA;
+            pe = FPulseStartA + FPulseLenA - 3300;
         else
-            pe = FPulseStartB + FPulseLenB;
+            pe = FPulseStartB + FPulseLenB - 3300;
 
         pl = pe - ps;
 
@@ -570,7 +595,7 @@ bool TPulse::FindPulse(int MinAmp)
 
             for (i = ps; i <= pe; i++)
             {
-                diff = FPhaseB[ps + i] - FPhaseA[ps + i];
+                diff = PhaseB[ps + i] - PhaseA[ps + i];
 
                 while (diff > 0.5)
                     diff -= 1.0;
@@ -585,12 +610,59 @@ bool TPulse::FindPulse(int MinAmp)
             period = 1000000000.0 / freq;
 
             FChanDiffNs = diff * period;
-            return true;
+            ok = true;
         }
-        else
-            FChanDiffNs = 0.0;
     }
-    return false;
+
+    if (!ok)
+    {
+        FFreq = 0;
+        FChanDiffNs = 0.0;
+    }
+
+    delete AmpA;
+    delete AmpB;
+    delete PhaseA;
+    delete PhaseB;
+
+    return ok;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CreateComposite
+#
+#   Purpose....: Create composite signal
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::CreateComposite()
+{
+    double diff = FChanDiffNs * 0.75;
+    int sd;
+    int ps, pe, pl;
+
+    if (diff > 0.0)
+        sd = (int)(diff + 0.5);
+    else
+        sd = -(int)(-diff + 0.5);
+
+    if (FPulseStartA > FPulseStartB)
+        ps = FPulseStartB;
+    else
+        ps = FPulseStartA;
+
+    if (FPulseStartA + FPulseLenA > FPulseStartB + FPulseLenB)
+        pe = FPulseStartB + FPulseLenB;
+    else
+        pe = FPulseStartA + FPulseLenA;
+
+    pl = pe - ps;
+
+    return true;
 }
 
 /*##########################################################################
@@ -2881,35 +2953,11 @@ TPulseTest::~TPulseTest()
 ##########################################################################*/
 void TPulseTest::Filter()
 {
-    int i;
-    int size = wave.GetSize();
+    bool ok;
 
-    for (i = 0; i < size; i++)
-    {
-        FAmpA[i] = 0;
-        FAmpB[i] = 0;
-        FPhaseA[i] = 0.0;
-        FPhaseB[i] = 0.0;
-    }
-
-    for (i = size; i < 8128 - size; i++)
-    {
-        FAmpA[i] = wave.Calc(FChanA + i);
-        FPhaseA[i] = wave.GetPhase();
-
-        FAmpB[i] = wave.Calc(FChanB + i);
-        FPhaseB[i] = wave.GetPhase();
-    }
-
-    for (i = 8128 - size; i < 8128; i++)
-    {
-        FAmpA[i] = 0;
-        FAmpB[i] = 0;
-        FPhaseA[i] = 0.0;
-        FPhaseB[i] = 0.0;
-    }
-
-    FindPulse(100);
+    ok = FindPulse(&wave, 100);
+    if (ok)
+        ok = CreateComposite();
 }
 
 /*##########################################################################

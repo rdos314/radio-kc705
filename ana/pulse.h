@@ -153,7 +153,8 @@ public:
     void (*NotifyAltDir)(void *param, TPulse *pulse, double angle);
 
 protected:
-    bool FindPulse(int MinAmp);
+    bool FindPulse(TMorlet *wave, int MinAmp);
+    bool CreateComposite();
 
     static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
@@ -212,19 +213,10 @@ protected:
     double FFftSectA[22];
     double FFftSectB[22];
 
-    int FAmpA[8128];
-    int FAmpB[8128];
-    double FPhaseA[8128];
-    double FPhaseB[8128];
-
-    int FMaxAmpA;
-    int FMaxAmpB;
     int FPulseStartA;
     int FPulseStartB;
     int FPulseLenA;
     int FPulseLenB;
-    double FFreqA;
-    double FFreqB;
 
     int FComp[900];
 
