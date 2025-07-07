@@ -220,6 +220,11 @@ protected:
     double FSlowAvg;
     double FFastAvg;
 
+    int FPulseStart;
+    int FPulseSize;
+    int FPulseAmp[900];
+    double FPulsePhase[900];
+
     int FMaxRawVal;
     int FMaxRawInd;
 

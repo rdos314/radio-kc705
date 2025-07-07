@@ -473,6 +473,8 @@ bool TPulse::FindPulse(double cfreq, int periods, int MinAmp)
     double period;
     double psum, diff;
     int asum;
+    double pinc;
+    double pa, pb;
 
     AmpA = new int[900];
     AmpB = new int[900];
@@ -591,6 +593,33 @@ bool TPulse::FindPulse(double cfreq, int periods, int MinAmp)
         freq = 1000000 * (freqA + freqB) / 2.0;
         FFreq = (int)(freq + 0.5);
 
+        pinc = (freqA + freqB) / 2.0 / 750.0;
+        phase = 0;
+
+        for (i = 0; i < 900; i++)
+        {
+            pa = PhaseA[i];
+            pdiff = pa - phase;
+            if (pdiff > 0.5)
+                pa -= 1.0;
+
+            if (pdiff < -0.5)
+                pa += 1.0;
+
+            pb = PhaseB[i];
+            pdiff = pb - phase;
+            if (pdiff > 0.5)
+                pb -= 1.0;
+
+            if (pdiff < -0.5)
+                pb += 1.0;
+
+            FPulsePhase[i] = (pa + pb) / 2.0 - phase;
+            phase += pinc;
+            if (phase > 0.5)
+                phase -= 1.0;
+        }
+
         if (FPulseStartA > FPulseStartB)
             ps = FPulseStartA - 3300;
         else
@@ -664,8 +693,6 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
     TMorlet *wave;
     double diff = FChanDiffNs * 0.75;
     int *Comp;
-    int *Amp;
-    double *Phase;
     int sum;
     int sd;
     int sa, sb;
@@ -673,10 +700,13 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
     int adiff;
     int i;
     int val;
+    int maxval;
+    double p;
+    double pdiff;
+    double psum;
+    double pval;
 
     Comp = new int[1300];
-    Amp = new int[900];
-    Phase = new double[900];
 
     wave = new TMorlet(freq, 750.0, periods);
 
@@ -692,7 +722,7 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
         Comp[i] = FChanA[i + 3100 + sa] + FChanB[i + 3100 + sb];
 
     for (i = 0; i < 900; i++)
-        Amp[i] = wave->Calc(Comp + i + 200) / 2;
+        FPulseAmp[i] = wave->Calc(Comp + i + 200) / 2;
 
     if (FPulseStartA > FPulseStartB)
         ps = FPulseStartB - 3300;
@@ -709,19 +739,64 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
     sum = 0;
 
     for (i = ps; i <= pe; i++)
-        sum += Amp[i];
+        sum += FPulseAmp[i];
 
     FFastAvg = (double)sum / (double)pl;
     adiff = (int)(FFastAvg - FSlowAvg + 0.5);
 
-    if (adiff > 0)
+    FPulseStart = -1;
+
+    if (adiff >= 0)
+    {
+        maxval = 0;
+
         for (i = ps; i <= pe; i++)
-            Amp[i] -= adiff;
+        {
+            val = FPulseAmp[i] - adiff;
+            FPulseAmp[i] = val;
+
+            if (val > MinAmp && val > maxval)
+            {
+                maxval = val;
+                FPulseStart = i;
+            }
+        }
+    }
+
+    if (FPulseStart >= 0)
+    {
+        for (i = FPulseStart; i >= 0; i--)
+        {
+            if (FPulseAmp[i] > MinAmp)
+                FPulseStart = i;
+        }
+
+        FPulseSize = 0;
+
+        for (i = FPulseStart; i >= 0; i++)
+        {
+            if (FPulseAmp[i] > MinAmp)
+                FPulseSize++;
+            else
+                break;
+        }
+
+        psum = 0;
+
+        for (i = 0; i < FPulseSize; i++)
+            psum += FPulsePhase[FPulseStart + i];
+
+        pdiff = psum / (double)FPulseSize;
+
+        for (i = 0; i < 900; i++)
+        {
+            pval = FPulsePhase[i] - pdiff;
+            FPulsePhase[FPulseStart + i] = 360.0 * pval;
+        }
+    }
 
     delete wave;
     delete Comp;
-    delete Amp;
-    delete Phase;
 
     return true;
 }
