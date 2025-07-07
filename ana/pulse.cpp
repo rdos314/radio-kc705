@@ -449,11 +449,15 @@ void TPulse::SetupDirection(double distance, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-void TPulse::FindPulse(int MinAmp)
+bool TPulse::FindPulse(int MinAmp)
 {
     int i;
     int indA, indB;
     double sp, cp, phase;
+    double freq;
+    int ps, pe, pl;
+    double period;
+    double sum, diff;
 
     FMaxAmpA = 0;
     FMaxAmpB = 0;
@@ -544,7 +548,49 @@ void TPulse::FindPulse(int MinAmp)
 
         phase = phase - sp + (double)wc;
         FFreqB = phase / (double)(FPulseLenB - 1) * 750.0;
+
+        freq = 1000000 * (FFreqA + FFreqB) / 2.0;
+        FFreq = (int)(freq + 0.5);
+
+        if (FPulseStartA > FPulseStartB)
+            ps = FPulseStartA;
+        else
+            ps = FPulseStartB;
+
+        if (FPulseStartA + FPulseLenA > FPulseStartB + FPulseLenB)
+            pe = FPulseStartA + FPulseLenA;
+        else
+            pe = FPulseStartB + FPulseLenB;
+
+        pl = pe - ps;
+
+        if (pl > 0)
+        {
+            sum = 0;
+
+            for (i = ps; i <= pe; i++)
+            {
+                diff = FPhaseB[ps + i] - FPhaseA[ps + i];
+
+                while (diff > 0.5)
+                    diff -= 1.0;
+
+                while (diff < -0.5)
+                    diff += 1.0;
+
+                sum += diff;
+            }
+
+            diff = sum / pl;
+            period = 1000000000.0 / freq;
+
+            FChanDiffNs = diff * period;
+            return true;
+        }
+        else
+            FChanDiffNs = 0.0;
     }
+    return false;
 }
 
 /*##########################################################################

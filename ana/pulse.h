@@ -153,7 +153,7 @@ public:
     void (*NotifyAltDir)(void *param, TPulse *pulse, double angle);
 
 protected:
-    void FindPulse(int MinAmp);
+    bool FindPulse(int MinAmp);
 
     static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
@@ -225,6 +225,8 @@ protected:
     int FPulseLenB;
     double FFreqA;
     double FFreqB;
+
+    int FComp[900];
 
     int FMaxRawVal;
     int FMaxRawInd;
