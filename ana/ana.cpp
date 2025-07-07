@@ -98,7 +98,7 @@ void CreateSignal(int *data, double phase)
     p = 2.0 * rel * PI;
     pd = 0.0;
 
-    a = 150.0;
+    a = 50.0;
 
     rel = (double)incr / (double)0x100000000L;
     d = 2.0 * rel * PI;

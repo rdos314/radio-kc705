@@ -517,12 +517,16 @@ bool TPulse::FindPulse(double cfreq, int periods, int MinAmp)
     {
         if (AmpA[i] > MinAmp)
             FPulseStartA = 3300 + i;
+        else
+            break;
     }
 
     for (i = indB; i >= 0; i--)
     {
         if (AmpB[i] > MinAmp)
             FPulseStartB = 3300 + i;
+        else
+            break;
     }
 
     if (FPulseStartA && FPulseStartB)
@@ -769,11 +773,13 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
         {
             if (FPulseAmp[i] > MinAmp)
                 FPulseStart = i;
+            else
+                break;
         }
 
         FPulseSize = 0;
 
-        for (i = FPulseStart; i >= 0; i++)
+        for (i = FPulseStart; i < 900; i++)
         {
             if (FPulseAmp[i] > MinAmp)
                 FPulseSize++;
@@ -791,14 +797,21 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
         for (i = 0; i < 900; i++)
         {
             pval = FPulsePhase[i] - pdiff;
-            FPulsePhase[FPulseStart + i] = 360.0 * pval;
+            FPulsePhase[i] = 360.0 * pval;
         }
+        ok = true;
     }
 
     delete wave;
     delete Comp;
 
-    return true;
+    if (!ok)
+    {
+        FFreq = 0;
+        FChanDiffNs = 0.0;
+    }
+
+    return ok;
 }
 
 /*##########################################################################
