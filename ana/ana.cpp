@@ -126,11 +126,11 @@ void CreateSignal(int *data, double phase)
         p += d;
         ph += dh;
 
-        if (i > 3580 && i < 3780)
-            pd += 0.01;
+//        if (i > 3580 && i < 3780)
+//            pd += 0.01;
 
-        if (i > 3780 && i < 3980)
-            pd -= 0.01;
+//        if (i > 3780 && i < 3980)
+//            pd -= 0.01;
 
         if (i > 3500 && i < 3700)
             a += 0.56;
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
     if (ip)
         RdosSyncTime(ip);
 
-//    TestSin();
+    TestSin();
 
 #ifdef USE_COUNT
 

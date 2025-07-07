@@ -232,6 +232,22 @@ TMorlet::~TMorlet()
 
 /*##########################################################################
 #
+#   Name       : TMorlet::GetSize
+#
+#   Purpose....: Get size
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TMorlet::GetSize()
+{
+    return FSize;
+}
+
+/*##########################################################################
+#
 #   Name       : TMorlet::Calc
 #
 #   Purpose....: Constructor
@@ -290,6 +306,22 @@ int TMorlet::Calc(int *base)
     val = dr * dr + di * di;
     val = FScale * sqrt(val);
     return (int)(val + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TMorlet::GetPhase
+#
+#   Purpose....: Get phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TMorlet::GetPhase()
+{
+    return FCurrPhase;
 }
 
 /*##########################################################################
@@ -404,6 +436,115 @@ void TPulse::SetupDirection(double distance, double angle)
 {
     FDistance = distance;
     FAngle = angle;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::FindPulse
+#
+#   Purpose....: FindPulse
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+void TPulse::FindPulse(int MinAmp)
+{
+    int i;
+    int indA, indB;
+    double sp, cp, phase;
+
+    FMaxAmpA = 0;
+    FMaxAmpB = 0;
+    FPulseStartA = 0;
+    FPulseStartB = 0;
+    FPulseLenA = 0;
+    FPulseLenB = 0;
+    int wc;
+
+    for (i = 3300; i < 4200; i++)
+    {
+        if (FAmpA[i] > FMaxAmpA)
+        {
+            indA = i;
+            FMaxAmpA = FAmpA[i];
+        }
+
+        if (FAmpB[i] > FMaxAmpB)
+        {
+            indB = i;
+            FMaxAmpB = FAmpB[i];
+        }
+    }
+
+    for (i = indA; i >= 3300; i--)
+    {
+        if (FAmpA[i] > MinAmp)
+            FPulseStartA = i;
+    }
+
+    for (i = indB; i >= 3300; i--)
+    {
+        if (FAmpB[i] > MinAmp)
+            FPulseStartB = i;
+    }
+
+    if (FPulseStartA && FPulseStartB)
+    {
+        for (i = FPulseStartA; i < 4200; i++)
+        {
+            if (FAmpA[i] > MinAmp)
+                FPulseLenA++;
+            else
+                break;
+        }
+
+        for (i = FPulseStartB; i < 4200; i++)
+        {
+            if (FAmpB[i] > MinAmp)
+                FPulseLenB++;
+            else
+                break;
+        }
+    }
+
+    if (FPulseLenA > 1 && FPulseLenB > 1)
+    {
+        sp = FPhaseA[FPulseStartA];
+        cp = sp;
+        wc = 0;
+
+        for (i = 1; i < FPulseLenA; i++)
+        {
+            phase = FPhaseA[FPulseStartA + i];
+
+            if (phase < 0.0 && cp > 0.0)
+                wc++;
+
+            cp = phase;
+        }
+
+        phase = phase - sp + (double)wc;
+        FFreqA = phase / (double)(FPulseLenA - 1) * 750.0;
+
+        sp = FPhaseB[FPulseStartB];
+        cp = sp;
+        wc = 0;
+
+        for (i = 1; i < FPulseLenB; i++)
+        {
+            phase = FPhaseB[FPulseStartB + i];
+
+            if (phase < 0.0 && cp > 0.0)
+                wc++;
+
+            cp = phase;
+        }
+
+        phase = phase - sp + (double)wc;
+        FFreqB = phase / (double)(FPulseLenB - 1) * 750.0;
+    }
 }
 
 /*##########################################################################
@@ -2651,49 +2792,9 @@ void TPulse::CalcPhaseDiff()
 #   Returns....: *
 #
 ##########################################################################*/
-TPulseTest::TPulseTest(int *data, int freq)
- :  TPulse(freq - 5000000, 1000000, 1),
-    st1a(la1, lb1),
-    st2a(la2, lb2),
-    st3a(la3, lb3),
-    st4a(la4, lb4),
-    st1b(la1, lb1),
-    st2b(la2, lb2),
-    st3b(la3, lb3),
-    st4b(la4, lb4)
-{
-    int i;
-
-    for (i = 0; i < 8128; i++)
-    {
-        FChanA[i] = data[i];
-        FChanB[i] = data[i];
-    }
-
-    FFreq = freq;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulseTest::TPulseTest
-#
-#   Purpose....: Constructor for test data
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
 TPulseTest::TPulseTest(int *dataA, int *dataB, int freq)
  :  TPulse(freq - 5000000, 1000000, 1),
-    st1a(la1, lb1),
-    st2a(la2, lb2),
-    st3a(la3, lb3),
-    st4a(la4, lb4),
-    st1b(la1, lb1),
-    st2b(la2, lb2),
-    st3b(la3, lb3),
-    st4b(la4, lb4)
+    wave(46.0, 750.0, 20)
 {
     int i;
 
@@ -2735,41 +2836,34 @@ TPulseTest::~TPulseTest()
 void TPulseTest::Filter()
 {
     int i;
-    int rval;
-    int val;
+    int size = wave.GetSize();
 
-    InitFilter();
-
-    for (i = 0; i < 8128; i++)
+    for (i = 0; i < size; i++)
     {
-        rval = FChanA[i];
-        UpdateRawA(i, rval);
-
-        val = st1a.Add(rval);
-        val = st2a.Add(val);
-        val = st3a.Add(val);
-        val = st4a.Add(val);
-        UpdateFiltA(i, val);
-
-        rval = FChanB[i];
-        UpdateRawB(i, rval);
-
-        val = st1b.Add(rval);
-        val = st2b.Add(val);
-        val = st3b.Add(val);
-        val = st4b.Add(val);
-        UpdateFiltB(i, val);
+        FAmpA[i] = 0;
+        FAmpB[i] = 0;
+        FPhaseA[i] = 0.0;
+        FPhaseB[i] = 0.0;
     }
 
-    CalcFreq();
-
-    if (FFreq)
+    for (i = size; i < 8128 - size; i++)
     {
-        CalcSect();
-        CalcOpt();
-        CalcPhaseDiff();
+        FAmpA[i] = wave.Calc(FChanA + i);
+        FPhaseA[i] = wave.GetPhase();
+
+        FAmpB[i] = wave.Calc(FChanB + i);
+        FPhaseB[i] = wave.GetPhase();
     }
 
+    for (i = 8128 - size; i < 8128; i++)
+    {
+        FAmpA[i] = 0;
+        FAmpB[i] = 0;
+        FPhaseA[i] = 0.0;
+        FPhaseB[i] = 0.0;
+    }
+
+    FindPulse(100);
 }
 
 /*##########################################################################
