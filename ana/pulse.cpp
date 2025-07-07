@@ -449,10 +449,10 @@ void TPulse::SetupDirection(double distance, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::FindPulse(TMorlet *wave, int MinAmp)
+bool TPulse::FindPulse(double cfreq, int periods, int MinAmp)
 {
     bool ok = false;
-    int size = wave->GetSize();
+    TMorlet *wave;
     int i;
     int *AmpA;
     int *AmpB;
@@ -475,6 +475,8 @@ bool TPulse::FindPulse(TMorlet *wave, int MinAmp)
 
     PhaseA = new double[900];
     PhaseB = new double[900];
+
+    wave = new TMorlet(cfreq, 750.0, periods);
 
     maxA = 0;
     maxB = 0;
@@ -620,6 +622,7 @@ bool TPulse::FindPulse(TMorlet *wave, int MinAmp)
         FChanDiffNs = 0.0;
     }
 
+    delete wave;
     delete AmpA;
     delete AmpB;
     delete PhaseA;
@@ -639,16 +642,31 @@ bool TPulse::FindPulse(TMorlet *wave, int MinAmp)
 #   Returns....: *
 #
 ##########################################################################*/
-bool TPulse::CreateComposite()
+bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
 {
+    bool ok = false;
+    TMorlet *wave;
+    int size;
     double diff = FChanDiffNs * 0.75;
     int sd;
+    int sa, sb;
     int ps, pe, pl;
+    int i;
+    int val;
+
+    wave = new TMorlet(freq, 750.0, periods);
+    size = wave->GetSize();
 
     if (diff > 0.0)
         sd = (int)(diff + 0.5);
     else
         sd = -(int)(-diff + 0.5);
+
+    sa = sd / 2;
+    sb = -(sd - sa);
+
+    for (i = 0; i < 900; i++)
+        FCompArr[i] = FChanA[i + 3300 + sa] + FChanB[i + 3300 + sb];
 
     if (FPulseStartA > FPulseStartB)
         ps = FPulseStartB;
@@ -661,6 +679,17 @@ bool TPulse::CreateComposite()
         pe = FPulseStartA + FPulseLenA;
 
     pl = pe - ps;
+
+    for (i = 0; i < size; i++)
+        FAmpArr[i] = 0;
+
+    for (i = size; i < 900 - size; i++)
+        FAmpArr[i] = wave->Calc(FCompArr + i);
+
+    for (i = 900 - size; i < 900; i++)
+        FAmpArr[i] = 0;
+
+    delete wave;
 
     return true;
 }
@@ -2911,8 +2940,7 @@ void TPulse::CalcPhaseDiff()
 #
 ##########################################################################*/
 TPulseTest::TPulseTest(int *dataA, int *dataB, int freq)
- :  TPulse(freq - 5000000, 1000000, 1),
-    wave(46.0, 750.0, 20)
+ :  TPulse(freq - 5000000, 1000000, 1)
 {
     int i;
 
@@ -2955,9 +2983,9 @@ void TPulseTest::Filter()
 {
     bool ok;
 
-    ok = FindPulse(&wave, 100);
+    ok = FindPulse(46.0, 20, 100);
     if (ok)
-        ok = CreateComposite();
+        ok = CreateComposite(46.0, 5, 100);
 }
 
 /*##########################################################################
