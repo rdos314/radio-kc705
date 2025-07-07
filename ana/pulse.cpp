@@ -648,11 +648,18 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
     TMorlet *wave;
     int size;
     double diff = FChanDiffNs * 0.75;
+    int *Comp;
+    int *Amp;
+    double *Phase;
     int sd;
     int sa, sb;
     int ps, pe, pl;
     int i;
     int val;
+
+    Comp = new int[900];
+    Amp = new int[900];
+    Phase = new double[900];
 
     wave = new TMorlet(freq, 750.0, periods);
     size = wave->GetSize();
@@ -666,7 +673,10 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
     sb = -(sd - sa);
 
     for (i = 0; i < 900; i++)
-        FCompArr[i] = FChanA[i + 3300 + sa] + FChanB[i + 3300 + sb];
+        Comp[i] = FChanA[i + 3300 + sa] + FChanB[i + 3300 + sb];
+
+    for (i = size; i < 900 - size; i++)
+        Amp[i] = wave->Calc(Comp + i) / 2;
 
     if (FPulseStartA > FPulseStartB)
         ps = FPulseStartB;
@@ -680,16 +690,10 @@ bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
 
     pl = pe - ps;
 
-    for (i = 0; i < size; i++)
-        FAmpArr[i] = 0;
-
-    for (i = size; i < 900 - size; i++)
-        FAmpArr[i] = wave->Calc(FCompArr + i);
-
-    for (i = 900 - size; i < 900; i++)
-        FAmpArr[i] = 0;
-
     delete wave;
+    delete Comp;
+    delete Amp;
+    delete Phase;
 
     return true;
 }

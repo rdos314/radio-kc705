@@ -218,9 +218,6 @@ protected:
     int FPulseLenA;
     int FPulseLenB;
 
-    int FCompArr[900];
-    int FAmpArr[900];
-
     int FMaxRawVal;
     int FMaxRawInd;
 
