@@ -217,6 +217,8 @@ protected:
     int FPulseStartB;
     int FPulseLenA;
     int FPulseLenB;
+    double FSlowAvg;
+    double FFastAvg;
 
     int FMaxRawVal;
     int FMaxRawInd;

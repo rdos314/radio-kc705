@@ -98,12 +98,13 @@ void CreateSignal(int *data, double phase)
     p = 2.0 * rel * PI;
     pd = 0.0;
 
-    a = 50.0;
+    a = 150.0;
 
     rel = (double)incr / (double)0x100000000L;
     d = 2.0 * rel * PI;
 
-    val = 186.367 / 750.0;
+//    val = 186.367 / 750.0;
+    val = 42.5 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
