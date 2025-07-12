@@ -73,8 +73,8 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
     FChart->SetLineColor(2, 100, 50, 50);
     FChart->SetLineColor(3, 150, 100, 100);
     FChart->SetLineColor(3, 150, 150, 150);
-    FChart->SetXAxis(-400.0, 400.0);
-    FChart->SetYAxis(-1000, 1000);
+    FChart->SetXAxis(0.0, 1200.0);
+    FChart->SetYAxis(-5000, 5000);
 }
 
 /*##########################################################################
