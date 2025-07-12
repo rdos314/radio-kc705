@@ -65,6 +65,7 @@ public:
     int GetRawA(int index);
     int GetRawB(int index);
 
+    int GetLowComp(int index);
     int GetLowAmp(int index);
     int GetLowNarrowAmp();
     int GetLowWideAmp();

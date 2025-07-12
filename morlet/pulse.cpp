@@ -606,6 +606,29 @@ int TPulse::GetHighWideAmp()
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetLowComp
+#
+#   Purpose....: Get low composite
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowComp(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FLowComp[index];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetLowAmp
 #
 #   Purpose....: Get low amplitude
