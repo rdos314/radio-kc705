@@ -150,10 +150,6 @@ bool TPulse::FindLowPulse()
     bool ok = false;
     TMorlet *wave = FLowNarrow;
     int i;
-    int *AmpA;
-    int *AmpB;
-    double *PhaseA;
-    double *PhaseB;
     int val;
     int indA, indB;
     int maxA, maxB;
@@ -170,27 +166,21 @@ bool TPulse::FindLowPulse()
     double pinc;
     double pa, pb;
 
-    AmpA = new int[900];
-    AmpB = new int[900];
-
-    PhaseA = new double[900];
-    PhaseB = new double[900];
-
     maxA = 0;
     maxB = 0;
 
     for (i = 0; i < 900; i++)
     {
-        val = wave->Calc(FChanA + i + 3300, PhaseA + i);
-        AmpA[i] = val;
+        val = wave->Calc(FChanA + i + 3300, FLowPhaseA + i);
+        FLowAmpA[i] = val;
         if (val > maxA)
         {
             indA = i;
             maxA = val;
         }
 
-        val = wave->Calc(FChanB + i + 3300, PhaseB + i);
-        AmpB[i] = val;
+        val = wave->Calc(FChanB + i + 3300, FLowPhaseB + i);
+        FLowAmpB[i] = val;
         if (val > maxB)
         {
             indB = i;
@@ -205,7 +195,7 @@ bool TPulse::FindLowPulse()
 
     for (i = indA; i >= 0; i--)
     {
-        if (AmpA[i] > FLowNarrowLimit)
+        if (FLowAmpA[i] > FLowNarrowLimit)
             FLowStartA = 3300 + i;
         else
             break;
@@ -213,7 +203,7 @@ bool TPulse::FindLowPulse()
 
     for (i = indB; i >= 0; i--)
     {
-        if (AmpB[i] > FLowNarrowLimit)
+        if (FLowAmpB[i] > FLowNarrowLimit)
             FLowStartB = 3300 + i;
         else
             break;
@@ -223,7 +213,7 @@ bool TPulse::FindLowPulse()
     {
         for (i = FLowStartA - 3300; i < 900; i++)
         {
-            if (AmpA[i] > FLowNarrowLimit)
+            if (FLowAmpA[i] > FLowNarrowLimit)
                 FLowLenA++;
             else
                 break;
@@ -231,7 +221,7 @@ bool TPulse::FindLowPulse()
 
         for (i = FLowStartB - 3300; i < 900; i++)
         {
-            if (AmpB[i] > FLowNarrowLimit)
+            if (FLowAmpB[i] > FLowNarrowLimit)
                 FLowLenB++;
             else
                 break;
@@ -241,13 +231,13 @@ bool TPulse::FindLowPulse()
     if (FLowLenA > 1 && FLowLenB > 1)
     {
         start = FLowStartA - 3300;
-        sp = PhaseA[start];
+        sp = FLowPhaseA[start];
         cp = sp;
         wc = 0;
 
         for (i = 1; i < FLowLenA; i++)
         {
-            phase = PhaseA[start + i];
+            phase = FLowPhaseA[start + i];
             pdiff = phase - cp;
 
             if (pdiff > 0.5)
@@ -263,13 +253,13 @@ bool TPulse::FindLowPulse()
         freqA = phase / (double)(FLowLenA - 1) * 750.0;
 
         start = FLowStartB - 3300;
-        sp = PhaseB[start];
+        sp = FLowPhaseB[start];
         cp = sp;
         wc = 0;
 
         for (i = 1; i < FLowLenB; i++)
         {
-            phase = PhaseB[start + i];
+            phase = FLowPhaseB[start + i];
             pdiff = phase - cp;
 
             if (pdiff > 0.5)
@@ -292,7 +282,7 @@ bool TPulse::FindLowPulse()
 
         for (i = 0; i < 900; i++)
         {
-            pa = PhaseA[i];
+            pa = FLowPhaseA[i];
             pdiff = pa - phase;
             if (pdiff > 0.5)
                 pa -= 1.0;
@@ -300,7 +290,7 @@ bool TPulse::FindLowPulse()
             if (pdiff < -0.5)
                 pa += 1.0;
 
-            pb = PhaseB[i];
+            pb = FLowPhaseB[i];
             pdiff = pb - phase;
             if (pdiff > 0.5)
                 pb -= 1.0;
@@ -333,7 +323,7 @@ bool TPulse::FindLowPulse()
 
             for (i = ps; i <= pe; i++)
             {
-                diff = PhaseB[i] - PhaseA[i];
+                diff = FLowPhaseB[i] - FLowPhaseA[i];
 
                 while (diff > 0.5)
                     diff -= 1.0;
@@ -342,7 +332,7 @@ bool TPulse::FindLowPulse()
                     diff += 1.0;
 
                 psum += diff;
-                asum += (AmpA[i] + AmpB[i]) / 2;
+                asum += (FLowAmpA[i] + FLowAmpB[i]) / 2;
             }
 
             FLowNarrowAvg = (double)asum / (double)pl;
@@ -360,11 +350,6 @@ bool TPulse::FindLowPulse()
         FLowFreq = 0;
         FLowChanDiffNs = 0.0;
     }
-
-    delete AmpA;
-    delete AmpB;
-    delete PhaseA;
-    delete PhaseB;
 
     return ok;
 }
@@ -602,6 +587,52 @@ int TPulse::GetLowWideAmp()
 int TPulse::GetHighWideAmp()
 {
     return (int)(FHighWideAvg + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowAmpA
+#
+#   Purpose....: Get low amp A
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowAmpA(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FLowAmpA[index];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowAmpB
+#
+#   Purpose....: Get low amp B
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowAmpB(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FLowAmpB[index];
+    else
+        val = 0;
+
+    return val;
 }
 
 /*##########################################################################

@@ -65,6 +65,8 @@ public:
     int GetRawA(int index);
     int GetRawB(int index);
 
+    int GetLowAmpA(int index);
+    int GetLowAmpB(int index);
     int GetLowComp(int index);
     int GetLowAmp(int index);
     int GetLowNarrowAmp();
@@ -115,6 +117,10 @@ protected:
     double FLowWideAvg;
     int FLowStart;
     int FLowSize;
+    int FLowAmpA[900];
+    int FLowAmpB[900];
+    double FLowPhaseA[900];
+    double FLowPhaseB[900];
     int FLowComp[1300];
     int FLowAmp[900];
     double FLowPhase[900];
