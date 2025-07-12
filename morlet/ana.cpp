@@ -35,12 +35,10 @@
 #include "anacnt.h"
 #include "anachart.h"
 #include "anafreq.h"
-#include "sectpow.h"
 #include "basic.h"
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
-#include "pos.h"
 
 #define PI 3.1415926373
 
