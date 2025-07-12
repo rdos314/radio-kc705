@@ -360,62 +360,18 @@ bool TAnaCount::Add(TPulse *pulse)
         }
     }
 
-    pulse->NotifyDir = NotifyDir;
-    pulse->NotifyAltDir = NotifyAltDir;
+    pulse->NotifyLowDir = NotifyDir;
+    pulse->NotifyHighDir = NotifyAltDir;
 
-    val = pulse->GetFreq();
+    val = pulse->GetLowFreq();
     if (val)
     {
-        val = (val + 500000) / 1000000;
-        if (val < 40)
-            val = 40;
+        pulse->ReportLowDirection(this);
 
-        if (val > 50)
-            val = 50;
-
-        val -= 40;
-        FFreqArr[val]++;
-
-        val = pulse->GetMaxFilt();
-
-        val = (val - 1375) / 50;
-
-        if (val < 0)
-            val = 0;
-
-        if (val >= 50)
-            val = 49;
-
-        FAmpArr[val]++;
-
-        pulse->ReportDirection(this);
-
-        val = pulse->GetAltFreq();
+        val = pulse->GetHighFreq();
         if (val)
         {
-            val = (val + 500000) / 1000000;
-            if (val < 183)
-                val = 183;
-
-            if (val > 193)
-                val = 193;
-
-            val -= 183;
-            FAltFreqArr[val]++;
-
-            pulse->ReportAltDirection(this);
-
-            val = pulse->GetAltMaxFilt();
-
-            val = (val - 22) / 5;
-
-            if (val < 0)
-                val = 0;
-
-            if (val >= 50)
-                val = 49;
-
-            FAltAmpArr[val]++;
+            pulse->ReportHighDirection(this);
         }
 
         FCount++;

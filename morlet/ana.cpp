@@ -39,25 +39,19 @@
 #include "input.h"
 #include "handler.h"
 #include "sin.h"
-
 #define PI 3.1415926373
 
 #define DISTANCE      1.2
 #define ANGLE          330.0
 
-#define LOW_START   40000000
-#define LOW_INCR     1000000
+#define LOW_FREQ        46.0
 #define LOW_LIMIT        250
-#define LOW_PERIODS       20
+#define LOW_NARROW        20
+#define LOW_WIDE           5
 
-#define HIGH_START 183000000
-#define HIGH_INCR    1000000
+#define HIGH_FREQ      191.0
 #define HIGH_LIMIT        25
-#define HIGH_PERIODS     150
-
-#define USE_COUNT   1
-//#define USE_HIGH    1
-#define USE_BOTH       1
+#define HIGH_WIDE         20
 
 /*##########################################################################
 #
@@ -174,8 +168,8 @@ void TestSin()
         CreateSignal(dataA, phaseA);
         CreateSignal(dataB, phaseB);
 
-        pulse = new TPulseTest(dataA, dataB, 45000000);
-        pulse->Filter();
+//        pulse = new TPulseTest(dataA, dataB, 45000000);
+//        pulse->Filter();
         delete pulse;
 
         phaseA += 0.1;
@@ -210,41 +204,11 @@ int main(int argc, char **argv)
     if (ip)
         RdosSyncTime(ip);
 
-    TestSin();
+//    TestSin();
 
-#ifdef USE_COUNT
-
-     TAnaCount *cnt = new TAnaCount("c:/count");
-     handler.Add(cnt);
-
-#ifdef USE_HIGH
-
-    RdosSetAdcAmpLimit(0, HIGH_LIMIT);
-    RdosSetAdcPhaseLimit(0, 7000);
-    RdosSetAdcChannels(0, 3);
-
-    handler.StartUp(30);
-    inp.StartCount(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
-
-#else
-    RdosSetAdcAmpLimit(0, LOW_LIMIT);
-    RdosSetAdcPhaseLimit(0, 3500);
-    RdosSetAdcChannels(0, 3);
-
-    handler.StartUp(30);
-
-#ifdef USE_BOTH
-    inp.StartCountBoth(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
-#else
-    inp.StartCount(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
-#endif
-#endif
-
-#else
-
-//    vbe = new TVideoGraphicDevice(32, 1920, 1080);
-//    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
-//    handler.Add(chart);
+    vbe = new TVideoGraphicDevice(32, 1920, 1080);
+    TAnaChart *chart = new TAnaChart(vbe, 500, 2500);
+    handler.Add(chart);
 
 //     TAnaPos *pos = new TAnaPos("pos.csv");
 //     handler.Add(pos);
@@ -252,8 +216,8 @@ int main(int argc, char **argv)
 //    TAnaPower *power = new TAnaPower("power.csv");
 //    TAnaRelPower *relpower = new TAnaRelPower("rpower.csv");
 
-     TAnaBasic *basic = new TAnaBasic("basic.csv", 1000000);
-     handler.Add(basic);
+//     TAnaBasic *basic = new TAnaBasic("basic.csv", 1000000);
+//     handler.Add(basic);
 
 //    TAnaSectPower *sectpower = new TAnaSectPower("spower.csv", 250000);
 //    handler.Add(sectpower);
@@ -261,28 +225,13 @@ int main(int argc, char **argv)
 //    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
 //    handler.Add(freq);
 
-#ifdef USE_HIGH
-    RdosSetAdcAmpLimit(0, HIGH_LIMIT);
-    RdosSetAdcPhaseLimit(0, 7000);
-    RdosSetAdcChannels(0, 3);
-
-    handler.StartUp(30);
-    inp.StartHigh(HIGH_START, HIGH_INCR, HIGH_LIMIT, HIGH_PERIODS);
-
-#else
     RdosSetAdcAmpLimit(0, LOW_LIMIT);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
 
-#ifdef USE_BOTH
-    inp.StartBoth(LOW_START, LOW_INCR, LOW_LIMIT, HIGH_START, HIGH_INCR, HIGH_LIMIT, LOW_PERIODS);
-#else
-    inp.StartLow(LOW_START, LOW_INCR, LOW_LIMIT, LOW_PERIODS);
-#endif
-#endif
-#endif
+    inp.StartUp(LOW_FREQ, LOW_NARROW, LOW_WIDE, LOW_LIMIT, HIGH_FREQ, HIGH_WIDE, HIGH_LIMIT);
 
     for(;;)
         RdosWaitMilli(500);

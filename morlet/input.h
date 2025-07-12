@@ -42,33 +42,22 @@ public:
     virtual ~TAdcInput();
 
     void SetupDirection(double distance, double angle);
-
-    void StartCount(int StartFreq, int Incr, int Limit, int Periods);
-    void StartCountBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
-    void StartLow(int StartFreq, int Incr, int Limit, int Periods);
-    void StartHigh(int StartFreq, int Incr, int Limit, int Periods);
-    void StartBoth(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
+    void StartUp(double LowFreq, int LowNarrowPeriods, int LowWidePeriods, int LowLimit, double HighFreq, int HighWidePeriods, int HighLimit);
 
 protected:
-    void StartUp(int StartFreq, int Incr, int Limit, int Periods);
-    void StartUp(int StartFreq, int Incr, int Limit, int AltStartFreq, int AltIncr, int AltLimit, int Periods);
     virtual void Execute();
 
     TAdcHandler *FHandler;
 
-    int FType;
     double FDistance;
     double FAngle;
 
     int FDevice;
-    int FStartFreq;
-    int FIncrFreq;
-    int FAmpLimit;
-    int FTimeArr[11];
-
-    int FAltStartFreq;
-    int FAltIncrFreq;
-    int FAltAmpLimit;
+    TMorlet *FLowNarrow;
+    TMorlet *FLowWide;
+    TMorlet *FHighWide;
+    int FLowAmpLimit;
+    int FHighAmpLimit;
 
 private:
 

@@ -173,63 +173,19 @@ bool TAnaFreq::Add(TPulse *pulse)
     int i;
     bool use = true;
 
-    if (!pulse->GetFreq())
+    if (!pulse->GetLowFreq())
         use = false;
 
     if (use)
     {
-        ival = pulse->GetFreq();
+        ival = pulse->GetLowFreq();
         val = (double)ival / 1000000.0;
         str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
 
-        ival = pulse->GetCalcAmpA(0);
-        str.printf("%d;", ival);
-        FFile.Write(str.GetData(), str.GetSize());
-
-        ival = pulse->GetCalcAmpB(0);
-        str.printf("%d;", ival);
-        FFile.Write(str.GetData(), str.GetSize());
-
-        val = pulse->GetChanDiffNs();
+        val = pulse->GetLowChanDiffNs();
         str.printf("%4.3Lf;", val);
         FFile.Write(str.GetData(), str.GetSize());
-
-        max = (double)pulse->GetCalcAmpA(0);
-        for (i = -150; i <= 150; i++)
-        {
-            val = (double)pulse->GetCalcAmpA(i);
-            str.printf("%4.3Lf;", val / max);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        for (i = -150; i <= 150; i++)
-        {
-            phase = 360.0 * pulse->GetCalcPhaseA(i);
-            str.printf("%4.1Lf;", phase);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        max = (double)pulse->GetCalcAmpB(0);
-        for (i = -150; i <= 150; i++)
-        {
-            val = (double)pulse->GetCalcAmpB(i);
-            str.printf("%4.3Lf;", val / max);
-            FFile.Write(str.GetData(), str.GetSize());
-        }
-
-        for (i = -150; i <= 150; i++)
-        {
-            phase = 360.0 * pulse->GetCalcPhaseB(i);
-            str.printf("%4.1Lf", phase);
-            FFile.Write(str.GetData(), str.GetSize());
-
-            if (i == 150)
-                str = "\r\n";
-            else
-                str = ";";
-            FFile.Write(str.GetData(), str.GetSize());
-        }
 
         return TAnaBase::Add(pulse);
     }

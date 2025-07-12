@@ -51,7 +51,7 @@
 static void NotifyDir(void *param, TPulse *pulse, double angle)
 {
     TAnaBasic *ana = (TAnaBasic*)param;
-    double invamp = 1000.0 / (double)pulse->GetMaxFilt();
+    double invamp = 1000.0 / (double)pulse->GetLowWideAmp();
     double x, y;
 
     angle = angle * PI / 180;
@@ -75,7 +75,7 @@ static void NotifyDir(void *param, TPulse *pulse, double angle)
 static void NotifyAltDir(void *param, TPulse *pulse, double angle)
 {
     TAnaBasic *ana = (TAnaBasic*)param;
-    double invamp = 100.0 / (double)pulse->GetAltMaxFilt();
+    double invamp = 100.0 / (double)pulse->GetHighWideAmp();
     double x, y;
 
     angle = angle * PI / 180;
@@ -227,8 +227,8 @@ bool TAnaBasic::Add(TPulse *pulse)
     TString tstr;
     TString str;
 
-    low = pulse->GetFreq();
-    high = pulse->GetAltFreq();
+    low = pulse->GetLowFreq();
+    high = pulse->GetHighFreq();
 
     if (low == 0)
         use = false;
@@ -236,18 +236,18 @@ bool TAnaBasic::Add(TPulse *pulse)
     if (high == 0)
         use = false;
 
-    pulse->NotifyDir = NotifyDir;
-    pulse->NotifyAltDir = NotifyAltDir;
+    pulse->NotifyLowDir = NotifyDir;
+    pulse->NotifyHighDir = NotifyAltDir;
 
     if (use)
     {
         FLowCount = 0;
         FHighCount = 0;
 
-        pulse->ReportDirection(this);
+        pulse->ReportLowDirection(this);
 
         if (high)
-            pulse->ReportAltDirection(this);
+            pulse->ReportHighDirection(this);
 
         if (FLowCount < 2)
             use = false;
@@ -271,26 +271,26 @@ bool TAnaBasic::Add(TPulse *pulse)
         else
             str += ";";
 
-        ival = pulse->GetMaxFilt();
+        ival = pulse->GetLowWideAmp();
         tstr.printf(";%d", ival);
         str += tstr;
 
         if (high)
         {
-            ival = pulse->GetAltMaxFilt();
+            ival = pulse->GetHighWideAmp();
             tstr.printf(";%d", ival);
             str += tstr;
         }
         else
             str += ";";
 
-        dval = pulse->GetChanDiffNs();
+        dval = pulse->GetLowChanDiffNs();
         tstr.printf(";%4.2Lf", dval);
         str += tstr;
 
         if (high)
         {
-            dval = pulse->GetAltChanDiffNs();
+            dval = pulse->GetHighChanDiffNs();
             tstr.printf(";%4.2Lf", dval);
             str += tstr;
         }

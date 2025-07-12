@@ -166,7 +166,7 @@ void TAdcCore::Execute()
         {
             pulse = FPulse;
             FPulse = 0;
-            pulse->Filter();
+            pulse->Analyze();
             FHandler->Notify(this, pulse);
         }
         else
