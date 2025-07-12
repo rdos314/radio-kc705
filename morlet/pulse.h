@@ -57,7 +57,7 @@ struct TFilterData
 class TPulse
 {
 public:
-    TPulse(struct TFilterData *data, TMorlet *low_narrow, TMorlet *low_wide, TMorlet *high_wide , int low_limit, int high_limit);
+    TPulse(struct TFilterData *data, TMorlet *low_narrow, TMorlet *low_wide, TMorlet *high_wide , int low_narrow_limit, int low_wide_limit, int high_limit);
     virtual ~TPulse();
 
     void SetupDirection(double distance, double angle);
@@ -94,7 +94,8 @@ protected:
     TMorlet *FLowNarrow;
     TMorlet *FLowWide;
     TMorlet *FHighWide;
-    int FLowLimit;
+    int FLowNarrowLimit;
+    int FLowWideLimit;
     int FHighLimit;
 
     double FDistance;

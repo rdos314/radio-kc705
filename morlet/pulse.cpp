@@ -49,7 +49,7 @@
 #   Returns....: *
 #
 ##########################################################################*/
-TPulse::TPulse(struct TFilterData *data, TMorlet *low_narrow, TMorlet *low_wide, TMorlet *high_wide , int low_limit, int high_limit)
+TPulse::TPulse(struct TFilterData *data, TMorlet *low_narrow, TMorlet *low_wide, TMorlet *high_wide , int low_narrow_limit, int low_wide_limit, int high_limit)
 {
     int i;
     struct TFilterRaw *raw = data->RawArr;
@@ -61,7 +61,8 @@ TPulse::TPulse(struct TFilterData *data, TMorlet *low_narrow, TMorlet *low_wide,
     FLowWide = low_wide;
     FHighWide = high_wide;
 
-    FLowLimit = low_limit;
+    FLowNarrowLimit = low_narrow_limit;
+    FLowWideLimit = low_wide_limit;
     FHighLimit = high_limit;
 
     FLowFreq = 0;
@@ -204,7 +205,7 @@ bool TPulse::FindLowPulse()
 
     for (i = indA; i >= 0; i--)
     {
-        if (AmpA[i] > FLowLimit)
+        if (AmpA[i] > FLowNarrowLimit)
             FLowStartA = 3300 + i;
         else
             break;
@@ -212,7 +213,7 @@ bool TPulse::FindLowPulse()
 
     for (i = indB; i >= 0; i--)
     {
-        if (AmpB[i] > FLowLimit)
+        if (AmpB[i] > FLowNarrowLimit)
             FLowStartB = 3300 + i;
         else
             break;
@@ -222,7 +223,7 @@ bool TPulse::FindLowPulse()
     {
         for (i = FLowStartA - 3300; i < 900; i++)
         {
-            if (AmpA[i] > FLowLimit)
+            if (AmpA[i] > FLowNarrowLimit)
                 FLowLenA++;
             else
                 break;
@@ -230,7 +231,7 @@ bool TPulse::FindLowPulse()
 
         for (i = FLowStartB - 3300; i < 900; i++)
         {
-            if (AmpB[i] > FLowLimit)
+            if (AmpB[i] > FLowNarrowLimit)
                 FLowLenB++;
             else
                 break;
@@ -428,7 +429,7 @@ bool TPulse::CreateLowComposite()
     for (i = ps; i <= pe; i++)
         sum += FLowAmp[i];
 
-    FLowNarrowAvg = (double)sum / (double)pl;
+    FLowWideAvg = (double)sum / (double)pl;
     adiff = (int)(FLowWideAvg - FLowNarrowAvg + 0.5);
 
     FLowStart = -1;
@@ -440,9 +441,12 @@ bool TPulse::CreateLowComposite()
         for (i = ps; i <= pe; i++)
         {
             val = FLowAmp[i] - adiff;
+            if (val < 0)
+                val = 0;
+
             FLowAmp[i] = val;
 
-            if (val > FLowLimit && val > maxval)
+            if (val > FLowWideLimit && val > maxval)
             {
                 maxval = val;
                 FLowStart = i;
@@ -454,7 +458,7 @@ bool TPulse::CreateLowComposite()
     {
         for (i = FLowStart; i >= 0; i--)
         {
-            if (FLowAmp[i] > FLowLimit)
+            if (FLowAmp[i] > FLowWideLimit)
                 FLowStart = i;
             else
                 break;
@@ -464,7 +468,7 @@ bool TPulse::CreateLowComposite()
 
         for (i = FLowStart; i < 900; i++)
         {
-            if (FLowAmp[i] > FLowLimit)
+            if (FLowAmp[i] > FLowWideLimit)
                 FLowSize++;
             else
                 break;

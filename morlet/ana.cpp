@@ -45,7 +45,8 @@
 #define ANGLE          330.0
 
 #define LOW_FREQ        46.0
-#define LOW_LIMIT        250
+#define LOW_NARROW_LIMIT 100
+#define LOW_WIDE_LIMIT   250
 #define LOW_NARROW        20
 #define LOW_WIDE           5
 
@@ -225,13 +226,13 @@ int main(int argc, char **argv)
 //    TAnaFreq *freq = new TAnaFreq("freq.csv", 25000);
 //    handler.Add(freq);
 
-    RdosSetAdcAmpLimit(0, LOW_LIMIT);
+    RdosSetAdcAmpLimit(0, LOW_WIDE_LIMIT);
     RdosSetAdcPhaseLimit(0, 3500);
     RdosSetAdcChannels(0, 3);
 
     handler.StartUp(30);
 
-    inp.StartUp(LOW_FREQ, LOW_NARROW, LOW_WIDE, LOW_LIMIT, HIGH_FREQ, HIGH_WIDE, HIGH_LIMIT);
+    inp.StartUp(LOW_FREQ, LOW_NARROW, LOW_WIDE, LOW_NARROW_LIMIT, LOW_WIDE_LIMIT, HIGH_FREQ, HIGH_WIDE, HIGH_LIMIT);
 
     for(;;)
         RdosWaitMilli(500);

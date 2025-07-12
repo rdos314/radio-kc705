@@ -104,14 +104,24 @@ void TAdcInput::SetupDirection(double distance, double angle)
 #   Returns....: *
 #
 ##########################################################################*/
-void TAdcInput::StartUp(double LowFreq, int LowNarrowPeriods, int LowWidePeriods, int LowLimit, double HighFreq, int HighWidePeriods, int HighLimit)
+void TAdcInput::StartUp(double LowFreq, int LowNarrowPeriods, int LowWidePeriods, int LowNarrowLimit, int LowWideLimit, double HighFreq, int HighWidePeriods, int HighLimit)
 {
+    int i;
+    int freq;
+
     FLowNarrow = new TMorlet(LowFreq, 750.0, LowNarrowPeriods);
     FLowWide = new TMorlet(LowFreq, 750.0, LowWidePeriods);
     FHighWide = new TMorlet(HighFreq, 750.0, HighWidePeriods);
 
-    FLowAmpLimit = LowLimit;
+    FLowNarrowAmpLimit = LowNarrowLimit;
+    FLowWideAmpLimit = LowWideLimit;
     FHighAmpLimit = HighLimit;
+
+    for (i = 0; i < 11; i++)
+    {
+        freq = 40000000 + i * 1000000;
+        RdosConfigAdcChannel(FDevice, i, freq, 20);
+    }
 
     Start("Adc Input", 0x4000);
 }
@@ -140,7 +150,7 @@ void TAdcInput::Execute()
     while (!done)
     {
         data = (struct TFilterData *)RdosReadAdcFreq(FDevice);
-        pulse = new TPulse(data, FLowNarrow, FLowWide, FHighWide, FLowAmpLimit, FHighAmpLimit);
+        pulse = new TPulse(data, FLowNarrow, FLowWide, FHighWide, FLowNarrowAmpLimit, FLowWideAmpLimit, FHighAmpLimit);
         pulse->SetupDirection(FDistance, FAngle);
         done = !FHandler->Notify(pulse);
 

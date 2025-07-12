@@ -42,7 +42,7 @@ public:
     virtual ~TAdcInput();
 
     void SetupDirection(double distance, double angle);
-    void StartUp(double LowFreq, int LowNarrowPeriods, int LowWidePeriods, int LowLimit, double HighFreq, int HighWidePeriods, int HighLimit);
+    void StartUp(double LowFreq, int LowNarrowPeriods, int LowWidePeriods, int LowNarrowLimit, int LowWideLimit, double HighFreq, int HighWidePeriods, int HighLimit);
 
 protected:
     virtual void Execute();
@@ -56,7 +56,8 @@ protected:
     TMorlet *FLowNarrow;
     TMorlet *FLowWide;
     TMorlet *FHighWide;
-    int FLowAmpLimit;
+    int FLowNarrowAmpLimit;
+    int FLowWideAmpLimit;
     int FHighAmpLimit;
 
 private:
