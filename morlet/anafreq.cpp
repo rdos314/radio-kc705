@@ -1,0 +1,237 @@
+/*#######################################################################
+# RDOS operating system
+# Copyright (C) 1988-2020, Leif Ekblad
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version. The only exception to this rule
+# is for commercial usage in embedded systems. For information on
+# usage in commercial embedded systems, contact embedded@rdos.net
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+# The author of this program may be contacted at leif@rdos.net
+#
+# anafreq.cpp
+# ADC ana freq class
+#
+########################################################################*/
+
+#include <rdos.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "str.h"
+#include "pulse.h"
+#include "anafreq.h"
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::TAnaFreq
+#
+#   Purpose....: Constructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaFreq::TAnaFreq(const char *filename, int count)
+  : TAnaBase(count),
+    FFile(filename, 0)
+{
+    int i;
+    TString str;
+
+    str = "Freq; AAmp; BAmp; Diff; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = -150; i < 0; i++)
+    {
+        str.printf("AAn%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AA0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 150; i++)
+    {
+        str.printf("AAp%d; ", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -150; i < 0; i++)
+    {
+        str.printf("APn%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "AP0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 150; i++)
+    {
+        str.printf("APp%d; ", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -150; i < 0; i++)
+    {
+        str.printf("BAn%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "BA0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 150; i++)
+    {
+        str.printf("BAp%d; ", i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    for (i = -150; i < 0; i++)
+    {
+        str.printf("BPn%d; ", -i);
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+
+    str = "BP0; ";
+    FFile.Write(str.GetData(), str.GetSize());
+
+    for (i = 1; i <= 150; i++)
+    {
+        if (i == 150)
+            str.printf("BPp%d\r\n", i);
+        else
+            str.printf("BPp%d; ", i);
+
+        FFile.Write(str.GetData(), str.GetSize());
+    }
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::~TAnaFreq
+#
+#   Purpose....: Destructor
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+TAnaFreq::~TAnaFreq()
+{
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::Check
+#
+#   Purpose....: Check data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaFreq::Check(TPulse *pulse)
+{
+    return true;
+}
+
+/*##########################################################################
+#
+#   Name       : TAnaFreq::Add
+#
+#   Purpose....: Add data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TAnaFreq::Add(TPulse *pulse)
+{
+    int ival;
+    double val;
+    double phase;
+    double max;
+    TString str;
+    int i;
+    bool use = true;
+
+    if (!pulse->GetFreq())
+        use = false;
+
+    if (use)
+    {
+        ival = pulse->GetFreq();
+        val = (double)ival / 1000000.0;
+        str.printf("%4.3Lf;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        ival = pulse->GetCalcAmpA(0);
+        str.printf("%d;", ival);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        ival = pulse->GetCalcAmpB(0);
+        str.printf("%d;", ival);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        val = pulse->GetChanDiffNs();
+        str.printf("%4.3Lf;", val);
+        FFile.Write(str.GetData(), str.GetSize());
+
+        max = (double)pulse->GetCalcAmpA(0);
+        for (i = -150; i <= 150; i++)
+        {
+            val = (double)pulse->GetCalcAmpA(i);
+            str.printf("%4.3Lf;", val / max);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+
+        for (i = -150; i <= 150; i++)
+        {
+            phase = 360.0 * pulse->GetCalcPhaseA(i);
+            str.printf("%4.1Lf;", phase);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+
+        max = (double)pulse->GetCalcAmpB(0);
+        for (i = -150; i <= 150; i++)
+        {
+            val = (double)pulse->GetCalcAmpB(i);
+            str.printf("%4.3Lf;", val / max);
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+
+        for (i = -150; i <= 150; i++)
+        {
+            phase = 360.0 * pulse->GetCalcPhaseB(i);
+            str.printf("%4.1Lf", phase);
+            FFile.Write(str.GetData(), str.GetSize());
+
+            if (i == 150)
+                str = "\r\n";
+            else
+                str = ";";
+            FFile.Write(str.GetData(), str.GetSize());
+        }
+
+        return TAnaBase::Add(pulse);
+    }
+    else return true;
+}
