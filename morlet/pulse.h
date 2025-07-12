@@ -62,10 +62,9 @@ public:
 
     void SetupDirection(double distance, double angle);
 
-    int GetRaw(int index);
+    int GetRawA(int index);
+    int GetRawB(int index);
 
-    int GetLowRawA(int index);
-    int GetLowRawB(int index);
     int GetLowAmp(int index);
     int GetLowNarrowAmp();
     int GetLowWideAmp();
@@ -124,7 +123,7 @@ protected:
     int FHighLenB;
     int FHighFreq;
     double FHighChanDiffNs;
-    double FHighNarrowAvg;
+    double FHighWideAvg;
     int FHighStart;
     int FHighSize;
     int FHighAmp[900];

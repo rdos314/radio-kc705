@@ -496,6 +496,112 @@ bool TPulse::CreateLowComposite()
 
 /*##########################################################################
 #
+#   Name       : TPulse::FindHighPulse
+#
+#   Purpose....: FindHighPulse
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::FindHighPulse()
+{
+    return true;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRawA
+#
+#   Purpose....: Get raw A channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawA(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        return FChanA[3300 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetRawB
+#
+#   Purpose....: Get raw B channel
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetRawB(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        return FChanB[3300 + index];
+    else
+        return 0;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowNarrowAmp
+#
+#   Purpose....: Get low narrow amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowNarrowAmp()
+{
+    return (int)(FLowNarrowAvg + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetLowWideAmp
+#
+#   Purpose....: Get low wide amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetLowWideAmp()
+{
+    return (int)(FLowWideAvg + 0.5);
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighWideAmp
+#
+#   Purpose....: Get high wide amp
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighWideAmp()
+{
+    return (int)(FHighWideAvg + 0.5);
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetLowAmp
 #
 #   Purpose....: Get low amplitude
