@@ -28,6 +28,8 @@
 #ifndef _PULSE_H
 #define _PULSE_H
 
+#include "morlet.h"
+
 struct TFilterChan
 {
     short int Chan;
@@ -50,34 +52,6 @@ struct TFilterData
     int PhaseDiff;
     struct TFilterChan ChanArr[30];
     struct TFilterRaw RawArr[8128];
-};
-
-class TMorlet
-{
-public:
-    TMorlet(double f, double fs, int periods);
-    ~TMorlet();
-
-    int GetSize();
-
-    int Calc(int *base);
-    double GetPhase();
-    double GetPhaseDiff();
-
-    void SetupFreq();
-    double GetFreq();
-
-protected:
-    double FSampleFreq;
-    double FCurrPhase;
-    double FPhaseDiff;
-    double FBasePhase;
-    int FWraps;
-    int FCount;
-    int FSize;
-    double FScale;
-    int *FCosArr;
-    int *FSinArr;
 };
 
 class TPulse

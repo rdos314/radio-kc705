@@ -40,247 +40,6 @@
 
 /*##########################################################################
 #
-#   Name       : TMorlet::TMorlet
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TMorlet::TMorlet(double f, double fs, int periods)
-{
-    int p;
-    int size;
-    int ival;
-    long long lval;
-    double dval;
-    double rho;
-    double mult;
-    double gaus;
-    double incr = 2.0 * PI * f / fs;
-    double sum = 0.0;
-    double norm;
-    double i, r;
-
-    dval = (double)periods * fs / f;
-    size = (int)(dval + 0.5);
-    if ((size % 2) == 0)
-        size++;
-
-    FSize = size / 2;
-
-    rho = (double)periods / incr;
-    mult = -0.5 / rho / rho;
-
-    FCosArr = new int[FSize];
-    FSinArr = new int[FSize];
-
-    for (p = 0; p < FSize; p++)
-    {
-        dval = (double)(p + 1);
-        gaus = exp(mult * dval * dval);
-        r = gaus * cos(dval * incr);
-        if (r >= 0.0)
-            ival = (int)(262144.0 * r + 0.5);
-        else
-            ival = -(int)(-262144.0 * r + 0.5);
-
-        FCosArr[p] = ival;
-        sum += r * r;
-
-        i = gaus * sin(dval * incr);
-        if (i >= 0.0)
-            ival = (int)(262144.0 * i + 0.5);
-        else
-            ival = -(int)(-262144.0 * i + 0.5);
-
-        FSinArr[p] = ival;
-        sum += i * i;
-    }
-
-    FScale = sqrt(2.0) / (1.0 + 2.0 * sum);
-    FSampleFreq = fs;
-    FPhaseDiff = 0.0;
-    FCurrPhase = 0.0;
-    FWraps = 0;
-    FCount = 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::~TMorlet
-#
-#   Purpose....: Destructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-TMorlet::~TMorlet()
-{
-    delete FCosArr;
-    delete FSinArr;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::GetSize
-#
-#   Purpose....: Get size
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TMorlet::GetSize()
-{
-    return FSize;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::Calc
-#
-#   Purpose....: Constructor
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TMorlet::Calc(int *base)
-{
-    int p;
-    long long r;
-    long long i = 0;
-    int ival;
-    int pos, neg;
-    double val;
-    double dr, di;
-    double diff;
-
-    r = base[0];
-    r = r << 18;
-
-    for (p = 0; p < FSize; p++)
-    {
-        pos = base[1 + p];
-        neg = base[-1 - p];
-        ival = (pos + neg) * FCosArr[p];
-        r += ival;
-
-        ival = (neg - pos) * FSinArr[p];
-        i += ival;
-    }
-
-    dr = (double)r / 262144.0;
-    di = (double)i / 262144.0 ;
-
-    val = atan2(di, dr) / 2.0 / PI;
-
-    diff = val - FCurrPhase;
-    FPhaseDiff = val - FCurrPhase;
-    FCurrPhase = val;
-
-    if (diff > 0.5)
-    {
-        FWraps--;
-        FPhaseDiff -= 1.0;
-    }
-
-    if (diff < -0.5)
-    {
-        FWraps++;
-        FPhaseDiff += 1.0;
-    }
-
-    FCount++;
-
-    val = dr * dr + di * di;
-    val = FScale * sqrt(val);
-    return (int)(val + 0.5);
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::GetPhase
-#
-#   Purpose....: Get phase
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-double TMorlet::GetPhase()
-{
-    return FCurrPhase;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::GetPhaseDiff
-#
-#   Purpose....: Get phase difference
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-double TMorlet::GetPhaseDiff()
-{
-    return FPhaseDiff;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::SetupFreq
-#
-#   Purpose....: Setup freq estimation
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-void TMorlet::SetupFreq()
-{
-    FBasePhase = FCurrPhase;
-    FWraps = 0;
-    FCount = 0;
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::GetFreq
-#
-#   Purpose....: Get freq
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-double TMorlet::GetFreq()
-{
-    double ph;
-
-    if (FCount)
-    {
-        ph = FCurrPhase - FBasePhase + (double)FWraps;
-        return ph / (double)FCount * FSampleFreq;
-    }
-    else
-        return 0.0;
-}
-
-/*##########################################################################
-#
 #   Name       : TPulse::TPulse
 #
 #   Purpose....: Constructor
@@ -421,23 +180,21 @@ bool TPulse::FindLowPulse()
 
     for (i = 0; i < 900; i++)
     {
-        val = wave->Calc(FChanA + i + 3300);
+        val = wave->Calc(FChanA + i + 3300, PhaseA + i);
         AmpA[i] = val;
         if (val > maxA)
         {
             indA = i;
             maxA = val;
         }
-        PhaseA[i] = wave->GetPhase();
 
-        val = wave->Calc(FChanB + i + 3300);
+        val = wave->Calc(FChanB + i + 3300, PhaseB + i);
         AmpB[i] = val;
         if (val > maxB)
         {
             indB = i;
             maxB = val;
         }
-        PhaseB[i] = wave->GetPhase();
     }
 
     FLowStartA = 0;
@@ -652,7 +409,7 @@ bool TPulse::CreateLowComposite()
         FLowComp[i] = FChanA[i + 3100 + sa] + FChanB[i + 3100 + sb];
 
     for (i = 0; i < 900; i++)
-        FLowAmp[i] = wave->Calc(FLowComp + i + 200) / 2;
+        FLowAmp[i] = wave->Calc(FLowComp + i + 200, 0) / 2;
 
     if (FLowStartA > FLowStartB)
         ps = FLowStartB - 3300;
