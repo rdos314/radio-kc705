@@ -103,8 +103,7 @@ void CreateSignal(int *data, double phase)
     rel = (double)incr / (double)0x100000000L;
     d = 2.0 * rel * PI;
 
-//    val = 186.367 / 750.0;
-    val = 42.5 / 750.0;
+    val = 186.367 / 750.0;
     val = val * (double)0x100000000L;
     incr = (int)(val + 0.5);
 
@@ -127,11 +126,11 @@ void CreateSignal(int *data, double phase)
         p += d;
         ph += dh;
 
-//        if (i > 3580 && i < 3780)
-//            pd += 0.01;
+        if (i > 3580 && i < 3780)
+            pd += 0.01;
 
-//        if (i > 3780 && i < 3980)
-//            pd -= 0.01;
+        if (i > 3780 && i < 3980)
+            pd -= 0.01;
 
         if (i > 3500 && i < 3700)
             a += 0.56;
@@ -212,7 +211,7 @@ int main(int argc, char **argv)
     if (ip)
         RdosSyncTime(ip);
 
-    TestSin();
+//    TestSin();
 
 #ifdef USE_COUNT
 

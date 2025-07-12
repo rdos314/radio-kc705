@@ -232,22 +232,6 @@ TMorlet::~TMorlet()
 
 /*##########################################################################
 #
-#   Name       : TMorlet::GetSize
-#
-#   Purpose....: Get size
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-int TMorlet::GetSize()
-{
-    return FSize;
-}
-
-/*##########################################################################
-#
 #   Name       : TMorlet::Calc
 #
 #   Purpose....: Constructor
@@ -264,9 +248,9 @@ int TMorlet::Calc(int *base)
     long long i = 0;
     int ival;
     int pos, neg;
+    bool wrap;
     double val;
     double dr, di;
-    double diff;
 
     r = base[0];
     r = r << 18;
@@ -287,17 +271,15 @@ int TMorlet::Calc(int *base)
 
     val = atan2(di, dr) / 2.0 / PI;
 
-    diff = val - FCurrPhase;
+    if (val < 0.0 && FCurrPhase > 0.0)
+        wrap = true;
+    else
+        wrap = false;
+
     FPhaseDiff = val - FCurrPhase;
     FCurrPhase = val;
 
-    if (diff > 0.5)
-    {
-        FWraps--;
-        FPhaseDiff -= 1.0;
-    }
-
-    if (diff < -0.5)
+    if (wrap)
     {
         FWraps++;
         FPhaseDiff += 1.0;
@@ -308,22 +290,6 @@ int TMorlet::Calc(int *base)
     val = dr * dr + di * di;
     val = FScale * sqrt(val);
     return (int)(val + 0.5);
-}
-
-/*##########################################################################
-#
-#   Name       : TMorlet::GetPhase
-#
-#   Purpose....: Get phase
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-double TMorlet::GetPhase()
-{
-    return FCurrPhase;
 }
 
 /*##########################################################################
@@ -438,380 +404,6 @@ void TPulse::SetupDirection(double distance, double angle)
 {
     FDistance = distance;
     FAngle = angle;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::FindPulse
-#
-#   Purpose....: FindPulse
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TPulse::FindPulse(double cfreq, int periods, int MinAmp)
-{
-    bool ok = false;
-    TMorlet *wave;
-    int i;
-    int *AmpA;
-    int *AmpB;
-    double *PhaseA;
-    double *PhaseB;
-    int val;
-    int indA, indB;
-    int maxA, maxB;
-    double sp, cp, phase;
-    double pdiff;
-    double freqA, freqB;
-    double freq;
-    int wc;
-    int start;
-    int ps, pe, pl;
-    double period;
-    double psum, diff;
-    int asum;
-    double pinc;
-    double pa, pb;
-
-    AmpA = new int[900];
-    AmpB = new int[900];
-
-    PhaseA = new double[900];
-    PhaseB = new double[900];
-
-    wave = new TMorlet(cfreq, 750.0, periods);
-
-    maxA = 0;
-    maxB = 0;
-
-    for (i = 0; i < 900; i++)
-    {
-        val = wave->Calc(FChanA + i + 3300);
-        AmpA[i] = val;
-        if (val > maxA)
-        {
-            indA = i;
-            maxA = val;
-        }
-        PhaseA[i] = wave->GetPhase();
-
-        val = wave->Calc(FChanB + i + 3300);
-        AmpB[i] = val;
-        if (val > maxB)
-        {
-            indB = i;
-            maxB = val;
-        }
-        PhaseB[i] = wave->GetPhase();
-    }
-
-    FPulseStartA = 0;
-    FPulseStartB = 0;
-    FPulseLenA = 0;
-    FPulseLenB = 0;
-
-    for (i = indA; i >= 0; i--)
-    {
-        if (AmpA[i] > MinAmp)
-            FPulseStartA = 3300 + i;
-        else
-            break;
-    }
-
-    for (i = indB; i >= 0; i--)
-    {
-        if (AmpB[i] > MinAmp)
-            FPulseStartB = 3300 + i;
-        else
-            break;
-    }
-
-    if (FPulseStartA && FPulseStartB)
-    {
-        for (i = FPulseStartA - 3300; i < 900; i++)
-        {
-            if (AmpA[i] > MinAmp)
-                FPulseLenA++;
-            else
-                break;
-        }
-
-        for (i = FPulseStartB - 3300; i < 900; i++)
-        {
-            if (AmpB[i] > MinAmp)
-                FPulseLenB++;
-            else
-                break;
-        }
-    }
-
-    if (FPulseLenA > 1 && FPulseLenB > 1)
-    {
-        start = FPulseStartA - 3300;
-        sp = PhaseA[start];
-        cp = sp;
-        wc = 0;
-
-        for (i = 1; i < FPulseLenA; i++)
-        {
-            phase = PhaseA[start + i];
-            pdiff = phase - cp;
-
-            if (pdiff > 0.5)
-                wc--;
-
-            if (pdiff < -0.5)
-                wc++;
-
-            cp = phase;
-        }
-
-        phase = phase - sp + (double)wc;
-        freqA = phase / (double)(FPulseLenA - 1) * 750.0;
-
-        start = FPulseStartB - 3300;
-        sp = PhaseB[start];
-        cp = sp;
-        wc = 0;
-
-        for (i = 1; i < FPulseLenB; i++)
-        {
-            phase = PhaseB[start + i];
-            pdiff = phase - cp;
-
-            if (pdiff > 0.5)
-                wc--;
-
-            if (pdiff < -0.5)
-                wc++;
-
-            cp = phase;
-        }
-
-        phase = phase - sp + (double)wc;
-        freqB = phase / (double)(FPulseLenB - 1) * 750.0;
-
-        freq = 1000000 * (freqA + freqB) / 2.0;
-        FFreq = (int)(freq + 0.5);
-
-        pinc = (freqA + freqB) / 2.0 / 750.0;
-        phase = 0;
-
-        for (i = 0; i < 900; i++)
-        {
-            pa = PhaseA[i];
-            pdiff = pa - phase;
-            if (pdiff > 0.5)
-                pa -= 1.0;
-
-            if (pdiff < -0.5)
-                pa += 1.0;
-
-            pb = PhaseB[i];
-            pdiff = pb - phase;
-            if (pdiff > 0.5)
-                pb -= 1.0;
-
-            if (pdiff < -0.5)
-                pb += 1.0;
-
-            FPulsePhase[i] = (pa + pb) / 2.0 - phase;
-            phase += pinc;
-            if (phase > 0.5)
-                phase -= 1.0;
-        }
-
-        if (FPulseStartA > FPulseStartB)
-            ps = FPulseStartA - 3300;
-        else
-            ps = FPulseStartB - 3300;
-
-        if (FPulseStartA + FPulseLenA > FPulseStartB + FPulseLenB)
-            pe = FPulseStartA + FPulseLenA - 3300;
-        else
-            pe = FPulseStartB + FPulseLenB - 3300;
-
-        pl = pe - ps;
-
-        if (pl > 0)
-        {
-            psum = 0;
-            asum = 0;
-
-            for (i = ps; i <= pe; i++)
-            {
-                diff = PhaseB[i] - PhaseA[i];
-
-                while (diff > 0.5)
-                    diff -= 1.0;
-
-                while (diff < -0.5)
-                    diff += 1.0;
-
-                psum += diff;
-                asum += (AmpA[i] + AmpB[i]) / 2;
-            }
-
-            FSlowAvg = (double)asum / (double)pl;
-
-            diff = psum / pl;
-            period = 1000000000.0 / freq;
-
-            FChanDiffNs = diff * period;
-            ok = true;
-        }
-    }
-
-    if (!ok)
-    {
-        FFreq = 0;
-        FChanDiffNs = 0.0;
-    }
-
-    delete wave;
-    delete AmpA;
-    delete AmpB;
-    delete PhaseA;
-    delete PhaseB;
-
-    return ok;
-}
-
-/*##########################################################################
-#
-#   Name       : TPulse::CreateComposite
-#
-#   Purpose....: Create composite signal
-#
-#   In params..: *
-#   Out params.: *
-#   Returns....: *
-#
-##########################################################################*/
-bool TPulse::CreateComposite(double freq, int periods, int MinAmp)
-{
-    bool ok = false;
-    TMorlet *wave;
-    double diff = FChanDiffNs * 0.75;
-    int *Comp;
-    int sum;
-    int sd;
-    int sa, sb;
-    int ps, pe, pl;
-    int adiff;
-    int i;
-    int val;
-    int maxval;
-    double p;
-    double pdiff;
-    double psum;
-    double pval;
-
-    Comp = new int[1300];
-
-    wave = new TMorlet(freq, 750.0, periods);
-
-    if (diff > 0.0)
-        sd = (int)(diff + 0.5);
-    else
-        sd = -(int)(-diff + 0.5);
-
-    sa = sd / 2;
-    sb = -(sd - sa);
-
-    for (i = 0; i < 1300; i++)
-        Comp[i] = FChanA[i + 3100 + sa] + FChanB[i + 3100 + sb];
-
-    for (i = 0; i < 900; i++)
-        FPulseAmp[i] = wave->Calc(Comp + i + 200) / 2;
-
-    if (FPulseStartA > FPulseStartB)
-        ps = FPulseStartB - 3300;
-    else
-        ps = FPulseStartA - 3300;
-
-    if (FPulseStartA + FPulseLenA > FPulseStartB + FPulseLenB)
-        pe = FPulseStartB + FPulseLenB - 3300;
-    else
-        pe = FPulseStartA + FPulseLenA - 3300;
-
-    pl = pe - ps;
-
-    sum = 0;
-
-    for (i = ps; i <= pe; i++)
-        sum += FPulseAmp[i];
-
-    FFastAvg = (double)sum / (double)pl;
-    adiff = (int)(FFastAvg - FSlowAvg + 0.5);
-
-    FPulseStart = -1;
-
-    if (adiff >= 0)
-    {
-        maxval = 0;
-
-        for (i = ps; i <= pe; i++)
-        {
-            val = FPulseAmp[i] - adiff;
-            FPulseAmp[i] = val;
-
-            if (val > MinAmp && val > maxval)
-            {
-                maxval = val;
-                FPulseStart = i;
-            }
-        }
-    }
-
-    if (FPulseStart >= 0)
-    {
-        for (i = FPulseStart; i >= 0; i--)
-        {
-            if (FPulseAmp[i] > MinAmp)
-                FPulseStart = i;
-            else
-                break;
-        }
-
-        FPulseSize = 0;
-
-        for (i = FPulseStart; i < 900; i++)
-        {
-            if (FPulseAmp[i] > MinAmp)
-                FPulseSize++;
-            else
-                break;
-        }
-
-        psum = 0;
-
-        for (i = 0; i < FPulseSize; i++)
-            psum += FPulsePhase[FPulseStart + i];
-
-        pdiff = psum / (double)FPulseSize;
-
-        for (i = 0; i < 900; i++)
-        {
-            pval = FPulsePhase[i] - pdiff;
-            FPulsePhase[i] = 360.0 * pval;
-        }
-        ok = true;
-    }
-
-    delete wave;
-    delete Comp;
-
-    if (!ok)
-    {
-        FFreq = 0;
-        FChanDiffNs = 0.0;
-    }
-
-    return ok;
 }
 
 /*##########################################################################
@@ -3059,8 +2651,49 @@ void TPulse::CalcPhaseDiff()
 #   Returns....: *
 #
 ##########################################################################*/
+TPulseTest::TPulseTest(int *data, int freq)
+ :  TPulse(freq - 5000000, 1000000, 1),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4)
+{
+    int i;
+
+    for (i = 0; i < 8128; i++)
+    {
+        FChanA[i] = data[i];
+        FChanB[i] = data[i];
+    }
+
+    FFreq = freq;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulseTest::TPulseTest
+#
+#   Purpose....: Constructor for test data
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
 TPulseTest::TPulseTest(int *dataA, int *dataB, int freq)
- :  TPulse(freq - 5000000, 1000000, 1)
+ :  TPulse(freq - 5000000, 1000000, 1),
+    st1a(la1, lb1),
+    st2a(la2, lb2),
+    st3a(la3, lb3),
+    st4a(la4, lb4),
+    st1b(la1, lb1),
+    st2b(la2, lb2),
+    st3b(la3, lb3),
+    st4b(la4, lb4)
 {
     int i;
 
@@ -3101,11 +2734,42 @@ TPulseTest::~TPulseTest()
 ##########################################################################*/
 void TPulseTest::Filter()
 {
-    bool ok;
+    int i;
+    int rval;
+    int val;
 
-    ok = FindPulse(46.0, 20, 100);
-    if (ok)
-        ok = CreateComposite(46.0, 5, 100);
+    InitFilter();
+
+    for (i = 0; i < 8128; i++)
+    {
+        rval = FChanA[i];
+        UpdateRawA(i, rval);
+
+        val = st1a.Add(rval);
+        val = st2a.Add(val);
+        val = st3a.Add(val);
+        val = st4a.Add(val);
+        UpdateFiltA(i, val);
+
+        rval = FChanB[i];
+        UpdateRawB(i, rval);
+
+        val = st1b.Add(rval);
+        val = st2b.Add(val);
+        val = st3b.Add(val);
+        val = st4b.Add(val);
+        UpdateFiltB(i, val);
+    }
+
+    CalcFreq();
+
+    if (FFreq)
+    {
+        CalcSect();
+        CalcOpt();
+        CalcPhaseDiff();
+    }
+
 }
 
 /*##########################################################################

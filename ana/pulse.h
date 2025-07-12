@@ -72,10 +72,7 @@ public:
     TMorlet(double f, double fs, int periods);
     ~TMorlet();
 
-    int GetSize();
-
     int Calc(int *base);
-    double GetPhase();
     double GetPhaseDiff();
 
     void SetupFreq();
@@ -153,9 +150,6 @@ public:
     void (*NotifyAltDir)(void *param, TPulse *pulse, double angle);
 
 protected:
-    bool FindPulse(double freq, int periods, int MinAmp);
-    bool CreateComposite(double freq, int periods, int MinAmp);
-
     static double CalcPower(int *data, int samples);
     static double CalcPhase(int *data, int samples, int phase, int incr);
     static double CalcPhase(int *data, int samples, int freq);
@@ -213,18 +207,6 @@ protected:
     double FFftSectA[22];
     double FFftSectB[22];
 
-    int FPulseStartA;
-    int FPulseStartB;
-    int FPulseLenA;
-    int FPulseLenB;
-    double FSlowAvg;
-    double FFastAvg;
-
-    int FPulseStart;
-    int FPulseSize;
-    int FPulseAmp[900];
-    double FPulsePhase[900];
-
     int FMaxRawVal;
     int FMaxRawInd;
 
@@ -265,12 +247,21 @@ private:
 class TPulseTest : public TPulse
 {
 public:
+    TPulseTest(int *data, int freq);
     TPulseTest(int *dataA, int *dataB, int freq);
     virtual ~TPulseTest();
 
     virtual void Filter();
 
 protected:
+    TIir st1a;
+    TIir st2a;
+    TIir st3a;
+    TIir st4a;
+    TIir st1b;
+    TIir st2b;
+    TIir st3b;
+    TIir st4b;
 };
 
 class TPulseCount : public TPulse
