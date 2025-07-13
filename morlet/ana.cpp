@@ -47,7 +47,7 @@
 #define LOW_FREQ        46.0
 #define LOW_NARROW_LIMIT 100
 #define LOW_WIDE_LIMIT   250
-#define LOW_NARROW         3
+#define LOW_NARROW        20
 #define LOW_WIDE           3
 
 #define HIGH_FREQ      191.0

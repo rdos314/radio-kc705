@@ -34,6 +34,7 @@
 #include "linxaxis.h"
 #include "linyaxis.h"
 #include "datetime.h"
+#include "file.h"
 
 class TAnaChart : public TAnaBase
 {
@@ -53,6 +54,7 @@ protected:
     TChart *FChart;
     TLinXAxis *FXAxis;
     TLinYAxis *FYAxis;
+    TFile FFile;
 };
 
 #endif

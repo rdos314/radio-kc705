@@ -48,13 +48,18 @@
 ##########################################################################*/
 TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
   : TAnaBase(count),
-    FAxisFont(15)
+    FAxisFont(15),
+    FFile("c:/ana/chart.csv", 0)
 {
     int width = vbe->GetWidth();
     int height = vbe->GetHeight();
+    TString str;
 
     FInterval = interval;
     FPendPulse = 0;
+
+    str = "Id;RawA;RawB;Comp;Amp\r\n";
+    FFile.Write(str.GetData(), str.GetSize());
 
     FXAxis = new TLinXAxis(&FAxisFont);
     FXAxis->SetBackColor(0, 0, 0);
@@ -138,32 +143,42 @@ bool TAnaChart::Add(TPulse *pulse)
 {
     int i;
     double x, y;
+    TString str;
+    int rawA, rawB;
+    int amp;
+    int comp;
 
     if (pulse == FPendPulse)
     {
-        FChart->Clear();
-
-        for (i = 0; i < 900; i++)
+        if (pulse->GetLowFreq())
         {
-            x = 4.0 / 3.0 * (double)i;
+            FChart->Clear();
 
-            y = pulse->GetRawA(i);
-            FChart->Add(0, x, y);
+            for (i = 0; i < 900; i++)
+            {
+                rawA = pulse->GetRawA(i);
+                rawB = pulse->GetRawB(i);
+                comp = pulse->GetLowComp(i);
+                amp = pulse->GetLowAmp(i);
+                str.printf("%d;%d;%d;%d;%d\r\n", i, rawA, rawB, comp, amp);
+                FFile.Write(str.GetData(), str.GetSize());
 
-            y = pulse->GetRawB(i);
-            FChart->Add(1, x, y);
+                x = 4.0 / 3.0 * (double)i;
 
-            y = pulse->GetLowAmpA(i);
-            FChart->Add(2, x, y);
+                y = pulse->GetRawA(i);
+                FChart->Add(0, x, y);
 
-            y = pulse->GetLowAmpB(i);
-            FChart->Add(3, x, y);
+                y = pulse->GetRawB(i);
+                FChart->Add(1, x, y);
 
-            y = pulse->GetLowComp(i);
-            FChart->Add(4, x, y);
+                y = pulse->GetLowComp(i);
+                FChart->Add(2, x, y);
+
+                y = pulse->GetLowAmp(i);
+                FChart->Add(3, x, y);
+            }
+            FChart->Draw();
         }
-
-        FChart->Draw();
 
         FPendPulse = 0;
         return TAnaBase::Add(pulse);

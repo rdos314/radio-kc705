@@ -651,7 +651,7 @@ int TPulse::GetLowComp(int index)
     int val;
 
     if (index >= 0 && index < 900)
-        val = FLowComp[index];
+        val = FLowComp[index + 200];
     else
         val = 0;
 
