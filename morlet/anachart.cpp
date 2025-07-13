@@ -58,7 +58,7 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
     FInterval = interval;
     FPendPulse = 0;
 
-    str = "Id;RawA;RawB;Comp;Amp\r\n";
+    str = "Id;RawA;RawB;Comp;Amp;Phase\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 
     FXAxis = new TLinXAxis(&FAxisFont);
@@ -147,6 +147,7 @@ bool TAnaChart::Add(TPulse *pulse)
     int rawA, rawB;
     int amp;
     int comp;
+    double phase;
 
     if (pulse == FPendPulse)
     {
@@ -160,7 +161,8 @@ bool TAnaChart::Add(TPulse *pulse)
                 rawB = pulse->GetRawB(i);
                 comp = pulse->GetLowComp(i);
                 amp = pulse->GetLowAmp(i);
-                str.printf("%d;%d;%d;%d;%d\r\n", i, rawA, rawB, comp, amp);
+                phase = pulse->GetLowPhase(i);
+                str.printf("%d;%d;%d;%d;%d;%3.1Lf\r\n", i, rawA, rawB, comp, amp, phase);
                 FFile.Write(str.GetData(), str.GetSize());
 
                 x = 4.0 / 3.0 * (double)i;

@@ -683,6 +683,29 @@ int TPulse::GetLowAmp(int index)
 
 /*##########################################################################
 #
+#   Name       : TPulse::GetLowPhase
+#
+#   Purpose....: Get low phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetLowPhase(int index)
+{
+    double val;
+
+    if (index >= 0 && index < 900)
+        val = FLowPhase[index];
+    else
+        val = 0.0;
+
+    return val;
+}
+
+/*##########################################################################
+#
 #   Name       : TPulse::GetHighAmp
 #
 #   Purpose....: Get high amplitude

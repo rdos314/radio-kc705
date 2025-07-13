@@ -69,6 +69,7 @@ public:
     int GetLowAmpB(int index);
     int GetLowComp(int index);
     int GetLowAmp(int index);
+    double GetLowPhase(int index);
     int GetLowNarrowAmp();
     int GetLowWideAmp();
     int GetLowFreq();
