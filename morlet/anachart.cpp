@@ -58,7 +58,7 @@ TAnaChart::TAnaChart(TGraphicDevice *vbe, int count, int interval)
     FInterval = interval;
     FPendPulse = 0;
 
-    str = "Id;RawA;RawB;Comp;Amp;Phase\r\n";
+    str = "Id;RawA;RawB;LComp;LAmp;HComp;HAmp;LPhase;HPhase\r\n";
     FFile.Write(str.GetData(), str.GetSize());
 
     FXAxis = new TLinXAxis(&FAxisFont);
@@ -145,13 +145,16 @@ bool TAnaChart::Add(TPulse *pulse)
     double x, y;
     TString str;
     int rawA, rawB;
-    int amp;
-    int comp;
-    double phase;
+    int lamp;
+    int lcomp;
+    double lphase;
+    int hamp;
+    int hcomp;
+    double hphase;
 
     if (pulse == FPendPulse)
     {
-        if (pulse->GetLowFreq())
+        if (pulse->GetLowFreq() && pulse->GetHighFreq())
         {
             FChart->Clear();
 
@@ -159,10 +162,13 @@ bool TAnaChart::Add(TPulse *pulse)
             {
                 rawA = pulse->GetRawA(i);
                 rawB = pulse->GetRawB(i);
-                comp = pulse->GetLowComp(i);
-                amp = pulse->GetLowAmp(i);
-                phase = pulse->GetLowPhase(i);
-                str.printf("%d;%d;%d;%d;%d;%3.1Lf\r\n", i, rawA, rawB, comp, amp, phase);
+                lcomp = pulse->GetLowComp(i);
+                lamp = pulse->GetLowAmp(i);
+                lphase = pulse->GetLowPhase(i);
+                hcomp = pulse->GetLowComp(i);
+                hamp = pulse->GetLowAmp(i);
+                hphase = pulse->GetLowPhase(i);
+                str.printf("%d;%d;%d;%d;%d;%d;%d;%3.1Lf;%3.1Lf\r\n", i, rawA, rawB, lcomp, lamp, hcomp, hamp, lphase, hphase);
                 FFile.Write(str.GetData(), str.GetSize());
 
                 x = 4.0 / 3.0 * (double)i;
@@ -178,6 +184,9 @@ bool TAnaChart::Add(TPulse *pulse)
 
                 y = pulse->GetLowAmp(i);
                 FChart->Add(3, x, y);
+
+                y = pulse->GetHighAmp(i);
+                FChart->Add(4, x, y);
             }
             FChart->Draw();
         }

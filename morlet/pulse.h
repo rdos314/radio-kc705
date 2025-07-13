@@ -76,7 +76,11 @@ public:
     double GetLowChanDiffNs();
     void ReportLowDirection(void *param);
 
+    int GetHighAmpA(int index);
+    int GetHighAmpB(int index);
+    int GetHighComp(int index);
     int GetHighAmp(int index);
+    double GetHighPhase(int index);
     int GetHighWideAmp();
     int GetHighFreq();
     double GetHighChanDiffNs();
@@ -91,6 +95,7 @@ protected:
     bool FindLowPulse();
     bool CreateLowComposite();
     bool FindHighPulse();
+    bool CreateHighComposite();
 
     void DoNotifyLowDir(void *param, double angle);
     void DoNotifyHighDir(void *param, double angle);
@@ -135,6 +140,11 @@ protected:
     double FHighWideAvg;
     int FHighStart;
     int FHighSize;
+    int FHighAmpA[900];
+    int FHighAmpB[900];
+    double FHighPhaseA[900];
+    double FHighPhaseB[900];
+    int FHighComp[1300];
     int FHighAmp[900];
     double FHighPhase[900];
 

@@ -130,6 +130,8 @@ bool TPulse::Analyze()
         ok = CreateLowComposite();
     if (ok)
         ok = FindHighPulse();
+    if (ok)
+        ok = CreateHighComposite();
 
     return ok;
 }
@@ -274,10 +276,29 @@ bool TPulse::FindLowPulse()
         phase = phase - sp + (double)wc;
         freqB = phase / (double)(FLowLenB - 1) * 750.0;
 
-        freq = 1000000 * (freqA + freqB) / 2.0;
+        ok = true;
+
+        if (freqA > 40.0 && freqA < 50.0)
+        {
+            if (freqB > 40.0 && freqB < 50.0)
+                freq = 1000000 * (freqA + freqB) / 2.0;
+            else
+                freq = 1000000 * freqA;
+        }
+        else
+        {
+            if (freqB > 40.0 && freqB < 50.0)
+                freq = 1000000 * freqB;
+            else
+                ok = false;
+        }
+    }
+
+    if (ok)
+    {
         FLowFreq = (int)(freq + 0.5);
 
-        pinc = (freqA + freqB) / 2.0 / 750.0;
+        pinc = freq / 750.0 / 1000000.0;
         phase = 0;
 
         for (i = 0; i < 900; i++)
@@ -341,8 +362,9 @@ bool TPulse::FindLowPulse()
             period = 1000000000.0 / freq;
 
             FLowChanDiffNs = diff * period;
-            ok = true;
         }
+        else
+            ok = false;
     }
 
     if (!ok)
@@ -374,7 +396,6 @@ bool TPulse::CreateLowComposite()
     int sd;
     int sa, sb;
     int ps, pe, pl;
-    int adiff;
     int i;
     int val;
     int maxval;
@@ -382,6 +403,7 @@ bool TPulse::CreateLowComposite()
     double pdiff;
     double psum;
     double pval;
+    int count;
 
     if (diff > 0.0)
         sd = (int)(diff + 0.5);
@@ -415,27 +437,19 @@ bool TPulse::CreateLowComposite()
         sum += FLowAmp[i];
 
     FLowWideAvg = (double)sum / (double)pl;
-    adiff = (int)(FLowWideAvg - FLowNarrowAvg + 0.5);
 
     FLowStart = -1;
 
-    if (adiff >= 0)
+    maxval = 0;
+
+    for (i = ps; i <= pe; i++)
     {
-        maxval = 0;
+        val = FLowAmp[i];
 
-        for (i = ps; i <= pe; i++)
+        if (val > FLowWideLimit && val > maxval)
         {
-            val = FLowAmp[i] - adiff;
-            if (val < 0)
-                val = 0;
-
-            FLowAmp[i] = val;
-
-            if (val > FLowWideLimit && val > maxval)
-            {
-                maxval = val;
-                FLowStart = i;
-            }
+            maxval = val;
+            FLowStart = i;
         }
     }
 
@@ -450,26 +464,22 @@ bool TPulse::CreateLowComposite()
         }
 
         FLowSize = 0;
+        count = 0;
 
         for (i = FLowStart; i < 900; i++)
         {
             if (FLowAmp[i] > FLowWideLimit)
+            {
                 FLowSize++;
+                count = 0;
+            }
             else
-                break;
-        }
-
-        psum = 0;
-
-        for (i = 0; i < FLowSize; i++)
-            psum += FLowPhase[FLowStart + i];
-
-        pdiff = psum / (double)FLowSize;
-
-        for (i = 0; i < 900; i++)
-        {
-            pval = FLowPhase[i] - pdiff;
-            FLowPhase[i] = 360.0 * pval;
+            {
+                if (count > 10)
+                    break;
+                else
+                    count++;
+            }
         }
         ok = true;
     }
@@ -496,7 +506,354 @@ bool TPulse::CreateLowComposite()
 ##########################################################################*/
 bool TPulse::FindHighPulse()
 {
-    return true;
+    bool ok = false;
+    TMorlet *wave = FHighWide;
+    int i;
+    int val;
+    int indA, indB;
+    int maxA, maxB;
+    double sp, cp, phase;
+    double pdiff;
+    double freqA, freqB;
+    double freq;
+    int wc;
+    int start;
+    int ps, pe, pl;
+    double period;
+    double psum, diff;
+    int asum;
+    double pinc;
+    double pa, pb;
+
+    maxA = 0;
+    maxB = 0;
+
+    for (i = 0; i < 900; i++)
+    {
+        val = wave->Calc(FChanA + i + 3300, FHighPhaseA + i);
+        FHighAmpA[i] = val;
+        if (val > maxA)
+        {
+            indA = i;
+            maxA = val;
+        }
+
+        val = wave->Calc(FChanB + i + 3300, FHighPhaseB + i);
+        FHighAmpB[i] = val;
+        if (val > maxB)
+        {
+            indB = i;
+            maxB = val;
+        }
+    }
+
+    FHighStartA = 0;
+    FHighStartB = 0;
+    FHighLenA = 0;
+    FHighLenB = 0;
+
+    for (i = indA; i >= 0; i--)
+    {
+        if (FHighAmpA[i] > FHighLimit)
+            FHighStartA = 3300 + i;
+        else
+            break;
+    }
+
+    for (i = indB; i >= 0; i--)
+    {
+        if (FHighAmpB[i] > FHighLimit)
+            FHighStartB = 3300 + i;
+        else
+            break;
+    }
+
+    if (FHighStartA && FHighStartB)
+    {
+        for (i = FHighStartA - 3300; i < 900; i++)
+        {
+            if (FHighAmpA[i] > FHighLimit)
+                FHighLenA++;
+            else
+                break;
+        }
+
+        for (i = FHighStartB - 3300; i < 900; i++)
+        {
+            if (FHighAmpB[i] > FHighLimit)
+                FHighLenB++;
+            else
+                break;
+        }
+    }
+
+    if (FHighLenA > 1 && FHighLenB > 1)
+    {
+        start = FHighStartA - 3300;
+        sp = FHighPhaseA[start];
+        cp = sp;
+        wc = 0;
+
+        for (i = 1; i < FHighLenA; i++)
+        {
+            phase = FHighPhaseA[start + i];
+            pdiff = phase - cp;
+
+            if (pdiff > 0.5)
+                wc--;
+
+            if (pdiff < -0.5)
+                wc++;
+
+            cp = phase;
+        }
+
+        phase = phase - sp + (double)wc;
+        freqA = phase / (double)(FHighLenA - 1) * 750.0;
+
+        start = FHighStartB - 3300;
+        sp = FHighPhaseB[start];
+        cp = sp;
+        wc = 0;
+
+        for (i = 1; i < FHighLenB; i++)
+        {
+            phase = FHighPhaseB[start + i];
+            pdiff = phase - cp;
+
+            if (pdiff > 0.5)
+                wc--;
+
+            if (pdiff < -0.5)
+                wc++;
+
+            cp = phase;
+        }
+
+        phase = phase - sp + (double)wc;
+        freqB = phase / (double)(FHighLenB - 1) * 750.0;
+
+        ok = true;
+
+        if (freqA > 185.0 && freqA < 195.0)
+        {
+            if (freqB > 185.0 && freqB < 195.0)
+                freq = 1000000 * (freqA + freqB) / 2.0;
+            else
+                freq = 1000000 * freqA;
+        }
+        else
+        {
+            if (freqB > 185.0 && freqB < 195.0)
+                freq = 1000000 * freqB;
+            else
+                ok = false;
+        }
+    }
+
+    if (ok)
+    {
+        FHighFreq = (int)(freq + 0.5);
+
+        pinc = freq / 750.0 / 1000000.0;
+        phase = 0;
+
+        for (i = 0; i < 900; i++)
+        {
+            pa = FHighPhaseA[i];
+            pdiff = pa - phase;
+            if (pdiff > 0.5)
+                pa -= 1.0;
+
+            if (pdiff < -0.5)
+                pa += 1.0;
+
+            pb = FHighPhaseB[i];
+            pdiff = pb - phase;
+            if (pdiff > 0.5)
+                pb -= 1.0;
+
+            if (pdiff < -0.5)
+                pb += 1.0;
+
+            FHighPhase[i] = (pa + pb) / 2.0 - phase;
+            phase += pinc;
+            if (phase > 0.5)
+                phase -= 1.0;
+        }
+
+        if (FHighStartA > FHighStartB)
+            ps = FHighStartA - 3300;
+        else
+            ps = FHighStartB - 3300;
+
+        if (FHighStartA + FHighLenA > FHighStartB + FHighLenB)
+            pe = FHighStartA + FHighLenA - 3300;
+        else
+            pe = FHighStartB + FHighLenB - 3300;
+
+        pl = pe - ps;
+
+        if (pl > 0)
+        {
+            psum = 0;
+            asum = 0;
+
+            for (i = ps; i <= pe; i++)
+            {
+                diff = FHighPhaseB[i] - FHighPhaseA[i];
+
+                while (diff > 0.5)
+                    diff -= 1.0;
+
+                while (diff < -0.5)
+                    diff += 1.0;
+
+                psum += diff;
+                asum += (FHighAmpA[i] + FHighAmpB[i]) / 2;
+            }
+
+            FHighWideAvg = (double)asum / (double)pl;
+
+            diff = psum / pl;
+            period = 1000000000.0 / freq;
+
+            FHighChanDiffNs = diff * period;
+
+            while (FHighChanDiffNs - FLowChanDiffNs > 0.5 * period)
+                FHighChanDiffNs -= period;
+
+            while (FHighChanDiffNs - FLowChanDiffNs < -0.5 * period)
+                FHighChanDiffNs += period;
+        }
+        else
+            ok = false;
+    }
+
+    if (!ok)
+    {
+        FHighFreq = 0;
+        FHighChanDiffNs = 0.0;
+    }
+
+    return ok;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::CreateHighComposite
+#
+#   Purpose....: Create high composite signal
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+bool TPulse::CreateHighComposite()
+{
+    bool ok = false;
+    TMorlet *wave = FHighWide;
+    double diff = FHighChanDiffNs * 0.75;
+    int sum;
+    int sd;
+    int sa, sb;
+    int ps, pe, pl;
+    int i;
+    int val;
+    int maxval;
+    double p;
+    double pdiff;
+    double psum;
+    double pval;
+    int count;
+
+    if (diff > 0.0)
+        sd = (int)(diff + 0.5);
+    else
+        sd = -(int)(-diff + 0.5);
+
+    sa = sd / 2;
+    sb = -(sd - sa);
+
+    for (i = 0; i < 1300; i++)
+        FHighComp[i] = FChanA[i + 3100 + sa] + FChanB[i + 3100 + sb];
+
+    for (i = 0; i < 900; i++)
+        FHighAmp[i] = wave->Calc(FHighComp + i + 200, 0) / 2;
+
+    if (FHighStartA > FHighStartB)
+        ps = FHighStartB - 3300;
+    else
+        ps = FHighStartA - 3300;
+
+    if (FHighStartA + FHighLenA > FHighStartB + FHighLenB)
+        pe = FHighStartB + FHighLenB - 3300;
+    else
+        pe = FHighStartA + FHighLenA - 3300;
+
+    pl = pe - ps;
+
+    sum = 0;
+
+    for (i = ps; i <= pe; i++)
+        sum += FHighAmp[i];
+
+    FHighWideAvg = (double)sum / (double)pl;
+
+    FHighStart = -1;
+
+    maxval = 0;
+
+    for (i = ps; i <= pe; i++)
+    {
+        val = FHighAmp[i];
+
+        if (val > FHighLimit && val > maxval)
+        {
+            maxval = val;
+            FHighStart = i;
+        }
+    }
+
+    if (FHighStart >= 0)
+    {
+        for (i = FHighStart; i >= 0; i--)
+        {
+            if (FHighAmp[i] > FHighLimit)
+                FHighStart = i;
+            else
+                break;
+        }
+
+        FHighSize = 0;
+        count = 0;
+
+        for (i = FHighStart; i < 900; i++)
+        {
+            if (FHighAmp[i] > FHighLimit)
+            {
+                FHighSize++;
+                count = 0;
+            }
+            else
+            {
+                if (count > 10)
+                    break;
+                else
+                    count++;
+            }
+        }
+        ok = true;
+    }
+
+    if (!ok)
+    {
+        FHighFreq = 0;
+        FHighChanDiffNs = 0.0;
+    }
+
+    return ok;
 }
 
 /*##########################################################################
@@ -673,7 +1030,7 @@ int TPulse::GetLowAmp(int index)
 {
     int val;
 
-    if (index >= 0 && index < 900)
+    if (index >= FLowStart && index < FLowStart + FLowSize)
         val = FLowAmp[index];
     else
         val = 0;
@@ -696,10 +1053,80 @@ double TPulse::GetLowPhase(int index)
 {
     double val;
 
-    if (index >= 0 && index < 900)
-        val = FLowPhase[index];
+    if (index >= FLowStart && index < FLowStart + FLowSize)
+        val = 360.0 * FLowPhase[index];
     else
         val = 0.0;
+
+    return val;
+}
+
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighAmpA
+#
+#   Purpose....: Get high amp A
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighAmpA(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FHighAmpA[index];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighAmpB
+#
+#   Purpose....: Get high amp B
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighAmpB(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FHighAmpB[index];
+    else
+        val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighComp
+#
+#   Purpose....: Get high composite
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+int TPulse::GetHighComp(int index)
+{
+    int val;
+
+    if (index >= 0 && index < 900)
+        val = FHighComp[index + 200];
+    else
+        val = 0;
 
     return val;
 }
@@ -719,10 +1146,33 @@ int TPulse::GetHighAmp(int index)
 {
     int val;
 
-    if (index >= 0 && index < 900)
+    if (index >= FHighStart && index < FHighStart + FHighSize)
         val = FHighAmp[index];
     else
         val = 0;
+
+    return val;
+}
+
+/*##########################################################################
+#
+#   Name       : TPulse::GetHighPhase
+#
+#   Purpose....: Get high phase
+#
+#   In params..: *
+#   Out params.: *
+#   Returns....: *
+#
+##########################################################################*/
+double TPulse::GetHighPhase(int index)
+{
+    double val;
+
+    if (index >= FHighStart && index < FHighStart + FHighSize)
+        val = 360.0 * FHighPhase[index];
+    else
+        val = 0.0;
 
     return val;
 }
